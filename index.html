@@ -1326,6 +1326,34 @@
           hold: function (kind, message) {
             hold(kind, message, '')
           },
+          // The same caller's last question, asked with the wrapper below out
+          // of the way. `null` where this browser has no `fetch` at all, which
+          // is the caller's cue to answer the way it did before there was one.
+          //
+          // Both asks refused in front of a reader who never left was filed
+          // outright, and two different things end there. One is a file that
+          // has stopped being served, and that is the report on this address
+          // worth having. The other is a browser not reaching the host at all -
+          // a filter list matching the address, an extension's rule, a resolver
+          // answering nothing - and for that reader no ask at that address can
+          // ever land, however many are made. Filed, it accuses a file that is
+          // being served to everybody else, and it does it again on every visit
+          // that reader makes.
+          //
+          // A plain request separates them, because an opaque one answers for
+          // any status there is: it comes back for a 404 as readily as for a
+          // 200, and it fails only where the request never got an answer at
+          // all. So the recovery asks one and reads whether an answer arrived
+          // rather than the body it is not allowed to see.
+          //
+          // Unwrapped, like the collector's own request below and for the same
+          // reason: wrapped, a refusal here would be filed by that handler as a
+          // `network` fault naming the tracker, under a fingerprint of its own,
+          // which is the very report this exists to stop.
+          plain: function (address, options) {
+            if (typeof originalFetch !== 'function') return null
+            return originalFetch.call(window, address, options)
+          },
           // The departure bookkeeping, for the one request on this page that is
           // not a `fetch`.
           //
@@ -1923,11 +1951,61 @@
               )
             return
           }
-          // Both asks refused in front of a reader who never left. That is a
-          // file that has stopped being served, and it is the one report on
-          // this address that was ever worth having. Nothing above narrows it.
-          if (window.__reporter && window.__reporter.file)
-            window.__reporter.file('resource', 'Failed to load script: ' + src)
+          // Both asks refused in front of a reader who never left, and two
+          // different faults end here.
+          //
+          // One is a file that has stopped being served, and it is the one
+          // report on this address that was ever worth having. The other is a
+          // browser that is not reaching this host at all: the path says
+          // `analytics-tracker` on somebody else's domain, which is two of the
+          // commonest tokens on a privacy filter list, and a rule matching the
+          // address refuses every ask made at it - the CORS one, the plain one
+          // after it, and the one the next visit makes. The file is on the
+          // server throughout, answering everybody else, and nothing in the
+          // repository can make that reader's own browser fetch it.
+          //
+          // Asking again told the two apart for a proxy and cannot tell them
+          // apart here, because both ends look the same from a `script` tag:
+          // no answer, no status, one `error`. #2054 shipped the second ask and
+          // the reports that survived it are this, one a visit, filed against a
+          // function that answered 200 to every request that reached it.
+          //
+          // So the last question is asked plainly rather than as a script. An
+          // opaque request answers for any status there is - it comes back for
+          // a 404 or a 500 as readily as for a 200 - and it fails only where
+          // the request never got an answer at all. An answer of any kind means
+          // the address is reachable from here and the script still would not
+          // run, which is this site's own fault and is filed in the resource
+          // branch's exact wording. Nothing at all back means this browser is
+          // refusing the host, which is held for the live console and not filed
+          // against a file that has gone nowhere.
+          function file() {
+            if (window.__reporter && window.__reporter.file)
+              window.__reporter.file('resource', 'Failed to load script: ' + src)
+          }
+          var plain = null
+          try {
+            if (window.__reporter && window.__reporter.plain)
+              plain = window.__reporter.plain(src, { mode: 'no-cors', cache: 'no-store' })
+          } catch (ignored) {
+            plain = null
+          }
+          // No plain request to be had - an ancient browser, or the reporter
+          // block gone. The verdict then is the one it was before this, because
+          // an unanswerable question is not a reason to stop reporting.
+          if (!plain || typeof plain.then !== 'function') {
+            file()
+            return
+          }
+          plain.then(file, function () {
+            if (window.__reporter && window.__reporter.hold)
+              window.__reporter.hold(
+                'tag',
+                'No answer from ' +
+                  src.split('?')[0] +
+                  ', refused on both asks and on a plain request, so this browser is not reaching the host'
+              )
+          })
         }
       })()
     </script>
