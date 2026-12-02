@@ -62,16 +62,6 @@
   ],
   "redirects": [
     {
-      "source": "/baton",
-      "destination": "https://raw.githubusercontent.com/bradley-t-t/baton/main/install.sh",
-      "permanent": false
-    },
-    {
-      "source": "/baton.ps1",
-      "destination": "https://raw.githubusercontent.com/bradley-t-t/baton/main/install.ps1",
-      "permanent": false
-    },
-    {
       "source": "/files/:path*",
       "destination": "https://tqmgd1a7lbizpuyw.public.blob.vercel-storage.com/:path*?download=1",
       "permanent": false
