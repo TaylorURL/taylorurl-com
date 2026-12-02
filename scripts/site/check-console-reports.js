@@ -83,7 +83,7 @@ const registering = handlers => (type, handler) => {
  * reports fall through to `sendBeacon`, which is the one transport a test can
  * read.
  */
-function collector(scriptTags, siteTags) {
+function collector(scriptTags, siteTags, trackerLost) {
   const posted = []
   const listeners = {}
   const watching = {}
@@ -140,6 +140,10 @@ function collector(scriptTags, siteTags) {
   // What the block above this one in the page recorded itself as having
   // written. Left off, this is a page whose tags never got that far.
   if (siteTags) sandbox.__siteTags = siteTags
+  // And whether the tracker's recovery is up. Left off, this is the page as it
+  // stood before #2054 - and the page whose recovery block somehow did not run,
+  // which has to stay loud for the same reason an absent `__siteTags` does.
+  if (trackerLost) sandbox.__trackerLost = () => {}
   const context = vm.createContext(sandbox)
   new vm.Script(reporter, { filename: 'https://www.taylorurl.com/start' }).runInContext(context)
   return {
@@ -1016,6 +1020,279 @@ check(
     'scheduler frame and a paragraph about rendering with no page, component or file in it'
 )
 
+/* ----------------------------------------------------------------------- *
+ * The tracker nobody ever asked twice for.
+ * ----------------------------------------------------------------------- */
+
+// #2054, and the one fragile asset on the page that had none of the three
+// arrangements above. A picture counts `data-retry` down; a stylesheet has
+// `__sheetLost`; the ad tags are asked again without CORS and read where the
+// reader was. The traffic tracker had nothing: one `error` and the reader's
+// traffic was gone for good and a ticket was filed, from the reporter's plain
+// resource branch, on the first ask.
+//
+// Everything that made the ad tags file wrongly applies to it harder. It is
+// cross-origin and asked for in CORS mode, so anything replying on the host's
+// behalf is refused whatever the body was; its host is somebody else's and its
+// path says `analytics-tracker`, which is two of the commonest tokens on a
+// filter list; and it is `defer`, so it is outstanding through the page's first
+// moment, which is the one a reader is most likely to tap through. Thirty-seven
+// reports behind one fingerprint, against a function answering 200 to every
+// request that reached it, and #462 closed the first of them no-defect.
+const TRACKER = PAGE.match(/<script[^>]*analytics-tracker[^>]*>/)
+if (!TRACKER) {
+  fail('the page no longer carries the traffic tracker tag')
+  process.exit(1)
+}
+const TRACKER_SRC = (TRACKER[0].match(/src="([^"]*)"/) || [])[1]
+
+// The tag has to hand its own failure to the recovery, and be marked so the
+// reporter knows the verdict is not its to reach yet. Either one missing and the
+// first ask files again exactly as it did before.
+check(
+  /\sdata-tracker[\s>]/.test(TRACKER[0]),
+  'the tracker tag no longer carries `data-tracker`, so the reporter files its first failure ' +
+    'from the resource branch and the recovery below never gets to decide anything'
+)
+check(
+  /onerror="__trackerLost\(this\)"/.test(TRACKER[0]),
+  'the tracker tag no longer hands its failure to `__trackerLost`, so nothing asks a second time ' +
+    'and every reader behind a proxy or a filter list stays unmeasured'
+)
+
+const trackerRecovery = scripts.find(source => source.includes('window.__trackerLost = function'))
+if (!trackerRecovery) {
+  fail('the page no longer carries the block that asks for the tracker a second time')
+  process.exit(1)
+}
+
+/**
+ * Stands the tracker recovery up and hands back the ways its two asks can end.
+ * `document.head` collects what it appends, exactly as the tag loader above
+ * does, and the reporter's doors are open from the start because that block runs
+ * earlier in the page than this one.
+ */
+function trackerLoader() {
+  const filed = []
+  const kept = []
+  const appended = []
+  const listeners = {}
+  const watching = {}
+  const sandbox = {
+    addEventListener: registering(listeners),
+    document: {
+      visibilityState: 'visible',
+      addEventListener: registering(watching),
+      createElement: () => scriptElement({}),
+      head: { appendChild: node => appended.push(node) },
+    },
+  }
+  sandbox.window = sandbox
+  sandbox.__reporter = {
+    file(kind, message) {
+      filed.push({ kind, message })
+    },
+    hold(kind, message) {
+      kept.push({ kind, message })
+    },
+  }
+  const context = vm.createContext(sandbox)
+  new vm.Script(trackerRecovery, {
+    filename: 'https://www.taylorurl.com/industries/marine-services',
+  }).runInContext(context)
+  // The tag as the parser built it, carrying what the tracker configures itself
+  // from. The recovery is inline immediately above it, so it is already up by
+  // the time this can fail.
+  const tag = scriptElement({
+    'data-site': 'taylorurl',
+    'data-ignore': '/console,/login',
+    'data-tracker': '',
+  })
+  tag.src = TRACKER_SRC
+  return {
+    filed,
+    kept,
+    tag,
+    // The first ask failing, which is what the tag's own `onerror` does.
+    refused: () => sandbox.window.__trackerLost(tag),
+    // The second, which exists only where the first was refused.
+    again: () => appended[0] && appended[0].on.error({}),
+    asks: () => appended,
+    hides: () => hideDocument(sandbox, watching),
+    shows: () => showDocument(sandbox, watching),
+    leaves: () => leavePage(sandbox, watching, listeners),
+  }
+}
+
+/** A script element as the DOM hands one over, which is attributes and not fields. */
+function scriptElement(attributes) {
+  const held = { ...attributes }
+  const node = {
+    tagName: 'SCRIPT',
+    async: false,
+    src: '',
+    crossOrigin: null,
+    on: {},
+    get attributes() {
+      return Object.keys(held).map(name => ({ name, value: held[name] }))
+    },
+    setAttribute(name, value) {
+      held[name] = String(value)
+    },
+    getAttribute(name) {
+      return name in held ? held[name] : null
+    },
+    hasAttribute(name) {
+      return name in held
+    },
+    addEventListener(type, handler) {
+      node.on[type] = handler
+    },
+  }
+  return node
+}
+
+// The reader this is for, and the reason it is a recovery rather than a mute.
+// A proxy notice, an antivirus re-signing the reply or a blocker's stub is
+// refused for its CORS mode alone; asked plainly the same file arrives and
+// measures them. They block nothing and were going unmeasured on every visit.
+const refused = trackerLoader()
+refused.refused()
+check(
+  refused.asks().length === 1 && refused.filed.length === 0 && refused.kept.length === 0,
+  'the tracker was not asked for a second time after its first ask was refused, so a reader whose ' +
+    'proxy or antivirus answers for the host stays unmeasured and files a ticket every visit'
+)
+
+// And it has to be a different request, or it is the same refusal twice.
+const second = refused.asks()[0]
+check(
+  second.crossOrigin === null && second.src === TRACKER_SRC,
+  'the tracker is asked for a second time in the CORS mode that was just refused, so the ask ' +
+    'cannot tell a refused mode from a file that has gone and recovers nobody'
+)
+
+// A tracker that loads and then measures nothing looks exactly like a recovery
+// that worked, and would be found in the traffic figures weeks later.
+check(
+  second.getAttribute('data-site') === 'taylorurl' &&
+    second.getAttribute('data-ignore') === '/console,/login',
+  'the second ask drops the attributes the tracker configures itself from, so it loads and then ' +
+    'records nothing, and a recovery that measures nobody reads exactly like one that worked'
+)
+
+// Marked like the tag it stands in for, or the reporter files its failure from
+// the resource branch before the verdict below is ever reached.
+check(
+  second.hasAttribute('data-tracker'),
+  'the second ask is not marked for the reporter to hold, so its failure is filed from the ' +
+    'resource branch and the departure check never gets to see it'
+)
+
+// The direction that keeps all of this honest. Both asks refused in front of a
+// reader who never left is a file that has stopped being served, and it is the
+// one report on this address that was ever worth having.
+const gone = trackerLoader()
+gone.refused()
+gone.again()
+check(
+  gone.filed.length === 1 &&
+    gone.filed[0].kind === 'resource' &&
+    gone.filed[0].message === 'Failed to load script: ' + TRACKER_SRC,
+  'the tracker failed on both asks in front of a reader who never left and nothing was filed, so ' +
+    'the second ask has silenced the one report on this address worth having'
+)
+// The reader who tapped through. A `defer` script is outstanding through the
+// page's first moment, and one torn down by the system fires `error` exactly as
+// a file that has gone does.
+const walkedOut = trackerLoader()
+walkedOut.refused()
+walkedOut.leaves()
+walkedOut.again()
+check(
+  walkedOut.filed.length === 0,
+  'a tracker cancelled by the reader navigating away was filed as a file that had gone, so every ' +
+    'visitor who taps through the first moment of the page opens a ticket against a working site'
+)
+check(
+  walkedOut.kept.length === 1 && walkedOut.kept[0].kind === 'tag',
+  'a tracker failure the recovery declined to file was dropped rather than held, so it cannot be ' +
+    'read off the live console at all'
+)
+
+// Backgrounding a phone hides the document and suspends the web view under it,
+// which kills what was in flight without ever firing `pagehide`.
+const backgroundedTag = trackerLoader()
+backgroundedTag.refused()
+backgroundedTag.hides()
+backgroundedTag.shows()
+backgroundedTag.again()
+check(
+  backgroundedTag.filed.length === 0,
+  'a tracker killed by the phone suspending a backgrounded tab was filed, so the reporter reads a ' +
+    'locked screen as a fault on the site'
+)
+
+// And the reader who came back, with everything on screen by the time the
+// handler runs saying they never went anywhere.
+const cameBack = trackerLoader()
+cameBack.refused()
+cameBack.leaves()
+cameBack.shows()
+cameBack.again()
+check(
+  cameBack.filed.length === 0,
+  'a tracker torn down while the reader was away was filed because they were back by the time it ' +
+    'failed, so the verdict is read off where the page ended rather than where the request lived'
+)
+
+// The reporter's side of the same arrangement. While the recovery owns the
+// verdict, a marked ask is held here and not filed.
+const marked = collector(undefined, undefined, true)
+const markedTag = scriptElement({ 'data-tracker': '' })
+markedTag.src = TRACKER_SRC
+marked.throws({ target: markedTag })
+check(
+  marked.posted.length === 0 && marked.held().some(entry => entry.kind === 'recovering'),
+  'the reporter files a marked tracker ask from its resource branch, so the first refusal is a ' +
+    'ticket again however many times the recovery goes on to ask'
+)
+
+// Loud where there is nothing to ask again. A page whose recovery block did not
+// run has no such function, so nothing is going to retry and nothing else is
+// going to file, and the tag reports for itself exactly as it did before #2054.
+const unrecovered = collector()
+const unrecoveredTag = scriptElement({ 'data-tracker': '' })
+unrecoveredTag.src = TRACKER_SRC
+unrecovered.throws({ target: unrecoveredTag })
+check(
+  unrecovered.posted.length === 1 &&
+    unrecovered.posted[0].message === 'Failed to load script: ' + TRACKER_SRC,
+  'a page carrying the mark but no recovery held the failure anyway, so a block that stopped ' +
+    'running takes the only report of it with it and nothing anywhere says so'
+)
+
+// The two wordings cannot be allowed to drift, and this is the only place both
+// are produced. The collector groups by the message, so a wording of the
+// recovery's own would file one fault under two names and start its history
+// over on the next deploy - and this fingerprint's history is the only reason
+// anybody read past #462, which closed the first sighting no-defect.
+check(
+  gone.filed[0] && unrecovered.posted[0] && gone.filed[0].message === unrecovered.posted[0].message,
+  'the recovery files a lost tracker in different words from the reporter’s own resource branch, ' +
+    'so one fault reaches the collector under two names and neither ever counts a recurrence'
+)
+
+// And the mark is the whole of the question, so the rest of the page's scripts
+// report exactly as they always have.
+const ordinary = collector(undefined, undefined, true)
+ordinary.throws({ target: scriptElement({}) })
+check(
+  ordinary.posted.length === 1,
+  'an ordinary script failure stopped being filed, so the tracker’s recovery has widened into a ' +
+    'mute over every script on the page'
+)
+
 await finish({
   hint: 'a line an extension wrote is the browser talking; only the site answers here',
 })
@@ -1025,5 +1302,6 @@ console.log(
     'came from, an error logged with a stack of its own files from that stack, an error raised ' +
     'about another one carries the chain under it, an extension writing to the console is ruled ' +
     'the browser rather than the site, a throw the browser refused to describe is held rather ' +
-    'than filed, and the output the site writes itself still reports'
+    'than filed, the traffic tracker is asked for a second time before anything is filed against ' +
+    'it and held when the reader walked out, and the output the site writes itself still reports'
 )
