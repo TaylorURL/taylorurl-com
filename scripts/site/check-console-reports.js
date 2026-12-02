@@ -1072,9 +1072,10 @@ if (!trackerRecovery) {
  * does, and the reporter's doors are open from the start because that block runs
  * earlier in the page than this one.
  */
-function trackerLoader() {
+function trackerLoader({ plain = true } = {}) {
   const filed = []
   const kept = []
+  const probes = []
   const appended = []
   const listeners = {}
   const watching = {}
@@ -1095,6 +1096,42 @@ function trackerLoader() {
     hold(kind, message) {
       kept.push({ kind, message })
     },
+  }
+  // The plain request the recovery ends on, handed back unanswered so each
+  // check can answer it the way the reader it is about would have. A browser
+  // with no `fetch` at all gets the door the page gives it, which is none.
+  if (plain) {
+    sandbox.__reporter.plain = (address, options) => {
+      let answer
+      let refuse
+      const answered = new Promise((resolve, reject) => {
+        answer = resolve
+        refuse = reject
+      })
+      probes.push({
+        address,
+        options,
+        // Something came back, whatever its status was.
+        answers: () => {
+          answer({})
+          return answered.then(
+            () => {},
+            () => {}
+          )
+        },
+        // Nothing came back at all, which is what a filter list rule, an
+        // extension's own block and a resolver answering nothing look like
+        // alike.
+        refuses: () => {
+          refuse(new TypeError('Failed to fetch'))
+          return answered.then(
+            () => {},
+            () => {}
+          )
+        },
+      })
+      return answered
+    }
   }
   const context = vm.createContext(sandbox)
   new vm.Script(trackerRecovery, {
@@ -1118,6 +1155,7 @@ function trackerLoader() {
     // The second, which exists only where the first was refused.
     again: () => appended[0] && appended[0].on.error({}),
     asks: () => appended,
+    probes: () => probes,
     hides: () => hideDocument(sandbox, watching),
     shows: () => showDocument(sandbox, watching),
     leaves: () => leavePage(sandbox, watching, listeners),
@@ -1189,18 +1227,75 @@ check(
     'resource branch and the departure check never gets to see it'
 )
 
-// The direction that keeps all of this honest. Both asks refused in front of a
-// reader who never left is a file that has stopped being served, and it is the
-// one report on this address that was ever worth having.
+// Both asks refused in front of a reader who never left is still two faults,
+// and the plain request at the end is what tells them apart. A `script` tag
+// cannot: a host this browser refuses outright and a file that has stopped
+// being served both arrive as no answer, no status and one `error`. So nothing
+// is filed until that question has been put.
 const gone = trackerLoader()
 gone.refused()
 gone.again()
 check(
+  gone.filed.length === 0 && gone.probes().length === 1,
+  'the tracker was filed as a file that had gone before anything had asked whether this browser ' +
+    'reaches the host at all, so a reader whose filter list matches the address opens a ticket on ' +
+    'every visit against a function answering 200 to everybody else'
+)
+
+// Opaque, which is the whole of what makes it an answer worth reading: it comes
+// back for a 404 or a 500 as readily as for a 200, and fails only where nothing
+// came back at all. Asked in CORS mode it would be refused for its mode again
+// and say nothing either way.
+const lastAsk = gone.probes()[0] || {}
+check(
+  lastAsk.address === TRACKER_SRC && lastAsk.options && lastAsk.options.mode === 'no-cors',
+  'the last question is not a plain opaque request for the tracker, so its answer cannot separate ' +
+    'a host this browser refuses from a file that has stopped being served'
+)
+
+// An answer of any kind means the address is reachable from here and the script
+// still would not run. That is this site's own fault and it is the one report
+// on this address that was ever worth having.
+await lastAsk.answers()
+check(
   gone.filed.length === 1 &&
     gone.filed[0].kind === 'resource' &&
     gone.filed[0].message === 'Failed to load script: ' + TRACKER_SRC,
-  'the tracker failed on both asks in front of a reader who never left and nothing was filed, so ' +
-    'the second ask has silenced the one report on this address worth having'
+  'the host answered the plain request and the lost tracker was not filed, so the second ask and ' +
+    'the one after it have silenced the only report on this address worth having'
+)
+
+// And nothing back at all is the reader's own browser refusing the host. No ask
+// at that address can ever land for them, the file is on the server throughout,
+// and nothing in this repository can change either fact - so it is held for the
+// live console and not filed against a file that has gone nowhere.
+const refusedOutright = trackerLoader()
+refusedOutright.refused()
+refusedOutright.again()
+await refusedOutright.probes()[0].refuses()
+check(
+  refusedOutright.filed.length === 0,
+  'a tracker this browser refused on every ask, including a plain one that never got an answer, ' +
+    'was filed as a file that had stopped being served, which is the report #2054 shipped a ' +
+    'second ask to stop and that a second ask cannot reach'
+)
+check(
+  refusedOutright.kept.length === 1 && refusedOutright.kept[0].kind === 'tag',
+  'a tracker the recovery declined to file for want of any answer was dropped rather than held, ' +
+    'so a reader losing it cannot be seen from the live console at all'
+)
+
+// A browser with no `fetch` has no such question to ask, and an unanswerable
+// question is not a reason to stop reporting. The verdict there is the one it
+// was before the plain request existed.
+const unasked = trackerLoader({ plain: false })
+unasked.refused()
+unasked.again()
+check(
+  unasked.filed.length === 1 &&
+    unasked.filed[0].message === 'Failed to load script: ' + TRACKER_SRC,
+  'a browser that cannot make the plain request files nothing when the tracker fails on both ' +
+    'asks, so the report is lost on every browser the question cannot be put in'
 )
 // The reader who tapped through. A `defer` script is outstanding through the
 // page's first moment, and one torn down by the system fires `error` exactly as
@@ -1218,6 +1313,12 @@ check(
   walkedOut.kept.length === 1 && walkedOut.kept[0].kind === 'tag',
   'a tracker failure the recovery declined to file was dropped rather than held, so it cannot be ' +
     'read off the live console at all'
+)
+check(
+  walkedOut.probes().length === 0,
+  'a tracker cancelled by the reader leaving asks the host a further question on the way out, ' +
+    'which is a request issued into a document being dismantled to settle a verdict already ' +
+    'reached'
 )
 
 // Backgrounding a phone hides the document and suspends the web view under it,
