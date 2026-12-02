@@ -1516,9 +1516,23 @@
         // both sites twice over, so a reader who loses it and gets it back on
         // the second ask has lost nothing, and filing that as a fault buries
         // the reader who lost it for good.
+        //
+        // The traffic tracker is the third, and it is the one script on this
+        // page with somewhere left to go. `data-tracker` marks an ask whose
+        // verdict the recovery below still owns - the refused first ask and the
+        // plain one after it - so neither is filed from here while that is
+        // still being decided. The rung is the attribute exactly as it is for a
+        // picture, except that the recovery never takes it off: it files for
+        // itself once both asks have answered, because it is the only thing
+        // that can see whether the reader was there for them. A page whose
+        // recovery block somehow did not run has no such function, nothing is
+        // going to ask again and nothing else is going to file, so the tag
+        // reports for itself exactly as it did before #2054.
         function recovering(target) {
           if (!target) return false
           if (target.tagName === 'IMG') return target.hasAttribute('data-retry')
+          if (target.tagName === 'SCRIPT')
+            return typeof window.__trackerLost === 'function' && target.hasAttribute('data-tracker')
           if (target.tagName !== 'LINK') return false
           if (typeof window.__sheetLost !== 'function') return false
           if (target.hasAttribute('data-sheet')) return true
@@ -1798,12 +1812,133 @@
          console's traffic under another name. The collector leaves the same
          paths out of every figure, including what was filed before this tag
          said so. -->
+    <script>
+      ;(function () {
+        // The tracker's second ask, and the bookkeeping that decides whether
+        // its failure is worth a ticket.
+        //
+        // Every other fragile asset on this page already has both. A picture
+        // counts `data-retry` down a rung at a time; a stylesheet has
+        // `__sheetLost`; the two ad tags are asked again without CORS and hold
+        // rather than file when the reader walked out. The tracker had none of
+        // it: one `error` and the reader's traffic was lost for good and a
+        // ticket was filed, on the first ask, from the reporter's plain
+        // resource branch. #2054 was thirty-seven of those behind one
+        // fingerprint, against a function answering 200 to every request that
+        // reached it.
+        //
+        // Three things land on this tag and on nothing else on the page, and
+        // the ad-tag block above already documents two of them.
+        //
+        // It is the only cross-origin script here fetched in CORS mode with no
+        // second ask, and a CORS-mode fetch has a way to fail that has nothing
+        // to do with whether the host answered: anything that replies on the
+        // host's behalf carrying no `Access-Control-Allow-Origin` for this
+        // origin is refused outright, whatever the body was. A filtering proxy
+        // returning its notice, an inspecting antivirus re-signing the reply, a
+        // blocker swapping in its own stub - this project's own edge logs carry
+        // Zscaler traffic, so those readers are here. Asked again plainly the
+        // same file arrives, runs, and measures them. They block nothing and
+        // were never meant to go unmeasured, and that recovery is worth more
+        // than the verdict it also fixes.
+        //
+        // Its host is somebody else's and its path says `analytics-tracker`,
+        // which is two of the commonest tokens on a privacy filter list. A
+        // reader who refuses it refuses it on every visit, which is the shape a
+        // fingerprint coming back thirty-seven times has.
+        //
+        // And it is `defer`, so it is in flight through the page's first
+        // moment - the one a reader is most likely to tap through. A script
+        // still outstanding when the document is taken off the screen is torn
+        // down by the system and fires `error` exactly as a file that has gone
+        // does. #558 and #563 taught the ad tags to read that; this tag never
+        // learned it.
+        //
+        // So the verdict is reached here rather than in the resource branch,
+        // and only once both asks have answered. `recovering()` in the reporter
+        // holds anything carrying `data-tracker` for exactly that reason.
+        //
+        // What it files is worded as the reporter's own resource branch words
+        // it, to the character. The collector groups by the message, so a
+        // wording of its own here would split one fault into two and start its
+        // history over - and this fingerprint's history is the only reason
+        // anybody read past #462, which closed it no-defect off a single
+        // crawler abandoning fetches.
+        var departures = 0
+        function offscreen() {
+          return document.visibilityState === 'hidden'
+        }
+        addEventListener('pagehide', function () {
+          departures += 1
+        })
+        document.addEventListener('visibilitychange', function () {
+          if (offscreen()) departures += 1
+        })
+        // Where the document stood when the tag was first asked for. This block
+        // is inline and immediately above it, so the tag has not been asked for
+        // yet and nothing can have gone anywhere: it is the page's first moment
+        // by construction. Read here rather than at the failure, because a
+        // reader who leaves and comes back has still had the request torn down
+        // and everything on screen by then says they never went.
+        var asked = { left: departures, away: offscreen() }
+        var again = false
+        function stayed() {
+          return !asked.away && !offscreen() && departures === asked.left
+        }
+        window.__trackerLost = function (node) {
+          var src = node.src
+          if (!again) {
+            again = true
+            var retry = document.createElement('script')
+            retry.async = true
+            // Marked like the tag it stands in for, so the reporter holds this
+            // ask too and the verdict stays here. The attribute is not counted
+            // down: there is one retry, and the branch below is what ends it.
+            retry.setAttribute('data-tracker', '')
+            // Every attribute the tracker configures itself from. It reads them
+            // off the element it was served on, so an ask carrying the address
+            // and nothing else loads and then measures nothing at all - which
+            // would look exactly like a recovery that worked.
+            for (var i = 0; i < node.attributes.length; i += 1) {
+              var carried = node.attributes[i]
+              if (carried.name.indexOf('data-') === 0)
+                retry.setAttribute(carried.name, carried.value)
+            }
+            retry.addEventListener('error', function () {
+              window.__trackerLost(retry)
+            })
+            // No `crossOrigin`, which is the whole point of asking twice. What
+            // that gives up is the fidelity of a throw from inside the library,
+            // never the measurement: the file is identical however it was
+            // fetched.
+            retry.src = src
+            document.head.appendChild(retry)
+            return
+          }
+          if (!stayed()) {
+            if (window.__reporter && window.__reporter.hold)
+              window.__reporter.hold(
+                'tag',
+                'No answer from ' + src.split('?')[0] + ', asked for across a page the reader left'
+              )
+            return
+          }
+          // Both asks refused in front of a reader who never left. That is a
+          // file that has stopped being served, and it is the one report on
+          // this address that was ever worth having. Nothing above narrows it.
+          if (window.__reporter && window.__reporter.file)
+            window.__reporter.file('resource', 'Failed to load script: ' + src)
+        }
+      })()
+    </script>
     <script
       src="https://gujgtjqqurildqurpffh.supabase.co/functions/v1/analytics-tracker"
       data-site="%SITE_ANALYTICS_SITE_KEY%"
       data-ignore="/console,/login"
+      data-tracker
       defer
       crossorigin="anonymous"
+      onerror="__trackerLost(this)"
     ></script>
     <!--/site:analytics-->
   </head>
