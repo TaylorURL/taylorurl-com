@@ -12,7 +12,9 @@ import {
 import { HAS_ACCOUNTS } from '@constants/routes/RouteConstants'
 import { BBB_PROFILE_URL } from '@constants/reputation/BBBConstants'
 import { Logo } from '@components/kit/Kit'
-import { MarkBbb, MarkFacebook, MarkInstagram } from '@components/marks/BrandMarks'
+import { MarkBBB } from '@components/marks/MarkBBB'
+import { MarkFacebook } from '@components/marks/MarkFacebook'
+import { MarkInstagram } from '@components/marks/MarkInstagram'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import { BUILT_YEAR } from '@lib/constants/time/BuiltConstants.js'
 import { dayIn } from '@lib/utils/time/ZoneUtility.js'
@@ -134,7 +136,7 @@ export default function Footer() {
                     rel="noreferrer"
                     className={`${BASE} inline-flex items-center gap-1.5`}
                   >
-                    <MarkBbb className="h-3.5 w-3.5" style={{ color: 'var(--bbb-blue)' }} />
+                    <MarkBBB className="h-3.5 w-3.5" style={{ color: 'var(--bbb-blue)' }} />
                     BBB Accredited
                   </a>
                 </li>

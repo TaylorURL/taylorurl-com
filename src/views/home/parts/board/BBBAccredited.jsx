@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { CARD } from '@constants/kit/KitStyleConstants'
-import { reviewSourceMark } from '@components/marks/ReviewMarks'
+import { reviewSourceMark } from '@utils/reputation/ReviewSourceMarkUtility'
 import { BBB_PROFILE_URL, bbbAccredited } from '@constants/reputation/BBBConstants'
 import { reviewSource } from '@constants/reputation/ReviewConstants'
 

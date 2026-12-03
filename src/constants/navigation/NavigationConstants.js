@@ -7,32 +7,31 @@ import {
   SOFTWARE_SERVICES,
 } from '@constants/pages/ServiceConstants'
 import { SERVICE_MARKS } from '@constants/pages/ServiceMarkConstants'
-import { MarkFacebook, MarkInstagram } from '@components/marks/BrandMarks'
-import { REVIEW_SOURCE_MARKS } from '@components/marks/ReviewMarks'
-import { SERIES_MARKS } from '@components/marks/SeriesMarks'
+import { MarkFacebook } from '@components/marks/MarkFacebook'
+import { MarkInstagram } from '@components/marks/MarkInstagram'
+import { REVIEW_SOURCE_MARKS } from '@constants/reputation/ReviewSourceMarkConstants'
+import { SERIES_MARKS } from '@constants/marks/SeriesMarkConstants'
 import { FACEBOOK_PAGE_URL } from '@constants/reputation/FacebookConstants'
 import { reviewSource, reviewSourcesWith } from '@constants/reputation/ReviewConstants'
 import { TOOLS_INDEX } from '@constants/pages/ToolConstants'
 import { BLOG_SERIES } from '@constants/blog/BlogSeriesConstants'
-import {
-  MarkArea,
-  MarkCanvass,
-  MarkCurve,
-  MarkFrame,
-  MarkIndex,
-  MarkNow,
-  MarkPage,
-  MarkPanel,
-  MarkPulse,
-  MarkQuery,
-  MarkGauge,
-  MarkScan,
-  MarkSquare,
-  MarkStack,
-  MarkSteps,
-  MarkTalk,
-  MarkTrade,
-} from '@components/marks/Marks'
+import { MarkArea } from '@components/marks/MarkArea'
+import { MarkCanvass } from '@components/marks/MarkCanvass'
+import { MarkCurve } from '@components/marks/MarkCurve'
+import { MarkFrame } from '@components/marks/MarkFrame'
+import { MarkIndex } from '@components/marks/MarkIndex'
+import { MarkNow } from '@components/marks/MarkNow'
+import { MarkPage } from '@components/marks/MarkPage'
+import { MarkPanel } from '@components/marks/MarkPanel'
+import { MarkPulse } from '@components/marks/MarkPulse'
+import { MarkQuery } from '@components/marks/MarkQuery'
+import { MarkGauge } from '@components/marks/MarkGauge'
+import { MarkScan } from '@components/marks/MarkScan'
+import { MarkSquare } from '@components/marks/MarkSquare'
+import { MarkStack } from '@components/marks/MarkStack'
+import { MarkSteps } from '@components/marks/MarkSteps'
+import { MarkTalk } from '@components/marks/MarkTalk'
+import { MarkTrade } from '@components/marks/MarkTrade'
 
 // Numbers, because Framer cannot read CSS custom properties. Keep in step with --nav-easing, --nav-duration and --nav-duration-slow.
 export const NAV_EASE = [0.16, 1, 0.3, 1]

@@ -23,15 +23,13 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react'
-import {
-  ToolDoorDash,
-  ToolPaypal,
-  ToolQuickBooks,
-  ToolSquare,
-  ToolStripe,
-  ToolUberEats,
-  ToolXero,
-} from '@components/marks/ToolMarks'
+import { ToolDoorDash } from '@components/marks/ToolDoorDash'
+import { ToolPaypal } from '@components/marks/ToolPaypal'
+import { ToolQuickBooks } from '@components/marks/ToolQuickBooks'
+import { ToolSquare } from '@components/marks/ToolSquare'
+import { ToolStripe } from '@components/marks/ToolStripe'
+import { ToolUberEats } from '@components/marks/ToolUberEats'
+import { ToolXero } from '@components/marks/ToolXero'
 
 /**
  * `mark` is set only where the vendor's license allows it. `generic` entries name a capability, not a

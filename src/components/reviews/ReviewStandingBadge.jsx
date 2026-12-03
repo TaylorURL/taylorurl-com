@@ -1,7 +1,11 @@
 import { ThumbsUp } from 'lucide-react'
 import ReviewStars from '@components/reviews/ReviewStars'
 import TrustpilotLogo from '@components/marks/TrustpilotLogo'
-import { reviewSourceFill, reviewSourceInk, reviewSourceMark } from '@components/marks/ReviewMarks'
+import {
+  reviewSourceFill,
+  reviewSourceInk,
+  reviewSourceMark,
+} from '@utils/reputation/ReviewSourceMarkUtility'
 import { reviewSource } from '@constants/reputation/ReviewConstants'
 
 /** Shared by the placeholder and every badge, so none drift. */

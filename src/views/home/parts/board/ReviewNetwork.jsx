@@ -1,7 +1,7 @@
 import { ThumbsUp } from 'lucide-react'
 import GoogleLogo from '@components/marks/GoogleLogo'
 import TrustpilotLogo from '@components/marks/TrustpilotLogo'
-import { reviewSourceInk, reviewSourceMark } from '@components/marks/ReviewMarks'
+import { reviewSourceInk, reviewSourceMark } from '@utils/reputation/ReviewSourceMarkUtility'
 import ReviewStars from '@components/reviews/ReviewStars'
 import { reviewSource } from '@constants/reputation/ReviewConstants'
 

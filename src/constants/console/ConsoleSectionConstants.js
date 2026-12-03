@@ -1,14 +1,12 @@
-import {
-  MarkAccess,
-  MarkDial,
-  MarkDials,
-  MarkGauge,
-  MarkIndex,
-  MarkInflow,
-  MarkPulse,
-  MarkRack,
-  MarkTender,
-} from '@components/marks/Marks'
+import { MarkAccess } from '@components/marks/MarkAccess'
+import { MarkDial } from '@components/marks/MarkDial'
+import { MarkDials } from '@components/marks/MarkDials'
+import { MarkGauge } from '@components/marks/MarkGauge'
+import { MarkIndex } from '@components/marks/MarkIndex'
+import { MarkInflow } from '@components/marks/MarkInflow'
+import { MarkPulse } from '@components/marks/MarkPulse'
+import { MarkRack } from '@components/marks/MarkRack'
+import { MarkTender } from '@components/marks/MarkTender'
 
 /**
  * The one list the sidebar, the mobile tabs and the router read, so sections cannot drift.

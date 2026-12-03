@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Mail } from 'lucide-react'
-import { MarkFacebook, MarkLinkedIn, MarkX } from '@components/marks/BrandMarks'
-import { MarkLink, MarkShare } from '@components/marks/Marks'
+import { MarkFacebook } from '@components/marks/MarkFacebook'
+import { MarkLinkedIn } from '@components/marks/MarkLinkedIn'
+import { MarkX } from '@components/marks/MarkX'
+import { MarkLink } from '@components/marks/MarkLink'
+import { MarkShare } from '@components/marks/MarkShare'
 import { useToast } from '@hooks/chrome/useToast'
 import { SITE_URL } from '@constants/seo/SEOConstants'
 

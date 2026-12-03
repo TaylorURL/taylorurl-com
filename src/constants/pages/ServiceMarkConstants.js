@@ -1,16 +1,14 @@
-import {
-  MarkAt,
-  MarkChip,
-  MarkCycle,
-  MarkDevice,
-  MarkFind,
-  MarkFrame,
-  MarkGuard,
-  MarkPanel,
-  MarkRefit,
-  MarkScreen,
-  MarkTarget,
-} from '@components/marks/Marks'
+import { MarkAt } from '@components/marks/MarkAt'
+import { MarkChip } from '@components/marks/MarkChip'
+import { MarkCycle } from '@components/marks/MarkCycle'
+import { MarkDevice } from '@components/marks/MarkDevice'
+import { MarkFind } from '@components/marks/MarkFind'
+import { MarkFrame } from '@components/marks/MarkFrame'
+import { MarkGuard } from '@components/marks/MarkGuard'
+import { MarkPanel } from '@components/marks/MarkPanel'
+import { MarkRefit } from '@components/marks/MarkRefit'
+import { MarkScreen } from '@components/marks/MarkScreen'
+import { MarkTarget } from '@components/marks/MarkTarget'
 
 /**
  * Separate so the menu in the shell loads marks without the page copy, and keyed by slug because
