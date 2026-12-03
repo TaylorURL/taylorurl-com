@@ -5,7 +5,7 @@ import { recalledRows, rememberRows } from '../../../utils/console/RowMemoryUtil
 import { bareDomain, displayDomain } from '@utils/domains/DomainUtility'
 import { ago, useNow } from '@hooks/console/useNow'
 import { SiteIcon } from '../../../components/console/SiteIcon'
-import { clockIn, ZONE } from '@lib/time/zone.js'
+import { clockIn, ZONE } from '@lib/utils/time/ZoneUtility.js'
 
 /*
  * The console's own type sizes. The board used to borrow the public site's

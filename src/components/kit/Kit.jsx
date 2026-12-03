@@ -7,7 +7,7 @@ import {
 } from '@constants/navigation/NavigationConstants'
 import { portfolioPreviewSrc } from '@constants/portfolio/PortfolioConstants'
 import { retryable } from '@utils/loading/RetryImageUtility'
-import { SITE } from '../../../lib/site/current.js'
+import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 import { BUTTONS, CARD, PROSE, TYPE } from '../../constants/kit/KitStyleConstants'
 
 /*

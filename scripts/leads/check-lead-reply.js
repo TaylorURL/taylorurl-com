@@ -21,8 +21,8 @@ import {
   relayAddress,
   replyAddressFor,
   senderNameFrom,
-} from '../../lib/leads/relay.js'
-import { signedByResend } from '../../lib/mail/webhook.js'
+} from '../../lib/utils/leads/RelayUtility.js'
+import { signedByResend } from '../../lib/utils/mail/WebhookUtility.js'
 import { createHmac } from 'node:crypto'
 import { cases, check, finish, ok, same } from '../harness/checks.js'
 import { read } from '../harness/files.js'

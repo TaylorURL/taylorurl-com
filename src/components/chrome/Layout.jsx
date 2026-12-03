@@ -8,7 +8,7 @@ import { matchViewKeys } from '@constants/routes/RouteConstants'
 import { announceGroundChange } from '@hooks/theme/useOnDarkBackground'
 import { recordCall, recordPageView } from '@services/leads/ConversionService'
 import { counted } from '../../utils/analytics/CountedUtility.js'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // The two pieces below arrive on their own, after the page they decorate, and
 // both go through the same retry every route view goes through.

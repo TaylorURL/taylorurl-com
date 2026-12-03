@@ -2,14 +2,14 @@
  * The daily job that moves the sending cap.
  *
  * It runs before the sending window opens, reads the trailing hard-bounce
- * record, and writes daily_cap where lib/outreach/sending/ramp.js says it belongs. That
+ * record, and writes daily_cap where lib/utils/outreach/sending/RampUtility.js says it belongs. That
  * ordering is the whole design: a step taken at seven in the morning is a step
  * the entire day then runs at, so one step a day means every new level gets a
  * full day of its own before the next one is considered.
  *
  * The decision is not made here. This reads, calls, writes and reports; the
- * arithmetic is in lib/outreach/sending/ramp.js where it can be walked without a
- * database, and the figures behind it are in lib/outreach/sending/limits.js where the
+ * arithmetic is in lib/utils/outreach/sending/RampUtility.js where it can be walked without a
+ * database, and the figures behind it are in lib/utils/outreach/sending/SendLimitUtility.js where the
  * console reads the same ones.
  *
  * Three states are written back and only when they change:
@@ -30,10 +30,10 @@
  * Nothing here sends mail or touches a prospect.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { bounceRecord } from '../../lib/outreach/sending/bounces.js'
-import { decide } from '../../lib/outreach/sending/ramp.js'
-import { runJob } from '../../lib/outreach/runtime.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { bounceRecord } from '../../lib/services/outreach/sending/BounceService.js'
+import { decide } from '../../lib/utils/outreach/sending/RampUtility.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
 
 // The deployment's own sending switch, which the console cannot reach. The send
 // job stops at the transport while it is off, so days pass without adding to

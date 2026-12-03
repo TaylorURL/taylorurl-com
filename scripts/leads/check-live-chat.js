@@ -20,10 +20,15 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { contactIn, leaked, REFUSAL, screen } from '../../lib/live-chat/screen.js'
-import { LIMITS, overCeiling, retryAfter } from '../../lib/live-chat/limits.js'
+import {
+  contactIn,
+  leaked,
+  REFUSAL,
+  screen,
+} from '../../lib/utils/live-chat/LiveChatScreenUtility.js'
+import { LIMITS, overCeiling, retryAfter } from '../../lib/utils/live-chat/LiveChatLimitUtility.js'
 import { answering, fromTheRoute, knockedTwice, why } from '../../api/live-chat.js'
-import { addressesFor } from '../../lib/http/reach.js'
+import { addressesFor } from '../../lib/services/http/ReachService.js'
 import { ASK_GAPS_MS, assistantUp } from '../../src/services/live-chat/LiveChatService.js'
 import { expect as check, finish } from '../harness/checks.js'
 import { OFFLINE } from '../harness/offline.js'

@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { usePreviewFunnel } from '@hooks/console/usePreviewFunnel'
-import { buildsWords, doneWords, overallWords, percent, weeksWords } from '@lib/outreach/funnel.js'
+import {
+  buildsWords,
+  doneWords,
+  overallWords,
+  percent,
+  weeksWords,
+} from '@lib/utils/outreach/FunnelUtility.js'
 import {
   EmptyRow,
   SidePanel,
@@ -25,7 +31,7 @@ import {
  * Results opens the panel with the figures by layout and by the week each
  * preview was sent, and what the people who looked did there.
  *
- * The counts are the funnel's (lib/outreach/funnel.js), read the way the list
+ * The counts are the funnel's (lib/utils/outreach/FunnelUtility.js), read the way the list
  * beside it reads a business: an open in the first ten minutes and a visit in
  * the first two after a letter are machines, and an auto-responder is not a
  * reply.

@@ -31,13 +31,13 @@
  * a monthly fee and a quarterly add-on are paid for together.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { connect } from '../lib/db/clients.js'
-import { dayIn } from '../lib/time/zone.js'
-import { ensureProducts } from '../lib/stripe/catalogue.js'
-import { claimReturnUrl, mintClaim } from '../lib/stripe/claim.js'
-import { form, openSession } from '../lib/stripe/session.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { dayIn } from '../lib/utils/time/ZoneUtility.js'
+import { ensureProducts } from '../lib/services/stripe/StripeCatalogueService.js'
+import { claimReturnUrl, mintClaim } from '../lib/utils/stripe/ClaimUtility.js'
+import { form, openSession } from '../lib/services/stripe/StripeSessionService.js'
 import {
   PROPOSAL_KEY,
   checkoutPlan,

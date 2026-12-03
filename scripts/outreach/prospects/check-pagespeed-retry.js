@@ -14,7 +14,7 @@ import {
   PSI_RETRY_FLOOR_MS,
   PSI_RETRY_PAUSE_MS,
   measure,
-} from '../../../lib/outreach/audit/pagespeed.js'
+} from '../../../lib/services/outreach/audit/PagespeedService.js'
 import { cases, check, finish, ok, raised, same } from '../../harness/checks.js'
 
 const contains = (got, want, what) => {

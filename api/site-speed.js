@@ -9,8 +9,8 @@
  * failed.
  */
 
-import { bearerOr401, methodsOr405, servedHereOr404 } from '../lib/http/guard.js'
-import { proxyToEdge } from '../lib/http/proxy.js'
+import { bearerOr401, methodsOr405, servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { proxyToEdge } from '../lib/services/http/ProxyService.js'
 
 const UPSTREAM =
   process.env.SITE_SPEED_URL || 'https://gujgtjqqurildqurpffh.supabase.co/functions/v1/site-speed'

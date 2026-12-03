@@ -1,5 +1,5 @@
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { reach } from '../lib/http/reach.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { reach } from '../lib/services/http/ReachService.js'
 /**
  * Reverse proxy for the uptime-monitor feed.
  *
@@ -13,7 +13,7 @@ import { reach } from '../lib/http/reach.js'
  * it while resolving the rest of the internet -- so a plain `fetch` here fails
  * before a packet leaves, both attempts alike, and the board reads as every
  * site being unmeasurable while the monitor is up and publishing. That is why
- * the request goes through `lib/http/reach.js`, which asks the system resolver
+ * the request goes through `lib/services/http/ReachService.js`, which asks the system resolver
  * first and a public one only when the system says the name is not there. The
  * endpoints beside this that cross to the same machine already do.
  */

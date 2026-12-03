@@ -19,31 +19,35 @@
  * it first and does nothing while it is closed, and a refusal of the mailbox
  * ends the run at that letter rather than at the end of the batch, with the
  * companies behind it left exactly as they were; see
- * lib/outreach/sending/mailbox.js.
+ * lib/utils/outreach/sending/MailboxUtility.js.
  *
  * Newest companies go first, since the email is about their having just
  * started. A company written to is mirrored onto outreach_prospects at
  * 'contacted', which is what lets the inbox watcher see its replies and
- * bounces; see lib/new-business/mirror.js.
+ * bounces; see lib/services/new-business/MirrorService.js.
  */
 
 import { sender, deliver } from '../outreach/send.js'
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { readAll } from '../../lib/db/rows.js'
-import { Undeliverable, checkAddress } from '../../lib/outreach/prospects/address.js'
-import { catchUpOf, endCatchUp } from '../../lib/outreach/sending/catch-up.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { readAll } from '../../lib/services/db/RowService.js'
+import { Undeliverable, checkAddress } from '../../lib/utils/outreach/prospects/AddressUtility.js'
+import { catchUpOf, endCatchUp } from '../../lib/services/outreach/sending/CatchUpService.js'
 import {
   MAILBOX_COLUMNS,
   MailboxClosed,
   mailboxClosedReason,
   mailboxStopOf,
   readMailbox,
-} from '../../lib/outreach/sending/mailbox.js'
-import { dayStartsAt } from '../../lib/outreach/sending/schedule.js'
-import { sendWindow, suppressed, writtenTo } from '../../lib/outreach/sending/queue.js'
-import { composeFor } from '../../lib/new-business/email.js'
-import { contactedRow, mirror, stopMirror } from '../../lib/new-business/mirror.js'
-import { runNewBusinessJob } from '../../lib/new-business/runtime.js'
+} from '../../lib/utils/outreach/sending/MailboxUtility.js'
+import { dayStartsAt } from '../../lib/utils/outreach/sending/ScheduleUtility.js'
+import {
+  sendWindow,
+  suppressed,
+  writtenTo,
+} from '../../lib/services/outreach/sending/QueueService.js'
+import { composeFor } from '../../lib/utils/new-business/NewBusinessEmailUtility.js'
+import { contactedRow, mirror, stopMirror } from '../../lib/services/new-business/MirrorService.js'
+import { runNewBusinessJob } from '../../lib/services/new-business/NewBusinessRuntimeService.js'
 
 export const config = { maxDuration: 300 }
 
@@ -147,7 +151,7 @@ export async function work({
 
   // The outreach catch-up covers this pipeline too: it shares the mailbox, so
   // the letters a refusing mailbox held back here go out with the rest, ahead
-  // of the day's own and outside its cap. See lib/outreach/sending/catch-up.js.
+  // of the day's own and outside its cap. See lib/services/outreach/sending/CatchUpService.js.
   const studio = await outreachSettings(db)
   const catchUp = catchUpOf(studio, now)
   const window = sendWindow(now, catchUp)

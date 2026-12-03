@@ -14,7 +14,7 @@ import {
 } from '@components/kit/Kit'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { CLIENT_PROJECTS } from '@constants/portfolio/PortfolioConstants'
-import { IS_SECOND_SITE } from '../../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../../lib/constants/site/CurrentSiteConstants.js'
 
 /** A list of ticks in one card, in two columns on a wide screen. */
 export function CoverList({ items, className = '' }) {

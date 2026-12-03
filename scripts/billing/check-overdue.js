@@ -16,8 +16,8 @@
  */
 
 import { check, finish, ok, quietly, same } from '../harness/checks.js'
-import { daysLate, holdsSite, owedSince, siteName } from '../../lib/billing/overdue.js'
-import { greetingFor, overdueReminder } from '../../lib/mail/overdue.js'
+import { daysLate, holdsSite, owedSince, siteName } from '../../lib/utils/billing/OverdueUtility.js'
+import { greetingFor, overdueReminder } from '../../lib/utils/mail/OverdueReminderUtility.js'
 import { isPaused } from '../../api/site-status.js'
 import { isSendingTime, remind } from '../../api/billing-reminders.js'
 

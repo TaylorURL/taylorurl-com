@@ -28,19 +28,19 @@
  * inside that lead's own record, with the whole message on screen.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { readBody } from '../lib/http/body.js'
-import { authorizeAdmin, connect } from '../lib/db/clients.js'
-import { tableMissing } from '../lib/db/rows.js'
-import { uuid } from '../lib/db/fields.js'
-import { SOURCES, SPINE } from '../lib/leads/spine.js'
-import { deliverable, suppressed, usableEmail } from '../lib/leads/record.js'
-import { TEMPLATE_LIMITS, unfilled } from '../lib/leads/templates.js'
-import { leadLetter } from '../lib/leads/letter.js'
-import { newText } from '../lib/outreach/sending/replies.js'
-import { isAutomated } from '../lib/outreach/daily-report.js'
-import { INBOX, sendNotice } from '../lib/mail/notice.js'
-import { BIO_NAME } from '../lib/mail/bio.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { readBody } from '../lib/utils/http/BodyUtility.js'
+import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
+import { tableMissing } from '../lib/services/db/RowService.js'
+import { uuid } from '../lib/utils/db/FieldUtility.js'
+import { SOURCES, SPINE } from '../lib/services/leads/LeadSpineService.js'
+import { deliverable, suppressed, usableEmail } from '../lib/services/leads/LeadRecordService.js'
+import { TEMPLATE_LIMITS, unfilled } from '../lib/utils/leads/TemplateUtility.js'
+import { leadLetter } from '../lib/utils/leads/LeadLetterUtility.js'
+import { newText } from '../lib/utils/outreach/sending/ReplyUtility.js'
+import { isAutomated } from '../lib/utils/outreach/DailyReportUtility.js'
+import { INBOX, sendNotice } from '../lib/services/mail/NoticeService.js'
+import { BIO_NAME } from '../lib/utils/mail/BioUtility.js'
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
 

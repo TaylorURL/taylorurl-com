@@ -50,12 +50,12 @@ import {
   referrerFrom,
   textBody,
 } from '../../api/contact.js'
-import { QUESTIONS, questionsFor } from '../../lib/enquiry/questions.js'
-import { referrerHost } from '../../lib/leads/record.js'
-import { arrivalFrom, keepLead } from '../../lib/leads/spine.js'
-import { escapeHtml } from '../../lib/mail/escape.js'
-import { campaignUrl } from '../../lib/mail/emailTemplate.js'
-import { SITE } from '../../lib/site/current.js'
+import { QUESTIONS, questionsFor } from '../../lib/constants/enquiry/QuestionConstants.js'
+import { referrerHost } from '../../lib/services/leads/LeadRecordService.js'
+import { arrivalFrom, keepLead } from '../../lib/services/leads/LeadSpineService.js'
+import { escapeHtml } from '../../lib/utils/mail/EscapeUtility.js'
+import { campaignUrl } from '../../lib/utils/mail/EmailTemplateUtility.js'
+import { SITE } from '../../lib/constants/site/CurrentSiteConstants.js'
 import { cases, check, finish, same } from '../harness/checks.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')

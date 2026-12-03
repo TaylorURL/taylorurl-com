@@ -42,7 +42,7 @@ const { default: linkHandler, linkFields, quotedCents } = await import('../../ap
 const { mintedHere, openArgs } = await import('../../api/stripe-webhook.js')
 const { BUILD_PRICE_CENTS, MONTHLY_PRICE_CENTS } =
   await import('../../src/constants/checkout/PricingConstants.js')
-const { claimHolds } = await import('../../lib/stripe/claim.js')
+const { claimHolds } = await import('../../lib/utils/stripe/ClaimUtility.js')
 
 const BUYER = 'prospect@example.com'
 const BUSINESS = 'Lawton Park'

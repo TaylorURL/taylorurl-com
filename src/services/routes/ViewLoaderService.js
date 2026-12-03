@@ -1,6 +1,6 @@
 import { lazyWithRetry } from '@utils/loading/LazyWithRetryUtility'
 import { HAS_ACCOUNTS, matchViewKeys } from '@constants/routes/RouteConstants'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // The import itself, held by name rather than handed straight to lazy(). A
 // route's chunk is a thing the page may need to have in hand *before* it
@@ -9,7 +9,7 @@ import { IS_SECOND_SITE } from '../../../lib/site/current.js'
 //
 // Gated the way the route table next door is gated, and on the same constants,
 // because a key this build cannot mount must carry no import() for Rollup to
-// find. Each folds to a literal (see lib/site/current.js), so the branch that
+// find. Each folds to a literal (see lib/constants/site/CurrentSiteConstants.js), so the branch that
 // lost is dropped along with every chunk it named. Ungated, this map was
 // reachable through Object.entries below whatever the route table said, and
 // reachable is all Rollup asks: the subsidiary's dist carried the console and

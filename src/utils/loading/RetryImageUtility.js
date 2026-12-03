@@ -3,7 +3,7 @@
  * an answer for.
  *
  * The route chunk got this in `lazyWithRetry` and the stylesheet got it in
- * `vite/sheet-source.js`. The mark did not, and it is the one file on this site
+ * `vite/utils/sources/SheetSourceUtility.js`. The mark did not, and it is the one file on this site
  * that every single page draws twice - the head of the navigation bar and the
  * foot of the page - so it is the one whose loss a reader cannot miss.
  *

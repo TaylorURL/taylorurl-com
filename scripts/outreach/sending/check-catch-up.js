@@ -17,14 +17,14 @@ import {
   firstLettersFor,
   followUpsFor,
   owedBefore,
-} from '../../../lib/outreach/sending/catch-up.js'
+} from '../../../lib/services/outreach/sending/CatchUpService.js'
 import {
   FOLLOW_UP_LIMIT,
   FOLLOW_UPS_PER_RUN,
   SEND_PER_RUN_MAX,
-} from '../../../lib/outreach/sending/limits.js'
-import { dueBy } from '../../../lib/outreach/sending/schedule.js'
-import { sendWindow } from '../../../lib/outreach/sending/queue.js'
+} from '../../../lib/utils/outreach/sending/SendLimitUtility.js'
+import { dueBy } from '../../../lib/utils/outreach/sending/ScheduleUtility.js'
+import { sendWindow } from '../../../lib/services/outreach/sending/QueueService.js'
 import { spacingFor } from '../../../api/outreach/send.js'
 import { expect, finish, is } from '../../harness/checks.js'
 

@@ -11,7 +11,7 @@ import { EASE } from '@constants/animations/AnimationConstants'
 import { useScrollLock } from '@hooks/scroll/useScrollLock'
 import { useMediaQuery } from '@hooks/chrome/useMediaQuery'
 import Portrait from '@components/people/Portrait'
-import { BIO_NAME } from '@lib/mail/bio.js'
+import { BIO_NAME } from '@lib/utils/mail/BioUtility.js'
 import { faultMessage } from '@utils/errors/FaultUtility'
 
 /**

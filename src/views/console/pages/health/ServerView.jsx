@@ -4,7 +4,7 @@ import { fadeInUp } from '@constants/animations/AnimationConstants'
 import { useSession } from '@hooks/session/useSession'
 import { ago, useNow } from '@hooks/console/useNow'
 import { useServerFeed } from '@hooks/console/useServerFeed'
-import { formatInstant } from '@lib/time/zone.js'
+import { formatInstant } from '@lib/utils/time/ZoneUtility.js'
 import {
   Area,
   Badge,

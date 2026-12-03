@@ -28,9 +28,9 @@ import {
   dueBy,
   reachesMore,
   sendsOn,
-} from '../../../lib/outreach/sending/schedule.js'
-import { SEND_PER_RUN_MAX } from '../../../lib/outreach/sending/limits.js'
-import { sendWindow } from '../../../lib/outreach/sending/queue.js'
+} from '../../../lib/utils/outreach/sending/ScheduleUtility.js'
+import { SEND_PER_RUN_MAX } from '../../../lib/utils/outreach/sending/SendLimitUtility.js'
+import { sendWindow } from '../../../lib/services/outreach/sending/QueueService.js'
 import { spacingFor } from '../../../api/outreach/send.js'
 import { fail, finish } from '../../harness/checks.js'
 

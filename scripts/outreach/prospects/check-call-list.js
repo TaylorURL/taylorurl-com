@@ -74,7 +74,7 @@ import {
   reviewsOf,
   scoreWords,
   uncallableReason,
-} from '../../../lib/outreach/prospects/calls.js'
+} from '../../../lib/utils/outreach/prospects/CallUtility.js'
 import {
   REASONS_MAX,
   brandOf,
@@ -84,7 +84,7 @@ import {
   phoneKey,
   reasonsFor,
   tradeMedians,
-} from '../../../lib/outreach/prospects/callList.js'
+} from '../../../lib/utils/outreach/prospects/CallListUtility.js'
 import {
   BUDGET_FLOOR,
   CONFIRMED_CELL_OWNER,
@@ -107,14 +107,14 @@ import {
   sizeOf,
   storefrontOf,
   tradeCalls,
-} from '../../../lib/outreach/prospects/callScore.js'
+} from '../../../lib/utils/outreach/prospects/CallScoreUtility.js'
 import {
   RARE_WORD_LISTINGS,
   companiesOf,
   industryOf,
   locationOf,
   nameWords,
-} from '../../../lib/outreach/prospects/companies.js'
+} from '../../../lib/utils/outreach/prospects/CompanyUtility.js'
 import {
   CALL_FIRST_REASON,
   MIRROR_SOURCE,
@@ -123,7 +123,7 @@ import {
   contactedRow,
   phoneOnlyRow,
   phoneRow,
-} from '../../../lib/new-business/mirror.js'
+} from '../../../lib/services/new-business/MirrorService.js'
 import {
   MACHINE_WINDOW_MS,
   OPENS_TO_CALL,
@@ -135,7 +135,7 @@ import {
   personOpens,
   siteActivity,
   siteWords,
-} from '../../../lib/outreach/prospects/engaged.js'
+} from '../../../lib/utils/outreach/prospects/EngagedUtility.js'
 import { list, record, todayFrom, tomorrowFrom } from '../../../api/calls-admin.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 
@@ -1500,7 +1500,10 @@ check('a company with an address and a number is on the call list before its let
     ok(!retried.includes(reason), `the retry reads "${reason}"`)
   }
   // The sender reads only rows carrying an address.
-  ok(/\.not\('email', 'is', null\)/.test(read('lib/outreach/sending/queue.js')), 'the sender')
+  ok(
+    /\.not\('email', 'is', null\)/.test(read('lib/services/outreach/sending/QueueService.js')),
+    'the sender'
+  )
   // And the letter takes the same row over: one company, one row.
   const written = contactedRow(
     { ...LEAD, email: 'sam@rocksolidit.example' },

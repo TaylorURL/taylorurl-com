@@ -22,8 +22,8 @@
  *   npm run check:ads-tag
  */
 import { readFileSync } from 'node:fs'
-import { withSiteHead } from '../../vite/site-head-plugin.js'
-import { taylorurl, taylorwebsite } from '../../lib/site/registry.js'
+import { withSiteHead } from '../../vite/services/plugins/SiteHeadPluginService.js'
+import { taylorurl, taylorwebsite } from '../../lib/constants/site/SiteRegistryConstants.js'
 import { adsSendTo } from '../../src/services/leads/ConversionService.js'
 import { counted } from '../../src/utils/analytics/CountedUtility.js'
 import { fail, finish, is } from '../harness/checks.js'

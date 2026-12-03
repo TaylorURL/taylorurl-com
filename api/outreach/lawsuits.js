@@ -10,7 +10,7 @@
  * Shopify store. A store is filed as skipped with the reason said; everything
  * else is filed at stage 'found', where enrich finds an address on the site
  * and the sender writes to it with the letter written for a lawsuit. See
- * lib/outreach/prospects/lawsuits.js for why each read is the shape it is.
+ * lib/utils/outreach/prospects/LawsuitUtility.js for why each read is the shape it is.
  *
  * What it reads: CourtListener's public search endpoint, which needs no
  * token, and COURTLISTENER_TOKEN where one is set, which only raises the rate
@@ -27,8 +27,8 @@
 
 import { promises as dns } from 'node:dns'
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { runJob } from '../../lib/outreach/runtime.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
 import {
   BARE_DOMAIN_TERMS,
   LAWSUIT_SOURCE,
@@ -40,7 +40,7 @@ import {
   siteUrl,
   suitsUrl,
   websiteOfResult,
-} from '../../lib/outreach/prospects/lawsuits.js'
+} from '../../lib/utils/outreach/prospects/LawsuitUtility.js'
 
 const TOKEN = process.env.COURTLISTENER_TOKEN || ''
 

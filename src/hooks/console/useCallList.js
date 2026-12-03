@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { faultFromResponse, faultMessage } from '@utils/errors/FaultUtility'
 import { useToast } from '@hooks/chrome/useToast'
-import { dayIn, instantOf } from '@lib/time/zone.js'
+import { dayIn, instantOf } from '@lib/utils/time/ZoneUtility.js'
 import {
   DAILY_CALL_GOAL,
   dialHref,
   outcomeAsksOwner,
   outcomeEnds,
-} from '@lib/outreach/prospects/calls.js'
+} from '@lib/utils/outreach/prospects/CallUtility.js'
 import { readEndpoint, writeEndpoint } from '../../services/console/ConsoleEndpointService'
 import { useAlive } from './useAlive'
 

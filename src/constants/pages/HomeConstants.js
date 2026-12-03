@@ -1,5 +1,5 @@
 import { HOME as TAYLORWEBSITE_HOME } from '../taylorwebsite/TaylorwebsiteHomeConstants.js'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 const STUDIO_HOW_IT_WORKS_STEPS = [
   {

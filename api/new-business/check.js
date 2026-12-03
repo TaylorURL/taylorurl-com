@@ -5,14 +5,14 @@
  * A company is due when the week of its schedule comes round (1, 3, 6 and 10
  * weeks after it was formed) or when the daily domain lists have just matched
  * its name. Each check tries the matched domains first and then the guesses;
- * see lib/new-business/sites.js for what counts as proof.
+ * see lib/services/new-business/SiteCheckService.js for what counts as proof.
  *
  * Where a check lands:
  *
  *   - An email address: 'emailable', and the send job writes to it. Where the
  *     site gave a phone number as well, the company goes on the call list now
  *     through its row on outreach_prospects, without the address (see
- *     lib/new-business/mirror.js); the letter puts the address on later.
+ *     lib/services/new-business/MirrorService.js); the letter puts the address on later.
  *   - A phone number and no address: 'phone_only', and the company is put on
  *     the call list through its row on outreach_prospects.
  *   - Neither: still 'waiting', due at its next week, or 'gave_up' after its
@@ -23,12 +23,12 @@
  * - and carries the stage across, so the console reads one answer.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { mapWithLimit } from '../../lib/outreach/runtime.js'
-import { mirror, mirroredStages, phoneRow } from '../../lib/new-business/mirror.js'
-import { runNewBusinessJob } from '../../lib/new-business/runtime.js'
-import { suppressed } from '../../lib/outreach/sending/queue.js'
-import { checkLead, nextCheckAt } from '../../lib/new-business/sites.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { mapWithLimit } from '../../lib/services/outreach/OutreachRuntimeService.js'
+import { mirror, mirroredStages, phoneRow } from '../../lib/services/new-business/MirrorService.js'
+import { runNewBusinessJob } from '../../lib/services/new-business/NewBusinessRuntimeService.js'
+import { suppressed } from '../../lib/services/outreach/sending/QueueService.js'
+import { checkLead, nextCheckAt } from '../../lib/services/new-business/SiteCheckService.js'
 
 export const config = { maxDuration: 300 }
 

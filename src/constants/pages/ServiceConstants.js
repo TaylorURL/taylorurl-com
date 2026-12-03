@@ -1,5 +1,5 @@
 import { SERVICE_LINES as TAYLORWEBSITE_LINES } from '../taylorwebsite/TaylorwebsiteServiceConstants.js'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // Everything TaylorURL sells, in three lists that are the three columns of the
 // Services menu and the three bands of the services page. A service cannot be

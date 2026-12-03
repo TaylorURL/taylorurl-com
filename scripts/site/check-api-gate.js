@@ -29,8 +29,8 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, relative } from 'node:path'
 
-import { SITES } from '../../lib/site/sites.js'
-import { SITE_KEYS } from '../../lib/site/registry.js'
+import { SITES } from '../../lib/constants/site/SiteConstants.js'
+import { SITE_KEYS } from '../../lib/constants/site/SiteRegistryConstants.js'
 import { expect as check, fail, finish } from '../harness/checks.js'
 import { filesUnder } from '../harness/files.js'
 
@@ -72,21 +72,24 @@ for (const path of files) {
 // endpoint is ever added to an allowlist without anyone thinking about the cron
 // attached to it. Two outreach pipelines sending from one warmed domain is not a
 // failure that announces itself; it is a reputation dropping over weeks.
-const SCHEDULED = ['lib/outreach/runtime.js', 'lib/new-business/runtime.js']
+const SCHEDULED = [
+  'lib/services/outreach/OutreachRuntimeService.js',
+  'lib/services/new-business/NewBusinessRuntimeService.js',
+]
 
 for (const name of SCHEDULED) {
   const source = readFileSync(join(ROOT, name), 'utf8')
   check(source.includes('ownsSchedules'), `${name} runs scheduled work without asking whose it is`)
 }
 
-// lib/http/scheduler.js is deliberately not on that list. api/notify.js uses
+// lib/utils/http/SchedulerUtility.js is deliberately not on that list. api/notify.js uses
 // isScheduler as a fallback authentication path - it resolves a project by slug
 // when the token presented is the cron secret - so gating inside it would refuse
 // client deployments rather than refuse a second site's cron.
-const scheduler = readFileSync(join(ROOT, 'lib/http/scheduler.js'), 'utf8')
+const scheduler = readFileSync(join(ROOT, 'lib/utils/http/SchedulerUtility.js'), 'utf8')
 check(
   !scheduler.includes('ownsSchedules'),
-  'lib/http/scheduler.js gates on the site; api/notify.js authenticates through it and would refuse clients'
+  'lib/utils/http/SchedulerUtility.js gates on the site; api/notify.js authenticates through it and would refuse clients'
 )
 
 for (const key of SITE_KEYS) {
@@ -117,7 +120,7 @@ for (const key of SITE_KEYS) {
 // The decisions themselves, not just that the calls are present. Static analysis
 // proves every handler asks; only running it proves the answers are right, and a
 // gate that let everything through would satisfy every check above.
-const { servedHereOr404 } = await import('../../lib/http/guard.js')
+const { servedHereOr404 } = await import('../../lib/utils/http/GuardUtility.js')
 const fakeResponse = () => ({
   status() {
     return this
@@ -146,7 +149,7 @@ const asSecondSite = urls =>
       [
         '--input-type=module',
         '-e',
-        "import { servedHereOr404 } from './lib/http/guard.js';" +
+        "import { servedHereOr404 } from './lib/utils/http/GuardUtility.js';" +
           'const r = () => ({ status() { return this }, json() { return this } });' +
           `const urls = ${JSON.stringify(urls)};` +
           'console.log(JSON.stringify(urls.filter(u => servedHereOr404({ url: u }, r()))))',

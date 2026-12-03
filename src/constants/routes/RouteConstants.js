@@ -3,8 +3,8 @@ import { matchRoutes } from 'react-router-dom'
 // Relative, not `@lib`, for the reason `src/constants/seo/SEOConstants.js` gives: this
 // module is read by the browser through Vite and by check scripts under bare
 // node, and an aliased import resolves for only one of them.
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
-import { VIEW_KEYS as SECOND_SITE_VIEWS } from '../../../lib/site/routes/taylorwebsite.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
+import { VIEW_KEYS as SECOND_SITE_VIEWS } from '../../../lib/constants/site/TaylorwebsiteRouteConstants.js'
 
 /**
  * Whether this build has accounts at all.
@@ -60,7 +60,7 @@ const ALL_ROUTES = [
   // The two landing families, and the destinations the navigation's panels
   // point at. Both are built entirely from `@constants/towns-and-trades/TradeConstants`, `@constants/portfolio/PortfolioConstants`
   // and the town list, so which detail routes exist is decided by the data
-  // rather than restated here (see vite/site-routes.js).
+  // rather than restated here (see vite/constants/routes/SiteRouteConstants.js).
   { key: 'Industries', path: 'industries' },
   { key: 'Industry', path: 'industries/:slug' },
   { key: 'Areas', path: 'areas' },

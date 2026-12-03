@@ -19,7 +19,7 @@ import { useScrollLock } from '@hooks/scroll/useScrollLock'
 import QuietBoundary from '../app-shell/QuietBoundary'
 import { claimCaught } from '@utils/errors/CaughtErrorUtility'
 import { lazyWithRetry } from '@utils/loading/LazyWithRetryUtility'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 const loadSiteSearch = () => import('./SiteSearch')
 

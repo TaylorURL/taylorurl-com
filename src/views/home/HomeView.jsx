@@ -4,7 +4,7 @@ import HeroLines from './parts/heroes/HeroLines'
 import ServiceLinesSection from './parts/ServiceLinesSection'
 import HowItWorksSection from './parts/HowItWorksSection'
 import FinalCtaSection from './parts/FinalCTASection'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * The home page, for whichever site is building.

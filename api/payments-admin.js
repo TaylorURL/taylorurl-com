@@ -30,10 +30,16 @@
  *   { clients, payments, totals, complete }
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { authorizeAdmin, connect } from '../lib/db/clients.js'
-import { stripeList } from '../lib/stripe/read.js'
-import { clientKey, isClient, loadRoster, recurringLine, setupCents } from '../lib/stripe/roster.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
+import { stripeList } from '../lib/services/stripe/StripeReadService.js'
+import {
+  clientKey,
+  isClient,
+  loadRoster,
+  recurringLine,
+  setupCents,
+} from '../lib/services/stripe/RosterService.js'
 
 /**
  * The key this reads Stripe with.

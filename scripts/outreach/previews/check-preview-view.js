@@ -14,7 +14,7 @@
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 
 const { originName, networkOf, scannerOf, automatedAgent, judgeVisit } =
-  await import('../../../lib/outreach/scanners.js')
+  await import('../../../lib/utils/outreach/ScannerUtility.js')
 const { cleanView } = await import('../../../api/preview-view.js')
 
 /** A resolver that knows the records in `table`, by name. */

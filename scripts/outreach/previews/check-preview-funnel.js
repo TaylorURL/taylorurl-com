@@ -32,9 +32,9 @@ import {
   weekOf,
   weeksLine,
   weeksWords,
-} from '../../../lib/outreach/funnel.js'
-import { byPerson, readFunnel } from '../../../lib/outreach/funnel-rows.js'
-import { renderRecap, tallyOf } from '../../../lib/outreach/daily-report.js'
+} from '../../../lib/utils/outreach/FunnelUtility.js'
+import { byPerson, readFunnel } from '../../../lib/services/outreach/FunnelRowService.js'
+import { renderRecap, tallyOf } from '../../../lib/utils/outreach/DailyReportUtility.js'
 import { work } from '../../../api/outreach/daily-report.js'
 import { answer } from '../../../api/previews-admin.js'
 
@@ -615,6 +615,8 @@ check('a preview read that fails costs the recap its line and nothing else', asy
   ok(!sent[0].text.includes('Preview sites'), 'without the line')
 })
 
-await finish({ hint: 'lib/outreach/funnel.js, lib/outreach/funnel-rows.js' })
+await finish({
+  hint: 'lib/utils/outreach/FunnelUtility.js, lib/services/outreach/FunnelRowService.js',
+})
 
 console.log(`preview funnel: ${cases.length} checks passed`)

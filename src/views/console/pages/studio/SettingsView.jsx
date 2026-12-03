@@ -28,7 +28,7 @@ import {
   MONO_LABEL,
   QUIET,
 } from '../../../../constants/console/ConsoleTokenConstants'
-import { ZONE } from '@lib/time/zone.js'
+import { ZONE } from '@lib/utils/time/ZoneUtility.js'
 
 /**
  * The account itself, rather than the figures inside it.

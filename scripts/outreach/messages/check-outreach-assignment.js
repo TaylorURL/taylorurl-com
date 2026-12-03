@@ -18,10 +18,10 @@
  *   npm run check:outreach-assignment
  */
 
-import { SEGMENTS, segmentOf } from '../../../lib/outreach/segments.js'
-import { VARIANTS, pickVariant, variantById } from '../../../lib/outreach/variants.js'
-import { LAWSUIT_SOURCE } from '../../../lib/outreach/prospects/lawsuits.js'
-import { CANDIDATE_COLUMNS } from '../../../lib/outreach/sending/queue.js'
+import { SEGMENTS, segmentOf } from '../../../lib/utils/outreach/SegmentUtility.js'
+import { VARIANTS, pickVariant, variantById } from '../../../lib/utils/outreach/VariantUtility.js'
+import { LAWSUIT_SOURCE } from '../../../lib/utils/outreach/prospects/LawsuitUtility.js'
+import { CANDIDATE_COLUMNS } from '../../../lib/services/outreach/sending/QueueService.js'
 import { answersFrom, captureOnFile, refused } from '../database-fixture.js'
 import { installFixtureHeldDomains } from '../held-domains-fixture.js'
 import { atMidAfternoon, settleAddress, TRANSPORT } from '../send-fixture.js'
@@ -35,7 +35,7 @@ installFixtureHeldDomains()
 // stored, so a path that reaches this is a path that was not stubbed.
 globalThis.fetch = OFFLINE
 
-const { forgetDomains } = await import('../../../lib/outreach/prospects/address.js')
+const { forgetDomains } = await import('../../../lib/utils/outreach/prospects/AddressUtility.js')
 const { compose, work: sendWork } = await import('../../../api/outreach/send.js')
 
 // ── The rows ─────────────────────────────────────────────────────────────

@@ -2,7 +2,7 @@
  * The pages a site publishes and the views it mounts, held to each other.
  *
  * One tree builds two sites and there are three lists involved, not two. A site
- * declares its pages in `lib/site/routes/<key>.js`, its router mounts entries
+ * declares its pages in `lib/constants/site/<Key>RouteConstants.js`, its router mounts entries
  * from `ALL_ROUTES`, and `src/services/routes/ViewLoaderService.js` names the `import()` behind each
  * one. The three drift independently and each drift is quiet in its own way.
  *
@@ -27,12 +27,12 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SITE_KEYS } from '../../lib/site/registry.js'
+import { SITE_KEYS } from '../../lib/constants/site/SiteRegistryConstants.js'
 import { expect as check, fail, finish } from '../harness/checks.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const VIEWS = 'src/services/routes/ViewLoaderService.js'
-const SECOND = 'lib/site/routes/taylorwebsite.js'
+const SECOND = 'lib/constants/site/TaylorwebsiteRouteConstants.js'
 
 /**
  * Keys whose paths are not knowable without the network, so a run without
@@ -45,7 +45,7 @@ const UNREACHABLE_WITHOUT_DATABASE = new Set(['NotesIssue'])
 const PROBE = `
 import { allowExtensionlessImports } from './scripts/harness/extensionless-imports.js'
 allowExtensionlessImports()
-const { PRERENDER_ROUTES } = await import('./vite/site-routes.js')
+const { PRERENDER_ROUTES } = await import('./vite/constants/routes/SiteRouteConstants.js')
 const { ROUTE_DEFINITIONS, matchViewKeys } = await import('./src/constants/routes/RouteConstants.js')
 const mounted = []
 for (const route of ROUTE_DEFINITIONS) {

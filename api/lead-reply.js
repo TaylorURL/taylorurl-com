@@ -12,7 +12,7 @@
  * Why: the console's own send button was the only answer the record could
  * see, and almost every answer is written in a mailbox instead. The notice
  * about a lead now carries the site's own address on Reply-To, in
- * lib/leads/relay.js, so pressing Reply anywhere writes here first.
+ * lib/utils/leads/RelayUtility.js, so pressing Reply anywhere writes here first.
  *
  * The record is claimed before the transport is touched. A row is written
  * under the reply's Message-ID and the send happens after it; a send that
@@ -33,15 +33,15 @@
  * lead where it has none.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { rawBody } from '../lib/http/body.js'
-import { timedFetch } from '../lib/http/timed.js'
-import { signedByResend } from '../lib/mail/webhook.js'
-import { connect } from '../lib/db/clients.js'
-import { tableMissing } from '../lib/db/rows.js'
-import { SPINE, ownAddress } from '../lib/leads/spine.js'
-import { usableEmail } from '../lib/leads/record.js'
-import { forwardFrom, leadIdFrom, senderNameFrom } from '../lib/leads/relay.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { rawBody } from '../lib/utils/http/BodyUtility.js'
+import { timedFetch } from '../lib/services/http/TimedFetchService.js'
+import { signedByResend } from '../lib/utils/mail/WebhookUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { tableMissing } from '../lib/services/db/RowService.js'
+import { SPINE, ownAddress } from '../lib/services/leads/LeadSpineService.js'
+import { usableEmail } from '../lib/services/leads/LeadRecordService.js'
+import { forwardFrom, leadIdFrom, senderNameFrom } from '../lib/utils/leads/RelayUtility.js'
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
 const SIGNING_SECRET = process.env.LEAD_REPLY_WEBHOOK_SECRET || ''

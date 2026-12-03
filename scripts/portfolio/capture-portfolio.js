@@ -32,7 +32,7 @@ import {
   portfolioPreviewSrc,
   portfolioScreenshotServiceUrl,
 } from '../../src/constants/portfolio/PortfolioConstants.js'
-import { wait } from '../../lib/time/wait.js'
+import { wait } from '../../lib/utils/time/WaitUtility.js'
 
 const run = promisify(execFile)
 

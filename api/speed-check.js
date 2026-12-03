@@ -8,14 +8,14 @@
  * is a reading with no source on it, which is what a visit typed in by hand is.
  *
  * The same report, the same three bands and the same sentence about what a
- * score means that the outreach pipeline works from: `lib/outreach/audit/pagespeed.js`
- * runs it, `lib/outreach/audit/bands.js` says what it means, and
- * `lib/outreach/audit/shot.js` takes the picture. A figure shown here and a figure
+ * score means that the outreach pipeline works from: `lib/services/outreach/audit/PagespeedService.js`
+ * runs it, `lib/utils/outreach/audit/BandUtility.js` says what it means, and
+ * `lib/services/outreach/audit/ShotService.js` takes the picture. A figure shown here and a figure
  * quoted in a message are the same figure, because nothing here composes one.
  *
- * The address is a stranger's, so `lib/http/target.js` refuses anything that is
+ * The address is a stranger's, so `lib/utils/http/TargetUtility.js` refuses anything that is
  * not a name on the public internet before a request exists to point at it, and
- * the ceilings in `lib/speed-check/reading.js` are counted in the table rather
+ * the ceilings in `lib/utils/speed-check/ReadingUtility.js` are counted in the table rather
  * than in this instance's memory, since a ceiling one instance holds is not a
  * ceiling.
  *
@@ -30,7 +30,7 @@
  * arrived from, the frames of the test load in the bucket the capture already
  * lives in, and, once a reading comes back, one row in
  * `public.outreach_prospects` through
- * `lib/outreach/prospects/bridge.js`. An address given to get one answer is still not a
+ * `lib/services/outreach/prospects/BridgeService.js`. An address given to get one answer is still not a
  * subscription: `public.subscribers` is where a subscription lives and nothing
  * here goes near it. The prospect is a lead, and it answers to every rule the
  * leads beside it answer to - the same suppression list, the same address
@@ -43,22 +43,22 @@
  * Nothing is sent to the sender: the reading is already in front of them.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { readBody } from '../lib/http/body.js'
-import { countOf } from '../lib/db/rows.js'
-import { callerAddress, callerHash, callerWindow } from '../lib/http/rate.js'
-import { target } from '../lib/http/target.js'
-import { connect } from '../lib/db/clients.js'
-import { measure, reading } from '../lib/outreach/audit/pagespeed.js'
-import { bandOf } from '../lib/outreach/audit/bands.js'
-import { ensureShot } from '../lib/outreach/audit/shot.js'
-import { framesOf, keepFilmstrip } from '../lib/speed-check/filmstrip.js'
-import { suppressed } from '../lib/outreach/sending/queue.js'
-import { bridge } from '../lib/outreach/prospects/bridge.js'
-import { loadHeldDomains } from '../lib/outreach/prospects/exclusions.js'
-import { SOURCES, arrivalFrom, keepLead } from '../lib/leads/spine.js'
-import { replyAddressFor } from '../lib/leads/relay.js'
-import { sendNotice, notice } from '../lib/mail/notice.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { readBody } from '../lib/utils/http/BodyUtility.js'
+import { countOf } from '../lib/services/db/RowService.js'
+import { callerAddress, callerHash, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { target } from '../lib/utils/http/TargetUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { measure, reading } from '../lib/services/outreach/audit/PagespeedService.js'
+import { bandOf } from '../lib/utils/outreach/audit/BandUtility.js'
+import { ensureShot } from '../lib/services/outreach/audit/ShotService.js'
+import { framesOf, keepFilmstrip } from '../lib/services/speed-check/FilmstripService.js'
+import { suppressed } from '../lib/services/outreach/sending/QueueService.js'
+import { bridge } from '../lib/services/outreach/prospects/BridgeService.js'
+import { loadHeldDomains } from '../lib/utils/outreach/prospects/ExclusionUtility.js'
+import { SOURCES, arrivalFrom, keepLead } from '../lib/services/leads/LeadSpineService.js'
+import { replyAddressFor } from '../lib/utils/leads/RelayUtility.js'
+import { sendNotice, notice } from '../lib/services/mail/NoticeService.js'
 import {
   DAY_MS,
   HOUR_MS,
@@ -66,7 +66,7 @@ import {
   readEmail,
   readingFor,
   stillFresh,
-} from '../lib/speed-check/reading.js'
+} from '../lib/utils/speed-check/ReadingUtility.js'
 
 // A report runs two page loads on Google's hardware, a report Google failed on
 // its own side is taken again, and the capture renders one more, so the
@@ -241,7 +241,7 @@ async function announce(check, lead) {
  * Somebody who typed their own site into a form and waited most of a minute for
  * a number has named a problem about their own business at the moment they
  * cared enough to go looking. It is the one lead in this pipeline the business
- * named itself, and `lib/outreach/prospects/bridge.js` carries it into
+ * named itself, and `lib/services/outreach/prospects/BridgeService.js` carries it into
  * `outreach_prospects` under the same suppression list, the same address rules
  * and the same held domains every other row in that table answers to.
  *

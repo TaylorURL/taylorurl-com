@@ -1,6 +1,6 @@
 import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { CONTACT_METHODS } from '@constants/navigation/NavigationConstants'
-import { REPLY_QUESTIONS } from '@lib/enquiry/questions.js'
+import { REPLY_QUESTIONS } from '@lib/constants/enquiry/QuestionConstants.js'
 
 /**
  * How the sender wants to be answered, asked once and rendered the same way

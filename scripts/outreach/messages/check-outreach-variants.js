@@ -18,9 +18,9 @@
  *
  *   npm run check:outreach-variants
  */
-import { BIO_NAME, BIO_PHONE } from '../../../lib/mail/bio.js'
+import { BIO_NAME, BIO_PHONE } from '../../../lib/utils/mail/BioUtility.js'
 import { PORTFOLIO_PROJECTS } from '../../../src/constants/portfolio/PortfolioConstants.js'
-import { SEGMENTS, segmentOf } from '../../../lib/outreach/segments.js'
+import { SEGMENTS, segmentOf } from '../../../lib/utils/outreach/SegmentUtility.js'
 import {
   VARIANTS,
   VARIANT_STATUSES,
@@ -28,9 +28,9 @@ import {
   pickVariant,
   stepOf,
   variantById,
-} from '../../../lib/outreach/variants.js'
-import { sinceFirst } from '../../../lib/outreach/openers/plain/meeting.js'
-import { CANDIDATE_COLUMNS } from '../../../lib/outreach/sending/queue.js'
+} from '../../../lib/utils/outreach/VariantUtility.js'
+import { sinceFirst } from '../../../lib/utils/outreach/openers/MeetingOpenerUtility.js'
+import { CANDIDATE_COLUMNS } from '../../../lib/services/outreach/sending/QueueService.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 
 const { compose, unsubscribeUrl } = await import('../../../api/outreach/send.js')
@@ -426,7 +426,7 @@ check('a variant is found by its id and an unknown id finds nothing', () => {
 })
 
 check('every chain in the registry runs from step one with no gap in it', () => {
-  // The chains come from the files under lib/outreach/chains, so this no longer
+  // The chains come from the files under lib/constants/outreach/chains, so this no longer
   // names them. What it holds is the shape every one of them owes: steps
   // starting at one and running without a gap, since a chain whose step two is
   // missing is a chain that stops at one and says nothing about why.

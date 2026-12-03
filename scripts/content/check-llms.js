@@ -15,7 +15,7 @@
  *
  *   npm run check:llms
  */
-import { llmsText } from '../../vite/llms-plugin.js'
+import { llmsText } from '../../vite/services/plugins/LLMSPluginService.js'
 import {
   AREA_ROUTES,
   BLOG_ROUTES,
@@ -26,7 +26,7 @@ import {
   SITEMAP_ROUTES,
   SITE_URL,
   TOOL_ROUTES,
-} from '../../vite/site-routes.js'
+} from '../../vite/constants/routes/SiteRouteConstants.js'
 import { expect as check, fail, finish } from '../harness/checks.js'
 
 const ROUTES = SITEMAP_ROUTES

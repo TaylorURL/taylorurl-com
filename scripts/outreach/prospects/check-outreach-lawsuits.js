@@ -19,22 +19,22 @@ import {
   isShopifyDns,
   prospectOfSuit,
   websiteIn,
-} from '../../../lib/outreach/prospects/lawsuits.js'
+} from '../../../lib/utils/outreach/prospects/LawsuitUtility.js'
 import {
   businessName,
   filedOn,
   lawsuitFollowUpOpener,
   lawsuitOpener,
-} from '../../../lib/outreach/openers/plain/lawsuit.js'
-import { SUED_RANK, rankOf } from '../../../lib/outreach/sending/rank.js'
-import { SEGMENTS } from '../../../lib/outreach/segments.js'
+} from '../../../lib/utils/outreach/openers/LawsuitOpenerUtility.js'
+import { SUED_RANK, rankOf } from '../../../lib/utils/outreach/sending/RankUtility.js'
+import { SEGMENTS } from '../../../lib/utils/outreach/SegmentUtility.js'
 import {
   VARIANTS,
   familyAhead,
   fits,
   liveAhead,
   pickVariant,
-} from '../../../lib/outreach/variants.js'
+} from '../../../lib/utils/outreach/VariantUtility.js'
 import { check, finish, ok, same } from '../../harness/checks.js'
 
 /** A suit the way CourtListener's search answers with one. */

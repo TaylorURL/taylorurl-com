@@ -1,8 +1,8 @@
 /**
  * The chains derive the registry the studio used to write out by hand.
  *
- * The letters moved out of lib/outreach/variants.js and into one file per
- * chain under lib/outreach/chains, and the registry is now derived from them.
+ * The letters moved out of lib/utils/outreach/VariantUtility.js and into one file per
+ * chain under lib/constants/outreach/chains, and the registry is now derived from them.
  * Two things have to hold for that to have cost nothing.
  *
  * The first is the ids. A letter's id is stored on every message ever sent
@@ -22,11 +22,15 @@
  */
 import { readFileSync } from 'node:fs'
 import { defineChain, fromCode, createChains } from 'chainwork/core'
-import { CHAIN_REGISTRY, CHAINS, VARIANTS } from '../../../lib/outreach/variants.js'
-import { SEGMENTS, segmentOf } from '../../../lib/outreach/segments.js'
-import { FOLLOW_UP_DAYS } from '../../../lib/outreach/sending/limits.js'
-import { LAWSUIT_SOURCE } from '../../../lib/outreach/prospects/lawsuits.js'
-import { CHAINS as LANES, chainOf, tallyOf } from '../../../lib/outreach/daily-report.js'
+import { CHAIN_REGISTRY, CHAINS, VARIANTS } from '../../../lib/utils/outreach/VariantUtility.js'
+import { SEGMENTS, segmentOf } from '../../../lib/utils/outreach/SegmentUtility.js'
+import { FOLLOW_UP_DAYS } from '../../../lib/utils/outreach/sending/SendLimitUtility.js'
+import { LAWSUIT_SOURCE } from '../../../lib/utils/outreach/prospects/LawsuitUtility.js'
+import {
+  CHAINS as LANES,
+  chainOf,
+  tallyOf,
+} from '../../../lib/utils/outreach/DailyReportUtility.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 
 const BEFORE = JSON.parse(
@@ -245,7 +249,7 @@ check('another chain is one file and changes nothing about the letters already t
 
 await finish({
   hint:
-    'lib/outreach/chains holds the chains, chainwork derives the registry, and\n' +
+    'lib/constants/outreach/chains holds the chains, chainwork derives the registry, and\n' +
     '  registry-before-chains.json is what it has to keep deriving. A letter id never moves.',
 })
 

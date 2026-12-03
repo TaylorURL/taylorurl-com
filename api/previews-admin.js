@@ -4,8 +4,8 @@
  * there and how many wrote back, by layout family, by the week each was sent,
  * and before and after the new layouts.
  *
- * GET answers with the funnel as lib/outreach/funnel.js counts it, from the
- * rows lib/outreach/funnel-rows.js reads. Nothing is written, and nothing but
+ * GET answers with the funnel as lib/utils/outreach/FunnelUtility.js counts it, from the
+ * rows lib/services/outreach/FunnelRowService.js reads. Nothing is written, and nothing but
  * GET is answered.
  *
  * The tables carry row-level security with no public policy, so they are read
@@ -14,11 +14,11 @@
  * same door the Call List's own endpoint stands behind.
  */
 
-import { authorizeAdmin, connect } from '../lib/db/clients.js'
-import { tableMissing } from '../lib/db/rows.js'
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { funnelOf } from '../lib/outreach/funnel.js'
-import { readFunnel } from '../lib/outreach/funnel-rows.js'
+import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
+import { tableMissing } from '../lib/services/db/RowService.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { funnelOf } from '../lib/utils/outreach/FunnelUtility.js'
+import { readFunnel } from '../lib/services/outreach/FunnelRowService.js'
 
 export const config = { maxDuration: 30 }
 

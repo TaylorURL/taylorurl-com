@@ -89,10 +89,10 @@
  * a night, and a sourcing that looked half broken from the ledger.
  */
 
-import { columnMissing } from '../../lib/db/rows.js'
-import { queueFloorFor } from '../../lib/outreach/sending/limits.js'
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { runJob } from '../../lib/outreach/runtime.js'
+import { columnMissing } from '../../lib/services/db/RowService.js'
+import { queueFloorFor } from '../../lib/utils/outreach/sending/SendLimitUtility.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
 
 const PLACES_ENDPOINT = 'https://places.googleapis.com/v1/places:searchText'
 // A search is billed at the highest tier any field in the mask sits in, once
@@ -383,7 +383,7 @@ function townOf(address, searched) {
  * listing with no reviews rather than a count of zero. The table also holds
  * rows filed before the mask carried these fields, where the same null means
  * nobody asked, and nothing on the row tells the two apart - which is why
- * `lib/outreach/prospects/youth.js` reads a null count as unread and never as young.
+ * `lib/utils/outreach/prospects/YouthUtility.js` reads a null count as unread and never as young.
  *
  * The town on the row is the one the address names rather than the one the
  * search did. See `townOf`: the pair is what was asked for, and the listing is

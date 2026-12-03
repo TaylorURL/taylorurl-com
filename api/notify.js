@@ -47,12 +47,12 @@
  */
 
 import { createHash } from 'node:crypto'
-import { connect } from '../lib/db/clients.js'
-import { countOf, tableMissing } from '../lib/db/rows.js'
-import { methodsOr405, servedHereOr404 } from '../lib/http/guard.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { isScheduler } from '../lib/http/scheduler.js'
-import { sendNotice } from '../lib/mail/notice.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { countOf, tableMissing } from '../lib/services/db/RowService.js'
+import { methodsOr405, servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { isScheduler } from '../lib/utils/http/SchedulerUtility.js'
+import { sendNotice } from '../lib/services/mail/NoticeService.js'
 import {
   CAPS,
   DEFAULT_BURST,
@@ -65,7 +65,7 @@ import {
   projectBySlug,
   readNotification,
   recipientsFor,
-} from '../lib/mail/notify.js'
+} from '../lib/services/mail/NotifyService.js'
 
 // Recipients go in parallel and each handover is capped well inside this, so a
 // healthy call answers long before the ceiling. It is here for the pathological
@@ -126,7 +126,7 @@ const NOBODY = 'no recipient takes a notification at this level'
  * It lives in the function instance's memory, so a scaled-out deployment holds
  * one per instance and it is not a guarantee. It is the cheap refusal in front
  * of the day's ceiling, which is counted in the table and does hold - the
- * division `lib/http/rate.js` describes for itself.
+ * division `lib/utils/http/RateUtility.js` describes for itself.
  */
 const windows = new Map()
 

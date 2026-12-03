@@ -2,7 +2,7 @@
  * Holds the client notifications endpoint to the four things that decide
  * whether it can be left open, and to the one thing it must never break.
  *
- * The one thing is the sheet. `lib/mail/frame.js` draws every message this
+ * The one thing is the sheet. `lib/utils/mail/FrameUtility.js` draws every message this
  * domain sends - the enquiry notice, the studio's own notices, an issue of the
  * newsletter and the signup confirmation - and teaching it to carry somebody
  * else's identity means editing the function all four of them go through. A
@@ -41,10 +41,10 @@
  * npm run check:notify
  */
 
-import { INBOX, notice, sendNotice, URGENT_HEADERS } from '../../lib/mail/notice.js'
-import { confirmationBodies } from '../../lib/mail/message.js'
+import { INBOX, notice, sendNotice, URGENT_HEADERS } from '../../lib/services/mail/NoticeService.js'
+import { confirmationBodies } from '../../lib/utils/mail/MailMessageUtility.js'
 import { htmlBody } from '../../api/contact.js'
-import { renderIssueEmail } from '../../lib/mail/emailTemplate.js'
+import { renderIssueEmail } from '../../lib/utils/mail/EmailTemplateUtility.js'
 import {
   CAPS,
   SEVERITIES,
@@ -54,7 +54,7 @@ import {
   floorsReached,
   readNotification,
   recipientsFor,
-} from '../../lib/mail/notify.js'
+} from '../../lib/services/mail/NotifyService.js'
 import { expect as check, finish, quietly } from '../harness/checks.js'
 import { SETUP, answerTo, digestOf, sameIgnoringCase } from './notify-fixture.js'
 

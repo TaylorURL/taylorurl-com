@@ -18,7 +18,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import * as clientsModule from '../../lib/db/clients.js'
+import * as clientsModule from '../../lib/services/db/DBClientService.js'
 import { cases, check, finish, same } from '../harness/checks.js'
 import { filesUnder } from '../harness/files.js'
 import { token } from './token-fixture.js'
@@ -103,7 +103,11 @@ check('a role that would not read is never a yes', async () => {
 })
 
 check('the wider caller door is gone', () => {
-  same('authorizeCaller' in clientsModule, false, 'lib/db/clients.js still exports it')
+  same(
+    'authorizeCaller' in clientsModule,
+    false,
+    'lib/services/db/DBClientService.js still exports it'
+  )
 })
 
 check('every endpoint that touches the calls stands behind the admin door', () => {

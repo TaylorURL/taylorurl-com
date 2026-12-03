@@ -25,18 +25,30 @@
  * visit came in from is a fact about the person rather than about the campaign.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { readBody } from '../lib/http/body.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { readBody } from '../lib/utils/http/BodyUtility.js'
 import { createClient } from '@supabase/supabase-js'
-import { UUID_PATTERN } from '../lib/db/fields.js'
-import { questionsFor } from '../lib/enquiry/questions.js'
-import { markLead } from '../lib/leads/record.js'
-import { SOURCES, keepLead, markLead as markSpineLead } from '../lib/leads/spine.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { INK, INK_FAINT, INK_SOFT, SANS, eyebrowMark, page, rule } from '../lib/mail/frame.js'
-import { escapeHtml } from '../lib/mail/escape.js'
-import { block, line, sendNotice } from '../lib/mail/notice.js'
-import { replyAddressFor } from '../lib/leads/relay.js'
+import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
+import { questionsFor } from '../lib/constants/enquiry/QuestionConstants.js'
+import { markLead } from '../lib/services/leads/LeadRecordService.js'
+import {
+  SOURCES,
+  keepLead,
+  markLead as markSpineLead,
+} from '../lib/services/leads/LeadSpineService.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import {
+  INK,
+  INK_FAINT,
+  INK_SOFT,
+  SANS,
+  eyebrowMark,
+  page,
+  rule,
+} from '../lib/utils/mail/FrameUtility.js'
+import { escapeHtml } from '../lib/utils/mail/EscapeUtility.js'
+import { block, line, sendNotice } from '../lib/services/mail/NoticeService.js'
+import { replyAddressFor } from '../lib/utils/leads/RelayUtility.js'
 import { CAMPAIGN_FIELDS } from '../src/services/leads/CampaignService.js'
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gujgtjqqurildqurpffh.supabase.co'

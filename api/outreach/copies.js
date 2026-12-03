@@ -27,17 +27,17 @@
  * the stored plain half alone, rather than a body the business never saw.
  */
 
-import { bearerOr401, methodsOr405, servedHereOr404 } from '../../lib/http/guard.js'
-import { isScheduler } from '../../lib/http/scheduler.js'
-import { connect } from '../../lib/db/clients.js'
-import { ownsSchedules } from '../../lib/site/current.js'
-import { wait } from '../../lib/time/wait.js'
-import { readAll } from '../../lib/db/rows.js'
-import { STUDIO_INBOX } from '../../lib/outreach/message.js'
-import { PREVIEW_FIRST_SENDER } from '../../lib/outreach/previews.js'
-import { dayStartsAt } from '../../lib/outreach/sending/schedule.js'
-import { envelopeOf, senderFor } from '../../lib/outreach/sending/senders.js'
-import { composeFor } from '../../lib/new-business/email.js'
+import { bearerOr401, methodsOr405, servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { isScheduler } from '../../lib/utils/http/SchedulerUtility.js'
+import { connect } from '../../lib/services/db/DBClientService.js'
+import { ownsSchedules } from '../../lib/constants/site/CurrentSiteConstants.js'
+import { wait } from '../../lib/utils/time/WaitUtility.js'
+import { readAll } from '../../lib/services/db/RowService.js'
+import { STUDIO_INBOX } from '../../lib/utils/outreach/OutreachMessageUtility.js'
+import { PREVIEW_FIRST_SENDER } from '../../lib/utils/outreach/PreviewUtility.js'
+import { dayStartsAt } from '../../lib/utils/outreach/sending/ScheduleUtility.js'
+import { envelopeOf, senderFor } from '../../lib/utils/outreach/sending/SenderUtility.js'
+import { composeFor } from '../../lib/utils/new-business/NewBusinessEmailUtility.js'
 import { deliverProof, readRoster, sender } from './send.js'
 
 export const config = { maxDuration: 300 }

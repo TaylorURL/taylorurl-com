@@ -3,7 +3,7 @@ import Seo from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { BRAND_NAME, COMPANY_PHONE, SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
 import { PRIVACY as SECOND_SITE } from '@constants/taylorwebsite/TaylorwebsiteLegalConstants'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // The two hats, and the reason this page opens on them. Everything on
 // taylorurl.com is collected by us and answers to us. Everything on a site

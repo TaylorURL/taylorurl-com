@@ -11,7 +11,7 @@
  * bounds, a short page at the end, and never more rows than were asked for.
  */
 
-import { readAll, PAGES_AT_ONCE, PAGE_ROWS } from '../../lib/db/rows.js'
+import { readAll, PAGES_AT_ONCE, PAGE_ROWS } from '../../lib/services/db/RowService.js'
 import { cases, check, finish, same } from '../harness/checks.js'
 
 /**

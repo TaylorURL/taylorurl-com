@@ -1,4 +1,4 @@
-import { bandOf } from '@lib/outreach/audit/bands.js'
+import { bandOf } from '@lib/utils/outreach/audit/BandUtility.js'
 
 /**
  * Google's three bands, as the page draws them: the word Google uses, the ink a

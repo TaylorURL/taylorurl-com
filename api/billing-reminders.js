@@ -3,7 +3,7 @@
  * more past the day it was owed.
  *
  * The week is the same one that takes a client's site offline, read from the
- * same rule in lib/billing/overdue.js, so a client is told on the Monday after
+ * same rule in lib/utils/billing/OverdueUtility.js, so a client is told on the Monday after
  * their site went dark and every Monday after that until they pay. A client
  * whose site is exempt, or who has no site yet, is on the same schedule; the
  * letter simply says nothing about a site.
@@ -21,16 +21,20 @@
  * fails gives its claim back, so the later firing tries that client again.
  */
 
-import { holdsSite } from '../lib/billing/overdue.js'
-import { connect } from '../lib/db/clients.js'
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { isScheduler } from '../lib/http/scheduler.js'
-import { sendNotice } from '../lib/mail/notice.js'
-import { REMINDER_FROM, REMINDER_REPLY_TO, overdueReminder } from '../lib/mail/overdue.js'
-import { ownsSchedules } from '../lib/site/current.js'
-import { stripeList } from '../lib/stripe/read.js'
-import { isClient, loadRoster } from '../lib/stripe/roster.js'
-import { clockIn, dayIn } from '../lib/time/zone.js'
+import { holdsSite } from '../lib/utils/billing/OverdueUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { isScheduler } from '../lib/utils/http/SchedulerUtility.js'
+import { sendNotice } from '../lib/services/mail/NoticeService.js'
+import {
+  REMINDER_FROM,
+  REMINDER_REPLY_TO,
+  overdueReminder,
+} from '../lib/utils/mail/OverdueReminderUtility.js'
+import { ownsSchedules } from '../lib/constants/site/CurrentSiteConstants.js'
+import { stripeList } from '../lib/services/stripe/StripeReadService.js'
+import { isClient, loadRoster } from '../lib/services/stripe/RosterService.js'
+import { clockIn, dayIn } from '../lib/utils/time/ZoneUtility.js'
 
 /** The read-only key where the deployment holds it, for the reason api/payments-admin.js gives. */
 const SECRET_KEY = process.env.STRIPE_READONLY_KEY || process.env.STRIPE_SECRET_KEY || ''

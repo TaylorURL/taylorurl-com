@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { wait } from '@lib/time/wait.js'
+import { wait } from '@lib/utils/time/WaitUtility.js'
 import { claimCaught } from '@utils/errors/CaughtErrorUtility'
 import { markReloaded, recentlyReloaded } from '@utils/loading/ReloadGuardUtility'
 
@@ -20,7 +20,7 @@ const DEFAULT_DELAY_MS = 350
 // from 3,000ms and nothing left to ask. That is #561.
 //
 // The stylesheet and the chrome were each given the same rung for the same
-// reading (`vite/sheet-source.js`, `LateChrome`), and the route's own chunk was
+// reading (`vite/utils/sources/SheetSourceUtility.js`, `LateChrome`), and the route's own chunk was
 // the one that never got it. Five seconds is past what these outages measure
 // and short enough that the reader is still on the page.
 const DEFAULT_WAITS = 1
@@ -85,7 +85,7 @@ const MODULE_URL = /\bhttps?:\/\/[^\s'")]+\.m?js\b/i
  * A failure that is the engine refusing to read the chunk, rather than the
  * network refusing to deliver it.
  *
- * The same question `vite/boot-source.js` asks of the entry, worded the same
+ * The same question `vite/utils/sources/BootSourceUtility.js` asks of the entry, worded the same
  * way, because it decides the same thing: a body that will not parse parses no
  * better at another address and no better in a new document, so neither of the
  * recoveries this file is built out of is worth anything to it.
@@ -440,7 +440,7 @@ export function lazyWithRetry(
         lastError = error
         // A chunk the engine cannot parse.
         //
-        // The third of the three failures `vite/boot-source.js` tells apart for
+        // The third of the three failures `vite/utils/sources/BootSourceUtility.js` tells apart for
         // the entry, and the one the route's chunk was never told about. Both
         // recoveries below are built on a file that is absent and could arrive:
         // the ladder asks again, and the build probe fetches the document that

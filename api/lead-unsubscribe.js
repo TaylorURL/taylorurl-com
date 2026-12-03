@@ -19,11 +19,11 @@
  * that behave differently is two links a reader has to trust separately.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { answer, readToken } from '../lib/http/unsubscribe.js'
-import { connect } from '../lib/db/clients.js'
-import { UUID_PATTERN } from '../lib/db/fields.js'
-import { LEADS } from '../lib/leads/record.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { answer, readToken } from '../lib/utils/http/UnsubscribeUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
+import { LEADS } from '../lib/services/leads/LeadRecordService.js'
 
 /**
  * Takes one lead off the list.

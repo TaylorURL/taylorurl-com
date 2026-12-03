@@ -23,7 +23,7 @@ import {
   previewFirstLetter,
   previewUrl,
   spokenName,
-} from '../../../lib/outreach/previews.js'
+} from '../../../lib/utils/outreach/PreviewUtility.js'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { check, finish, ok, same } from '../../harness/checks.js'

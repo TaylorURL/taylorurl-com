@@ -29,11 +29,11 @@ import {
   hostOf,
   oversizedReason,
   rowRuleOf,
-} from '../../../lib/outreach/prospects/exclusions.js'
+} from '../../../lib/utils/outreach/prospects/ExclusionUtility.js'
 import { PORTFOLIO_PROJECTS } from '../../../src/constants/portfolio/PortfolioConstants.js'
-import { mailboxKind, shapeOf } from '../../../lib/outreach/prospects/address.js'
+import { mailboxKind, shapeOf } from '../../../lib/utils/outreach/prospects/AddressUtility.js'
 import { contactFor, contactIn, linkedPages } from '../../../api/outreach/enrich.js'
-import { queueFor } from '../../../lib/outreach/sending/queue.js'
+import { queueFor } from '../../../lib/services/outreach/sending/QueueService.js'
 import { HELD_FIXTURE, installFixtureHeldDomains } from '../held-domains-fixture.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 

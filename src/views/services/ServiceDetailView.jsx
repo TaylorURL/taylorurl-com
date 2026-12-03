@@ -6,7 +6,7 @@ import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants
 import { serves } from '@constants/navigation/NavigationConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
 import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
-import { IS_SECOND_SITE, SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * The page around one service's content, for whichever site is building.

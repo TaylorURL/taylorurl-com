@@ -15,7 +15,7 @@ import '../send-fixture.js'
 import { installFixtureHeldDomains } from '../held-domains-fixture.js'
 import { check, finish, ok, same } from '../../harness/checks.js'
 import { INERT, copyOf, newBusinessCopyOf, work } from '../../../api/outreach/copies.js'
-import { composeFor } from '../../../lib/new-business/email.js'
+import { composeFor } from '../../../lib/utils/new-business/NewBusinessEmailUtility.js'
 
 installFixtureHeldDomains()
 

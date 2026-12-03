@@ -28,8 +28,8 @@ import {
   frameTime,
   framesOf,
   keepFilmstrip,
-} from '../../lib/speed-check/filmstrip.js'
-import { readingFor } from '../../lib/speed-check/reading.js'
+} from '../../lib/services/speed-check/FilmstripService.js'
+import { readingFor } from '../../lib/utils/speed-check/ReadingUtility.js'
 import { cases, check, finish, quietly, same } from '../harness/checks.js'
 import { read } from '../harness/files.js'
 

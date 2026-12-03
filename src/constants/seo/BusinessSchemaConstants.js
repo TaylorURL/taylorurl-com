@@ -3,7 +3,7 @@
  * node publishes them.
  *
  * A module of their own, and that is the whole point of the file. They are read
- * by exactly one caller - `vite/review-schema-plugin.js`, which writes them into
+ * by exactly one caller - `vite/services/plugins/ReviewSchemaPluginService.js`, which writes them into
  * `index.html` at build time - and by nothing in the browser. Held in
  * `@constants/seo/SEOConstants` they were dragged into the main chunk of both sites by every
  * page that wanted `SITE_URL`, because `Seo.jsx` imports that on every route:
@@ -13,7 +13,7 @@
  * record says `reviews: false`.
  *
  * Nothing on the browser path may import this file. That is the same rule, for
- * the same reason, as the one on `lib/site/sites.js`.
+ * the same reason, as the one on `lib/constants/site/SiteConstants.js`.
  */
 
 import { CLIENT_REVIEW_LIST, reviewSource } from '../reputation/ReviewConstants.js'

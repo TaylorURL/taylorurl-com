@@ -30,7 +30,7 @@
  * nothing else.
  */
 
-import { SITE } from '../../../lib/site/current.js'
+import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 import { campaignHeld } from './CampaignService.js'
 
 /**

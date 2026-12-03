@@ -18,7 +18,7 @@ import {
   renderRecap,
   saidIn,
   tallyOf,
-} from '../../../lib/outreach/daily-report.js'
+} from '../../../lib/utils/outreach/DailyReportUtility.js'
 import { RECAP_HOUR, work } from '../../../api/outreach/daily-report.js'
 
 check('a letter is put on its chain by the variant it went under', () => {

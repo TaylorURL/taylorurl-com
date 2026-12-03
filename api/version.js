@@ -1,4 +1,4 @@
-import { servedHereOr404 } from '../lib/http/guard.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 // The commit this deployment was built from, read from the page rather than
 // from the host's record of it. Never cached: a cached answer would report a
 // build that is no longer being served.

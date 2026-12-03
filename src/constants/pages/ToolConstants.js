@@ -11,7 +11,7 @@
  * - `lede`        The sentence under the page heading, longer than `summary`
  *                 and written for somebody who has already arrived.
  *
- * `vite/site-routes.js` imports this module under plain Node to build the
+ * `vite/constants/routes/SiteRouteConstants.js` imports this module under plain Node to build the
  * route and sitemap lists, so nothing here may be aliased and nothing here may
  * be a component. The marks live with the views for that reason.
  *

@@ -56,7 +56,7 @@ const {
   readableBody,
   textOfHtml,
 } = await import('../../../api/outreach/watch.js')
-const { ANNOTATION, WORDMARK } = await import('../../../lib/mail/identity.js')
+const { ANNOTATION, WORDMARK } = await import('../../../lib/constants/mail/IdentityConstants.js')
 
 // ── The database stand-in ────────────────────────────────────────────────
 

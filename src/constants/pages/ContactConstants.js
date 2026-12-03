@@ -1,7 +1,7 @@
 import { MapPin } from 'lucide-react'
 import { COMPANY_LOCATION } from '@constants/navigation/NavigationConstants'
 import { CONTACT_PAGE as TAYLORWEBSITE_CONTACT } from '../taylorwebsite/TaylorwebsiteContactConstants.js'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * What the contact page says, for whichever site is building.
@@ -9,7 +9,7 @@ import { IS_SECOND_SITE } from '../../../lib/site/current.js'
  * `@views/Contact` renders one form and takes every sentence from here, so a
  * field reworded or a step renamed happens once. The field labels themselves
  * are not here: they are the questions the notice reads back, and those live in
- * `lib/enquiry/questions.js` so the page and the inbox cannot drift.
+ * `lib/constants/enquiry/QuestionConstants.js` so the page and the inbox cannot drift.
  *
  * The studio's values are transcribed from where they were written into the
  * view, down to the wording and the punctuation, because this file existing

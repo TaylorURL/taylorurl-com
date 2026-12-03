@@ -16,9 +16,9 @@ import {
   movable,
   patchFor,
   triggersFor,
-} from '../../../lib/outreach/triggers.js'
-import { CANDIDATE_COLUMNS } from '../../../lib/outreach/sending/queue.js'
-import { CHAIN_REGISTRY } from '../../../lib/outreach/variants.js'
+} from '../../../lib/services/outreach/TriggerService.js'
+import { CANDIDATE_COLUMNS } from '../../../lib/services/outreach/sending/QueueService.js'
+import { CHAIN_REGISTRY } from '../../../lib/utils/outreach/VariantUtility.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 
 const ready = { id: 'a', email: 'owner@example.com', stage: 'enriched' }
@@ -178,7 +178,7 @@ check('every column a triggered letter needs is one a trigger writes', () => {
 })
 
 await finish({
-  hint: 'lib/outreach/triggers.js decides who is offered; chainwork’s adapters do the judging.',
+  hint: 'lib/services/outreach/TriggerService.js decides who is offered; chainwork’s adapters do the judging.',
 })
 
 console.log(

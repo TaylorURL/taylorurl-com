@@ -17,7 +17,7 @@
  * the queue installs this first.
  */
 
-import { installHeldDomains } from '../../lib/outreach/prospects/exclusions.js'
+import { installHeldDomains } from '../../lib/utils/outreach/prospects/ExclusionUtility.js'
 
 /** Domains the fixture holds off outreach, standing in for the real list. */
 export const HELD_FIXTURE = Object.freeze([

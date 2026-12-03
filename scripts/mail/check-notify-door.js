@@ -59,7 +59,7 @@ process.env.SUPABASE_ANON_KEY = 'an-anon-key-for-the-cases'
 process.env.RESEND_API_KEY = 'a-resend-key-for-the-cases'
 process.env.CRON_SECRET = 'a-cron-secret-for-the-cases'
 
-const { CAPS } = await import('../../lib/mail/notify.js')
+const { CAPS } = await import('../../lib/services/mail/NotifyService.js')
 
 const REST = `${SUPABASE_URL}/rest/v1/`
 const RESEND_ENDPOINT = 'https://api.resend.com/emails'

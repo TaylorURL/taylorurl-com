@@ -20,7 +20,7 @@
  * reads overlap.
  */
 
-import { authorizeAdmin } from '../../lib/db/clients.js'
+import { authorizeAdmin } from '../../lib/services/db/DBClientService.js'
 import { cases, check, finish, same } from '../harness/checks.js'
 import { token } from './token-fixture.js'
 

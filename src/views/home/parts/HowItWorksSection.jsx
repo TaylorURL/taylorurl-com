@@ -5,7 +5,7 @@ import { AccentGradient } from '@components/reactbits/ReactbitsKit'
 import PaletteShot from '@components/mockups/PaletteShot'
 import Reveal from '@components/page-bands/Reveal'
 import CaptureShot from './CaptureShot'
-import { IS_SECOND_SITE } from '../../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * The three steps, each standing on the page it is describing.

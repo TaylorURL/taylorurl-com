@@ -13,7 +13,7 @@
  * naming the failure. The failing three also reach the console and the site's
  * own error reporter.
  */
-import { servedHereOr404 } from '../lib/http/guard.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import {
   TRUSTPILOT_DATA_URL,
   TRUSTPILOT_EVALUATE_URL,

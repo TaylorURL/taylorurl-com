@@ -15,8 +15,8 @@
  *   npm run check:outreach-follow-ups
  */
 
-import { SEGMENTS, segmentOf } from '../../../lib/outreach/segments.js'
-import { FOLLOW_UP_DAYS } from '../../../lib/outreach/sending/limits.js'
+import { SEGMENTS, segmentOf } from '../../../lib/utils/outreach/SegmentUtility.js'
+import { FOLLOW_UP_DAYS } from '../../../lib/utils/outreach/sending/SendLimitUtility.js'
 import {
   VARIANTS,
   pickVariant,
@@ -26,7 +26,7 @@ import {
   familyHeld,
   familyOf,
   wouldEmptySegment,
-} from '../../../lib/outreach/variants.js'
+} from '../../../lib/utils/outreach/VariantUtility.js'
 import { answersFrom, captureOnFile } from '../database-fixture.js'
 import { installFixtureHeldDomains } from '../held-domains-fixture.js'
 import { AFTERNOON, atMidAfternoon, settleAddress, TRANSPORT } from '../send-fixture.js'
@@ -38,8 +38,8 @@ installFixtureHeldDomains()
 // Nothing here may reach the network.
 globalThis.fetch = OFFLINE
 
-const { forgetDomains } = await import('../../../lib/outreach/prospects/address.js')
-const { FOLLOW_UP_COLUMNS } = await import('../../../lib/outreach/sending/queue.js')
+const { forgetDomains } = await import('../../../lib/utils/outreach/prospects/AddressUtility.js')
+const { FOLLOW_UP_COLUMNS } = await import('../../../lib/services/outreach/sending/QueueService.js')
 const { dueAfter, work: sendWork } = await import('../../../api/outreach/send.js')
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -294,7 +294,7 @@ const prospectRead = state => {
  */
 /**
  * Which read of `outreach_messages` a query is, where it is one of the three
- * the sending addresses' week is read from (lib/outreach/sending/senders.js).
+ * the sending addresses' week is read from (lib/utils/outreach/sending/SenderUtility.js).
  * Those are answered under `select:outreach_messages:roster` and leave the
  * plain list to the reads these cases are about.
  */

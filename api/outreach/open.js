@@ -12,7 +12,7 @@
  * points only at somebody else's platform - carries a transparent square
  * instead, so the count covers every message rather than most of them.
  *
- * Like unsubscribe, this stands outside the door in lib/outreach/runtime.js: a
+ * Like unsubscribe, this stands outside the door in lib/services/outreach/OutreachRuntimeService.js: a
  * mail client carries no session and no scheduler secret. The token stands in
  * for both. It belongs to one message rather than to a prospect, it is checked
  * against the shape of a UUID before it reaches the database, and it is not the
@@ -29,10 +29,10 @@
  * across several days says about a business is worth more than the total.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { connect } from '../../lib/db/clients.js'
-import { UUID_PATTERN } from '../../lib/db/fields.js'
-import { shotUrl } from '../../lib/outreach/audit/shot.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { connect } from '../../lib/services/db/DBClientService.js'
+import { UUID_PATTERN } from '../../lib/utils/db/FieldUtility.js'
+import { shotUrl } from '../../lib/services/outreach/audit/ShotService.js'
 
 // A transparent GIF, one pixel each way, for a message that carries no capture
 // of its own. It is the smallest thing a mail client will fetch and draw.

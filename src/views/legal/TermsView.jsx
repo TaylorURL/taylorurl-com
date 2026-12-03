@@ -8,7 +8,7 @@ import {
   SUPPORT_EMAIL,
 } from '@constants/navigation/NavigationConstants'
 import { TERMS as SECOND_SITE } from '@constants/taylorwebsite/TaylorwebsiteLegalConstants'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // How long a site stays up after a payment fails before anything is switched
 // off. It is written here rather than left to a judgement call, because a

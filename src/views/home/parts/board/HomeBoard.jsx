@@ -14,7 +14,7 @@ import {
 } from '@components/kit/Kit'
 import BlogCarousel from '../BlogCarousel'
 import { committedStanding } from '@constants/reputation/ReviewStandingConstants'
-import { PUBLISHES_REVIEWS } from '../../../../../lib/site/current.js'
+import { PUBLISHES_REVIEWS } from '../../../../../lib/constants/site/CurrentSiteConstants.js'
 import { BbbAccredited, Monthly, QuoteCycle, TextThread } from './BoardParts'
 import {
   MOBILE_SPEED,

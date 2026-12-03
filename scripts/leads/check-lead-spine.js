@@ -23,8 +23,14 @@
  *   npm run check:lead-spine
  */
 
-import { MOMENTS, SOURCES, SPINE, ownAddress, phoneDigits } from '../../lib/leads/spine.js'
-import { callMakesLead } from '../../lib/outreach/prospects/calls.js'
+import {
+  MOMENTS,
+  SOURCES,
+  SPINE,
+  ownAddress,
+  phoneDigits,
+} from '../../lib/services/leads/LeadSpineService.js'
+import { callMakesLead } from '../../lib/utils/outreach/prospects/CallUtility.js'
 import { cases, check, finish, same } from '../harness/checks.js'
 import { read } from '../harness/files.js'
 import { bounceReport, inbound } from '../outreach/inbound-fixture.js'
@@ -90,7 +96,11 @@ for (const [source, file, constant] of DOORS) {
 
 check('the console reads the table every door writes to', () => {
   const admin = read(ADMIN)
-  same(admin.includes("from '../lib/leads/spine.js'"), true, `${ADMIN} does not read the spine`)
+  same(
+    admin.includes("from '../lib/services/leads/LeadSpineService.js'"),
+    true,
+    `${ADMIN} does not read the spine`
+  )
   same(admin.includes(`.from(SPINE)`), true, `${ADMIN} does not select from the spine`)
   same(SPINE, 'leads', 'the spine is the leads table')
 })
@@ -273,7 +283,7 @@ check('one person written two ways is one lead', () => {
 // -- The Inbox holds people, and what they wrote ------------------------------
 
 const { enquiryText, inInbox, ownWords } = await import('../../api/leads-admin.js')
-const { isAutomated } = await import('../../lib/outreach/daily-report.js')
+const { isAutomated } = await import('../../lib/utils/outreach/DailyReportUtility.js')
 
 // Each shaped on a reply the live mailbox has actually held, with the names
 // changed. The watcher let every one of the machines through as a person.

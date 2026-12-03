@@ -29,8 +29,8 @@ import {
   forgetDomains,
   mxFor,
   shapeOf,
-} from '../../../lib/outreach/prospects/address.js'
-import { queueFor } from '../../../lib/outreach/sending/queue.js'
+} from '../../../lib/utils/outreach/prospects/AddressUtility.js'
+import { queueFor } from '../../../lib/services/outreach/sending/QueueService.js'
 import { deliver } from '../../../api/outreach/send.js'
 import { installFixtureHeldDomains } from '../held-domains-fixture.js'
 import { cases, check, finish, ok, raised, same } from '../../harness/checks.js'
@@ -59,7 +59,7 @@ const fails = code => async () => {
  *
  * `deliver` also asks the mailbox before the transport, so the settings row is
  * answered too, as a mailbox with no rest and no cap: these cases are about the
- * address, and lib/outreach/sending/mailbox.js has checks of its own.
+ * address, and lib/utils/outreach/sending/MailboxUtility.js has checks of its own.
  */
 function cache(rows = []) {
   const held = new Map(rows.map(row => [row.domain, row]))

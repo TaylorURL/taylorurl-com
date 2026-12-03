@@ -39,7 +39,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, relative } from 'node:path'
 
-import { SITE } from '../../lib/site/current.js'
+import { SITE } from '../../lib/constants/site/CurrentSiteConstants.js'
 import { fail, finish } from '../harness/checks.js'
 import { filesUnder } from '../harness/files.js'
 

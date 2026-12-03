@@ -18,10 +18,10 @@ import {
   BOUNCE_ROLLS_BACK_OVER,
   BOUNCE_STEPS_UNDER,
   RAMP_MIN_SENDS,
-} from '../../../lib/outreach/sending/limits.js'
-import { decide, RAMP_CEILING, stepTo } from '../../../lib/outreach/sending/ramp.js'
-import { BOUNCE_DAYS } from '../../../lib/outreach/sending/bounces.js'
-import { DELIVERS_A_DAY, localDay } from '../../../lib/outreach/sending/schedule.js'
+} from '../../../lib/utils/outreach/sending/SendLimitUtility.js'
+import { decide, RAMP_CEILING, stepTo } from '../../../lib/utils/outreach/sending/RampUtility.js'
+import { BOUNCE_DAYS } from '../../../lib/services/outreach/sending/BounceService.js'
+import { DELIVERS_A_DAY, localDay } from '../../../lib/utils/outreach/sending/ScheduleUtility.js'
 import { fail, finish, is as expect } from '../../harness/checks.js'
 
 // How far up the sweep below goes. Nothing bounds the cap a person may set, so
@@ -36,7 +36,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const dayBack = back => localDay(new Date(NOW.getTime() - back * DAY_MS)).date
 
 /**
- * A bounce record shaped the way lib/outreach/sending/bounces.js hands one over.
+ * A bounce record shaped the way lib/services/outreach/sending/BounceService.js hands one over.
  *
  * The sends are spread evenly across the closed days and today is given its
  * own row, so a case can put sending on the one day the ramp is supposed to

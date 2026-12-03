@@ -10,7 +10,7 @@
  *
  * The judging is not here. chainwork's adapters decide what counts as a broken
  * site, an empty listing, an outgrown builder, a business growing or one worth
- * asking again, and lib/outreach/triggers.js decides which businesses are
+ * asking again, and lib/services/outreach/TriggerService.js decides which businesses are
  * offered and what a match writes. This reads, sweeps, writes and reports.
  *
  * What it reads: `outreach_prospects`, the columns in `TRIGGER_COLUMNS`, and
@@ -30,9 +30,9 @@
  * being a chain that simply never sends.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { runJob } from '../../lib/outreach/runtime.js'
-import { readAll } from '../../lib/db/rows.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
+import { readAll } from '../../lib/services/db/RowService.js'
 import {
   TRIGGER_BATCH,
   TRIGGER_COLUMNS,
@@ -40,7 +40,7 @@ import {
   movable,
   patchFor,
   triggersFor,
-} from '../../lib/outreach/triggers.js'
+} from '../../lib/services/outreach/TriggerService.js'
 
 export const config = { maxDuration: 300 }
 

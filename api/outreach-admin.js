@@ -17,8 +17,8 @@
  * admin is refused.
  */
 
-import { authorizeAdmin, connect } from '../lib/db/clients.js'
-import { servedHereOr404 } from '../lib/http/guard.js'
+import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 
 /** Which switch each field names, and the row it lives on. */
 const SWITCHES = {

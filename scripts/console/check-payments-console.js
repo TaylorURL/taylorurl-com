@@ -22,7 +22,7 @@
  */
 
 import { buildRecord } from '../../api/payments-admin.js'
-import { recurringLine, setupCents } from '../../lib/stripe/roster.js'
+import { recurringLine, setupCents } from '../../lib/services/stripe/RosterService.js'
 import { cases, check, finish, report, same } from '../harness/checks.js'
 import { read } from '../harness/files.js'
 import { asksForAdmin, sectionEntry, unregistered } from './section-wiring.js'
@@ -215,7 +215,7 @@ check('nothing in the section can move money', () => {
   // The endpoint answers GET and refuses everything else, and the Stripe reader
   // under it is given no method that could write.
   if (!/request\.method !== 'GET'/.test(endpoint)) faults.push('the endpoint accepts more than GET')
-  const reader = read('lib/stripe/read.js')
+  const reader = read('lib/services/stripe/StripeReadService.js')
   for (const verb of ['POST', 'DELETE', 'PUT', 'PATCH']) {
     if (reader.includes(`'${verb}'`)) faults.push(`the Stripe reader names ${verb}`)
     if (endpoint.includes(`'${verb}'`)) faults.push(`the endpoint names ${verb}`)

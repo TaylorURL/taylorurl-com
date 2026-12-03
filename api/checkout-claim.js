@@ -33,12 +33,12 @@
  * the address their build is waiting under whichever way it went.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { connect } from '../lib/db/clients.js'
-import { openBuyerAccount, claimSpent, spendClaim } from '../lib/auth/buyer.js'
-import { claimHolds, withinClaimWindow } from '../lib/stripe/claim.js'
-import { buyerEmail, readSession } from '../lib/stripe/session.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { openBuyerAccount, claimSpent, spendClaim } from '../lib/services/auth/BuyerService.js'
+import { claimHolds, withinClaimWindow } from '../lib/utils/stripe/ClaimUtility.js'
+import { buyerEmail, readSession } from '../lib/services/stripe/StripeSessionService.js'
 
 const SECRET_KEY = process.env.STRIPE_SECRET_KEY || ''
 

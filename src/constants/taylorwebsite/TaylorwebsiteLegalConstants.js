@@ -13,7 +13,7 @@
  * form files is `enquiry_attribution` in `api/contact.js`, which stores the form,
  * the path and the campaign tags and nothing that names a sender. The absence of
  * analytics and of advertising pixels is `analytics: false` and
- * `adTracking: false` on the record in `lib/site/registry.js`, which cut both
+ * `adTracking: false` on the record in `lib/constants/site/SiteRegistryConstants.js`, which cut both
  * regions out of the head at build time. The endpoints this site answers on are
  * its `apiAllowlist`, which is why there is no section about payments: there is
  * no checkout here to write one about.
@@ -21,7 +21,7 @@
  * Relative import, not `@lib`. Same reason `@constants/seo/SEOConstants` takes one - this
  * module has to stay legal under bare node, where no alias resolves.
  */
-import { SITE } from '../../../lib/site/current.js'
+import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 const EMAIL = SITE.supportEmail
 

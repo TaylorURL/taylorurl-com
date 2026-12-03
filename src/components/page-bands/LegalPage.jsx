@@ -1,6 +1,6 @@
 import { CheckList, FactList, PageIntro, Prose, Section } from '@components/kit/Kit'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import { SITE } from '../../../lib/site/current.js'
+import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * The shell the three standing documents are set in.

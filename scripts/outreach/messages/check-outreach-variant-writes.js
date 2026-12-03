@@ -11,8 +11,8 @@
  *
  *   npm run check:outreach-variant-writes
  */
-import { VARIANTS, WEIGHT_MAX, withSettings } from '../../../lib/outreach/variants.js'
-import { variantSettings } from '../../../lib/outreach/sending/queue.js'
+import { VARIANTS, WEIGHT_MAX, withSettings } from '../../../lib/utils/outreach/VariantUtility.js'
+import { variantSettings } from '../../../lib/services/outreach/sending/QueueService.js'
 import { answersFrom, refused } from '../database-fixture.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 import { OFFLINE } from '../../harness/offline.js'

@@ -9,8 +9,8 @@
  * behaviours that depend on it: a candidate that gives up leaves the search
  * running, and a capture stops asking once the budget it was lent is spent.
  */
-import { USER_AGENT, findSite } from '../../../lib/outreach/prospects/site-search.js'
-import { ensureShot } from '../../../lib/outreach/audit/shot.js'
+import { USER_AGENT, findSite } from '../../../lib/services/outreach/prospects/SiteSearchService.js'
+import { ensureShot } from '../../../lib/services/outreach/audit/ShotService.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 
 const PROSPECT = { name: 'Baytown Plumbing', town: 'Baytown', phone: '281-555-0134' }

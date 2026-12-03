@@ -3,9 +3,9 @@ import { useSession } from '@hooks/session/useSession'
 import { useToast } from '@hooks/chrome/useToast'
 import { useCallList } from '@hooks/console/useCallList'
 import { usePlacePhotos } from '@hooks/console/usePlacePhotos'
-import { dayIn, formatInstant } from '@lib/time/zone.js'
-import { mapQuery } from '@lib/outreach/prospects/map.js'
-import { hostOf } from '@lib/outreach/prospects/platforms.js'
+import { dayIn, formatInstant } from '@lib/utils/time/ZoneUtility.js'
+import { mapQuery } from '@lib/utils/outreach/prospects/MapUtility.js'
+import { hostOf } from '@lib/utils/outreach/prospects/PlatformUtility.js'
 import {
   CALLBACK_LENGTHS,
   CALL_OUTCOMES,
@@ -18,15 +18,15 @@ import {
   outcomeOf,
   phoneLines,
   reviewsOf,
-} from '@lib/outreach/prospects/calls.js'
-import { engagedWords, siteWords } from '@lib/outreach/prospects/engaged.js'
+} from '@lib/utils/outreach/prospects/CallUtility.js'
+import { engagedWords, siteWords } from '@lib/utils/outreach/prospects/EngagedUtility.js'
 import {
   actionWords,
   isCompactAction,
   socialWords,
   statusWords,
   verificationOf,
-} from '@lib/outreach/prospects/social.js'
+} from '@lib/utils/outreach/prospects/SocialUtility.js'
 import {
   Area,
   ConsolePage,

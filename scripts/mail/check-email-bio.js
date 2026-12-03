@@ -20,9 +20,15 @@
  * failure. The number belongs to the families a reader has asked to hear from.
  */
 
-import { confirmationBodies } from '../../lib/mail/message.js'
-import { BIO_NAME, BIO_PHONE, BIO_PORTRAIT, bioHtml, bioText } from '../../lib/mail/bio.js'
-import { renderIssueHtml, renderIssueText } from '../../lib/mail/emailTemplate.js'
+import { confirmationBodies } from '../../lib/utils/mail/MailMessageUtility.js'
+import {
+  BIO_NAME,
+  BIO_PHONE,
+  BIO_PORTRAIT,
+  bioHtml,
+  bioText,
+} from '../../lib/utils/mail/BioUtility.js'
+import { renderIssueHtml, renderIssueText } from '../../lib/utils/mail/EmailTemplateUtility.js'
 import { compose } from '../../api/outreach/send.js'
 import { fail, finish } from '../harness/checks.js'
 
@@ -132,7 +138,7 @@ for (const [what, html] of Object.entries(drawn)) {
   }
 }
 
-await finish({ hint: 'the wording lives in lib/mail/bio.js' })
+await finish({ hint: 'the wording lives in lib/utils/mail/BioUtility.js' })
 
 console.log(
   'check-email-bio: every family says who wrote it in the one wording, and every image is one a client draws'

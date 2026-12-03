@@ -1,4 +1,4 @@
-import { BIO_NAME } from '@lib/mail/bio.js'
+import { BIO_NAME } from '@lib/utils/mail/BioUtility.js'
 import { retryable } from '@utils/loading/RetryImageUtility'
 
 /** The photograph's own proportions, which every size below keeps. */

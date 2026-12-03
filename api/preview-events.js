@@ -9,7 +9,7 @@
  *
  * A batch from a mail scanner's network, or from an agent that says it is
  * automated, is dropped here before it reaches the database: the same question
- * /api/preview-view asks before a view is counted (lib/outreach/scanners.js).
+ * /api/preview-view asks before a view is counted (lib/utils/outreach/ScannerUtility.js).
  * The answer for an address is kept for the life of the instance, so a reader
  * sending a batch every ten seconds is looked up once.
  *
@@ -24,12 +24,12 @@
  * use for the reason, and a scanner trying shapes learns nothing from it.
  */
 
-import { connect } from '../lib/db/clients.js'
-import { UUID_PATTERN } from '../lib/db/fields.js'
-import { readBody } from '../lib/http/body.js'
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { judgeVisit } from '../lib/outreach/scanners.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
+import { readBody } from '../lib/utils/http/BodyUtility.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { judgeVisit } from '../lib/utils/outreach/ScannerUtility.js'
 
 /** The most a batch can be, in characters, and in events. */
 const MAX_BODY = 48 * 1024

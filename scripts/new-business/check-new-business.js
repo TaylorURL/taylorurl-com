@@ -14,21 +14,27 @@ import {
   listUrl,
   matchesFor,
   unzipOne,
-} from '../../lib/new-business/domains.js'
-import { displayName, leadOf, nameWords, readFrom, slugOf } from '../../lib/new-business/filings.js'
+} from '../../lib/services/new-business/DomainService.js'
+import {
+  displayName,
+  leadOf,
+  nameWords,
+  readFrom,
+  slugOf,
+} from '../../lib/utils/new-business/FilingUtility.js'
 import {
   candidatesFor,
   checkLead,
   nextCheckAt,
   pageIsTheirs,
   phoneIn,
-} from '../../lib/new-business/sites.js'
+} from '../../lib/services/new-business/SiteCheckService.js'
 import {
   composeFor,
   paragraphsFor,
   unsubscribeUrlFor,
   whenFormed,
-} from '../../lib/new-business/email.js'
+} from '../../lib/utils/new-business/NewBusinessEmailUtility.js'
 import { readFileSync } from 'node:fs'
 import {
   CALL_FIRST_REASON,
@@ -36,9 +42,9 @@ import {
   phoneOnlyRow,
   phoneRow,
   PHONE_ONLY_REASON,
-} from '../../lib/new-business/mirror.js'
+} from '../../lib/services/new-business/MirrorService.js'
 import { work as checkWork } from '../../api/new-business/check.js'
-import { uncallableReason } from '../../lib/outreach/prospects/calls.js'
+import { uncallableReason } from '../../lib/utils/outreach/prospects/CallUtility.js'
 import { installFixtureHeldDomains } from '../outreach/held-domains-fixture.js'
 import { cases, check, finish, ok, same } from '../harness/checks.js'
 

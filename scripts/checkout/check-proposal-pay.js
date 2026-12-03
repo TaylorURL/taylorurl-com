@@ -32,10 +32,11 @@ process.env.SUPABASE_ANON_KEY = 'anon_not_a_real_key'
 const { agencyTotals, centsOf, checkoutPlan, lineOf, linesOf, picked, savingsOf, totals } =
   await import('../../src/models/checkout/Proposal.js')
 const { default: payHandler, proposalFields, stateOf } = await import('../../api/proposal.js')
-const { anchorAfter, laterLines, settleProposal } = await import('../../lib/stripe/proposal.js')
-const { productId } = await import('../../lib/stripe/catalogue.js')
+const { anchorAfter, laterLines, settleProposal } =
+  await import('../../lib/services/stripe/StripeProposalService.js')
+const { productId } = await import('../../lib/services/stripe/StripeCatalogueService.js')
 const { purchaseNotice, purchaseOf, openArgs } = await import('../../api/stripe-webhook.js')
-const { claimHolds, mintClaim } = await import('../../lib/stripe/claim.js')
+const { claimHolds, mintClaim } = await import('../../lib/utils/stripe/ClaimUtility.js')
 
 const KEY = 'AbCdEfGhIjKlMnOpQrStUvWx'
 const PROFILE_ID = '00000000-0000-4000-8000-0000000000aa'

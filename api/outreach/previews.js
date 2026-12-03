@@ -42,27 +42,32 @@
  * with the reason and nothing is drafted, and a refusal of the mailbox partway
  * through a run stops the run there with the same answer. A preview the
  * mailbox turned away keeps no draft and no failed row, so the routine asks
- * for it again once the mailbox opens; see lib/outreach/sending/mailbox.js.
+ * for it again once the mailbox opens; see lib/utils/outreach/sending/MailboxUtility.js.
  *
- * Every letter is drafted with a reading for the postscript lib/outreach/proof.js
+ * Every letter is drafted with a reading for the postscript lib/services/outreach/ProofService.js
  * writes under the first one, taken from Trustpilot here and kept for an hour,
  * so a run sending thirty letters reads it once. Trustpilot not answering
  * costs the line nothing but the check, never the letter.
  */
 
 import { randomUUID } from 'node:crypto'
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { runJob } from '../../lib/outreach/runtime.js'
-import { suppressed } from '../../lib/outreach/sending/queue.js'
-import { CLOSES, OPENS, localDay, sendsOn } from '../../lib/outreach/sending/schedule.js'
-import { catchUpOf, endCatchUp } from '../../lib/outreach/sending/catch-up.js'
-import { Undeliverable } from '../../lib/outreach/prospects/address.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
+import { suppressed } from '../../lib/services/outreach/sending/QueueService.js'
+import {
+  CLOSES,
+  OPENS,
+  localDay,
+  sendsOn,
+} from '../../lib/utils/outreach/sending/ScheduleUtility.js'
+import { catchUpOf, endCatchUp } from '../../lib/services/outreach/sending/CatchUpService.js'
+import { Undeliverable } from '../../lib/utils/outreach/prospects/AddressUtility.js'
 import {
   MailboxClosed,
   assertMailboxOpen,
   mailboxStopOf,
   readMailbox,
-} from '../../lib/outreach/sending/mailbox.js'
+} from '../../lib/utils/outreach/sending/MailboxUtility.js'
 import {
   PREVIEW_FIRST_DAYS,
   PREVIEW_FIRST_SENDER,
@@ -70,10 +75,10 @@ import {
   isPreviewFirst,
   previewFirstLetter,
   previewUrl,
-} from '../../lib/outreach/previews.js'
-import { proofNow } from '../../lib/outreach/proof.js'
-import { preview as PREVIEW_CHAIN_MANIFEST } from '../../lib/outreach/chains/index.js'
-import { LAWSUIT_SOURCE } from '../../lib/outreach/prospects/lawsuits.js'
+} from '../../lib/utils/outreach/PreviewUtility.js'
+import { proofNow } from '../../lib/services/outreach/ProofService.js'
+import { preview as PREVIEW_CHAIN_MANIFEST } from '../../lib/constants/outreach/chains/ChainConstants.js'
+import { LAWSUIT_SOURCE } from '../../lib/utils/outreach/prospects/LawsuitUtility.js'
 import { deliver, markAddress, readRoster } from './send.js'
 import {
   noteSent,
@@ -81,7 +86,7 @@ import {
   hasOwnSenders,
   senderFor,
   studioSender,
-} from '../../lib/outreach/sending/senders.js'
+} from '../../lib/utils/outreach/sending/SenderUtility.js'
 
 export const config = { maxDuration: 300 }
 
@@ -122,7 +127,7 @@ async function barred(db, prospect) {
 async function sendOne(db, settings, site, prospect, nth = -1, thread = null) {
   // The address it leaves from: the one the thread began on, so a follow-up
   // threads under it, or for a first letter whichever address has room; see
-  // lib/outreach/sending/senders.js. None with room is a letter put off, the
+  // lib/utils/outreach/sending/SenderUtility.js. None with room is a letter put off, the
   // way a closed mailbox puts one off.
   const roster = await readRoster(db, settings)
   const picked = thread
@@ -194,7 +199,7 @@ async function sendOne(db, settings, site, prospect, nth = -1, thread = null) {
     // every run: an undeliverable one is closed, and barred() then says so.
     if (cause instanceof Undeliverable) await markAddress(db, prospect, cause)
     // A refusal from the mail server while the outreach catch-up is open ends
-    // it for every sender; see lib/outreach/sending/catch-up.js.
+    // it for every sender; see lib/services/outreach/sending/CatchUpService.js.
     if (!(cause instanceof Undeliverable) && catchUpOf(settings).active) {
       await endCatchUp(db, String(cause?.message || cause).slice(0, 300))
     }
@@ -474,7 +479,7 @@ export async function work({ db, settings, counts, request }) {
   if (!settings.sending_enabled || !ARMED) {
     return { note: 'sending is switched off, so this run sent no preview letter' }
   }
-  // Outreach is a weekday thing; see lib/outreach/sending/schedule.js.
+  // Outreach is a weekday thing; see lib/utils/outreach/sending/ScheduleUtility.js.
   if (!sendsOn(new Date())) {
     return { note: 'it is the weekend in Texas, so this run sent no preview letter' }
   }

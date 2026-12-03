@@ -1,4 +1,4 @@
-import { servedHereOr404 } from '../lib/http/guard.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 /**
  * Closing an account, for good.
  *

@@ -31,7 +31,7 @@ import {
   committedStanding,
   standingShows,
 } from '../../src/constants/reputation/ReviewStandingConstants.js'
-import { dayIn } from '../../lib/time/zone.js'
+import { dayIn } from '../../lib/utils/time/ZoneUtility.js'
 import { fail, finish } from '../harness/checks.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000

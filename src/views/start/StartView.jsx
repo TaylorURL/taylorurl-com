@@ -10,13 +10,13 @@ import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { CONTACT_METHODS, DEFAULT_CONTACT_METHOD } from '@constants/navigation/NavigationConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { START_ADD_ONS, START_SERVICES } from '@constants/pages/ServiceConstants'
-import { QUESTIONS } from '@lib/enquiry/questions.js'
-import { BIO_NAME } from '@lib/mail/bio.js'
+import { QUESTIONS } from '@lib/constants/enquiry/QuestionConstants.js'
+import { BIO_NAME } from '@lib/utils/mail/BioUtility.js'
 import { hasMinLength, isValidEmail } from '@utils/forms/ValidationUtility'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { retryable } from '@utils/loading/RetryImageUtility'
 import { submitEnquiry } from '@services/leads/EnquiryService'
-import { SITE } from '../../../lib/site/current.js'
+import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 const EMPTY = {
   name: '',

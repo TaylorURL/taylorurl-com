@@ -20,13 +20,13 @@
  */
 
 import { timingSafeEqual } from 'node:crypto'
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { readBody } from '../lib/http/body.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { connect } from '../lib/db/clients.js'
-import { notice, sendNotice } from '../lib/mail/notice.js'
-import { replyAddressFor } from '../lib/leads/relay.js'
-import { SOURCES, keepLead } from '../lib/leads/spine.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { readBody } from '../lib/utils/http/BodyUtility.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { notice, sendNotice } from '../lib/services/mail/NoticeService.js'
+import { replyAddressFor } from '../lib/utils/leads/RelayUtility.js'
+import { SOURCES, keepLead } from '../lib/services/leads/LeadSpineService.js'
 
 const AD_LEAD_SECRET = process.env.AD_LEAD_SECRET || ''
 const RESEND_API_KEY = process.env.RESEND_API_KEY || ''

@@ -48,9 +48,13 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { wait } from '../../lib/time/wait.js'
-import { bootSource } from '../../vite/boot-source.js'
-import { SHEET_HANDLER, sheetRecovery, sheetSource } from '../../vite/sheet-source.js'
+import { wait } from '../../lib/utils/time/WaitUtility.js'
+import { bootSource } from '../../vite/utils/sources/BootSourceUtility.js'
+import {
+  SHEET_HANDLER,
+  sheetRecovery,
+  sheetSource,
+} from '../../vite/utils/sources/SheetSourceUtility.js'
 import { cases, expect as check, fail, finish } from '../harness/checks.js'
 import { filesUnder } from '../harness/files.js'
 

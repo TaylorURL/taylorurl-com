@@ -15,8 +15,8 @@ import {
   AGENCY_TERMS,
   COMPETITOR_REASON,
   isCompetitor,
-} from '../../../lib/outreach/prospects/competitors.js'
-import { isRingable, uncallableReason } from '../../../lib/outreach/prospects/calls.js'
+} from '../../../lib/utils/outreach/prospects/CompetitorUtility.js'
+import { isRingable, uncallableReason } from '../../../lib/utils/outreach/prospects/CallUtility.js'
 import { check, finish, ok, same } from '../../harness/checks.js'
 
 /** A company off the state's filings, as its mirror row carries it. */

@@ -5,7 +5,7 @@
  * table of what each chain sent today, how many of those letters were opened,
  * and who wrote back, with the first line of each person's reply under the
  * chain their business was written on. The figures and the layout are
- * lib/outreach/daily-report.js's.
+ * lib/utils/outreach/DailyReportUtility.js's.
  *
  * A day with nothing in it - nothing sent, nobody writing back and no failed
  * letter to note - sends nothing, since a table of noughts tells the studio
@@ -17,7 +17,7 @@
  * any more, and sends nothing.
  *
  * It leaves the way the studio's notices do, from the site's own address
- * through Resend (lib/mail/notice.js), so it is not a send against any outreach
+ * through Resend (lib/services/mail/NoticeService.js), so it is not a send against any outreach
  * address's day, not a message row and not a row in outreach_runs. Nothing is
  * written. Only the schedule may run it.
  *
@@ -27,20 +27,20 @@
  *
  * Under the day's count goes one line on the preview sites: of the businesses
  * that opened a preview sent this week, how many came to look, beside the same
- * for last week (lib/outreach/funnel.js, counted the way the Call List's
+ * for last week (lib/utils/outreach/FunnelUtility.js, counted the way the Call List's
  * preview results are). It is a reading beside the day rather than part of
  * it, so it never makes an empty day worth a letter, and a read of it that
  * fails costs the recap that line and nothing else.
  */
 
-import { bearerOr401, methodsOr405, servedHereOr404 } from '../../lib/http/guard.js'
-import { isScheduler } from '../../lib/http/scheduler.js'
-import { connect } from '../../lib/db/clients.js'
-import { ownsSchedules } from '../../lib/site/current.js'
-import { readAll } from '../../lib/db/rows.js'
-import { sendNotice } from '../../lib/mail/notice.js'
-import { localDay } from '../../lib/outreach/sending/schedule.js'
-import { clockIn } from '../../lib/time/zone.js'
+import { bearerOr401, methodsOr405, servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { isScheduler } from '../../lib/utils/http/SchedulerUtility.js'
+import { connect } from '../../lib/services/db/DBClientService.js'
+import { ownsSchedules } from '../../lib/constants/site/CurrentSiteConstants.js'
+import { readAll } from '../../lib/services/db/RowService.js'
+import { sendNotice } from '../../lib/services/mail/NoticeService.js'
+import { localDay } from '../../lib/utils/outreach/sending/ScheduleUtility.js'
+import { clockIn } from '../../lib/utils/time/ZoneUtility.js'
 import {
   OTHER,
   chainOf,
@@ -48,10 +48,10 @@ import {
   renderRecap,
   tallyOf,
   windowOf,
-} from '../../lib/outreach/daily-report.js'
-import { CHAIN_REGISTRY } from '../../lib/outreach/variants.js'
-import { funnelOf, weeksLine } from '../../lib/outreach/funnel.js'
-import { readFunnel } from '../../lib/outreach/funnel-rows.js'
+} from '../../lib/utils/outreach/DailyReportUtility.js'
+import { CHAIN_REGISTRY } from '../../lib/utils/outreach/VariantUtility.js'
+import { funnelOf, weeksLine } from '../../lib/utils/outreach/FunnelUtility.js'
+import { readFunnel } from '../../lib/services/outreach/FunnelRowService.js'
 
 /**
  * The name of the chain a letter id belongs to, looked up in the registry the

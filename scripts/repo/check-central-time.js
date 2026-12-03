@@ -48,13 +48,13 @@ const agrees = (label, source) => {
 
 const day = agrees(
   'the day key',
-  `import { dayIn } from './lib/time/zone.js'; console.log(dayIn('${LATE}'))`
+  `import { dayIn } from './lib/utils/time/ZoneUtility.js'; console.log(dayIn('${LATE}'))`
 )
 check(day === '2026-08-30', `the day key put 22:30 Central under ${day} rather than 2026-08-30`)
 
 const stamp = agrees(
   'a rendered instant',
-  `import { formatInstant } from './lib/time/zone.js'
+  `import { formatInstant } from './lib/utils/time/ZoneUtility.js'
    console.log(formatInstant('${LATE}', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))`
 )
 check(
@@ -64,7 +64,7 @@ check(
 
 const sending = agrees(
   'the sending day',
-  `import { dayStartsAt } from './lib/outreach/sending/schedule.js'; console.log(dayStartsAt(new Date('${LATE}')))`
+  `import { dayStartsAt } from './lib/utils/outreach/sending/ScheduleUtility.js'; console.log(dayStartsAt(new Date('${LATE}')))`
 )
 check(
   sending.startsWith('2026-08-30'),
@@ -86,8 +86,8 @@ const EXCEPT = new Map([
   // moving it into a zone is how it lands on the day before.
   ['src/views/portfolio/CaseStudyView.jsx', 'a calendar date, rendered from its parts'],
   // Machine formats, read by somebody else's parser.
-  ['vite/feed-plugin.js', 'RFC-822, in GMT because the format says so'],
-  ['vite/site-routes.js', 'sitemap and feed stamps'],
+  ['vite/services/plugins/FeedPluginService.js', 'RFC-822, in GMT because the format says so'],
+  ['vite/constants/routes/SiteRouteConstants.js', 'sitemap and feed stamps'],
 ])
 
 const walk = dir => {

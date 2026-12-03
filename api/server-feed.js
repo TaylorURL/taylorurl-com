@@ -21,9 +21,9 @@
  * nothing else.
  */
 
-import { authorizeAdmin, connect } from '../lib/db/clients.js'
-import { methodsOr405, servedHereOr404 } from '../lib/http/guard.js'
-import { reach } from '../lib/http/reach.js'
+import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
+import { methodsOr405, servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { reach } from '../lib/services/http/ReachService.js'
 
 // Where the server publishes its own reading, and what it wants to see before
 // it answers. A deployment given neither refuses rather than guessing: the
@@ -88,7 +88,7 @@ function describe(error) {
 async function readFeed() {
   // `reach` rather than `fetch`, because the name this asks for is one the
   // platform's own resolver intermittently says does not exist while every
-  // public resolver answers it. `lib/http/reach.js` asks the system first and
+  // public resolver answers it. `lib/services/http/ReachService.js` asks the system first and
   // a public resolver only when the system says the name is not there, so the
   // day that resolver is right this is an ordinary request again.
   const upstream = await reach(`${UPSTREAM}?t=${Date.now()}`, {

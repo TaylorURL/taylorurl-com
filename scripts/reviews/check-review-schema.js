@@ -17,11 +17,11 @@
  *   npm run check:review-schema
  */
 import { readFileSync } from 'node:fs'
-import { withBusinessRating } from '../../vite/review-schema-plugin.js'
+import { withBusinessRating } from '../../vite/services/plugins/ReviewSchemaPluginService.js'
 import { BUSINESS_ID } from '../../src/constants/seo/SEOConstants.js'
 import { CLIENT_REVIEWS, reviewSource } from '../../src/constants/reputation/ReviewConstants.js'
 import { TRUSTPILOT_STANDING } from '../../src/constants/reputation/TrustpilotStandingConstants.js'
-import { withSiteHead } from '../../vite/site-head-plugin.js'
+import { withSiteHead } from '../../vite/services/plugins/SiteHeadPluginService.js'
 import { fail, finish, is } from '../harness/checks.js'
 
 const LD_JSON = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g

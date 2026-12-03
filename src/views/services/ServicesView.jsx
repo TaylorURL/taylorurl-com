@@ -22,7 +22,7 @@ import {
   breadcrumbSchema,
 } from '@constants/seo/SEOConstants'
 import { CoverList, NameList } from './parts/ServiceLanding'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * The page around the lists, for whichever site is building.

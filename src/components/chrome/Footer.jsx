@@ -14,9 +14,9 @@ import { BBB_PROFILE_URL } from '@constants/reputation/BBBConstants'
 import { Logo } from '@components/kit/Kit'
 import { MarkBbb, MarkFacebook, MarkInstagram } from '@components/marks/BrandMarks'
 import { TYPE } from '@constants/kit/KitStyleConstants'
-import { BUILT_YEAR } from '@lib/time/built.js'
-import { dayIn } from '@lib/time/zone.js'
-import { PUBLISHES_REVIEWS, SITE } from '../../../lib/site/current.js'
+import { BUILT_YEAR } from '@lib/constants/time/BuiltConstants.js'
+import { dayIn } from '@lib/utils/time/ZoneUtility.js'
+import { PUBLISHES_REVIEWS, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // whatsapp.com's footer links: 16/22 on a phone and 18/25 on a wide screen,
 // with the same growing underline the bar's links have.
@@ -79,7 +79,7 @@ function SocialIcons({ className = '' }) {
 export default function Footer() {
   // The year the markup carries, held through the render that adopts it and
   // given back to a clock once the page is live. The build decided the string
-  // so that both renders write the same one - see `@lib/time/built.js` - and
+  // so that both renders write the same one - see `@lib/constants/time/BuiltConstants.js` - and
   // this is the one moment the two are allowed to differ, so that a tab left
   // open across New Year's midnight turns the line over without a reload.
   const [year, setYear] = useState(BUILT_YEAR)

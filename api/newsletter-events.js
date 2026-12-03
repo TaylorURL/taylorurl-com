@@ -25,9 +25,9 @@
  * is answered without writing.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { rawBody } from '../lib/http/body.js'
-import { same, signedByResend } from '../lib/mail/webhook.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { rawBody } from '../lib/utils/http/BodyUtility.js'
+import { same, signedByResend } from '../lib/utils/mail/WebhookUtility.js'
 import { createClient } from '@supabase/supabase-js'
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gujgtjqqurildqurpffh.supabase.co'
@@ -41,7 +41,7 @@ export const config = { api: { bodyParser: false } }
 
 /**
  * Whether the signature Resend sent matches the body that arrived, checked
- * against this webhook's own secret. The check itself is lib/mail/webhook.js,
+ * against this webhook's own secret. The check itself is lib/utils/mail/WebhookUtility.js,
  * shared with every other endpoint Resend posts to.
  */
 export function signed(headers, body, secret = SIGNING_SECRET) {

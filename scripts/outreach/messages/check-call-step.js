@@ -19,10 +19,10 @@ import {
   callReason,
   deskMessage,
   deskPatch,
-} from '../../../lib/outreach/sending/desk-step.js'
-import { isCallable, uncallableReason } from '../../../lib/outreach/prospects/calls.js'
-import { CHAIN_REGISTRY, VARIANTS } from '../../../lib/outreach/variants.js'
-import { FOLLOW_UP_COLUMNS } from '../../../lib/outreach/sending/queue.js'
+} from '../../../lib/utils/outreach/sending/DeskStepUtility.js'
+import { isCallable, uncallableReason } from '../../../lib/utils/outreach/prospects/CallUtility.js'
+import { CHAIN_REGISTRY, VARIANTS } from '../../../lib/utils/outreach/VariantUtility.js'
+import { FOLLOW_UP_COLUMNS } from '../../../lib/services/outreach/sending/QueueService.js'
 import { nextDueFor } from '../../../api/outreach/send.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 
@@ -175,7 +175,7 @@ check('the follow-up read carries what a ringing step needs', () => {
 })
 
 await finish({
-  hint: 'lib/outreach/sending/desk-step.js is what a ringing step writes.',
+  hint: 'lib/utils/outreach/sending/DeskStepUtility.js is what a ringing step writes.',
 })
 
 console.log(

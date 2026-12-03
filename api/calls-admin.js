@@ -59,12 +59,12 @@
  * section is that a person picks up a phone.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { authorizeAdmin, connect } from '../lib/db/clients.js'
-import { countOf, readAll, tableMissing } from '../lib/db/rows.js'
-import { field, uuid } from '../lib/db/fields.js'
-import { SOURCES, SPINE, keepLead } from '../lib/leads/spine.js'
-import { dayIn, instantOf } from '../lib/time/zone.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
+import { countOf, readAll, tableMissing } from '../lib/services/db/RowService.js'
+import { field, uuid } from '../lib/utils/db/FieldUtility.js'
+import { SOURCES, SPINE, keepLead } from '../lib/services/leads/LeadSpineService.js'
+import { dayIn, instantOf } from '../lib/utils/time/ZoneUtility.js'
 import {
   DAILY_CALL_GOAL,
   FRONT_DESK,
@@ -82,15 +82,15 @@ import {
   outcomeEnds,
   outcomeFilesPipeline,
   outcomeTakesCallback,
-} from '../lib/outreach/prospects/calls.js'
+} from '../lib/utils/outreach/prospects/CallUtility.js'
 import {
   OPEN_LOOKBACK_DAYS,
   byEngagement,
   engagementOf,
   looksAutomatic,
   siteActivity,
-} from '../lib/outreach/prospects/engaged.js'
-import { newText, readAutoReply, readOptOut } from '../lib/outreach/sending/replies.js'
+} from '../lib/utils/outreach/prospects/EngagedUtility.js'
+import { newText, readAutoReply, readOptOut } from '../lib/utils/outreach/sending/ReplyUtility.js'
 import {
   atFrontDesk,
   byOwnerDue,
@@ -101,16 +101,24 @@ import {
   reasonsFor,
   spokenNumber,
   tradeMedians,
-} from '../lib/outreach/prospects/callList.js'
-import { factsOf, numbersOf, ownerDigits, scoreOf } from '../lib/outreach/prospects/callScore.js'
+} from '../lib/utils/outreach/prospects/CallListUtility.js'
+import {
+  factsOf,
+  numbersOf,
+  ownerDigits,
+  scoreOf,
+} from '../lib/utils/outreach/prospects/CallScoreUtility.js'
 import {
   SOCIAL_LOOKBACK_DAYS,
   engageBackOf,
   socialHistoryOf,
-} from '../lib/outreach/prospects/social.js'
-import { companiesOf } from '../lib/outreach/prospects/companies.js'
-import { bareHost, hostOf } from '../lib/outreach/prospects/platforms.js'
-import { listingPhotos, photoAddresses } from '../lib/outreach/prospects/placePhotos.js'
+} from '../lib/utils/outreach/prospects/SocialUtility.js'
+import { companiesOf } from '../lib/utils/outreach/prospects/CompanyUtility.js'
+import { bareHost, hostOf } from '../lib/utils/outreach/prospects/PlatformUtility.js'
+import {
+  listingPhotos,
+  photoAddresses,
+} from '../lib/services/outreach/prospects/PlacePhotoService.js'
 
 const PROSPECTS = 'outreach_prospects'
 const CALLS = 'outreach_calls'

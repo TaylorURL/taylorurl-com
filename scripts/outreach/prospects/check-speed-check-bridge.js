@@ -28,8 +28,8 @@ import {
   ASKED_EMAIL_SOURCE,
   bridge,
   prospectFromCheck,
-} from '../../../lib/outreach/prospects/bridge.js'
-import { ASKED_SOURCE, ranksAhead } from '../../../lib/outreach/sending/rank.js'
+} from '../../../lib/services/outreach/prospects/BridgeService.js'
+import { ASKED_SOURCE, ranksAhead } from '../../../lib/utils/outreach/sending/RankUtility.js'
 import { asked, filtered, rows, stubDb } from '../database-fixture.js'
 import { installFixtureHeldDomains } from '../held-domains-fixture.js'
 import { cases, check, finish, ok, quietly, same } from '../../harness/checks.js'

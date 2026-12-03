@@ -17,7 +17,7 @@
  *   node scripts/leads/check-lead-deliverable.js
  */
 
-import { deliverable } from '../../lib/leads/record.js'
+import { deliverable } from '../../lib/services/leads/LeadRecordService.js'
 import { cases, check, finish, same } from '../harness/checks.js'
 import { read } from '../harness/files.js'
 

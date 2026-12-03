@@ -1,6 +1,6 @@
 import { CLIENT_PROJECTS, PORTFOLIO_AVERAGES } from '@constants/portfolio/PortfolioConstants'
 import { CLIENT_REVIEW_LIST, reviewSource } from '@constants/reputation/ReviewConstants'
-import { BIO_NAME, BIO_TITLE } from '@lib/mail/bio.js'
+import { BIO_NAME, BIO_TITLE } from '@lib/utils/mail/BioUtility.js'
 
 /**
  * What the home page board says, read from the records that already hold it.

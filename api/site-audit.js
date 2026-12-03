@@ -23,9 +23,9 @@
  * request is made, and the answer is cached at the edge for a day per address.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { target } from '../lib/http/target.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { target } from '../lib/utils/http/TargetUtility.js'
 
 // Held on the endpoint as well so `scripts/free-tools/check-site-audit.js` can hold the
 // address guard to the list it must refuse without a network between the two.

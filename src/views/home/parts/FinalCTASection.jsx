@@ -10,7 +10,7 @@ import Magnet from '@components/reactbits/Magnet'
 import { AccentGradient } from '@components/reactbits/ReactbitsKit'
 import Reveal from '@components/page-bands/Reveal'
 import { HOME } from '@constants/taylorwebsite/TaylorwebsiteHomeConstants'
-import { IS_SECOND_SITE } from '../../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * The closing call: the ask on the left, and what answering it gets you on the

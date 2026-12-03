@@ -26,7 +26,7 @@
  */
 import nodemailer from 'nodemailer'
 import { AFTERNOON, atMidAfternoon, settleAddress } from '../send-fixture.js'
-import { checkAddress } from '../../../lib/outreach/prospects/address.js'
+import { checkAddress } from '../../../lib/utils/outreach/prospects/AddressUtility.js'
 import { asked, filtered, stubDb } from '../database-fixture.js'
 import { installFixtureHeldDomains } from '../held-domains-fixture.js'
 import { cases, check, finish, ok, quietly, raised, same } from '../../harness/checks.js'
@@ -58,8 +58,8 @@ const {
   mailboxRefusalOf,
   readMailbox,
   restMailbox,
-} = await import('../../../lib/outreach/sending/mailbox.js')
-const { Undeliverable } = await import('../../../lib/outreach/prospects/address.js')
+} = await import('../../../lib/utils/outreach/sending/MailboxUtility.js')
+const { Undeliverable } = await import('../../../lib/utils/outreach/prospects/AddressUtility.js')
 const { deliver, work: sendWork } = await import('../../../api/outreach/send.js')
 const { work: newBusinessWork } = await import('../../../api/new-business/send.js')
 const { work: previewsWork } = await import('../../../api/outreach/previews.js')

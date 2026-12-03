@@ -19,15 +19,18 @@
  *   node scripts/outreach/previews/check-preview-proof.js
  */
 import { readFileSync } from 'node:fs'
-import { postscriptText } from '../../../lib/outreach/message.js'
-import { PREVIEW_FIRST_DAYS, previewFirstLetter } from '../../../lib/outreach/previews.js'
+import { postscriptText } from '../../../lib/utils/outreach/OutreachMessageUtility.js'
+import {
+  PREVIEW_FIRST_DAYS,
+  previewFirstLetter,
+} from '../../../lib/utils/outreach/PreviewUtility.js'
 import {
   previewCampaign,
   proofLine,
   proofNow,
   readProof,
   taggedProfile,
-} from '../../../lib/outreach/proof.js'
+} from '../../../lib/services/outreach/ProofService.js'
 import { BBB_PROFILE_URL } from '../../../src/constants/reputation/BBBConstants.js'
 import {
   TRUSTPILOT_DATA_URL,

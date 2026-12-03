@@ -72,10 +72,10 @@ import {
   statusOf,
   statusWords,
   verificationOf,
-} from '../../../lib/outreach/prospects/social.js'
-import { factsOf, scoreOf } from '../../../lib/outreach/prospects/callScore.js'
-import { reasonsFor } from '../../../lib/outreach/prospects/callList.js'
-import { isCallable } from '../../../lib/outreach/prospects/calls.js'
+} from '../../../lib/utils/outreach/prospects/SocialUtility.js'
+import { factsOf, scoreOf } from '../../../lib/utils/outreach/prospects/CallScoreUtility.js'
+import { reasonsFor } from '../../../lib/utils/outreach/prospects/CallListUtility.js'
+import { isCallable } from '../../../lib/utils/outreach/prospects/CallUtility.js'
 import { loadSnapshot } from '../../db/db-constraints.js'
 import { list } from '../../../api/calls-admin.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
@@ -589,9 +589,9 @@ const renderedIn = (zone, source) =>
 
 // The page draws a day with `onDay` and a time with `clock`, both of them
 // `formatInstant` with these fields, which is the one place the zone is named.
-const DAY = `import { formatInstant } from './lib/time/zone.js'
+const DAY = `import { formatInstant } from './lib/utils/time/ZoneUtility.js'
   console.log(formatInstant('${EVENING}', { month: 'short', day: 'numeric', year: 'numeric' }))`
-const CLOCK = `import { formatInstant } from './lib/time/zone.js'
+const CLOCK = `import { formatInstant } from './lib/utils/time/ZoneUtility.js'
   console.log(formatInstant('${EVENING}', { hour: 'numeric', minute: '2-digit' }))`
 
 check('the day an action is drawn on reads the same from any zone', () => {

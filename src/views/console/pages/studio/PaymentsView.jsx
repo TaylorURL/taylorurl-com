@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useSession } from '@hooks/session/useSession'
 import { usePaymentsFeed } from '@hooks/console/usePaymentsFeed'
-import { formatInstant } from '@lib/time/zone.js'
+import { formatInstant } from '@lib/utils/time/ZoneUtility.js'
 import {
   Area,
   Badge,

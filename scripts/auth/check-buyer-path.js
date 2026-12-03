@@ -25,8 +25,13 @@
  *   npm run check:buyer-path
  */
 
-import { claimHolds, claimReturnUrl, mintClaim, withinClaimWindow } from '../../lib/stripe/claim.js'
-import { claimSpent } from '../../lib/auth/buyer.js'
+import {
+  claimHolds,
+  claimReturnUrl,
+  mintClaim,
+  withinClaimWindow,
+} from '../../lib/utils/stripe/ClaimUtility.js'
+import { claimSpent } from '../../lib/services/auth/BuyerService.js'
 import { cases, check, finish, same } from '../harness/checks.js'
 import { read } from '../harness/files.js'
 

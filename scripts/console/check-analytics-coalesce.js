@@ -10,7 +10,7 @@
  *
  *   node scripts/console/check-analytics-coalesce.js
  */
-import { coalesced } from '../../lib/http/coalesce.js'
+import { coalesced } from '../../lib/utils/http/CoalesceUtility.js'
 import { cases, check, finish, ok, same } from '../harness/checks.js'
 
 /** A clock the cases move by hand. */

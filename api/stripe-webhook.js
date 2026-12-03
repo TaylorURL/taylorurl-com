@@ -47,23 +47,23 @@
  * the ad that earned it.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { rawBody } from '../lib/http/body.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { rawBody } from '../lib/utils/http/BodyUtility.js'
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
-import { UUID_PATTERN } from '../lib/db/fields.js'
-import { notice, sendNotice } from '../lib/mail/notice.js'
-import { markLead } from '../lib/leads/record.js'
-import { markLead as markSpineLead } from '../lib/leads/spine.js'
-import { openBuyerAccount } from '../lib/auth/buyer.js'
-import { buyerEmail } from '../lib/stripe/session.js'
-import { laterLines, settleProposal } from '../lib/stripe/proposal.js'
+import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
+import { notice, sendNotice } from '../lib/services/mail/NoticeService.js'
+import { markLead } from '../lib/services/leads/LeadRecordService.js'
+import { markLead as markSpineLead } from '../lib/services/leads/LeadSpineService.js'
+import { openBuyerAccount } from '../lib/services/auth/BuyerService.js'
+import { buyerEmail } from '../lib/services/stripe/StripeSessionService.js'
+import { laterLines, settleProposal } from '../lib/services/stripe/StripeProposalService.js'
 import {
   BUILD_PRICE_CENTS,
   MONTHLY_PRICE_CENTS,
 } from '../src/constants/checkout/PricingConstants.js'
-import { SITE } from '../lib/site/current.js'
-import { timedFetch } from '../lib/http/timed.js'
+import { SITE } from '../lib/constants/site/CurrentSiteConstants.js'
+import { timedFetch } from '../lib/services/http/TimedFetchService.js'
 
 // The body is read as bytes rather than as an object, because a signature is
 // over what was sent and not over what a parser made of it.

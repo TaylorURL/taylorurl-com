@@ -19,7 +19,7 @@ import { AREAS } from '@constants/towns-and-trades/AreaConstants'
 import { BLOG_POSTS, BLOG_SERIES_INDEX } from '@constants/blog/BlogPostConstants'
 import { PORTFOLIO_STUDIES } from '@constants/portfolio/PortfolioStudyConstants'
 import { TRADES } from '@constants/towns-and-trades/TradeConstants'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // A standing nudge per kind of page, added to every query rather than to a
 // particular one. It settles the case where a word fits two pages equally: a

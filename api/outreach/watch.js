@@ -23,7 +23,7 @@
  * outbound message invites one by reply, which makes that reply the opt-out
  * channel, and an opt-out that reaches a mailbox and waits for somebody to act
  * on it is the failure CAN-SPAM names. The reading is in
- * lib/outreach/sending/replies.js, over the sender's own new text rather than the copy
+ * lib/utils/outreach/sending/ReplyUtility.js, over the sender's own new text rather than the copy
  * quoted underneath it.
  *
  * Every message a person wrote is then handed to the studio inbox. The mailbox
@@ -76,15 +76,15 @@
  * report and not a fault to raise.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
 import { ImapFlow } from 'imapflow'
-import { runJob } from '../../lib/outreach/runtime.js'
-import { wait } from '../../lib/time/wait.js'
-import { field } from '../../lib/db/fields.js'
-import { readAutoReply, readOptOut } from '../../lib/outreach/sending/replies.js'
-import { SOURCES, SPINE, keepLead } from '../../lib/leads/spine.js'
-import { sendNotice, notice } from '../../lib/mail/notice.js'
-import { ownLogins } from '../../lib/outreach/sending/senders.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
+import { wait } from '../../lib/utils/time/WaitUtility.js'
+import { field } from '../../lib/utils/db/FieldUtility.js'
+import { readAutoReply, readOptOut } from '../../lib/utils/outreach/sending/ReplyUtility.js'
+import { SOURCES, SPINE, keepLead } from '../../lib/services/leads/LeadSpineService.js'
+import { sendNotice, notice } from '../../lib/services/mail/NoticeService.js'
+import { ownLogins } from '../../lib/utils/outreach/sending/SenderUtility.js'
 
 const IMAP_HOST = process.env.OUTREACH_IMAP_HOST || 'imap.gmail.com'
 const IMAP_PORT = Number(process.env.OUTREACH_IMAP_PORT || 993)
@@ -384,7 +384,7 @@ function bounceDetail(report, headerText) {
  * Such a letter never reached the business, so the business is not held off
  * anything: the letter is taken back as failed, a preview it carried is put
  * back to be sent again, and the notice is filed as a failure against the
- * sending address, which is what lib/outreach/sending/senders.js rests an
+ * sending address, which is what lib/utils/outreach/sending/SenderUtility.js rests an
  * address on. Filed as a hard bounce, as it was until October 2026, it
  * suppressed every business Gmail's filter happened to stop, and their
  * previews with them.
@@ -430,7 +430,7 @@ async function takeBack(db, prospect, report, reason) {
 /** Everything in the mailbox from the last week, with its structure and headers. */
 /**
  * Every inbox a letter can be answered in: the studio's, and each sending
- * address that is a mailbox of its own (lib/outreach/sending/senders.js). An
+ * address that is a mailbox of its own (lib/utils/outreach/sending/SenderUtility.js). An
  * inbox that cannot be opened is skipped with a line in the log rather than
  * costing the run the others; the studio's own is read first and is not
  * skipped, since its failure is the run's.

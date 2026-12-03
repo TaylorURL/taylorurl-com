@@ -56,9 +56,9 @@
  * since only a few are measured at a time and each carries its own timeout.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { mapWithLimit, runJob } from '../../lib/outreach/runtime.js'
-import { measure, reading } from '../../lib/outreach/audit/pagespeed.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { mapWithLimit, runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
+import { measure, reading } from '../../lib/services/outreach/audit/PagespeedService.js'
 
 const API_KEY = process.env.GOOGLE_PAGESPEED_API_KEY || ''
 

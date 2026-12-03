@@ -4,7 +4,7 @@
  * Same shape as `@constants/pages/ServiceConstants`, because the same index and the same
  * navigation panel render both sites. What differs is the offer, not the design.
  *
- * Imports nothing, and must not. `vite/site-routes.js` reads this to build the
+ * Imports nothing, and must not. `vite/constants/routes/SiteRouteConstants.js` reads this to build the
  * route table, and it runs under plain node inside Vite's config load, where no
  * path alias resolves and no JSX compiles. The page content, which needs both,
  * lives in serviceDetailTaylorwebsite.js instead.

@@ -12,7 +12,7 @@
  * read.
  *
  * It opens one of the four outreach chains, and `coldChainOf` in
- * lib/outreach/sending/queue.js says which a business is on: the lawsuit
+ * lib/services/outreach/sending/QueueService.js says which a business is on: the lawsuit
  * chain, for a business found in a website accessibility suit. It still sends
  * the second letter of a cold intro already begun, but it begins none: a cold
  * introduction never goes before a draft preview. Each is two letters, two
@@ -28,11 +28,11 @@
  * what goes out is the message that was reviewed rather than a fresh
  * composition of it.
  *
- * The openers live under lib/outreach/openers/plain/, one file each, and
- * lib/outreach/variants.js is the registry. `pickVariant` settles which entry
+ * The openers live under lib/utils/outreach/openers/, one file each, and
+ * lib/utils/outreach/VariantUtility.js is the registry. `pickVariant` settles which entry
  * a business is written under, and every message carries the id it was
  * written under. `compose` assembles the chrome around the opener, and
- * lib/outreach/message.js renders the result twice.
+ * lib/utils/outreach/OutreachMessageUtility.js renders the result twice.
  *
  * A prospect at 'queued' was claimed by a run that reached the transport and
  * never came back. Where its message came back 'sent' the delivery landed and
@@ -47,7 +47,7 @@
  * safety net beside it rather than the only door.
  *
  * Every address is verified before a message is written for it and again in
- * front of the transport, against lib/outreach/prospects/address.js. A prospect whose
+ * front of the transport, against lib/utils/outreach/prospects/AddressUtility.js. A prospect whose
  * address cannot receive mail moves to 'undeliverable' carrying the reason and
  * stays in the table, so the console says why a business was never written to
  * and a later run can take the reading again. A prospect whose reading could
@@ -89,30 +89,30 @@
  * leaving messages unsent. A mailbox that is resting after Gmail refused it, or
  * that has carried its day's worth across every sender, stops a run that would
  * send before it drafts anything, and a refusal of the mailbox partway through
- * stops the run at that letter; see lib/outreach/sending/mailbox.js.
+ * stops the run at that letter; see lib/utils/outreach/sending/MailboxUtility.js.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
 import { randomUUID } from 'node:crypto'
 import nodemailer from 'nodemailer'
-import { runJob } from '../../lib/outreach/runtime.js'
-import { wait } from '../../lib/time/wait.js'
-import { field } from '../../lib/db/fields.js'
-import { columnMissing } from '../../lib/db/rows.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
+import { wait } from '../../lib/utils/time/WaitUtility.js'
+import { field } from '../../lib/utils/db/FieldUtility.js'
+import { columnMissing } from '../../lib/services/db/RowService.js'
 import {
   FOLLOW_UP_DAYS,
   FOLLOW_UP_LIMIT,
   FOLLOW_UPS_PER_RUN,
   SEND_PER_RUN_MAX,
-} from '../../lib/outreach/sending/limits.js'
-import { dueBy, localDay } from '../../lib/outreach/sending/schedule.js'
+} from '../../lib/utils/outreach/sending/SendLimitUtility.js'
+import { dueBy, localDay } from '../../lib/utils/outreach/sending/ScheduleUtility.js'
 import {
   catchUpOf,
   endCatchUp,
   firstLettersFor,
   followUpsFor,
   heldOf,
-} from '../../lib/outreach/sending/catch-up.js'
+} from '../../lib/services/outreach/sending/CatchUpService.js'
 import {
   candidates,
   chainDueBy,
@@ -128,7 +128,7 @@ import {
   suppressed,
   variantSettings,
   writtenTo,
-} from '../../lib/outreach/sending/queue.js'
+} from '../../lib/services/outreach/sending/QueueService.js'
 import {
   OUTREACH_ORIGIN,
   homeUrl,
@@ -139,10 +139,10 @@ import {
   renderText,
   workFor,
   workUrl,
-} from '../../lib/outreach/message.js'
-import { firstNameOf } from '../../lib/outreach/first-names.js'
-import { BIO_PHONE } from '../../lib/mail/bio.js'
-import { ensureShot } from '../../lib/outreach/audit/shot.js'
+} from '../../lib/utils/outreach/OutreachMessageUtility.js'
+import { firstNameOf } from '../../lib/utils/outreach/FirstNameUtility.js'
+import { BIO_PHONE } from '../../lib/utils/mail/BioUtility.js'
+import { ensureShot } from '../../lib/services/outreach/audit/ShotService.js'
 import {
   CHAIN_REGISTRY,
   VARIANTS,
@@ -152,14 +152,14 @@ import {
   liveAhead,
   pickVariant,
   withSettings,
-} from '../../lib/outreach/variants.js'
-import { deskMessage, deskPatch } from '../../lib/outreach/sending/desk-step.js'
-import { segmentOf } from '../../lib/outreach/segments.js'
+} from '../../lib/utils/outreach/VariantUtility.js'
+import { deskMessage, deskPatch } from '../../lib/utils/outreach/sending/DeskStepUtility.js'
+import { segmentOf } from '../../lib/utils/outreach/SegmentUtility.js'
 import {
   Undeliverable,
   assertDeliverable,
   checkAddress,
-} from '../../lib/outreach/prospects/address.js'
+} from '../../lib/utils/outreach/prospects/AddressUtility.js'
 import {
   MailboxClosed,
   assertMailboxOpen,
@@ -170,7 +170,7 @@ import {
   readMailbox,
   restIfRefused,
   restingNow,
-} from '../../lib/outreach/sending/mailbox.js'
+} from '../../lib/utils/outreach/sending/MailboxUtility.js'
 import {
   envelopeOf,
   noteSent,
@@ -179,11 +179,11 @@ import {
   senderFor,
   studioSender,
   withMailbox,
-} from '../../lib/outreach/sending/senders.js'
+} from '../../lib/utils/outreach/sending/SenderUtility.js'
 
 const SMTP_HOST = process.env.OUTREACH_SMTP_HOST || 'smtp.gmail.com'
 const SMTP_PORT = Number(process.env.OUTREACH_SMTP_PORT || 465)
-/** Where a sender marked `relay` goes; see lib/outreach/sending/senders.js. */
+/** Where a sender marked `relay` goes; see lib/utils/outreach/sending/SenderUtility.js. */
 const RELAY_HOST = process.env.OUTREACH_RELAY_HOST || 'smtp-relay.gmail.com'
 const SMTP_USER = process.env.OUTREACH_SMTP_USER || ''
 const SMTP_PASSWORD = process.env.OUTREACH_SMTP_PASSWORD || ''
@@ -454,7 +454,7 @@ const transports = new Map()
  * The mail server the message goes through, built once per login per function
  * instance. A sender that is a mailbox of its own logs in as itself; every
  * other letter goes under the studio's login. See
- * lib/outreach/sending/senders.js.
+ * lib/utils/outreach/sending/SenderUtility.js.
  */
 function mailer(login = null, relay = false) {
   const auth = login ?? { user: SMTP_USER, pass: SMTP_PASSWORD }
@@ -479,7 +479,7 @@ function mailer(login = null, relay = false) {
 
 /**
  * Every address a cold letter may leave from, with its room for the day; see
- * lib/outreach/sending/senders.js.
+ * lib/utils/outreach/sending/SenderUtility.js.
  *
  * @throws {Error} When the row names no address and the deployment has no login.
  */
@@ -699,7 +699,7 @@ async function hold(db, prospect, holdout) {
  * letter away before the transport is touched, whichever sender is asking. A
  * refusal of the mailbox itself rests it on the way out, so the next letter
  * from any sender is turned away here rather than offered to a server that has
- * already said no. See lib/outreach/sending/mailbox.js.
+ * already said no. See lib/utils/outreach/sending/MailboxUtility.js.
  *
  * @param {object} db A service-role client, which holds the domain cache.
  * @param {() => object} [transport] The mail client, built once per instance.
@@ -914,7 +914,7 @@ export async function work({ db, settings, counts }) {
   //
   // A catch-up that is open moves the window's opening forward and lifts the
   // run's limits for the letters a refusing mailbox held back; see
-  // lib/outreach/sending/catch-up.js. `held` is read on the catch-up's whole
+  // lib/services/outreach/sending/CatchUpService.js. `held` is read on the catch-up's whole
   // day, so the letters it sent stay out of that day's cap; `backlog` is the
   // same reading while the catch-up is open, which is what lifts the limits.
   const catchUp = catchUpOf(settings, new Date())
@@ -1055,7 +1055,7 @@ async function firstLetters({
   // The day's cap is also no more than the addresses can carry between them:
   // each has a day of its own, warming up or resting on its bounces, and what
   // they have left is the most this day can still send; see
-  // lib/outreach/sending/senders.js.
+  // lib/utils/outreach/sending/SenderUtility.js.
   const roster = await readRoster(db, settings)
   const already = await sentToday(db, { firstOnly: ready, except: heldBack?.prospects })
   const cap = Math.min(settings.daily_cap, already + roster.capacity)

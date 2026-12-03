@@ -12,7 +12,7 @@
  *
  *   npm run check:outreach-segments
  */
-import { SEGMENTS, segmentOf } from '../../../lib/outreach/segments.js'
+import { SEGMENTS, segmentOf } from '../../../lib/utils/outreach/SegmentUtility.js'
 import {
   hasNoSiteOfItsOwn,
   opportunityBand,

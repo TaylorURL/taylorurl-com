@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async'
 import { BRAND_NAME } from '@constants/navigation/NavigationConstants'
 import { ORGANIZATION, SITE_URL } from '@constants/seo/SEOConstants'
-import { SITE } from '../../../lib/site/current.js'
+import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // The share card, not the logo: a bare mark strands the reader with no context,
 // and the platforms that build the card want a 1200x630 raster.

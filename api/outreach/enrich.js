@@ -22,7 +22,7 @@
  * else, and that is its front door rather than a receptionist. Only a machine's
  * box is no answer at all.
  *
- * The rules live in lib/outreach/prospects/exclusions.js beside the reasons they write.
+ * The rules live in lib/utils/outreach/prospects/ExclusionUtility.js beside the reasons they write.
  * Most answer off one row; the domain count needs the whole table, since a
  * franchise only shows itself once its third town has been searched, which is
  * why every run reads the stored rows before it reads its batch. The sweep
@@ -68,9 +68,9 @@
  * a batch is small, so a slow site costs one row rather than the run.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { mapWithLimit, runJob } from '../../lib/outreach/runtime.js'
-import { field } from '../../lib/db/fields.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { mapWithLimit, runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
+import { field } from '../../lib/utils/db/FieldUtility.js'
 import {
   bareHost,
   chainDomainReason,
@@ -81,9 +81,13 @@ import {
   platformOf,
   rowRuleOf,
   rowRuleWrote,
-} from '../../lib/outreach/prospects/exclusions.js'
-import { digitsOf, findSite, USER_AGENT } from '../../lib/outreach/prospects/site-search.js'
-import { mailboxKind, shapeOf } from '../../lib/outreach/prospects/address.js'
+} from '../../lib/utils/outreach/prospects/ExclusionUtility.js'
+import {
+  digitsOf,
+  findSite,
+  USER_AGENT,
+} from '../../lib/services/outreach/prospects/SiteSearchService.js'
+import { mailboxKind, shapeOf } from '../../lib/utils/outreach/prospects/AddressUtility.js'
 
 /**
  * Prospects one run reads.

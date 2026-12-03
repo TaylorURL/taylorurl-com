@@ -36,7 +36,7 @@ import {
   corporateReason,
   ownedReason,
   rowRuleWrote,
-} from '../../../lib/outreach/prospects/exclusions.js'
+} from '../../../lib/utils/outreach/prospects/ExclusionUtility.js'
 import { asked, filtered, rows, stubDb } from '../database-fixture.js'
 import { installFixtureHeldDomains } from '../held-domains-fixture.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'

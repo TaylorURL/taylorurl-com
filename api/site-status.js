@@ -5,7 +5,7 @@
  * asks this on each page load, and serves a holding page in place of the site
  * while the answer is yes. The answer is yes when the client has an invoice
  * that has sat unpaid for a week past the day it was owed, which is the rule
- * lib/billing/overdue.js holds.
+ * lib/utils/billing/OverdueUtility.js holds.
  *
  * Which client pays for which site is a row in `client_sites`, keyed on the
  * site's address. A row can name no customer, for a site nobody is billed for
@@ -27,10 +27,10 @@
  * GET ?site=example.com answers { paused }.
  */
 
-import { holdsSite, siteName } from '../lib/billing/overdue.js'
-import { connect } from '../lib/db/clients.js'
-import { methodsOr405, servedHereOr404 } from '../lib/http/guard.js'
-import { stripeList } from '../lib/stripe/read.js'
+import { holdsSite, siteName } from '../lib/utils/billing/OverdueUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { methodsOr405, servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { stripeList } from '../lib/services/stripe/StripeReadService.js'
 
 /** The read-only key where the deployment holds it, for the reason api/payments-admin.js gives. */
 const SECRET_KEY = process.env.STRIPE_READONLY_KEY || process.env.STRIPE_SECRET_KEY || ''

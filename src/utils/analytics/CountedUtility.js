@@ -1,4 +1,4 @@
-import { SITE } from '../../../lib/site/current.js'
+import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 import { bareDomain } from '../domains/DomainUtility.js'
 
 /**

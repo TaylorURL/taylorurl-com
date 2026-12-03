@@ -6,7 +6,7 @@
  * browser, not an automated one, and on screen for a few seconds. That gate
  * cannot see a mail scanner, which runs a real browser and waits as long as it
  * is asked to, so the question that can is asked here: whose network the visit
- * came from (lib/outreach/scanners.js).
+ * came from (lib/utils/outreach/ScannerUtility.js).
  *
  * The database's `preview_view()` writes every visit to `preview_views` with
  * its address, agent and network, and counts it on the preview only when it is
@@ -17,11 +17,11 @@
  * trying shapes learns nothing from it.
  */
 
-import { connect } from '../lib/db/clients.js'
-import { readBody } from '../lib/http/body.js'
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { judgeVisit } from '../lib/outreach/scanners.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { readBody } from '../lib/utils/http/BodyUtility.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { judgeVisit } from '../lib/utils/outreach/ScannerUtility.js'
 
 const SLUG = /^[a-z0-9-]{2,63}$/
 const TEMPLATE = /^[a-z]{2,24}$/

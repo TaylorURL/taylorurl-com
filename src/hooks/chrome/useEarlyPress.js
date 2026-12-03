@@ -28,7 +28,7 @@ export function takeEarlyPress() {
  * The page is prerendered and on screen well before the bundle that drives it,
  * and every button on it - a question on the FAQ, a group in the bar, the menu
  * on a phone - does nothing until then. The boot holds the last one pressed in
- * that window (see `vite/boot-source.js`), and this hands it to the page once
+ * that window (see `vite/utils/sources/BootSourceUtility.js`), and this hands it to the page once
  * the page has mounted, so the press a reader already made is the one that
  * opens the thing they pressed.
  *

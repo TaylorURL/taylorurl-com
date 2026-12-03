@@ -11,7 +11,7 @@ import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import Seo from '@components/seo/SEO'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { ABOUT } from '@constants/pages/AboutConstants'
-import { BIO_NAME, BIO_TEXT, BIO_TITLE } from '@lib/mail/bio.js'
+import { BIO_NAME, BIO_TEXT, BIO_TITLE } from '@lib/utils/mail/BioUtility.js'
 import { retryable } from '@utils/loading/RetryImageUtility'
 
 /** The widths the photograph is saved at in `public/images`. */

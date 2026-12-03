@@ -12,7 +12,7 @@ import { writeFileSync } from 'node:fs'
 import { readingFrom } from '../../api/trustpilot.js'
 import { TRUSTPILOT_DATA_URL } from '../../src/constants/reputation/TrustpilotConstants.js'
 import { STANDING_MAX_AGE_DAYS } from '../../src/constants/reputation/TrustpilotStandingConstants.js'
-import { dayIn } from '../../lib/time/zone.js'
+import { dayIn } from '../../lib/utils/time/ZoneUtility.js'
 
 const target = new URL(
   '../../src/constants/reputation/TrustpilotStandingConstants.js',

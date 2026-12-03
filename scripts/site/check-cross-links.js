@@ -16,7 +16,7 @@
  * reader who clicks it, on the deployment nobody has open. That is the same
  * failure `check-internal-links.js` exists for, one origin over.
  *
- * So the rows are held as data in `lib/site/cross-links.js` and resolved here
+ * So the rows are held as data in `lib/constants/site/CrossLinkConstants.js` and resolved here
  * against the route table of the site that actually serves each one. A path is
  * good if that site publishes it and there is no third answer.
  *
@@ -35,17 +35,17 @@
 import { execFileSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CROSS_LINKS } from '../../lib/site/cross-links.js'
-import { SITES } from '../../lib/site/sites.js'
-import { SITE_KEYS } from '../../lib/site/registry.js'
-import { STATIC_ROUTES as TAYLORWEBSITE_ROUTES } from '../../lib/site/routes/taylorwebsite.js'
+import { CROSS_LINKS } from '../../lib/constants/site/CrossLinkConstants.js'
+import { SITES } from '../../lib/constants/site/SiteConstants.js'
+import { SITE_KEYS } from '../../lib/constants/site/SiteRegistryConstants.js'
+import { STATIC_ROUTES as TAYLORWEBSITE_ROUTES } from '../../lib/constants/site/TaylorwebsiteRouteConstants.js'
 import { expect as check, fail, finish } from '../harness/checks.js'
 
 /**
  * The paths a site publishes, keyed by site.
  *
  * The subsidiary declares its pages in one hand-written list. The studio's are
- * derived, and `vite/site-routes.js` is where from — but that module reads the
+ * derived, and `vite/constants/routes/SiteRouteConstants.js` is where from — but that module reads the
  * blog, the portfolio and the town list, several of which import through Vite
  * aliases that do not resolve under bare node. Asking it here would make this
  * check refuse to start for a reason that has nothing to do with cross links.
@@ -57,7 +57,7 @@ import { expect as check, fail, finish } from '../harness/checks.js'
 const PROBE = `
 import { allowExtensionlessImports } from './scripts/harness/extensionless-imports.js'
 allowExtensionlessImports()
-const { PRERENDER_ROUTES } = await import('./vite/site-routes.js')
+const { PRERENDER_ROUTES } = await import('./vite/constants/routes/SiteRouteConstants.js')
 console.log(JSON.stringify(PRERENDER_ROUTES))
 `
 
@@ -142,7 +142,10 @@ function rowProblems(entry, serves, siteKeys = SITE_KEYS) {
   return found
 }
 
-check(CROSS_LINKS.length > 0, 'lib/site/cross-links.js names no cross-site rows at all')
+check(
+  CROSS_LINKS.length > 0,
+  'lib/constants/site/CrossLinkConstants.js names no cross-site rows at all'
+)
 
 const seen = new Set()
 const routes = new Map()

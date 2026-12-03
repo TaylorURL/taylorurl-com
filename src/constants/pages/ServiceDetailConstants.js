@@ -4,7 +4,7 @@ import {
   SOFTWARE_SERVICES,
 } from '@constants/pages/ServiceConstants'
 import { SERVICE_PAGES as TAYLORWEBSITE_PAGES } from '../taylorwebsite/TaylorwebsiteServiceDetailConstants.js'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * What each service's own page says, keyed by the slug the service already

@@ -1,7 +1,7 @@
 import { Button, Container, PhoneButton } from '@components/kit/Kit'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import Seo from '@components/seo/SEO'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * What the page tells a crawler it is.

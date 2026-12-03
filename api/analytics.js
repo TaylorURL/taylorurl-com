@@ -1,5 +1,5 @@
-import { coalesced } from '../lib/http/coalesce.js'
-import { servedHereOr404 } from '../lib/http/guard.js'
+import { coalesced } from '../lib/utils/http/CoalesceUtility.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 /**
  * Reverse proxy for the traffic analytics endpoint.
  *
@@ -18,7 +18,7 @@ import { servedHereOr404 } from '../lib/http/guard.js'
  * two tabs open, or a retry landing beside a success, asks the collector the
  * same question several times in the same second — and the overview question
  * costs the database seconds of work to answer. Identical polls are therefore
- * answered together rather than separately (lib/http/coalesce.js), keyed on
+ * answered together rather than separately (lib/utils/http/CoalesceUtility.js), keyed on
  * the session so one account's figures are never handed to another.
  */
 

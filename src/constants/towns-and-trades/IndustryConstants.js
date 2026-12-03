@@ -10,7 +10,7 @@
  * The register is deliberate — a trade added to `@constants/towns-and-trades/TradeConstants` gets a page by
  * being named in a group, so the index never grows a heading nobody chose.
  *
- * Nothing here reads the trade data itself. `vite/site-routes.js` imports this
+ * Nothing here reads the trade data itself. `vite/constants/routes/SiteRouteConstants.js` imports this
  * module under plain Node to build the route list, where neither the path
  * aliases nor the icon components the trade data carries would resolve; the
  * views join the two lists together with `groupsWith`.

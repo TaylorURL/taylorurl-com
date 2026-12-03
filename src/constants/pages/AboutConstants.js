@@ -1,6 +1,6 @@
 import { PORTFOLIO_AVERAGES } from '@constants/portfolio/PortfolioConstants'
 import { ABOUT_PAGE as TAYLORWEBSITE_ABOUT } from '../taylorwebsite/TaylorwebsiteAboutConstants.js'
-import { IS_SECOND_SITE } from '../../../lib/site/current.js'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * What the about page says, for whichever site is building.

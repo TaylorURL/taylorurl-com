@@ -1,5 +1,5 @@
-import { IS_SECOND_SITE, SITE } from '../../../lib/site/current.js'
-import { STATIC_ROUTES as SECOND_SITE_ROUTES } from '../../../lib/site/routes/taylorwebsite.js'
+import { IS_SECOND_SITE, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
+import { STATIC_ROUTES as SECOND_SITE_ROUTES } from '../../../lib/constants/site/TaylorwebsiteRouteConstants.js'
 import { PORTFOLIO_PROJECTS, portfolioPreviewSrc } from '@constants/portfolio/PortfolioConstants'
 import {
   INCLUDED_SERVICES,

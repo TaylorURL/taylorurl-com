@@ -40,16 +40,16 @@
  * one lapses, open another; nothing is consumed by a session that expired.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import {
   BUILD_PRICE_CENTS,
   MONTHLY_PRICE_CENTS,
 } from '../src/constants/checkout/PricingConstants.js'
-import { authorizeAdmin, connect } from '../lib/db/clients.js'
-import { field } from '../lib/db/fields.js'
-import { usableEmail } from '../lib/leads/record.js'
-import { claimReturnUrl, mintClaim } from '../lib/stripe/claim.js'
-import { form, openSession } from '../lib/stripe/session.js'
+import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
+import { field } from '../lib/utils/db/FieldUtility.js'
+import { usableEmail } from '../lib/services/leads/LeadRecordService.js'
+import { claimReturnUrl, mintClaim } from '../lib/utils/stripe/ClaimUtility.js'
+import { form, openSession } from '../lib/services/stripe/StripeSessionService.js'
 
 const SECRET_KEY = process.env.STRIPE_SECRET_KEY || ''
 const SITE_URL = process.env.SITE_URL || 'https://www.taylorurl.com'

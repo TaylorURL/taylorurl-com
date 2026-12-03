@@ -22,15 +22,15 @@
  * text, which buys a visitor nothing over an honest typing indicator.
  */
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { readBody } from '../lib/http/body.js'
-import { reach } from '../lib/http/reach.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { readBody } from '../lib/utils/http/BodyUtility.js'
+import { reach } from '../lib/services/http/ReachService.js'
 import { createClient } from '@supabase/supabase-js'
-import { callerAddress, callerHash, callerWindow } from '../lib/http/rate.js'
-import { countOf } from '../lib/db/rows.js'
-import { notice, sendNotice } from '../lib/mail/notice.js'
-import { overCeiling, retryAfter } from '../lib/live-chat/limits.js'
-import { contactIn, leaked, REFUSAL, screen } from '../lib/live-chat/screen.js'
+import { callerAddress, callerHash, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { countOf } from '../lib/services/db/RowService.js'
+import { notice, sendNotice } from '../lib/services/mail/NoticeService.js'
+import { overCeiling, retryAfter } from '../lib/utils/live-chat/LiveChatLimitUtility.js'
+import { contactIn, leaked, REFUSAL, screen } from '../lib/utils/live-chat/LiveChatScreenUtility.js'
 
 export const config = { maxDuration: 60 }
 

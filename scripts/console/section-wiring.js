@@ -23,7 +23,7 @@ export function unregistered({ id, key, called }) {
     [SECTIONS, `id: '${id}'`],
     ['src/constants/routes/RouteConstants.js', `key: '${key}', path: '${id}'`],
     ['src/services/routes/ViewLoaderService.js', `${key}:`],
-    ['vite/site-routes.js', `'/console/${id}'`],
+    ['vite/constants/routes/SiteRouteConstants.js', `'/console/${id}'`],
   ]
   return places
     .filter(([path, needle]) => !read(path).includes(needle))

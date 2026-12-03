@@ -1,7 +1,7 @@
 /**
  * Holds the cold letter to the addresses it may leave from.
  *
- * Every first letter asks lib/outreach/sending/senders.js which address it goes
+ * Every first letter asks lib/utils/outreach/sending/SenderUtility.js which address it goes
  * from, and the answer decides which domain Google judges it by. So the cases
  * are the ways that answer can go wrong: an address read off the deployment
  * that is not one, a new domain sending a warm one's day in its first week, a
@@ -45,7 +45,7 @@ const {
   rosterOf,
   sendersOf,
   withMailbox,
-} = await import('../../../lib/outreach/sending/senders.js')
+} = await import('../../../lib/utils/outreach/sending/SenderUtility.js')
 const { refusedAtSource, work } = await import('../../../api/outreach/watch.js')
 
 /** Noon in Baytown, so the local day is never in doubt. */

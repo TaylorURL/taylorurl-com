@@ -8,7 +8,7 @@
  * holds it off every other list too.
  *
  * There is no confirmation step and no session. This is the one endpoint under
- * api/outreach that stands outside the door in lib/outreach/runtime.js, because
+ * api/outreach that stands outside the door in lib/services/outreach/OutreachRuntimeService.js, because
  * the reader following the link carries neither the scheduler's secret nor a
  * console account, and asking for either would make the link useless. The token
  * is what stands in for both: it is a UUID, it is checked against the shape of
@@ -24,10 +24,10 @@
  * a bounce or a complaint is the more specific fact.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { answer, readToken } from '../../lib/http/unsubscribe.js'
-import { connect } from '../../lib/db/clients.js'
-import { UUID_PATTERN } from '../../lib/db/fields.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { answer, readToken } from '../../lib/utils/http/UnsubscribeUtility.js'
+import { connect } from '../../lib/services/db/DBClientService.js'
+import { UUID_PATTERN } from '../../lib/utils/db/FieldUtility.js'
 
 /**
  * Moves one prospect off the list.

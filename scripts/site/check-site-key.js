@@ -26,9 +26,9 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
-import { DEFAULT_SITE_KEY, SITE_KEYS } from '../../lib/site/registry.js'
-import { SITES } from '../../lib/site/sites.js'
-import { SITE, ownsSchedules } from '../../lib/site/current.js'
+import { DEFAULT_SITE_KEY, SITE_KEYS } from '../../lib/constants/site/SiteRegistryConstants.js'
+import { SITES } from '../../lib/constants/site/SiteConstants.js'
+import { SITE, ownsSchedules } from '../../lib/constants/site/CurrentSiteConstants.js'
 import { expect as check, fail, finish } from '../harness/checks.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -117,7 +117,7 @@ const resolves = value =>
     [
       '--input-type=module',
       '-e',
-      "import { SITE, ownsSchedules, PUBLISHES_REVIEWS, HAS_LOCAL_SEO } from './lib/site/current.js';" +
+      "import { SITE, ownsSchedules, PUBLISHES_REVIEWS, HAS_LOCAL_SEO } from './lib/constants/site/CurrentSiteConstants.js';" +
         'console.log(JSON.stringify({ key: SITE.key, origin: SITE.origin, owns: ownsSchedules(), ' +
         'reviews: PUBLISHES_REVIEWS, localSeo: HAS_LOCAL_SEO }))',
     ],
@@ -149,7 +149,7 @@ for (const key of SITE_KEYS) {
   check(
     resolved.origin === SITES[key].origin,
     `SITE=${key} reports its own key but resolved to the record at ${resolved.origin} — ` +
-      'the selector in lib/site/current.js is missing a branch for it'
+      'the selector in lib/constants/site/CurrentSiteConstants.js is missing a branch for it'
   )
   check(
     resolved.owns === (SITES[key].runsSchedules === true),
@@ -198,11 +198,15 @@ const readers = execFileSync(
   .split('\n')
   .filter(Boolean)
   // vite.config.js is the substitution itself, and this file greps for the text.
-  .filter(path => path !== 'lib/site/current.js' && path !== 'scripts/site/check-site-key.js')
+  .filter(
+    path =>
+      path !== 'lib/constants/site/CurrentSiteConstants.js' &&
+      path !== 'scripts/site/check-site-key.js'
+  )
 
 check(
   readers.length === 0,
-  `process.env.SITE is read outside lib/site/current.js: ${readers.join(', ')}`
+  `process.env.SITE is read outside lib/constants/site/CurrentSiteConstants.js: ${readers.join(', ')}`
 )
 
 // SITE and SITE_URL are different variables and the names are one character apart.

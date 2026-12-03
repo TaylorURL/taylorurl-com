@@ -6,7 +6,7 @@
  *
  *   1. Reads the Comptroller's register for every company chartered since a
  *      week before the last day it saw, and files the ones not already on the
- *      list. See lib/new-business/filings.js for why it reads back.
+ *      list. See lib/utils/new-business/FilingUtility.js for why it reads back.
  *   2. Reads the daily lists of newly registered domains and records, on each
  *      company still waiting to be found, any domain its name runs into. A
  *      company filed today is matched against the last LOOKBACK_DAYS of lists,
@@ -19,11 +19,21 @@
  * `new_business_settings`.
  */
 
-import { readAll } from '../../lib/db/rows.js'
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { LOOKBACK_DAYS, daysBetween, listFor, matchesFor } from '../../lib/new-business/domains.js'
-import { PAGE_SIZE, filingsUrl, leadOf, readFrom } from '../../lib/new-business/filings.js'
-import { runNewBusinessJob } from '../../lib/new-business/runtime.js'
+import { readAll } from '../../lib/services/db/RowService.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import {
+  LOOKBACK_DAYS,
+  daysBetween,
+  listFor,
+  matchesFor,
+} from '../../lib/services/new-business/DomainService.js'
+import {
+  PAGE_SIZE,
+  filingsUrl,
+  leadOf,
+  readFrom,
+} from '../../lib/utils/new-business/FilingUtility.js'
+import { runNewBusinessJob } from '../../lib/services/new-business/NewBusinessRuntimeService.js'
 
 export const config = { maxDuration: 300 }
 

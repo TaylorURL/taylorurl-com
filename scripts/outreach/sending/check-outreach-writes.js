@@ -39,10 +39,11 @@ installFixtureHeldDomains()
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(HERE, '../../..')
 
-const { forgetDomains } = await import('../../../lib/outreach/prospects/address.js')
+const { forgetDomains } = await import('../../../lib/utils/outreach/prospects/AddressUtility.js')
 const { work: watchWork } = await import('../../../api/outreach/watch.js')
 const { work: sendWork } = await import('../../../api/outreach/send.js')
-const { renderText, renderHtml } = await import('../../../lib/outreach/message.js')
+const { renderText, renderHtml } =
+  await import('../../../lib/utils/outreach/OutreachMessageUtility.js')
 
 // ── The database stand-in ────────────────────────────────────────────────
 
@@ -563,7 +564,7 @@ const message = (contact = {}) => ({
 
 // ── The way to check the figure ──────────────────────────────────────────
 
-const { verify } = await import('../../../lib/outreach/audit/bands.js')
+const { verify } = await import('../../../lib/utils/outreach/audit/BandUtility.js')
 
 /** A message whose reading was taken on a real address and carries the check. */
 const checked = () => {

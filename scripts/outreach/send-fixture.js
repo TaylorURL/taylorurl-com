@@ -25,7 +25,7 @@
  * case can open a socket.
  */
 import nodemailer from 'nodemailer'
-import { checkAddress } from '../../lib/outreach/prospects/address.js'
+import { checkAddress } from '../../lib/utils/outreach/prospects/AddressUtility.js'
 
 process.env.OUTREACH_SMTP_USER = 'studio@example.com'
 process.env.OUTREACH_SMTP_PASSWORD = 'not-a-password'

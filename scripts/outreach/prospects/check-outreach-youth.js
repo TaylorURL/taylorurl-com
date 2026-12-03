@@ -30,14 +30,14 @@ import {
   YOUNG_RANK,
   rankOf,
   ranksAhead,
-} from '../../../lib/outreach/sending/rank.js'
+} from '../../../lib/utils/outreach/sending/RankUtility.js'
 import {
   YOUNG_REVIEW_CEILING,
   YOUTHS,
   isOperating,
   isYoung,
   youthOf,
-} from '../../../lib/outreach/prospects/youth.js'
+} from '../../../lib/utils/outreach/prospects/YouthUtility.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 
 /** A row the way the table and the send queue both carry one. */
