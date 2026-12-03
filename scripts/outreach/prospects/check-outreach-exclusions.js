@@ -30,7 +30,7 @@ import {
   oversizedReason,
   rowRuleOf,
 } from '../../../lib/outreach/prospects/exclusions.js'
-import { PORTFOLIO_PROJECTS } from '../../../src/app/data/portfolio.js'
+import { PORTFOLIO_PROJECTS } from '../../../src/constants/portfolio/PortfolioConstants.js'
 import { mailboxKind, shapeOf } from '../../../lib/outreach/prospects/address.js'
 import { contactFor, contactIn, linkedPages } from '../../../api/outreach/enrich.js'
 import { queueFor } from '../../../lib/outreach/sending/queue.js'

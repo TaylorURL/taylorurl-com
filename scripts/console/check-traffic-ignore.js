@@ -25,7 +25,7 @@ import {
   counted,
   countedPages,
   withCountedPages,
-} from '../../src/app/views/analytics/lib/counted.js'
+} from '../../src/utils/analytics/CountedUtility.js'
 import { expect as check, finish } from '../harness/checks.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')

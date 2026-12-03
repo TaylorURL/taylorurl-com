@@ -133,7 +133,7 @@ function outputPathFor(outDir, route) {
  * reasoning above is theirs too: nothing above the fold waits on the motion
  * library either. Behind the entry's because the entry has to stay the first
  * `modulepreload` in the head - `vite/sheet-source.js` and
- * `utils/lazyWithRetry.js` both read that tag to learn which build the document
+ * `utils/loading/LazyWithRetryUtility.js` both read that tag to learn which build the document
  * was served from, and each takes the first one it finds.
  *
  * They are not left untagged, which is what this used to do to the motion
@@ -220,7 +220,7 @@ export default function prerenderPlugin() {
       })
 
       try {
-        const { render, viewSourcesFor } = await ssrServer.ssrLoadModule('/src/entry-server.jsx')
+        const { render, viewSourcesFor } = await ssrServer.ssrLoadModule('/src/EntryServer.jsx')
         const inline = inliner(outDir, base)
         for (const route of routes) {
           const routeCss = cssForSources(bundle, viewSourcesFor(route)).filter(

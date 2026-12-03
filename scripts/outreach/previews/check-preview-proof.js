@@ -28,12 +28,12 @@ import {
   readProof,
   taggedProfile,
 } from '../../../lib/outreach/proof.js'
-import { BBB_PROFILE_URL } from '../../../src/app/data/reputation/bbb.js'
+import { BBB_PROFILE_URL } from '../../../src/constants/reputation/BBBConstants.js'
 import {
   TRUSTPILOT_DATA_URL,
   TRUSTPILOT_PROFILE_URL,
-} from '../../../src/app/data/reputation/trustpilot.js'
-import { TRUSTPILOT_STANDING } from '../../../src/app/data/reputation/trustpilot-standing.js'
+} from '../../../src/constants/reputation/TrustpilotConstants.js'
+import { TRUSTPILOT_STANDING } from '../../../src/constants/reputation/TrustpilotStandingConstants.js'
 import { check, finish, ok, report, same } from '../../harness/checks.js'
 import { OFFLINE } from '../../harness/offline.js'
 

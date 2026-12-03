@@ -607,7 +607,7 @@ check('the time an action is drawn at reads the same from any zone', () => {
 })
 
 check('the Facebook section names no zone of its own', () => {
-  const source = read('src/app/views/console/pages/calls/CallListPage.jsx')
+  const source = read('src/views/console/pages/calls/CallListView.jsx')
   const section = source.slice(
     source.indexOf('function SocialPage'),
     source.indexOf('function History')
@@ -1134,7 +1134,7 @@ check('the list still answers where the social tables are not in the database', 
 // ── What the page and the hook do with it ────────────────────────────────
 
 check('the page draws the history through the one module that reads it', () => {
-  const source = read('src/app/views/console/pages/calls/CallListPage.jsx')
+  const source = read('src/views/console/pages/calls/CallListView.jsx')
   ok(
     /from '@lib\/outreach\/prospects\/social\.js'/.test(source),
     'the page does not read the history through social.js'
@@ -1144,14 +1144,14 @@ check('the page draws the history through the one module that reads it', () => {
 })
 
 check('the hook carries the history to the page', () => {
-  const source = read('src/app/hooks/console/useCallList.js')
+  const source = read('src/hooks/console/useCallList.js')
   ok(/social: row\?\.social \?\? null/.test(source), 'the hook drops the history')
 })
 
 check('nothing in the console writes to either social table', () => {
   for (const path of [
-    'src/app/views/console/pages/calls/CallListPage.jsx',
-    'src/app/hooks/console/useCallList.js',
+    'src/views/console/pages/calls/CallListView.jsx',
+    'src/hooks/console/useCallList.js',
     'api/calls-admin.js',
   ]) {
     const source = read(path)

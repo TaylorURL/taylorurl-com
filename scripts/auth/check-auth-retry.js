@@ -24,8 +24,8 @@ import {
   askWithLadder,
   readSession,
   worthAnotherAsk,
-} from '../../src/app/hooks/session/readSession.js'
-import { NO_ANSWER, sessionGate } from '../../src/app/hooks/session/sessionGate.js'
+} from '../../src/services/session/SessionReadService.js'
+import { NO_ANSWER, sessionGate } from '../../src/utils/session/SessionGateUtility.js'
 
 const ACCOUNT = '00000000-0000-4000-8000-000000000001'
 const SESSION = { access_token: 'token', user: { id: ACCOUNT, email: 'owner@example.com' } }

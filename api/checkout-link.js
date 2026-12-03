@@ -41,7 +41,10 @@
  */
 
 import { servedHereOr404 } from '../lib/http/guard.js'
-import { BUILD_PRICE_CENTS, MONTHLY_PRICE_CENTS } from '../src/app/data/checkout/pricing.js'
+import {
+  BUILD_PRICE_CENTS,
+  MONTHLY_PRICE_CENTS,
+} from '../src/constants/checkout/PricingConstants.js'
 import { authorizeAdmin, connect } from '../lib/db/clients.js'
 import { field } from '../lib/db/fields.js'
 import { usableEmail } from '../lib/leads/record.js'

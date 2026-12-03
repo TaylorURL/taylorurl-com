@@ -11,7 +11,7 @@
  * half a Lighthouse error body under the address field of a page written for a
  * tradesman, which tells them nothing except that they broke something.
  *
- * `src/app/utils/faults.js` is the one door between the two, and this holds it
+ * `src/utils/errors/FaultUtility.js` is the one door between the two, and this holds it
  * shut from both sides.
  *
  * The first half is the door itself: real machine text in, a written sentence
@@ -29,12 +29,16 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { FALLBACK_FAULT, faultMessage, readsAsWritten } from '../../src/app/utils/faults.js'
+import {
+  FALLBACK_FAULT,
+  faultMessage,
+  readsAsWritten,
+} from '../../src/utils/errors/FaultUtility.js'
 import { cases, check, finish } from '../harness/checks.js'
 import { filesUnder } from '../harness/files.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const FAULTS = path.join(ROOT, 'src/app/utils/faults.js')
+const FAULTS = path.join(ROOT, 'src/utils/errors/FaultUtility.js')
 
 /* ----------------------------------------------------------------------- *
  * The door: what a service says, and what a reader is told instead.
@@ -221,7 +225,7 @@ for (const said of written) {
  * that open, and it is four characters in a token block.
  * ----------------------------------------------------------------------- */
 
-const tokens = readFileSync(path.join(ROOT, 'src/index.css'), 'utf8')
+const tokens = readFileSync(path.join(ROOT, 'src/styles/index.css'), 'utf8')
 const layer = name => {
   const found = tokens.match(new RegExp(String.raw`--z-${name}:\s*(\d+)`))
   return found ? Number(found[1]) : NaN
@@ -291,7 +295,7 @@ const LOGGED = /console\.(?:error|warn|log|debug|info)\s*\(/
  */
 const LENGTH_GATE = /\.(?:message|error)\??\.?length\s*(?:&&|<|<=)/
 
-const swept = filesUnder(path.join(ROOT, 'src/app'), /\.jsx?$/)
+const swept = filesUnder(path.join(ROOT, 'src'), /\.jsx?$/)
 const leaks = []
 for (const file of swept) {
   const shown = path.relative(ROOT, file)
@@ -317,7 +321,7 @@ check(
 check('the sweep read the whole app', swept.length > 200)
 
 await finish({
-  hint: 'every failure a reader sees goes through faultMessage in src/app/utils/faults.js',
+  hint: 'every failure a reader sees goes through faultMessage in src/utils/errors/FaultUtility.js',
 })
 
 console.log(

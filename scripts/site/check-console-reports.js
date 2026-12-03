@@ -958,7 +958,7 @@ check(
 // React announces every error a boundary catches by writing the error itself
 // to `console.error`, and the wrapper above captured its own frames for it -
 // which are the announcement, the anonymous microtask in
-// `app/utils/caughtErrors`, and never the throw. So a chunk whose body would
+// `utils/errors/CaughtErrorUtility`, and never the throw. So a chunk whose body would
 // not parse was filed under the column of the line that reported it: #879
 // resolved one of those by hand to establish that much, and #921 arrived two
 // days later with the identical column and nothing in it to work from. The

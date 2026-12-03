@@ -52,7 +52,7 @@ export default {
         scrim: tinted('--scrim-ink'),
       },
       // The stand-in sits directly behind each web font, before the generic
-      // families: it is metric-matched to Geist in src/index.css, so the lines
+      // families: it is metric-matched to Geist in src/styles/index.css, so the lines
       // it draws while Geist loads are the lines Geist will draw.
       fontFamily: {
         sans: ['Geist', '"Geist Fallback"', 'system-ui', 'sans-serif'],

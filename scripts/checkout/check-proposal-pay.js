@@ -30,7 +30,7 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'service_role_not_a_real_key'
 process.env.SUPABASE_ANON_KEY = 'anon_not_a_real_key'
 
 const { agencyTotals, centsOf, checkoutPlan, lineOf, linesOf, picked, savingsOf, totals } =
-  await import('../../src/app/data/checkout/proposal.js')
+  await import('../../src/models/checkout/Proposal.js')
 const { default: payHandler, proposalFields, stateOf } = await import('../../api/proposal.js')
 const { anchorAfter, laterLines, settleProposal } = await import('../../lib/stripe/proposal.js')
 const { productId } = await import('../../lib/stripe/catalogue.js')

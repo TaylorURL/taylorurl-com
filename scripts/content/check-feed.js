@@ -19,8 +19,8 @@ allowExtensionlessImports()
 const { BLOG_ROUTES, publishedAt, SITE_URL, SITEMAP_ROUTES } =
   await import('../../vite/site-routes.js')
 const { FEED_PATH, renderFeed } = await import('../../vite/feed-plugin.js')
-const { BLOG_POSTS } = await import('../../src/app/data/blog/index.js')
-const { matchViewKeys } = await import('../../src/app/constants/routes.js')
+const { BLOG_POSTS } = await import('../../src/constants/blog/BlogPostConstants.js')
+const { matchViewKeys } = await import('../../src/constants/routes/RouteConstants.js')
 
 const document = renderFeed()
 

@@ -19,7 +19,7 @@
  *   npm run check:outreach-variants
  */
 import { BIO_NAME, BIO_PHONE } from '../../../lib/mail/bio.js'
-import { PORTFOLIO_PROJECTS } from '../../../src/app/data/portfolio.js'
+import { PORTFOLIO_PROJECTS } from '../../../src/constants/portfolio/PortfolioConstants.js'
 import { SEGMENTS, segmentOf } from '../../../lib/outreach/segments.js'
 import {
   VARIANTS,

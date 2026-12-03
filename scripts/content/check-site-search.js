@@ -26,7 +26,7 @@
 import path from 'node:path'
 import { registerHooks } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { rankEntries, scoreEntry, splitMatch } from '../../src/app/utils/search.js'
+import { rankEntries, scoreEntry, splitMatch } from '../../src/utils/search/SearchUtility.js'
 import { expect as check, finish } from '../harness/checks.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -36,9 +36,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 // the modules that are already free of React are reachable this way, which is
 // deliberate on their side rather than lucky on ours.
 const ALIASES = {
-  '@data': 'src/app/data',
-  '@utils': 'src/app/utils',
-  '@constants': 'src/app/constants',
+  '@data': 'src/data',
+  '@utils': 'src/utils',
+  '@constants': 'src/constants',
 }
 
 registerHooks({
@@ -194,14 +194,15 @@ check(missing.hit === '' && missing.before === 'Pricing', 'a label with no match
    it indexes `undefined` and the pages stop being findable. */
 const has = (row, field) => row && typeof row[field] === 'string' && row[field].length > 0
 
-const { AREAS } = await import('../../src/app/data/towns-and-trades/areas.js')
+const { AREAS } = await import('../../src/constants/towns-and-trades/AreaConstants.js')
 check(AREAS.length > 0, 'no towns to index')
 check(
   AREAS.every(area => has(area, 'slug') && has(area, 'name')),
   'a town lost its slug or name'
 )
 
-const { BLOG_POSTS, BLOG_SERIES_INDEX } = await import('../../src/app/data/blog/index.js')
+const { BLOG_POSTS, BLOG_SERIES_INDEX } =
+  await import('../../src/constants/blog/BlogPostConstants.js')
 check(BLOG_POSTS.length > 0, 'no articles to index')
 check(
   BLOG_POSTS.every(post => has(post, 'slug') && has(post, 'title') && has(post, 'excerpt')),
@@ -212,19 +213,20 @@ check(
   'a series lost its slug or name'
 )
 
-const { TOOLS_INDEX } = await import('../../src/app/data/pages/tools.js')
+const { TOOLS_INDEX } = await import('../../src/constants/pages/ToolConstants.js')
 check(
   TOOLS_INDEX.every(tool => has(tool, 'path') && has(tool, 'name') && has(tool, 'summary')),
   'a tool lost the path, name or summary the index reads'
 )
 
-const { SERVICE_LINES } = await import('../../src/app/data/pages/services.js')
+const { SERVICE_LINES } = await import('../../src/constants/pages/ServiceConstants.js')
 check(
   SERVICE_LINES.every(line => has(line, 'slug') && has(line, 'name') && has(line, 'summary')),
   'a service line lost the slug, name or summary the index reads'
 )
 
-const { PORTFOLIO_STUDIES } = await import('../../src/app/data/portfolioStudies.js')
+const { PORTFOLIO_STUDIES } =
+  await import('../../src/constants/portfolio/PortfolioStudyConstants.js')
 check(
   PORTFOLIO_STUDIES.every(project => has(project, 'slug') && has(project, 'name')),
   'a case study lost its slug or name'

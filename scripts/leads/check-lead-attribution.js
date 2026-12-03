@@ -27,7 +27,7 @@ import {
   campaignHeld,
   campaignIn,
   rememberCampaign,
-} from '../../src/app/data/leads/campaign.js'
+} from '../../src/services/leads/CampaignService.js'
 import {
   ADS_EVENT,
   CALL_EVENT,
@@ -41,7 +41,7 @@ import {
   recordCall,
   recordLead,
   recordPageView,
-} from '../../src/app/data/leads/conversion.js'
+} from '../../src/services/leads/ConversionService.js'
 import {
   campaignFrom,
   describeArrival,
@@ -370,7 +370,7 @@ check('a delivered enquiry reports one conversion and carries its campaign', asy
     return { ok: true }
   }
   try {
-    const { submitEnquiry } = await import('../../src/app/data/leads/sendEnquiry.js')
+    const { submitEnquiry } = await import('../../src/services/leads/EnquiryService.js')
     await submitEnquiry({ form: 'start', name: 'Ada', email: 'a@b.com', message: 'hello there' })
     same(sent.length, 1, 'requests')
     same(sent[0].url, '/api/contact', 'endpoint')
@@ -411,7 +411,7 @@ check('the enquiry hands over who wrote in', async () => {
     globalThis.gtag = (...args) => fired.push(args)
     globalThis.fetch = async () => ({ ok: true })
     try {
-      const { submitEnquiry } = await import('../../src/app/data/leads/sendEnquiry.js')
+      const { submitEnquiry } = await import('../../src/services/leads/EnquiryService.js')
       await submitEnquiry({ form, message: 'hello there', ...sent })
       const set = fired.find(call => call[0] === 'set' && call[1] === 'user_data')
       same(Boolean(set), true, `${form} identity`)
@@ -434,7 +434,7 @@ check('an untagged enquiry carries the page it came in from', async () => {
     return { ok: true }
   }
   try {
-    const { submitEnquiry } = await import('../../src/app/data/leads/sendEnquiry.js')
+    const { submitEnquiry } = await import('../../src/services/leads/EnquiryService.js')
     await submitEnquiry({ form: 'contact', name: 'Ada', email: 'a@b.com', message: 'hello there' })
     same(sent[0].campaign, null, 'campaign')
     same(sent[0].referrer, REFERRER, 'referrer')
@@ -461,7 +461,7 @@ check('a refused enquiry reports no conversion', async () => {
   globalThis.fbq = (...args) => pixeled.push(args)
   globalThis.fetch = async () => ({ ok: false, json: async () => ({ error: 'no' }) })
   try {
-    const { submitEnquiry } = await import('../../src/app/data/leads/sendEnquiry.js')
+    const { submitEnquiry } = await import('../../src/services/leads/EnquiryService.js')
     let raised = null
     try {
       await submitEnquiry({ form: 'contact', name: 'Ada', email: 'a@b.com', message: 'hello' })
@@ -681,10 +681,10 @@ check('a form renders its labels from the questions the notice reports', () => {
   // enquiry form reads from the shared set, so a question typed straight into
   // the markup is a question the inbox will not have heard about.
   const views = [
-    'src/app/views/company/Contact.jsx',
-    'src/app/views/tools/ToolEnquiry.jsx',
-    'src/app/views/start/Start.jsx',
-    'src/app/components/conversion/ContactMethodChoice.jsx',
+    'src/views/company/ContactView.jsx',
+    'src/views/tools/parts/ToolEnquiry.jsx',
+    'src/views/start/StartView.jsx',
+    'src/components/conversion/ContactMethodChoice.jsx',
   ]
   let found = 0
   for (const path of views) {
@@ -829,9 +829,9 @@ check('every enquiry form names itself', () => {
   // A third form added without a name would be counted as the contact page,
   // which is worse than not being counted at all.
   const views = [
-    'src/app/views/company/Contact.jsx',
-    'src/app/views/tools/ToolEnquiry.jsx',
-    'src/app/views/start/Start.jsx',
+    'src/views/company/ContactView.jsx',
+    'src/views/tools/parts/ToolEnquiry.jsx',
+    'src/views/start/StartView.jsx',
   ]
   let found = 0
   for (const path of views) {

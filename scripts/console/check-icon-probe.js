@@ -34,9 +34,9 @@ import { read } from '../harness/files.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 
-const ICON = 'src/app/views/console/SiteIcon.jsx'
+const ICON = 'src/components/console/SiteIcon.jsx'
 const COLLECTOR = 'index.html'
-const REGISTRY = 'src/app/data/console/siteIcons.js'
+const REGISTRY = 'src/utils/console/SiteIconUtility.js'
 const ICONS = 'public/site-icons'
 
 // The component marks its guesses.

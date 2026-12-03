@@ -58,7 +58,10 @@ import { markLead as markSpineLead } from '../lib/leads/spine.js'
 import { openBuyerAccount } from '../lib/auth/buyer.js'
 import { buyerEmail } from '../lib/stripe/session.js'
 import { laterLines, settleProposal } from '../lib/stripe/proposal.js'
-import { BUILD_PRICE_CENTS, MONTHLY_PRICE_CENTS } from '../src/app/data/checkout/pricing.js'
+import {
+  BUILD_PRICE_CENTS,
+  MONTHLY_PRICE_CENTS,
+} from '../src/constants/checkout/PricingConstants.js'
 import { SITE } from '../lib/site/current.js'
 import { timedFetch } from '../lib/http/timed.js'
 

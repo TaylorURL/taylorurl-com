@@ -33,7 +33,7 @@
  *
  * And the boot itself, which is the import every one of those hangs off and the
  * one this sweep could not see: it is written by the prerender into the head of
- * each document rather than anywhere under `src/app`. Bare, it left a reader a
+ * each document rather than anywhere under `src`. Bare, it left a reader a
  * finished page whose controls did nothing. `bootSource` is where it is written
  * now, and the last section here runs it.
  *
@@ -55,14 +55,14 @@ import { cases, expect as check, fail, finish } from '../harness/checks.js'
 import { filesUnder } from '../harness/files.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const APP = path.join(ROOT, 'src/app')
+const APP = path.join(ROOT, 'src')
 
 // The route map. Its chunks are the page itself, so they answer to the boundary
 // above the routes and a reload is the recovery rather than the damage.
-const ROUTES = 'src/app/views.js'
+const ROUTES = 'src/services/routes/ViewLoaderService.js'
 
 // Where the retry is built, and the only place `lazy` itself belongs.
-const RETRY = 'src/app/utils/lazyWithRetry.js'
+const RETRY = 'src/utils/loading/LazyWithRetryUtility.js'
 
 let read = 0
 
@@ -133,9 +133,9 @@ check(swept.length > 200, 'the sweep did not read the app')
 // one.
 const COVERED = /QuietBoundary|LateChrome/
 for (const [file, piece] of [
-  ['src/app/components/chrome/Layout.jsx', 'the assistant and the section marks'],
-  ['src/app/components/app-shell/LateChrome.jsx', 'everything that arrives after its page'],
-  ['src/app/components/navigation/Navigation.jsx', 'the search panel'],
+  ['src/components/chrome/Layout.jsx', 'the assistant and the section marks'],
+  ['src/components/app-shell/LateChrome.jsx', 'everything that arrives after its page'],
+  ['src/components/navigation/Navigation.jsx', 'the search panel'],
 ]) {
   const found = swept.find(entry => entry.name === file)
   check(Boolean(found), `${file} has moved, and ${piece} is what this was watching`)
@@ -182,7 +182,7 @@ check(
 //
 // Read rather than run, because what it is asking about is a timer, and a check
 // that ran it would be a check that waited for it.
-const renewing = swept.find(entry => entry.name === 'src/app/components/app-shell/LateChrome.jsx')
+const renewing = swept.find(entry => entry.name === 'src/components/app-shell/LateChrome.jsx')
 if (renewing) {
   check(
     /setTimeout\(/.test(renewing.source),
@@ -231,7 +231,7 @@ check(
 // would not parse therefore filed #920 and #921 in the same second: the
 // recovery, naming no page, component or file, and the fault, naming the line
 // that announced it.
-const announcing = readFileSync(path.join(ROOT, 'src/app/utils/caughtErrors.js'), 'utf8')
+const announcing = readFileSync(path.join(ROOT, 'src/utils/errors/CaughtErrorUtility.js'), 'utf8')
 check(
   /onRecoverableError/.test(rooting),
   'the root leaves a render React recovered from for React to announce, so a failure a boundary already absorbed is filed a second time as an uncaught error naming the scheduler'
@@ -275,9 +275,7 @@ if (renewing) {
 // A second copy built from the same import is the only way back to the chunk,
 // the press is what asks for it, and the failure has to travel across so the
 // new pass starts past the address the map is already answering for.
-const searchPanel = swept.find(
-  entry => entry.name === 'src/app/components/navigation/Navigation.jsx'
-)
+const searchPanel = swept.find(entry => entry.name === 'src/components/navigation/Navigation.jsx')
 if (searchPanel) {
   check(
     /lazyWithRetry\([A-Za-z]/.test(searchPanel.source),
@@ -450,7 +448,7 @@ if (laddering) {
   )
 
   // And the count it reads has to be published. It lives in the reporter's own
-  // closure in the head, where nothing under src/app can see it.
+  // closure in the head, where nothing under src can see it.
   const published = readFileSync(path.join(ROOT, 'index.html'), 'utf8')
   check(
     /left: function \(\) \{\s*return departures/.test(published),
@@ -584,7 +582,7 @@ if (laddering) {
   )
 
   // And the guard both of them spend has to be one guard.
-  const guard = readFileSync(path.join(APP, 'utils/reloadGuard.js'), 'utf8')
+  const guard = readFileSync(path.join(APP, 'utils/loading/ReloadGuardUtility.js'), 'utf8')
   check(
     /taylorurl:chunk-reload-at/.test(guard),
     'the shared reload guard does not name the key the boundary has always written, so an upgraded document starts its budget over'
@@ -610,7 +608,7 @@ if (laddering) {
 // Only a newer document can reach the file a deploy replaced, so the reload is
 // the whole recovery -- and the reader cannot choose it if nobody tells them it
 // is there.
-const searching = swept.find(entry => entry.name === 'src/app/components/navigation/Navigation.jsx')
+const searching = swept.find(entry => entry.name === 'src/components/navigation/Navigation.jsx')
 if (searching) {
   const named = /onFail={\s*([A-Za-z_$][\w$]*)\s*}/.exec(searching.source)
   check(
@@ -778,7 +776,7 @@ check(
 // exactly as `retryImage` drops it on its own last rung; hold that one too and
 // a capture that is really missing is held on every rung and files nothing at
 // all.
-const FRAME = readFileSync(path.join(APP, 'components/mockups/captureLadder.js'), 'utf8')
+const FRAME = readFileSync(path.join(APP, 'utils/mockups/CaptureLadderUtility.js'), 'utf8')
 check(
   /'data-retry':/.test(FRAME),
   'the capture ladder no longer marks the rungs it is still climbing, so a capture fetched on the second ask is filed as a fault the reader met'
@@ -808,7 +806,7 @@ check(
 //
 // A frame that imports the ladder cannot drift; one that writes its own can,
 // which is why this is checked rather than left to whoever edits next.
-for (const frame of ['views/home/CaptureShot.jsx']) {
+for (const frame of ['views/home/parts/CaptureShot.jsx']) {
   const source = readFileSync(path.join(APP, frame), 'utf8')
   check(
     /useCaptureLadder/.test(source),
@@ -824,7 +822,7 @@ for (const frame of ['views/home/CaptureShot.jsx']) {
 // chrome and the phone body around it are the band's, and behind the capture
 // there is nothing - so a spent ladder there is an empty device on the page's
 // strongest band rather than a frame standing on its own ground.
-const PLANE = readFileSync(path.join(APP, 'views/home/CaptureShot.jsx'), 'utf8')
+const PLANE = readFileSync(path.join(APP, 'views/home/parts/CaptureShot.jsx'), 'utf8')
 check(
   /CapturePlate/.test(PLANE) && /if \(!source\) return/.test(PLANE),
   'the home page capture frame draws nothing once its ladder is spent, so a capture no address can answer for leaves an empty device beside the claim the work is live'
@@ -854,7 +852,9 @@ check(
   'the capture frame counts its asks apart from the ladder it climbs, so a rung can be added to one without the other and the last wait is spent on an ask that is never made'
 )
 check(
-  /export const RETRY_WAITS_MS/.test(readFileSync(path.join(APP, 'utils/retryImage.js'), 'utf8')),
+  /export const RETRY_WAITS_MS/.test(
+    readFileSync(path.join(APP, 'utils/loading/RetryImageUtility.js'), 'utf8')
+  ),
   'retryImage no longer publishes its waits, so the capture frames have nothing to read and will name their own again'
 )
 
@@ -880,7 +880,7 @@ check(
   /naturalWidth !== 0/.test(SHOT),
   'a process shot that settled before React attached its handler is never read, and these routes are rendered to markup at build time, so that race is lost often rather than rarely'
 )
-const LADDER = readFileSync(path.join(APP, 'utils/retryImage.js'), 'utf8')
+const LADDER = readFileSync(path.join(APP, 'utils/loading/RetryImageUtility.js'), 'utf8')
 check(
   /getAttribute\('srcset'\)/.test(LADDER) && /removeAttribute\('srcset'\)/.test(LADDER),
   'the ladder moves src alone; an element choosing between cuts ignores src, so every rung would be a request the browser never makes'
@@ -913,7 +913,7 @@ check(
  * The import that is the whole application.
  * ----------------------------------------------------------------------- */
 
-// Everything above sweeps `src/app`, and the most exposed `import()` on this
+// Everything above sweeps `src`, and the most exposed `import()` on this
 // site is not in it. The prerendered document boots the bundle from an inline
 // module in its head, and for as long as that was written bare it was the one
 // rule here that nothing enforced - a rejection nobody held, over the file

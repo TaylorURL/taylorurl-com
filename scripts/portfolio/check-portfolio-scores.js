@@ -8,7 +8,7 @@
  * A PageSpeed figure is the one claim on this site a reader can settle in
  * thirty seconds, which is the whole reason it is quoted: a stranger is invited
  * to run the same free report and get the same band back. That only holds while
- * the number on the page is the number in `@data/portfolio`, and three separate
+ * the number on the page is the number in `@constants/portfolio/PortfolioConstants`, and three separate
  * things had come apart from it.
  *
  * The portfolio index promised, in the description search engines quote, that
@@ -40,7 +40,7 @@ import { cases, check, finish } from '../harness/checks.js'
 import { read } from '../harness/files.js'
 
 const { PORTFOLIO_PROJECTS, CLIENT_PROJECTS, PORTFOLIO_AVERAGES, formatMeasuredDate } =
-  await import('../../src/app/data/portfolio.js')
+  await import('../../src/constants/portfolio/PortfolioConstants.js')
 
 /* ------------------------------------------------------------------------ *
  * 1. The stored figures are a shape a PageSpeed score can be.
@@ -130,7 +130,7 @@ check(
  * somewhere else.
  * ------------------------------------------------------------------------ */
 
-const PROVENANCE = 'src/app/data/portfolio-provenance.json'
+const PROVENANCE = 'src/constants/portfolio/portfolio-provenance.json'
 const provenance = JSON.parse(read(PROVENANCE))
 
 /**
@@ -331,31 +331,31 @@ check('a stored date renders as prose', formatMeasuredDate('2026-08-27') === 'Au
 // off an entry, `derives` an export it must not do the arithmetic of itself.
 const SURFACES = [
   {
-    file: 'src/app/views/portfolio/Portfolio.jsx',
+    file: 'src/views/portfolio/PortfolioView.jsx',
     what: 'the portfolio index row',
     reads: ['pagespeed.mobile', 'pagespeed.desktop', 'pagespeed.runs', 'pagespeed.measured'],
     derives: [],
   },
   {
-    file: 'src/app/views/portfolio/CaseStudy.jsx',
+    file: 'src/views/portfolio/CaseStudyView.jsx',
     what: 'the case study',
     reads: ['pagespeed.mobile', 'pagespeed.desktop', 'pagespeed.runs', 'pagespeed.measured'],
     derives: [],
   },
   {
-    file: 'src/app/views/home/board/boardData.js',
+    file: 'src/constants/home/BoardConstants.js',
     what: "the front door's speed ring",
     reads: [],
     derives: ['PORTFOLIO_AVERAGES'],
   },
   {
-    file: 'src/app/data/pages/about.js',
+    file: 'src/constants/pages/AboutConstants.js',
     what: "the about page's figures",
     reads: [],
     derives: ['PORTFOLIO_AVERAGES'],
   },
   {
-    file: 'src/app/views/company/Faq.jsx',
+    file: 'src/views/company/FAQView.jsx',
     what: 'the FAQ answer on platforms',
     reads: [],
     derives: ['PORTFOLIO_AVERAGES'],
@@ -399,12 +399,12 @@ for (const surface of SURFACES) {
 // printing that count, whatever the sentence around it says.
 const CLIENT_COUNT = /\b(?:CLIENT_PROJECTS|LOCAL_PORTFOLIO|PORTFOLIO_PROJECTS)\.length\b/
 for (const file of [
-  'src/app/views/portfolio/Portfolio.jsx',
-  'src/app/data/pages/about.js',
-  'src/app/views/areas/Areas.jsx',
-  'src/app/views/home/Home.jsx',
-  'src/app/views/home/board/HomeBoard.jsx',
-  'src/app/views/home/board/boardData.js',
+  'src/views/portfolio/PortfolioView.jsx',
+  'src/constants/pages/AboutConstants.js',
+  'src/views/areas/AreasView.jsx',
+  'src/views/home/HomeView.jsx',
+  'src/views/home/parts/board/HomeBoard.jsx',
+  'src/constants/home/BoardConstants.js',
 ]) {
   check(`${file} prints no count of clients`, !CLIENT_COUNT.test(read(file)))
 }
@@ -412,7 +412,7 @@ for (const file of [
 // The portfolio index's description is what a search result quotes, and it
 // promises the row shows a score. It is a promise the page has to keep.
 {
-  const source = read('src/app/views/portfolio/Portfolio.jsx')
+  const source = read('src/views/portfolio/PortfolioView.jsx')
   const promises = /description="[^"]*PageSpeed score[^"]*"/.test(source)
   check(
     'the portfolio index shows the score its own description promises',
@@ -422,7 +422,7 @@ for (const file of [
 
 /* ------------------------------------------------------------------------ */
 
-await finish({ hint: 'the figures live in src/app/data/portfolio.js' })
+await finish({ hint: 'the figures live in src/constants/portfolio/PortfolioConstants.js' })
 
 if (stale.length) {
   console.warn(

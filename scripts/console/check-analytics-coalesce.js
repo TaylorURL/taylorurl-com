@@ -77,7 +77,7 @@ check('the hold is shorter than the fastest poll the frame makes', async () => {
   const held = Number(/const HELD_MS = (\d+)/.exec(source)?.[1])
   const frame = await import('node:fs').then(fs =>
     fs.readFileSync(
-      new URL('../../src/app/views/console/ConsoleFrame.jsx', import.meta.url),
+      new URL('../../src/views/console/parts/ConsoleFrame.jsx', import.meta.url),
       'utf8'
     )
   )

@@ -35,11 +35,11 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 // Everything drawn inside the console scope. The status board and the charts
 // are outside the console's own directory but only ever render within it, so
 // a colour named in either lands on the console's ground.
-const SCANNED = ['src/app/views/console', 'src/app/views/status', 'src/app/views/analytics']
+const SCANNED = ['src/views/console', 'src/components/charts']
 
 // Where the console's two palettes are written, and where its own layer is.
-const PALETTES = 'src/index.css'
-const LAYER = 'src/app/views/console/console.css'
+const PALETTES = 'src/styles/index.css'
+const LAYER = 'src/styles/console.css'
 
 // The rules that fix a colour on purpose, each with what is being served by
 // fixing it. A rule outside this list may not name a colour at all.

@@ -53,7 +53,7 @@ const MAX_CONTAINMENT = 0.1
 const QUOTED_WORDS = 22
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const CORPUS = path.join(ROOT, 'src/app/data/blog/index.js')
+const CORPUS = path.join(ROOT, 'src/constants/blog/BlogPostConstants.js')
 
 // A candidate is read from wherever it was written rather than from the place
 // it belongs, so a relative import it makes that finds nothing beside it is

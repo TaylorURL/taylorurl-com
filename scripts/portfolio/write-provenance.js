@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Writes `src/app/data/portfolio-provenance.json` from a day's PageSpeed runs.
+ * Writes `src/constants/portfolio/portfolio-provenance.json` from a day's PageSpeed runs.
  *
  *   node scripts/portfolio/write-provenance.js ~/work/psi-scratch-2026-09-27.jsonl
  *   npm run write:portfolio-provenance -- ~/work/psi-scratch-2026-09-27.jsonl
@@ -35,10 +35,10 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { format, resolveConfig } from 'prettier'
-import { PORTFOLIO_PROJECTS } from '../../src/app/data/portfolio.js'
+import { PORTFOLIO_PROJECTS } from '../../src/constants/portfolio/PortfolioConstants.js'
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '../..')
-const PROVENANCE = resolve(ROOT, 'src/app/data/portfolio-provenance.json')
+const PROVENANCE = resolve(ROOT, 'src/constants/portfolio/portfolio-provenance.json')
 
 const [scratchPath] = process.argv.slice(2)
 if (!scratchPath) {

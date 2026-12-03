@@ -1,16 +1,16 @@
-import { BLOG_POSTS, BLOG_SERIES_INDEX } from '../src/app/data/blog/index.js'
-import { INDUSTRY_SLUGS } from '../src/app/data/towns-and-trades/industries.js'
-import { INDUSTRY_DETAIL } from '../src/app/data/towns-and-trades/industryDetail.js'
-import { AREAS } from '../src/app/data/towns-and-trades/areas.js'
-import { ALL_SERVICES } from '../src/app/data/pages/services.js'
-import { TOOLS_INDEX } from '../src/app/data/pages/tools.js'
-import { PORTFOLIO_STUDIES } from '../src/app/data/portfolioStudies.js'
+import { BLOG_POSTS, BLOG_SERIES_INDEX } from '../src/constants/blog/BlogPostConstants.js'
+import { INDUSTRY_SLUGS } from '../src/constants/towns-and-trades/IndustryConstants.js'
+import { INDUSTRY_DETAIL } from '../src/constants/towns-and-trades/IndustryDetailConstants.js'
+import { AREAS } from '../src/constants/towns-and-trades/AreaConstants.js'
+import { ALL_SERVICES } from '../src/constants/pages/ServiceConstants.js'
+import { TOOLS_INDEX } from '../src/constants/pages/ToolConstants.js'
+import { PORTFOLIO_STUDIES } from '../src/constants/portfolio/PortfolioStudyConstants.js'
 import { SITE } from '../lib/site/current.js'
 import * as taylorwebsite from '../lib/site/routes/taylorwebsite.js'
 
 // The origin every generated file states: sitemap entries, feed links, llms.txt
 // and the canonical each prerendered page carries. It used to be declared here,
-// in src/app/constants/seo.js and in src/app/components/Seo.jsx independently,
+// in src/constants/seo/SEOConstants.js and in src/components/seo/SEO.jsx independently,
 // three strings that happened to agree. One site could survive that; two cannot,
 // because the failure is a second domain publishing the first one's canonical
 // and nothing in the output looking wrong.
@@ -295,7 +295,7 @@ export const BLOG_SERIES_ROUTES = BLOG_SERIES_INDEX.map(series => ({
 /**
  * How a trade slug is spelled when it is written out as a name.
  *
- * The trade names live in `@data/trades` beside the icon components, which the
+ * The trade names live in `@constants/towns-and-trades/TradeConstants` beside the icon components, which the
  * route list cannot import: it is read under plain Node, where a React
  * component does not resolve. Title-casing the slug recovers every name but the
  * initialisms, and those are spelled here. This is spelling rather than data -

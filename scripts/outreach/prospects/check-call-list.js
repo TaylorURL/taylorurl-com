@@ -2529,8 +2529,8 @@ check('a business filed in the pipeline leaves the list', async () => {
 // ── The page ────────────────────────────────────────────────────────────
 
 check('the page is the owner’s one list and nothing else', () => {
-  const page = read('src/app/views/console/pages/calls/CallListPage.jsx')
-  const hook = read('src/app/hooks/console/useCallList.js')
+  const page = read('src/views/console/pages/calls/CallListView.jsx')
+  const hook = read('src/hooks/console/useCallList.js')
   ok(/useCallList/.test(page), 'the page does not read the list')
   ok(/CALL_OUTCOMES\.filter\(outcome => outcome\.offered\)/.test(page), 'the results drawn')
   ok(/href=\{first\.dial\}/.test(page), 'the number is not a link to dial')
@@ -2546,7 +2546,7 @@ check('the page is the owner’s one list and nothing else', () => {
 })
 
 check('the page shows the number and the owner, the day, and the front desk', () => {
-  const page = read('src/app/views/console/pages/calls/CallListPage.jsx')
+  const page = read('src/views/console/pages/calls/CallListView.jsx')
   // The owner asked for a name and a number beside each business and nothing
   // said about either: no scores, reasons or labels on the row or by the
   // number, and no second line repeating the name.
@@ -2578,7 +2578,7 @@ check('the page shows the number and the owner, the day, and the front desk', ()
   ok(!/<Badge/.test(page), 'a badge on the page')
   // Nothing on this page is about the Do Not Call registry.
   ok(!/do not call|dnc/i.test(page), 'the page carries Do Not Call logic')
-  const css = read('src/app/views/console/console.css')
+  const css = read('src/styles/console.css')
   const bar = css.slice(css.indexOf('.console-goal {'), css.indexOf('/* ── The views inside'))
   ok(bar.length > 0 && !/transition|animation/.test(bar), 'the day’s bar moves')
 })

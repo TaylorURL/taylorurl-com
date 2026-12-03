@@ -24,13 +24,13 @@
 import { readFileSync } from 'node:fs'
 import { withSiteHead } from '../../vite/site-head-plugin.js'
 import { taylorurl, taylorwebsite } from '../../lib/site/registry.js'
-import { adsSendTo } from '../../src/app/data/leads/conversion.js'
-import { counted } from '../../src/app/views/analytics/lib/counted.js'
+import { adsSendTo } from '../../src/services/leads/ConversionService.js'
+import { counted } from '../../src/utils/analytics/CountedUtility.js'
 import { fail, finish, is } from '../harness/checks.js'
 
 const TEMPLATE = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
 const PRIVACY = readFileSync(
-  new URL('../../src/app/views/legal/Privacy.jsx', import.meta.url),
+  new URL('../../src/views/legal/PrivacyView.jsx', import.meta.url),
   'utf8'
 )
 
@@ -194,7 +194,7 @@ if (!refused)
 // still asks it. A guard deleted in a refactor leaves a listener that reads
 // correctly and quietly bills the console's support calls to the ad account.
 const LAYOUT = readFileSync(
-  new URL('../../src/app/components/chrome/Layout.jsx', import.meta.url),
+  new URL('../../src/components/chrome/Layout.jsx', import.meta.url),
   'utf8'
 )
 has('the tap listener', LAYOUT, 'counted(window.location.pathname)')

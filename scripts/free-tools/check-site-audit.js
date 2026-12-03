@@ -15,7 +15,7 @@
  * Neither half touches the network, so this runs anywhere.
  */
 import { target } from '../../api/site-audit.js'
-import { enquiryLines, reportFor } from '../../src/app/tools/lib/findings.js'
+import { enquiryLines, reportFor } from '../../src/utils/tools/FindingsUtility.js'
 import { expect as check, finish } from '../harness/checks.js'
 
 // Addresses that must never reach a fetch: the loopback and metadata hosts, the

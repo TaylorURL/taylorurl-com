@@ -19,7 +19,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { answerFor, NOTHING_HELD } from '../../src/app/hooks/console/feedState.js'
+import { answerFor, NOTHING_HELD } from '../../src/utils/console/FeedStateUtility.js'
 import { cases, check, finish, report, same } from '../harness/checks.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -27,14 +27,14 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 // alone left the shell, the scope chooser, the account panel and the status
 // board outside the net, and four of them were stating findings.
 const SCANNED = [
-  'src/app/views/console',
-  'src/app/views/console/shell',
-  'src/app/views/console/pages/health',
-  'src/app/views/console/pages/traffic',
-  'src/app/views/console/pages/inbox',
-  'src/app/views/console/pages/calls',
-  'src/app/views/console/pages/studio',
-  'src/app/views/status',
+  'src/views/console',
+  'src/views/console/shell',
+  'src/views/console/pages/health',
+  'src/views/console/pages/traffic',
+  'src/views/console/pages/inbox',
+  'src/views/console/pages/calls',
+  'src/views/console/pages/studio',
+  'src/views/status',
 ]
 
 // -- the feed's rule ---------------------------------------------------------

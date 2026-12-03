@@ -30,7 +30,7 @@ import { read } from '../harness/files.js'
 import { bounceReport, inbound } from '../outreach/inbound-fixture.js'
 
 const ADMIN = 'api/leads-admin.js'
-const CONSOLE = 'src/app/views/console/pages/inbox/InboxPage.jsx'
+const CONSOLE = 'src/views/console/pages/inbox/InboxView.jsx'
 
 // The watcher reads its mailbox credentials as it loads. A run here reads a
 // list rather than a mailbox and hands no notice over, so the key is empty.

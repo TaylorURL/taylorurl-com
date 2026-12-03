@@ -27,8 +27,8 @@
 import { cases, expect as check, finish } from '../harness/checks.js'
 import { read } from '../harness/files.js'
 
-const HOOK = 'src/app/hooks/console/useSpeedFeed.js'
-const REQUESTS = 'src/app/hooks/console/endpoint.js'
+const HOOK = 'src/hooks/console/useSpeedFeed.js'
+const REQUESTS = 'src/services/console/ConsoleEndpointService.js'
 const ENDPOINT = 'api/site-speed.js'
 
 const hook = read(HOOK)

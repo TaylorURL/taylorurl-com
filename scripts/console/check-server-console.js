@@ -39,10 +39,10 @@ import { read } from '../harness/files.js'
 import { asksForAdmin, sectionEntry, unregistered } from './section-wiring.js'
 
 const ENDPOINT = 'api/server-feed.js'
-const PAGE = 'src/app/views/console/pages/health/ServerPage.jsx'
-const HOOK = 'src/app/hooks/console/useServerFeed.js'
-const SECTIONS = 'src/app/views/console/lib/sections.js'
-const FRAME = 'src/app/views/console/ConsoleFrame.jsx'
+const PAGE = 'src/views/console/pages/health/ServerView.jsx'
+const HOOK = 'src/hooks/console/useServerFeed.js'
+const SECTIONS = 'src/constants/console/ConsoleSectionConstants.js'
+const FRAME = 'src/views/console/parts/ConsoleFrame.jsx'
 
 /**
  * The states the server sends, which are the states the page has to draw.

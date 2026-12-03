@@ -18,7 +18,7 @@
  * who is already signed in and on their way to the console.
  */
 
-import { nextScreen, welcomeScreen } from '../../src/app/views/auth/lib/screen.js'
+import { nextScreen, welcomeScreen } from '../../src/utils/auth/AuthScreenUtility.js'
 import { cases, check, finish, same } from '../harness/checks.js'
 
 /** Run a sequence of states through the rule, collecting what each draws. */

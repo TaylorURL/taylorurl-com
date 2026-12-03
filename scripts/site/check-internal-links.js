@@ -181,7 +181,7 @@ await finish({
   hint:
     'Each is a 404 a reader reaches by clicking. Either the page belongs in this ' +
     "site's route table, or the link belongs behind the check that asks whether this " +
-    'site serves it - `serves()` in `@constants/navigation`.',
+    'site serves it - `serves()` in `@constants/navigation/NavigationConstants`.',
 })
 
 console.log(

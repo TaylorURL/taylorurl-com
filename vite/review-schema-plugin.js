@@ -1,8 +1,8 @@
 import {
   BUSINESS_AGGREGATE_RATING,
   BUSINESS_REVIEWS,
-} from '../src/app/constants/business-schema.js'
-import { BUSINESS_ID } from '../src/app/constants/seo.js'
+} from '../src/constants/seo/BusinessSchemaConstants.js'
+import { BUSINESS_ID } from '../src/constants/seo/SEOConstants.js'
 import { SITE } from '../lib/site/current.js'
 
 const LD_JSON = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g

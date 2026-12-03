@@ -3,7 +3,7 @@
  *
  * One tree builds two sites and there are three lists involved, not two. A site
  * declares its pages in `lib/site/routes/<key>.js`, its router mounts entries
- * from `ALL_ROUTES`, and `src/app/views.js` names the `import()` behind each
+ * from `ALL_ROUTES`, and `src/services/routes/ViewLoaderService.js` names the `import()` behind each
  * one. The three drift independently and each drift is quiet in its own way.
  *
  * A page with no route prerenders as the not-found body under its own URL, and
@@ -31,7 +31,7 @@ import { SITE_KEYS } from '../../lib/site/registry.js'
 import { expect as check, fail, finish } from '../harness/checks.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
-const VIEWS = 'src/app/views.js'
+const VIEWS = 'src/services/routes/ViewLoaderService.js'
 const SECOND = 'lib/site/routes/taylorwebsite.js'
 
 /**
@@ -46,7 +46,7 @@ const PROBE = `
 import { allowExtensionlessImports } from './scripts/harness/extensionless-imports.js'
 allowExtensionlessImports()
 const { PRERENDER_ROUTES } = await import('./vite/site-routes.js')
-const { ROUTE_DEFINITIONS, matchViewKeys } = await import('./src/app/constants/routes.js')
+const { ROUTE_DEFINITIONS, matchViewKeys } = await import('./src/constants/routes/RouteConstants.js')
 const mounted = []
 for (const route of ROUTE_DEFINITIONS) {
   mounted.push(route.key)

@@ -18,9 +18,9 @@
  */
 import { readFileSync } from 'node:fs'
 import { withBusinessRating } from '../../vite/review-schema-plugin.js'
-import { BUSINESS_ID } from '../../src/app/constants/seo.js'
-import { CLIENT_REVIEWS, reviewSource } from '../../src/app/data/reputation/reviews.js'
-import { TRUSTPILOT_STANDING } from '../../src/app/data/reputation/trustpilot-standing.js'
+import { BUSINESS_ID } from '../../src/constants/seo/SEOConstants.js'
+import { CLIENT_REVIEWS, reviewSource } from '../../src/constants/reputation/ReviewConstants.js'
+import { TRUSTPILOT_STANDING } from '../../src/constants/reputation/TrustpilotStandingConstants.js'
 import { withSiteHead } from '../../vite/site-head-plugin.js'
 import { fail, finish, is } from '../harness/checks.js'
 
@@ -164,7 +164,7 @@ for (const [displayUrl, review] of Object.entries(CLIENT_REVIEWS)) {
 // The card draws the same star count the node publishes. Two sources for one
 // claim is how a page ends up showing five stars beside a node saying four.
 const card = readFileSync(
-  new URL('../../src/app/components/reviews/ClientTestimonialCard.jsx', import.meta.url),
+  new URL('../../src/components/reviews/ClientTestimonialCard.jsx', import.meta.url),
   'utf8'
 )
 if (!/<ReviewStars\s+rating=\{review\.rating\}\s+source=\{review\.source\}/.test(card)) {
@@ -183,11 +183,11 @@ if (!/typeof review\.rating === 'number' \?/.test(card)) {
 // cannot see. So the board takes the review from `CLIENT_REVIEW_LIST` and its
 // score from the review itself, never from a figure of its own.
 const homeData = readFileSync(
-  new URL('../../src/app/views/home/board/boardData.js', import.meta.url),
+  new URL('../../src/constants/home/BoardConstants.js', import.meta.url),
   'utf8'
 )
 const homeQuote = readFileSync(
-  new URL('../../src/app/views/home/board/parts.jsx', import.meta.url),
+  new URL('../../src/views/home/parts/board/BoardParts.jsx', import.meta.url),
   'utf8'
 )
 if (!/CLIENT_REVIEW_LIST\.find\(/.test(homeData)) {
@@ -196,8 +196,8 @@ if (!/CLIENT_REVIEW_LIST\.find\(/.test(homeData)) {
 if (!/review\.rating\s*\?\s*`\$\{review\.rating\}\/5/.test(homeQuote)) {
   fail("the home page's quote draws a score that is not the review's own")
 }
-for (const page of ['views/portfolio/CaseStudy.jsx']) {
-  const source = readFileSync(new URL(`../../src/app/${page}`, import.meta.url), 'utf8')
+for (const page of ['views/portfolio/CaseStudyView.jsx']) {
+  const source = readFileSync(new URL(`../../src/${page}`, import.meta.url), 'utf8')
   if (
     !/import ClientTestimonialCard from '@components\/reviews\/ClientTestimonialCard'/.test(source)
   ) {

@@ -37,7 +37,7 @@ import { INK, INK_FAINT, INK_SOFT, SANS, eyebrowMark, page, rule } from '../lib/
 import { escapeHtml } from '../lib/mail/escape.js'
 import { block, line, sendNotice } from '../lib/mail/notice.js'
 import { replyAddressFor } from '../lib/leads/relay.js'
-import { CAMPAIGN_FIELDS } from '../src/app/data/leads/campaign.js'
+import { CAMPAIGN_FIELDS } from '../src/services/leads/CampaignService.js'
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gujgtjqqurildqurpffh.supabase.co'
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || ''

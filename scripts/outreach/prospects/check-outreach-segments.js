@@ -13,7 +13,10 @@
  *   npm run check:outreach-segments
  */
 import { SEGMENTS, segmentOf } from '../../../lib/outreach/segments.js'
-import { hasNoSiteOfItsOwn, opportunityBand } from '../../../src/app/utils/outreachOpportunity.js'
+import {
+  hasNoSiteOfItsOwn,
+  opportunityBand,
+} from '../../../src/utils/outreach/OutreachOpportunityUtility.js'
 import { cases, check, finish, ok, same } from '../../harness/checks.js'
 
 /** A row the way the table and the send queue both carry one. */

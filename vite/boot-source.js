@@ -1,7 +1,7 @@
 /**
  * The one `import()` on this site that nobody was holding.
  *
- * `check-chunk-recovery` sweeps `src/app` for a bare `import()` because a
+ * `check-chunk-recovery` sweeps `src` for a bare `import()` because a
  * rejection with nothing holding it reaches `unhandledrejection`, is filed as a
  * fault a reader met, and recovers nothing. It never read this file, and the
  * import written here is the whole application: every hashed chunk on the site

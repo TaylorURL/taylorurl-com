@@ -41,7 +41,7 @@ process.env.SUPABASE_ANON_KEY = 'anon_not_a_real_key'
 const { default: linkHandler, linkFields, quotedCents } = await import('../../api/checkout-link.js')
 const { mintedHere, openArgs } = await import('../../api/stripe-webhook.js')
 const { BUILD_PRICE_CENTS, MONTHLY_PRICE_CENTS } =
-  await import('../../src/app/data/checkout/pricing.js')
+  await import('../../src/constants/checkout/PricingConstants.js')
 const { claimHolds } = await import('../../lib/stripe/claim.js')
 
 const BUYER = 'prospect@example.com'

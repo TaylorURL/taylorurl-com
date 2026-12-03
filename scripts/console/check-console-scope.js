@@ -28,13 +28,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const out = mkdtempSync(path.join(tmpdir(), 'console-scope-'))
 const bundle = path.join(out, 'sections.mjs')
 await build({
-  entryPoints: [path.join(root, 'src/app/views/console/lib/sections.js')],
+  entryPoints: [path.join(root, 'src/constants/console/ConsoleSectionConstants.js')],
   outfile: bundle,
   bundle: true,
   format: 'esm',
   platform: 'node',
   logLevel: 'silent',
-  alias: { '@components': path.join(root, 'src/app/components') },
+  alias: { '@components': path.join(root, 'src/components') },
   loader: { '.js': 'jsx', '.jsx': 'jsx' },
   jsx: 'automatic',
 })

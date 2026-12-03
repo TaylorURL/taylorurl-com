@@ -11,7 +11,7 @@
  * rather than to the time on the clock skipped the two short ones outright,
  * because the bar eases and time does not.
  */
-import { STAGES, TYPICAL_MS, clock, creep, stageAt } from '../../src/app/tools/lib/progress.js'
+import { STAGES, TYPICAL_MS, clock, creep, stageAt } from '../../src/utils/tools/ProgressUtility.js'
 import { expect as check, finish } from '../harness/checks.js'
 
 // A run sampled every quarter second out to five minutes, which is past

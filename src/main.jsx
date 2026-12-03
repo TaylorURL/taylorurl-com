@@ -1,12 +1,12 @@
 import { hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { rememberCampaign } from './app/data/leads/campaign'
-import './index.css'
-import Providers from './app/Providers'
-import App from './app/App'
-import { resolveArrival, views } from './app/views'
-import { onCaughtError, onRecoverableError } from './app/utils/caughtErrors'
-import { takeEarlyPress } from './app/hooks/chrome/useEarlyPress'
+import { rememberCampaign } from './services/leads/CampaignService'
+import './styles/index.css'
+import Providers from './components/app-shell/Providers'
+import App from './App'
+import { resolveArrival, views } from './services/routes/ViewLoaderService'
+import { onCaughtError, onRecoverableError } from './utils/errors/CaughtErrorUtility'
+import { takeEarlyPress } from './hooks/chrome/useEarlyPress'
 
 // Read before the router mounts. The address the browser opened is the only
 // one carrying the campaign tags, and the first navigation replaces it.
@@ -26,7 +26,7 @@ rememberCampaign(window.location.search)
 // An error a boundary catches is announced by the root, and the announcement is
 // what files it. Given here rather than left to React so that a piece with its
 // own recovery can report its own failure when that recovery is spent instead
-// of the moment it starts: see `app/utils/caughtErrors`.
+// of the moment it starts: see `utils/errors/CaughtErrorUtility`.
 //
 // The recovery notice is handed over for the same reason. React reports a
 // concurrent render it retried and recovered by itself, and the default handler

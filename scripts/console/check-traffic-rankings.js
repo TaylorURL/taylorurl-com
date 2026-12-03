@@ -11,12 +11,7 @@
  */
 import { deepStrictEqual } from 'node:assert/strict'
 
-import {
-  LISTED,
-  bySource,
-  pageVisitors,
-  topPages,
-} from '../../src/app/views/console/lib/rankings.js'
+import { LISTED, bySource, pageVisitors, topPages } from '../../src/utils/console/RankingUtility.js'
 import { check, finish, ok, same } from '../harness/checks.js'
 
 // `same` compares by identity; the lists here are compared by what they hold.

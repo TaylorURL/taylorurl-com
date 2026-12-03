@@ -24,7 +24,7 @@ import { contactIn, leaked, REFUSAL, screen } from '../../lib/live-chat/screen.j
 import { LIMITS, overCeiling, retryAfter } from '../../lib/live-chat/limits.js'
 import { answering, fromTheRoute, knockedTwice, why } from '../../api/live-chat.js'
 import { addressesFor } from '../../lib/http/reach.js'
-import { ASK_GAPS_MS, assistantUp } from '../../src/app/data/liveChat.js'
+import { ASK_GAPS_MS, assistantUp } from '../../src/services/live-chat/LiveChatService.js'
 import { expect as check, finish } from '../harness/checks.js'
 import { OFFLINE } from '../harness/offline.js'
 
@@ -365,7 +365,7 @@ globalThis.fetch = OFFLINE
 // the launcher and a refactor that drops it looks like working code: the
 // widget comes back, and it comes back exactly where nothing answers it.
 const HERE = dirname(fileURLToPath(import.meta.url))
-const widget = readFileSync(join(HERE, '../..', 'src/app/components/chrome/LiveChat.jsx'), 'utf8')
+const widget = readFileSync(join(HERE, '../..', 'src/components/chrome/LiveChat.jsx'), 'utf8')
 check(widget.includes('assistantUp'), 'the widget no longer asks whether it has an assistant')
 check(
   /if \(up !== true && !open\) return null/.test(widget),
@@ -407,12 +407,12 @@ check(
  * empty for the rest of the visit even once the file was answering again.
  * `LateChrome` is where all three now live, so what is asked of the layout is
  * that it hands both pieces over rather than holding either itself. */
-const layout = readFileSync(join(HERE, '../..', 'src/app/components/chrome/Layout.jsx'), 'utf8')
+const layout = readFileSync(join(HERE, '../..', 'src/components/chrome/Layout.jsx'), 'utf8')
 const lateChrome = readFileSync(
-  join(HERE, '../..', 'src/app/components/app-shell/LateChrome.jsx'),
+  join(HERE, '../..', 'src/components/app-shell/LateChrome.jsx'),
   'utf8'
 )
-const retry = readFileSync(join(HERE, '../..', 'src/app/utils/lazyWithRetry.js'), 'utf8')
+const retry = readFileSync(join(HERE, '../..', 'src/utils/loading/LazyWithRetryUtility.js'), 'utf8')
 check(
   /const loadLiveChat = HAS_ASSISTANT \?/.test(layout) &&
     /<LateChrome load={loadLiveChat}/.test(layout),

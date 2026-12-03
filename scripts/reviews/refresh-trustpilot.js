@@ -10,11 +10,14 @@
  */
 import { writeFileSync } from 'node:fs'
 import { readingFrom } from '../../api/trustpilot.js'
-import { TRUSTPILOT_DATA_URL } from '../../src/app/data/reputation/trustpilot.js'
-import { STANDING_MAX_AGE_DAYS } from '../../src/app/data/reputation/trustpilot-standing.js'
+import { TRUSTPILOT_DATA_URL } from '../../src/constants/reputation/TrustpilotConstants.js'
+import { STANDING_MAX_AGE_DAYS } from '../../src/constants/reputation/TrustpilotStandingConstants.js'
 import { dayIn } from '../../lib/time/zone.js'
 
-const target = new URL('../../src/app/data/reputation/trustpilot-standing.js', import.meta.url)
+const target = new URL(
+  '../../src/constants/reputation/TrustpilotStandingConstants.js',
+  import.meta.url
+)
 
 const response = await fetch(TRUSTPILOT_DATA_URL, { headers: { Accept: 'application/json' } })
 if (!response.ok) {

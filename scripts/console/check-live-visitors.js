@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { visitorGroups } from '../../src/app/views/console/lib/onNow.js'
+import { visitorGroups } from '../../src/utils/console/OnNowUtility.js'
 import { check, finish, ok, same } from '../harness/checks.js'
 
 const visit = (ref, path, source, started_at, campaign = null) => ({
@@ -104,7 +104,7 @@ check('only the sites in scope are listed', () => {
 
 check('the overview card draws each group’s source and count', () => {
   const page = readFileSync(
-    join(import.meta.dirname, '../../src/app/views/console/pages/traffic/OverviewPage.jsx'),
+    join(import.meta.dirname, '../../src/views/console/pages/traffic/OverviewView.jsx'),
     'utf8'
   )
   const card = page.slice(page.indexOf('function OnNow('), page.indexOf('function YourSites('))

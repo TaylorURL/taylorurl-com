@@ -12,8 +12,8 @@
  * says which of the four stages drifted, where a digest alone says only that
  * something did.
  */
-import { encodeQr, maximumBytes } from '../../src/app/tools/lib/qr.js'
-import { qrSvg } from '../../src/app/tools/lib/qrRender.js'
+import { encodeQr, maximumBytes } from '../../src/utils/tools/QREncodeUtility.js'
+import { qrSvg } from '../../src/utils/tools/QRRenderUtility.js'
 import { expect as check, finish } from '../harness/checks.js'
 
 const EXPECTED = [

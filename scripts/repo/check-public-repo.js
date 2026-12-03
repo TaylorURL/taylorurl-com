@@ -23,7 +23,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { PORTFOLIO_PROJECTS } from '../../src/app/data/portfolio.js'
+import { PORTFOLIO_PROJECTS } from '../../src/constants/portfolio/PortfolioConstants.js'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'

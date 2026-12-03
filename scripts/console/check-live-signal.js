@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { listenForLive, liveTopic } from '../../src/app/hooks/console/liveSignal.js'
+import { listenForLive, liveTopic } from '../../src/services/console/LiveSignalService.js'
 import { check, finish, ok, same } from '../harness/checks.js'
 
 function standIn() {
@@ -212,7 +212,7 @@ check('the clock the console falls back to is one Safari will let it call', asyn
 
 check('no timer function is held on an object to be called as its method', () => {
   const source = readFileSync(
-    join(import.meta.dirname, '../../src/app/hooks/console/liveSignal.js'),
+    join(import.meta.dirname, '../../src/services/console/LiveSignalService.js'),
     'utf8'
   )
   ok(
@@ -223,7 +223,7 @@ check('no timer function is held on an object to be called as its method', () =>
 
 check('the frame listens on every site it knows and re-reads the live view on a signal', () => {
   const frame = readFileSync(
-    join(import.meta.dirname, '../../src/app/views/console/ConsoleFrame.jsx'),
+    join(import.meta.dirname, '../../src/views/console/parts/ConsoleFrame.jsx'),
     'utf8'
   )
   ok(/useLiveSignal\(\{/.test(frame), 'the frame does not listen for the signal')

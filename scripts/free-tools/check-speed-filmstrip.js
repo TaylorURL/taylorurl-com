@@ -37,7 +37,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
 // The page's data module imports the way the bundler resolves, by alias and
 // without an extension, neither of which Node does on its own.
-const ALIASES = { '@utils': 'src/app/utils' }
+const ALIASES = { '@utils': 'src/utils' }
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -443,7 +443,7 @@ const POST_SEARCH = '?utm_source=fb&utm_medium=social&utm_campaign=speed-check-w
 
 check('a check run off a post sends the post with the address', async () => {
   const sent = []
-  const { rememberCampaign } = await import('../../src/app/data/leads/campaign.js')
+  const { rememberCampaign } = await import('../../src/services/leads/CampaignService.js')
   globalThis.localStorage = store()
   globalThis.location = { pathname: '/speed-check', search: POST_SEARCH, host: 'www.taylorurl.com' }
   globalThis.document = { referrer: 'https://m.facebook.com/' }
@@ -459,7 +459,7 @@ check('a check run off a post sends the post with the address', async () => {
     }
   }
   try {
-    const { runSpeedCheck } = await import('../../src/app/data/leads/speedCheck.js')
+    const { runSpeedCheck } = await import('../../src/services/leads/SpeedCheckService.js')
     const stages = []
     const reading = await runSpeedCheck(
       { site: ' example.com ', email: ' owner@example.com ' },
@@ -488,7 +488,7 @@ check('a check typed in by hand sends no campaign and no page', async () => {
     return { ok: true, body: streamed([{ result: { host: 'www.example.com' } }]) }
   }
   try {
-    const { runSpeedCheck } = await import('../../src/app/data/leads/speedCheck.js')
+    const { runSpeedCheck } = await import('../../src/services/leads/SpeedCheckService.js')
     await runSpeedCheck({ site: 'example.com', email: 'owner@example.com' })
     same(sent[0].campaign, null, 'campaign')
     // One page of this site pointing at the next says nothing about where the
@@ -503,7 +503,7 @@ check('a check typed in by hand sends no campaign and no page', async () => {
 // -- What the visitor sees ------------------------------------------------------
 
 check('the strip is drawn from the reading, with every frame described by its time', () => {
-  const page = read('src/app/views/tools/SpeedCheck.jsx')
+  const page = read('src/views/tools/SpeedCheckView.jsx')
   same(page.includes('<Filmstrip strip={reading.filmstrip}'), true, 'the page draws the strip')
   same(page.includes('{reading.filmstrip && '), true, 'and leaves it out where there is none')
   same(page.includes('alt={frameAlt(frame, strip.mark)}'), true, 'each frame has its description')

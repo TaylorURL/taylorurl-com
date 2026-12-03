@@ -28,8 +28,8 @@ import { read } from '../harness/files.js'
 import { asksForAdmin, sectionEntry, unregistered } from './section-wiring.js'
 
 const ENDPOINT = 'api/payments-admin.js'
-const PAGE = 'src/app/views/console/pages/studio/PaymentsPage.jsx'
-const HOOK = 'src/app/hooks/console/usePaymentsFeed.js'
+const PAGE = 'src/views/console/pages/studio/PaymentsView.jsx'
+const HOOK = 'src/hooks/console/usePaymentsFeed.js'
 
 /**
  * An account in the shape Stripe answers with, holding one of everything that

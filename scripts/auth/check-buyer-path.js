@@ -41,16 +41,16 @@ process.env.SUPABASE_ANON_KEY = 'anon_not_a_real_key'
 
 const { default: claimEndpoint } = await import('../../api/checkout-claim.js')
 
-const WELCOME = 'src/app/views/auth/Welcome.jsx'
-const LOGIN = 'src/app/views/auth/Login.jsx'
-const SHELL = 'src/app/views/auth/AuthShell.jsx'
-const NEXT = 'src/app/views/auth/AuthNext.jsx'
-const READER = 'src/app/data/checkout/checkoutClaim.js'
+const WELCOME = 'src/views/auth/WelcomeView.jsx'
+const LOGIN = 'src/views/auth/LoginView.jsx'
+const SHELL = 'src/views/auth/parts/AuthShell.jsx'
+const NEXT = 'src/views/auth/parts/AuthNext.jsx'
+const READER = 'src/services/checkout/CheckoutClaimService.js'
 const CLAIM = 'api/checkout-claim.js'
 const LINK = 'api/checkout-link.js'
 const WEBHOOK = 'api/stripe-webhook.js'
-const FORGOT = 'src/app/views/auth/ForgotPassword.jsx'
-const ROUTES = 'src/app/constants/routes.js'
+const FORGOT = 'src/views/auth/ForgotPasswordView.jsx'
+const ROUTES = 'src/constants/routes/RouteConstants.js'
 
 /* ----------------------------------------------------------------------- *
  * The endpoint, run rather than read.
@@ -257,8 +257,8 @@ check('the site offers nobody a way to sign up', () => {
   const routes = read(ROUTES)
   same(/key: 'Signup'/.test(routes), false, 'no sign-up route is mounted')
   for (const path of [
-    'src/app/components/navigation/Navigation.jsx',
-    'src/app/components/navigation/NavUtility.jsx',
+    'src/components/navigation/Navigation.jsx',
+    'src/components/navigation/NavSearchEntry.jsx',
     LOGIN,
   ]) {
     same(read(path).includes('/signup'), false, `${path} offers no way to a sign-up screen`)

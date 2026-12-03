@@ -26,11 +26,11 @@ import {
   TRUSTPILOT_DATA_URL,
   TRUSTPILOT_PROFILE_URL,
   TRUSTPILOT_TRUSTBOX_ID,
-} from '../../src/app/data/reputation/trustpilot.js'
+} from '../../src/constants/reputation/TrustpilotConstants.js'
 import {
   STANDING_MAX_AGE_DAYS,
   TRUSTPILOT_STANDING,
-} from '../../src/app/data/reputation/trustpilot-standing.js'
+} from '../../src/constants/reputation/TrustpilotStandingConstants.js'
 import { fail, finish, is } from '../harness/checks.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000

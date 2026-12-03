@@ -17,8 +17,8 @@ import {
   flatten,
   monochrome,
   trim,
-} from '../../src/app/tools/lib/cutout.js'
-import { crc32, zip } from '../../src/app/tools/lib/zip.js'
+} from '../../src/utils/tools/CutoutUtility.js'
+import { crc32, zip } from '../../src/utils/tools/ZipUtility.js'
 import { expect as check, finish } from '../harness/checks.js'
 
 /** A blank canvas of one colour. */

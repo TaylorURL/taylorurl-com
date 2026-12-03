@@ -12,7 +12,7 @@
  * that collapses the unanswered state back into the answered one fails here.
  */
 
-import { NO_ANSWER, sessionGate } from '../../src/app/hooks/session/sessionGate.js'
+import { NO_ANSWER, sessionGate } from '../../src/utils/session/SessionGateUtility.js'
 import { cases, check, finish, same } from '../harness/checks.js'
 
 const ACCOUNT = 'account-1'

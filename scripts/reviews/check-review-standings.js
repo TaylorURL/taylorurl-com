@@ -19,15 +19,18 @@
  *   npm run check:review-standings
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { BBB_SEAL_SRC, bbbAccredited } from '../../src/app/data/reputation/bbb.js'
-import { GOOGLE_PLACE_ID, GOOGLE_PROFILE_URL } from '../../src/app/data/reputation/google.js'
-import { REVIEW_SOURCES, reviewSource } from '../../src/app/data/reputation/reviews.js'
+import { BBB_SEAL_SRC, bbbAccredited } from '../../src/constants/reputation/BBBConstants.js'
+import {
+  GOOGLE_PLACE_ID,
+  GOOGLE_PROFILE_URL,
+} from '../../src/constants/reputation/GoogleConstants.js'
+import { REVIEW_SOURCES, reviewSource } from '../../src/constants/reputation/ReviewConstants.js'
 import {
   REVIEW_STANDINGS,
   REVIEW_STANDING_MAX_AGE_DAYS,
   committedStanding,
   standingShows,
-} from '../../src/app/data/reputation/review-standings.js'
+} from '../../src/constants/reputation/ReviewStandingConstants.js'
 import { dayIn } from '../../lib/time/zone.js'
 import { fail, finish } from '../harness/checks.js'
 
@@ -157,7 +160,7 @@ if (showing.join(',') !== expected.join(',')) {
 // registry for the mark, the colour and the address. A second copy of any of
 // that is how a network ends up on the page in somebody else's blue.
 const badge = readFileSync(
-  new URL('../../src/app/components/reviews/ReviewStandingBadge.jsx', import.meta.url),
+  new URL('../../src/components/reviews/ReviewStandingBadge.jsx', import.meta.url),
   'utf8'
 )
 for (const name of ['reviewSource', 'reviewSourceFill', 'reviewSourceMark']) {

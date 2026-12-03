@@ -2,7 +2,7 @@
  * That the portfolio's two halves still agree, and that the heavy one is still
  * out of the bundle every page loads.
  *
- * `@data/portfolio` carries what a row needs to be drawn; `@data/portfolioStudies`
+ * `@constants/portfolio/PortfolioConstants` carries what a row needs to be drawn; `@constants/portfolio/PortfolioStudyConstants`
  * carries the writing behind `/portfolio/:slug`. They are apart for one reason:
  * the navigation drawer names three studies and shows three preview shots, and
  * the drawer is in the layout of every page, so anything the drawer can reach
@@ -37,9 +37,9 @@ import { expect as check, finish } from '../harness/checks.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
-const { PORTFOLIO_PROJECTS } = await import('../../src/app/data/portfolio.js')
+const { PORTFOLIO_PROJECTS } = await import('../../src/constants/portfolio/PortfolioConstants.js')
 const { PORTFOLIO_STUDIES, portfolioStudyBySlug } =
-  await import('../../src/app/data/portfolioStudies.js')
+  await import('../../src/constants/portfolio/PortfolioStudyConstants.js')
 
 /* The halves describe the same projects, joined on slug and nothing else. */
 for (const project of PORTFOLIO_PROJECTS) {
@@ -111,14 +111,13 @@ check(
 /* --- the import graph --- */
 
 const ALIASES = {
-  '@components': 'src/app/components',
-  '@reactbits': 'src/app/components/reactbits',
-  '@hooks': 'src/app/hooks',
-  '@views': 'src/app/views',
-  '@constants': 'src/app/constants',
-  '@data': 'src/app/data',
-  '@utils': 'src/app/utils',
-  '@app': 'src/app',
+  '@components': 'src/components',
+  '@reactbits': 'src/components/reactbits',
+  '@hooks': 'src/hooks',
+  '@views': 'src/views',
+  '@constants': 'src/constants',
+  '@utils': 'src/utils',
+  '@app': 'src',
   '@lib': 'lib',
 }
 
@@ -149,7 +148,7 @@ function resolve(specifier, from) {
 const STATIC_IMPORT = /^\s*import\s+(?:[\w*{},\s]+\s+from\s+)?['"]([^'"]+)['"]/gm
 
 const ENTRY = path.join(ROOT, 'src/main.jsx')
-const STUDIES = path.join(ROOT, 'src/app/data/portfolioStudies.js')
+const STUDIES = path.join(ROOT, 'src/constants/portfolio/PortfolioStudyConstants.js')
 
 const cameFrom = new Map([[ENTRY, null]])
 const queue = [ENTRY]
