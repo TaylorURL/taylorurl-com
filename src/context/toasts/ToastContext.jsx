@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { AlertCircle, Check, X } from 'lucide-react'
 import { EASE } from '@constants/animations/AnimationConstants'
 import { GROUNDS } from '@constants/themes/GroundConstants'
-import { ToastContext } from '@hooks/chrome/useToast'
+
+/** Carries the `addToast` dispatcher that ToastProvider supplies. */
+export const ToastContext = createContext(null)
 
 const DEFAULT_TOAST_DURATION = 4000
 

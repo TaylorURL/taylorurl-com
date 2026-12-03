@@ -58,4 +58,9 @@ export default defineConfig([
     ],
     languageOptions: { globals: globals.node },
   },
+  {
+    // A context file holds its context and its provider together by convention.
+    files: ['src/context/**/*.jsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])
