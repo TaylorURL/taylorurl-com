@@ -7,7 +7,7 @@ import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants
 // Rollup drops chunks a site can never mount (the console stays out of the second site).
 const loaders = {
   Home: () => import('@views/home/HomeView'),
-  About: () => import('@views/company/AboutView'),
+  About: () => import('@views/companies/AboutView'),
   Services: () => import('@views/services/ServicesView'),
   ServiceDetail: () => import('@views/services/ServiceDetailView'),
   ...(IS_SECOND_SITE
@@ -18,11 +18,11 @@ const loaders = {
         MobileApps: () => import('@views/services/MobileAppsView'),
         OnlineTools: () => import('@views/services/OnlineToolsView'),
       }),
-  Contact: () => import('@views/company/ContactView'),
+  Contact: () => import('@views/companies/ContactView'),
   ...(IS_SECOND_SITE
     ? {}
     : {
-        Live: () => import('@views/company/LiveView'),
+        Live: () => import('@views/companies/LiveView'),
         Start: () => import('@views/start/StartView'),
       }),
   Privacy: () => import('@views/legal/PrivacyView'),
@@ -31,7 +31,7 @@ const loaders = {
     ? {}
     : {
         License: () => import('@views/legal/LicenseView'),
-        Process: () => import('@views/company/ProcessView'),
+        Process: () => import('@views/companies/ProcessView'),
         Portfolio: () => import('@views/portfolio/PortfolioView'),
         Industries: () => import('@views/industries/IndustriesView'),
         Industry: () => import('@views/industries/IndustryView'),
@@ -44,7 +44,7 @@ const loaders = {
         Blog: () => import('@views/blog/BlogView'),
         BlogPost: () => import('@views/blog/BlogPostView'),
         BlogSeries: () => import('@views/blog/BlogSeriesView'),
-        FAQ: () => import('@views/company/FAQView'),
+        FAQ: () => import('@views/companies/FAQView'),
         // Target of `api/lead-unsubscribe.js` and `api/outreach/unsubscribe.js`.
         Unsubscribe: () => import('@views/subscription/UnsubscribeView'),
       }),

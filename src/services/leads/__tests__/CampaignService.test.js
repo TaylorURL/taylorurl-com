@@ -613,7 +613,7 @@ check('the written answer reaches the inbox exactly as it was typed', () => {
 check('a form renders its labels from the questions the notice reports', () => {
   // Form labels and the notice read from one shared set so they cannot drift.
   const views = [
-    'src/views/company/ContactView.jsx',
+    'src/views/companies/ContactView.jsx',
     'src/views/tools/parts/ToolEnquiry.jsx',
     'src/views/start/StartView.jsx',
     'src/components/conversion/ContactMethodChoice.jsx',
@@ -741,7 +741,7 @@ check('a newsletter link is still tagged, and one already tagged is left alone',
 check('every enquiry form names itself', () => {
   // An unnamed form would be counted as the contact page.
   const views = [
-    'src/views/company/ContactView.jsx',
+    'src/views/companies/ContactView.jsx',
     'src/views/tools/parts/ToolEnquiry.jsx',
     'src/views/start/StartView.jsx',
   ]
