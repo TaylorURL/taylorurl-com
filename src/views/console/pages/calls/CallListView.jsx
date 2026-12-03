@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { useToast } from '@hooks/chrome/useToast'
 import { useCallList } from '@hooks/console/useCallList'
 import { usePlacePhotos } from '@hooks/console/usePlacePhotos'

@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom'
-import { SessionContext, useSessionState } from '@hooks/session/useSession'
+import { SessionContext, useSessionState } from '@hooks/sessions/useSession'
 
 /**
  * Holds one shared copy of the account for routes that need it, so guards never disagree and loop

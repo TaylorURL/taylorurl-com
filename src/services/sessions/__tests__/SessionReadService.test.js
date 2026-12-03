@@ -7,7 +7,7 @@ import {
   readSession,
   worthAnotherAsk,
 } from '../SessionReadService.js'
-import { NO_ANSWER, sessionGate } from '../../../utils/session/SessionGateUtility.js'
+import { NO_ANSWER, sessionGate } from '../../../utils/sessions/SessionGateUtility.js'
 
 const ACCOUNT = '00000000-0000-4000-8000-000000000001'
 const SESSION = { access_token: 'token', user: { id: ACCOUNT, email: 'owner@example.com' } }

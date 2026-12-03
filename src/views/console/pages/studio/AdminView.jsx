@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { useAdminFeed } from '@hooks/console/useAdminFeed'
 import { displayDomain } from '@utils/domains/DomainUtility'
 import {

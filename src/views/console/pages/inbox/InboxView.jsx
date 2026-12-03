@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { faultMessage } from '@utils/errors/FaultUtility'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { useToast } from '@hooks/chrome/useToast'
 import { useInboxFeed } from '@hooks/console/useInboxFeed'
 import { dayIn, formatInstant } from '@lib/utils/time/ZoneUtility.js'

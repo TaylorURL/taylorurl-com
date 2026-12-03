@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { usePaymentsFeed } from '@hooks/console/usePaymentsFeed'
 import { formatInstant } from '@lib/utils/time/ZoneUtility.js'
 import {

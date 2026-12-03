@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { m } from 'framer-motion'
 import { fadeInUp } from '@constants/animations/AnimationConstants'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { ago, useNow } from '@hooks/console/useNow'
 import { useServerFeed } from '@hooks/console/useServerFeed'
 import { formatInstant } from '@lib/utils/time/ZoneUtility.js'

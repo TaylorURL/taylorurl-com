@@ -1,16 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { supabase } from '@services/supabase/SupabaseService'
 import { faultMessage } from '@utils/errors/FaultUtility'
-import { readSession } from '@services/session/SessionReadService'
-import { NO_ANSWER, sessionGate } from '@utils/session/SessionGateUtility'
-import { AUTH_EVENT } from '@hooks/session/useSessionGlimpse'
+import { readSession } from '@services/sessions/SessionReadService'
+import { NO_ANSWER, sessionGate } from '@utils/sessions/SessionGateUtility'
+import { AUTH_EVENT } from '@hooks/sessions/useSessionGlimpse'
 import {
   assurance,
   forgetRecovery,
   redeemRecoveryCode,
   rememberRecovery,
   verifyCode,
-} from '@hooks/session/useMfa'
+} from '@hooks/sessions/useMfa'
 
 export const SessionContext = createContext(null)
 

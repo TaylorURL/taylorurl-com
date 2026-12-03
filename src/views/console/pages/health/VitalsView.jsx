@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Gauge, Smartphone, Monitor } from 'lucide-react'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { useConsole } from '../../../../context/console/ConsoleContext'
 import { useSpeedFeed } from '@hooks/console/useSpeedFeed'
 import { displayDomain } from '@utils/domains/DomainUtility'
