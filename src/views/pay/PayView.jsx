@@ -12,7 +12,7 @@ import {
   PROPOSAL_KEY,
   savingsOf,
   totals,
-} from '@models/checkout/Proposal'
+} from '@utils/checkout/ProposalUtility'
 import { payProposal, readProposal } from '@services/checkout/ProposalPayService'
 
 function longDate(iso) {

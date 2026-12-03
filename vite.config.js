@@ -96,7 +96,6 @@ export default defineConfig({
       '@constants': path.resolve(__dirname, 'src/constants'),
       '@utils': path.resolve(__dirname, 'src/utils'),
       '@services': path.resolve(__dirname, 'src/services'),
-      '@models': path.resolve(__dirname, 'src/models'),
       '@context': path.resolve(__dirname, 'src/context'),
       '@app': path.resolve(__dirname, 'src'),
       '@lib': path.resolve(__dirname, 'lib'),
