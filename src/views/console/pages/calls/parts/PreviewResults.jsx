@@ -7,12 +7,10 @@ import {
   percent,
   weeksWords,
 } from '@lib/utils/outreach/FunnelUtility.js'
-import {
-  EmptyRow,
-  SidePanel,
-  SkeletonBar,
-  SkeletonRows,
-} from '../../../../../components/console/ConsoleUI'
+import { EmptyRow } from '../../../../../components/console/EmptyRow'
+import { SidePanel } from '../../../../../components/console/SidePanel'
+import { SkeletonBar } from '../../../../../components/console/SkeletonBar'
+import { SkeletonRows } from '../../../../../components/console/SkeletonRows'
 import {
   CELL_END,
   CELL_TIGHT,

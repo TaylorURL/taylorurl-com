@@ -3,19 +3,17 @@ import { Plus, X } from 'lucide-react'
 import { useSession } from '@hooks/sessions/useSession'
 import { useAdminFeed } from '@hooks/console/useAdminFeed'
 import { displayDomain } from '@utils/domains/DomainUtility'
-import {
-  Area,
-  Badge,
-  ConsoleError,
-  ConsolePage,
-  EmptyRow,
-  Panel,
-  PanelBody,
-  PanelFoot,
-  SectionNotice,
-  SkeletonRows,
-  ViewNav,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { Badge } from '../../../../components/console/Badge'
+import { ConsoleError } from '../../../../components/console/ConsoleError'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { EmptyRow } from '../../../../components/console/EmptyRow'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { PanelFoot } from '../../../../components/console/PanelFoot'
+import { SectionNotice } from '../../../../components/console/SectionNotice'
+import { SkeletonRows } from '../../../../components/console/SkeletonRows'
+import { ViewNav } from '../../../../components/console/ViewNav'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
 import {
   CELL_TIGHT,

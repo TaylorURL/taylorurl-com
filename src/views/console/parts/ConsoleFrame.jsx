@@ -23,7 +23,7 @@ import {
   sectionHref,
 } from '../../../constants/console/ConsoleSectionConstants'
 import PreviewStrip from './shell/PreviewStrip'
-import { Panel } from '../../../components/console/ConsoleUI'
+import { Panel } from '../../../components/console/Panel'
 import { Figures } from './Figures'
 import {
   bucketLabel,

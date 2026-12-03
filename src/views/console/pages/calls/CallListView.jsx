@@ -27,15 +27,13 @@ import {
   statusWords,
   verificationOf,
 } from '@lib/utils/outreach/prospects/SocialUtility.js'
-import {
-  Area,
-  ConsolePage,
-  GoalBar,
-  Panel,
-  PanelBody,
-  SectionNotice,
-  SkeletonList,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { GoalBar } from '../../../../components/console/GoalBar'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { SectionNotice } from '../../../../components/console/SectionNotice'
+import { SkeletonList } from '../../../../components/console/SkeletonList'
 import {
   BUTTON,
   CONTROL_H,

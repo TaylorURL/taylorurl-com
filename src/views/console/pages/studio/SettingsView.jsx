@@ -7,18 +7,16 @@ import { useMfa } from '@hooks/sessions/useMfa'
 import { useToast } from '@hooks/chrome/useToast'
 import { faultFromResponse, faultMessage } from '@utils/errors/FaultUtility'
 import { isValidEmail } from '@utils/forms/ValidationUtility'
-import {
-  Area,
-  Badge,
-  Board,
-  ConsolePage,
-  Metric,
-  Panel,
-  PanelBody,
-  PanelFoot,
-  SkeletonBar,
-  ViewNav,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { Badge } from '../../../../components/console/Badge'
+import { Board } from '../../../../components/console/Board'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { Metric } from '../../../../components/console/Metric'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { PanelFoot } from '../../../../components/console/PanelFoot'
+import { SkeletonBar } from '../../../../components/console/SkeletonBar'
+import { ViewNav } from '../../../../components/console/ViewNav'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
 import { useConsole } from '@hooks/console/useConsole'
 import {

@@ -5,18 +5,16 @@ import { useToast } from '@hooks/chrome/useToast'
 import { useInboxFeed } from '@hooks/console/useInboxFeed'
 import { dayIn, formatInstant } from '@lib/utils/time/ZoneUtility.js'
 import { fillTemplate, TEMPLATE_LIMITS, unfilled } from '@lib/utils/leads/TemplateUtility.js'
-import {
-  Area,
-  ConsoleError,
-  ConsolePage,
-  ConsoleSplit,
-  Panel,
-  PanelBody,
-  PanelFoot,
-  SectionNotice,
-  SkeletonList,
-  ViewNav,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { ConsoleError } from '../../../../components/console/ConsoleError'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { ConsoleSplit } from '../../../../components/console/ConsoleSplit'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { PanelFoot } from '../../../../components/console/PanelFoot'
+import { SectionNotice } from '../../../../components/console/SectionNotice'
+import { SkeletonList } from '../../../../components/console/SkeletonList'
+import { ViewNav } from '../../../../components/console/ViewNav'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
 import {
   BUTTON,
