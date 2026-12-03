@@ -1,6 +1,7 @@
 """Draws taylorurl.com's share card, measured off the original hand-drawn public/og.png.
 
-og_taylorwebsite.py reuses this layout. Run: python3 brand/social/src/og_taylorurl.py public/og.png"""
+og_taylorwebsite.py reuses this layout. Run: python3 brand/social/src/og_taylorurl.py public/og.png
+"""
 
 import sys
 

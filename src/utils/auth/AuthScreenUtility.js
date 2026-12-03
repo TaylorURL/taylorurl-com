@@ -1,6 +1,6 @@
 /**
  * Which auth screen to draw, frozen once sign-in is over so the exit fade doesn't flash the form.
- * `leaving` is a finished sign-in, `waiting` an account not yet read back, `pending` one owing a code.
+ * `leaving` is a finished sign-in, `waiting` an unread account, `pending` one owing a code.
  * @param {string} current - What is on screen now.
  * @param {{leaving: boolean, waiting: boolean, pending: boolean}} state
  * @returns {string} What to draw.

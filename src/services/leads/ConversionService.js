@@ -141,7 +141,7 @@ export function identityOf(person) {
 /**
  * Reports one delivered inquiry; a missing `gtag` or `fbq` just skips that side.
  * @param {string} form Which form was sent: `contact`, `start` or `tools`.
- * @param {{held?: object|null, person?: object|null, tag?: Function|null, pixel?: Function|null, site?: object}} [where]
+ * @param {object} [where] Optional `held`, `person`, `tag`, `pixel` and `site`.
  * @returns {object|null} What Google was told, or null when neither tag was there.
  */
 export function recordLead(

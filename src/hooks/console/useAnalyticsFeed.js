@@ -20,7 +20,14 @@ const REFUSED = 'This account cannot read the traffic figures.'
  * @param {object} [options.params] - extra query parameters for the view
  * @param {number} options.intervalMs - how often to re-read while visible
  * @param {boolean} [options.enabled] - false holds the poll without clearing data
- * @returns {{data: object|null, error: string|null, fetchedAt: Date|null, loading: boolean, refresh: Function, rejected: boolean}}
+ * @returns {AnalyticsFeed}
+ * @typedef {object} AnalyticsFeed
+ * @property {object|null} data
+ * @property {string|null} error
+ * @property {Date|null} fetchedAt
+ * @property {boolean} loading
+ * @property {() => Promise<boolean>} refresh
+ * @property {boolean} rejected
  */
 export function useAnalyticsFeed({ token, view, params, intervalMs, enabled = true }) {
   const [held, setHeld] = useState(NOTHING_HELD)
@@ -101,10 +108,10 @@ export function useAnalyticsFeed({ token, view, params, intervalMs, enabled = tr
 
   usePoll(load, { enabled: Boolean(token) && enabled, intervalMs, failures })
 
-  // Read through the query they were filed under, so a previous query's result never shows as this one's.
+  // Read under the query it was filed with, so an earlier query's result never shows as this one's.
   const data = answerFor(held, query)
   const error = answerFor(failed, query)
-  // Not loading when there is no session or the caller holds it, or the signed-out board waits forever.
+  // Not loading with no session or when the caller holds it, or the signed-out board waits forever.
   const asked = Boolean(token) && enabled
 
   return { data, error, fetchedAt, loading: asked && !data && !error, refresh: load, rejected }

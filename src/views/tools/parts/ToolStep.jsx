@@ -4,7 +4,7 @@
  * @param {object} props
  * @param {import('react').ReactNode} props.first - The control that must be answered first.
  * @param {import('react').ReactNode} props.preview - The thing being made.
- * @param {import('react').ReactNode} props.children - The other controls, in the order they are used.
+ * @param {import('react').ReactNode} props.children - The other controls, in order of use.
  */
 export function ToolStep({ first, preview, children }) {
   return (

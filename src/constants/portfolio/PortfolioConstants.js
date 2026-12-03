@@ -1,6 +1,6 @@
 /**
- * Run `npm run capture:portfolio` after adding an entry; place it where it breaks up its neighbors' category.
- * Products are left out of client averages. Re-measure `pagespeed` and update its date; never carry an old figure.
+ * After adding an entry, run `npm run capture:portfolio`, and place it between other categories.
+ * Products are left out of client averages. Re-measure `pagespeed` with its date; never reuse one.
  */
 export const PORTFOLIO_PROJECTS = [
   {

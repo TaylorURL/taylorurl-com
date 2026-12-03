@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- Polyfills `globalThis` for old engines, such as proxy browsers that report as current Chrome.
+    <!-- Polyfills `globalThis` for old engines, like proxy browsers that claim to be Chrome.
          Without it the first navigation throws. First in the document so every script finds it. -->
     <script>
       if (typeof globalThis !== 'object') window.globalThis = window
@@ -10,25 +10,25 @@
     <link href="/favicon-32.png" rel="icon" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <!-- Built from the same route list as the sitemap. In every page's head so any page can subscribe. -->
+    <!-- Built from the sitemap's route list, in every page's head so any page can subscribe. -->
     <!--site:blog-->
     <link rel="alternate" type="application/rss+xml" title="%SITE_FEED_TITLE%" href="/feed.xml" />
     <!--/site:blog-->
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <!-- --paper from src/styles/index.css, copied by hand: a meta tag cannot read a custom property. -->
+    <!-- --paper from src/styles/index.css, copied by hand: meta tags can't read CSS variables. -->
     <meta name="theme-color" content="#141413" />
     <!-- The site is dark only, so the setting is stamped before the first paint. -->
     <script>
       document.documentElement.setAttribute('data-theme', 'dark')
     </script>
-    <!-- Reloads open at the top, since the router already scrolls to top on every navigation. Anchor
+    <!-- Reloads open at the top, since the router already scrolls up on every navigation. Anchor
          links still work. Inline because restoration happens before module scripts run. -->
     <script>
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
     </script>
     <!--site:adTracking-->
-    <!-- Google Analytics, Google Ads (a second `config` on the same tag) and the Meta Pixel; `conversion.js`
-         decides what each hears. No router page_view: GA already counts history changes. -->
+    <!-- Google Analytics, Google Ads (a second `config` on one tag) and the Meta Pixel.
+         `conversion.js` decides what each hears; GA already counts page changes itself. -->
     <script>
       window.dataLayer = window.dataLayer || []
       function gtag() {
@@ -51,17 +51,17 @@
         fbq('track', 'PageView')
       })()
       ;(function () {
-        // Google's tag is fetched with `crossorigin` so its errors arrive whole. Meta's must not be:
-        // its CDN sends no CORS header and the pixel would be blocked silently.
+        // Google's tag loads with `crossorigin` so its errors arrive whole. Meta's must not:
+        // its CDN sends no CORS header, so the pixel would be blocked silently.
         var tags = [
           { src: 'https://www.googletagmanager.com/gtag/js?id=%SITE_GA_ID%', cors: true },
           { src: 'https://connect.facebook.net/en_US/fbevents.js', cors: false },
         ]
-        // The two addresses above, so the fault reporter can tell these tags from ones the vendors chain.
+        // The two addresses above, so the reporter can tell these from tags the vendors add.
         window.__siteTags = []
         for (var t = 0; t < tags.length; t += 1) window.__siteTags.push(tags[t].src)
-        // Decides whether a tag failure is worth filing. Both failing is a blocker or a lost connection;
-        // one failing files, unless the reader left the page while it loaded.
+        // Decides whether a tag failure is worth filing. Both failing means a blocker or no
+        // connection; one failing files, unless the reader left the page while it loaded.
         var departures = 0
         function offscreen() {
           return document.visibilityState === 'hidden'
@@ -104,8 +104,8 @@
             settle(src, arrived)
           }
         }
-        // A proxy or antivirus answering for the vendor can make Google's CORS fetch fail alone. Asking
-        // again without CORS loads the tag anyway, at the cost of less detail in error reports.
+        // A proxy or antivirus answering for the vendor can make Google's CORS fetch fail alone.
+        // Asking again without CORS loads the tag anyway, with less detail in error reports.
         function plainly(tag) {
           return function () {
             fetchTag(tag, false)
@@ -131,7 +131,7 @@
           for (var i = 0; i < nudges.length; i += 1) removeEventListener(nudges[i], fetchTags, true)
           for (var j = 0; j < tags.length; j += 1) fetchTag(tags[j], tags[j].cors)
         }
-        // Fetched on first touch or after 10s, so the tags stay out of the performance rating window.
+        // Loaded on first touch or after 10s, so the tags stay out of the speed rating window.
         // Ad visits load at once: the click ID is on the landing URL, which the router replaces.
         if (/[?&](gclid|gbraid|wbraid|gad_source|gad_campaignid)=/.test(location.search)) {
           fetchTags()
@@ -309,12 +309,12 @@
     </script>
     <script>
       ;(function () {
-        // The shared error collector. The old Supabase function here was deleted and silently dropped
-        // every report, so check this endpoint before trusting a quiet night.
+        // The shared error collector. The old Supabase function here silently dropped every report,
+        // so check this endpoint before trusting a quiet night.
         var endpoint = 'https://sunday.tail1f78d7.ts.net/report'
         var site = '%SITE_ERROR_LABEL%'
         var sent = 0
-        // Read before the app mounts: the router changes `location`, but stack frames name this URL.
+        // Read before the app mounts: the router changes `location`, but stack frames use this.
         var documentUrl = String(location.href).split('#')[0]
         // Errors are reported first and then hidden from the visitor's console.
         var loud = false
@@ -329,7 +329,7 @@
             localStorage.removeItem('reporter-console')
           loud = localStorage.getItem('reporter-console') === '1'
         } catch (ignored) {}
-        // Read by name: DOM events and host objects keep these on the prototype, out of JSON's reach.
+        // Read by name: DOM events and host objects keep these on the prototype, out of JSON.
         var detailFields = [
           'name',
           'type',
@@ -417,22 +417,22 @@
           }
           return true
         }
-        // Stackless rejections from browser-extension APIs (e.g. Safari's `runtime.sendMessage`). The
-        // site can't call these, so they come from the visitor's browser; any site frame still reports.
+        // Stackless rejections from browser-extension APIs, like Safari's `runtime.sendMessage`.
+        // The site never calls these, so they come from the browser; any site frame still reports.
         var extensionApis =
           /\b(?:runtime\.(?:sendMessage|connect|sendNativeMessage|lastError|getURL)|tabs\.(?:sendMessage|query|connect))\b/
         function extensionApiOnly(message, stack) {
           if (String(stack || '')) return false
           return extensionApis.test(String(message || ''))
         }
-        // The CefSharp bridge error from Microsoft Defender's Safe Links scanner, which opens emailed
+        // The CefSharp error from Microsoft Defender's Safe Links scanner, which opens emailed
         // links. Its IDs change each visit so it can't be grouped; a site frame still reports.
         var hostBridgeMiss = /^Object Not Found Matching Id:\d+, MethodName:\S+, ParamCount:\d+$/
         function hostBridgeOnly(message, stack) {
           if (String(stack || '')) return false
           return hostBridgeMiss.test(String(message || '').trim())
         }
-        // In-app web views name injected frames `user-script:`, with no `//`. A stack made only of them
+        // In-app web views name injected frames `user-script:`, with no `//`. A stack of only those
         // belongs to the host app; one site frame (`://`) sends it back to reporting.
         function injectedScriptOnly(stack) {
           var text = String(stack || '')
@@ -445,7 +445,7 @@
           }
           return true
         }
-        // Chrome's `<anonymous>` frames: eval, extensions, crawlers. The site's code always has a URL.
+        // Chrome's `<anonymous>` frames: eval, extensions, crawlers. Site code always has a URL.
         // The first non-`at` line is the error's own header and is skipped.
         function evaluatedScriptOnly(stack) {
           var lines = String(stack || '').split('\n')
@@ -475,8 +475,8 @@
           }
           return kept.join('\n')
         }
-        // "Script error." means the browser hid a cross-origin error. The site's own scripts all report
-        // in full, so this is held, with the hosts that could have caused it.
+        // "Script error." means the browser hid a cross-origin error. The site's own scripts all
+        // report in full, so this is held, with the hosts that could have caused it.
         function muted(event) {
           return (
             (!event.message || event.message === 'Script error.') &&
@@ -485,8 +485,8 @@
             !event.error
           )
         }
-        // Cross-origin scripts without `crossorigin`. Google's host can appear here because its tag adds
-        // more scripts that this page can't mark.
+        // Cross-origin scripts without `crossorigin`. Google's host can appear here because its tag
+        // adds more scripts that this page can't mark.
         function opaqueHosts() {
           var hosts = []
           try {
@@ -500,7 +500,7 @@
           } catch (ignored) {}
           return hosts
         }
-        // Console calls carry no stack, so the wrappers capture one; this removes the wrapper's own frame.
+        // Console calls carry no stack, so the wrappers capture one; this drops the wrapper frame.
         // Found by search, since V8 starts the stack with the error and JSC does not.
         function callerFrames(stack) {
           var lines = String(stack || '').split('\n')
@@ -509,8 +509,8 @@
           }
           return ''
         }
-        // React logs caught errors through `console.error`, so the captured frames are React's. If the
-        // logged error has its own stack, report from that instead.
+        // React logs caught errors through `console.error`, so the captured frames are React's. If
+        // the logged error has its own stack, report from that instead.
         function loggedStack(args, captured) {
           for (var i = 0; i < args.length; i += 1) {
             var value = args[i]
@@ -522,8 +522,8 @@
           }
           return callerFrames(captured)
         }
-        // React reports a recovered render as `Error(..., { cause })`; the useful frames are in the cause.
-        // At most four deep, skipping any already seen.
+        // React reports a recovered render as `Error(..., { cause })`; the useful frames are in the
+        // cause. At most four deep, skipping any already seen.
         function causeChain(error, stack) {
           var text = String(stack || '')
           var seen = [error]
@@ -540,8 +540,8 @@
           }
           return text
         }
-        // Beacons that Google's and Meta's scripts send on their own. Blockers and crawlers drop them
-        // routinely, so failures are held. The loader hosts are left out: those failures are the site's.
+        // Beacons Google's and Meta's scripts send on their own. Blockers and crawlers drop them,
+        // so failures are held. Loader hosts are left out: those failures are the site's.
         var beaconHosts = [
           'doubleclick.net',
           'googleadservices.com',
@@ -549,14 +549,14 @@
           'google-analytics.com',
           'analytics.google.com',
         ]
-        // Beacon paths on hosts the site also links to, where only the path tells them apart. Missing
-        // `/measurement/conversion` filed three false faults on every form sent from a blocked network.
+        // Beacon paths on hosts the site also links to, told apart only by path. Without
+        // `/measurement/conversion`, forms sent from blocked networks filed false faults.
         var beaconPaths = {
           'google.com': ['/pagead', '/ccm', '/rmkt', '/ads', '/g/collect', '/measurement'],
           'facebook.com': ['/tr'],
         }
-        // Google's loader also pulls in extra containers from the same host and path. Only the tag this
-        // page wrote is the site's; with no record of it, everything reports.
+        // Google's loader also pulls extra containers from the same host and path. Only the tag
+        // this page wrote is the site's; with no record of it, everything reports.
         function vendorChain(host, href) {
           var written = window.__siteTags
           if (!written || !written.length) return false
@@ -573,8 +573,8 @@
           }
           return ours
         }
-        // The opposite of `vendorChain`: an address this page wrote. Held here; the tag block decides,
-        // since only it knows whether the other tag loaded.
+        // The opposite of `vendorChain`: an address this page wrote. Held here; the tag block
+        // decides, since only it knows whether the other tag loaded.
         function siteTag(address) {
           var written = window.__siteTags
           if (!written || !written.length) return false
@@ -609,8 +609,8 @@
           }
           return false
         }
-        // lazyWithRetry's check for a newer build is only sent after a chunk has already failed, and its
-        // own failure is ignored there. Reporting it would file the home page as down.
+        // lazyWithRetry's newer-build check runs only after a chunk has failed, and its own
+        // failure is ignored there. Reporting it would file the home page as down.
         function buildProbe(address) {
           var parsed
           try {
@@ -622,8 +622,8 @@
           if (parsed.pathname !== location.pathname) return false
           return /^[0-9]+\.[a-z0-9]+$/.test(parsed.searchParams.get('build') || '')
         }
-        // The chat widget's availability check retries four times and recovers on its own, so a failed
-        // check is held. The widget reports if all four fail; message sends still report.
+        // The chat widget's availability check retries four times and recovers on its own, so a
+        // failed check is held. The widget reports if all four fail; message sends still report.
         function chatProbe(address, method) {
           if (String(method || 'GET').toUpperCase() !== 'GET') return false
           var parsed
@@ -635,8 +635,8 @@
           if (parsed.origin !== location.origin) return false
           return parsed.pathname === '/api/live-chat'
         }
-        // Reports go through a worker while the page is alive, since a failed page request logs to the
-        // console.
+        // Reports go through a worker while the page is alive, since a failed page request logs to
+        // the console.
         var unloading = false
         var worker = null
         var workerFailed = false
@@ -669,8 +669,8 @@
             fetch(endpoint, { method: 'POST', body: body, keepalive: true }).catch(function () {})
           }
         }
-        // Counts times the page was hidden or unloaded, so a request can be checked for whether the page
-        // stayed on screen the whole time. `unloading` alone is already reset by the time it fails.
+        // Counts times the page was hidden or unloaded, so a request can tell whether the page
+        // stayed on screen throughout. `unloading` alone is already reset by the time it fails.
         var departures = 0
         function offscreen() {
           return document.visibilityState === 'hidden'
@@ -683,7 +683,7 @@
         addEventListener('pageshow', function () {
           unloading = false
         })
-        // iOS suspends a hidden page without `pagehide`, killing requests in flight, so hiding counts.
+        // iOS suspends a hidden page without `pagehide` and kills its requests, so hiding counts.
         document.addEventListener('visibilitychange', function () {
           if (offscreen()) departures += 1
         })
@@ -706,25 +706,25 @@
           hold: function (kind, message) {
             hold(kind, message, '')
           },
-          // A plain no-cors request: it fails only if no answer came at all, which tells a blocked host
+          // A plain no-cors request: it fails only if no answer came, which tells a blocked host
           // from a missing file. Unwrapped, so its own failure isn't filed. `null` without `fetch`.
           plain: function (address, options) {
             if (typeof originalFetch !== 'function') return null
             return originalFetch.call(window, address, options)
           },
-          // Departure tracking for `import()`, which skips the fetch wrapper. lazyWithRetry uses it to
-          // tell a torn-down page from a deleted chunk; the error text is the same.
+          // Departure tracking for `import()`, which skips the fetch wrapper. lazyWithRetry uses it
+          // to tell a torn-down page from a deleted chunk; the error text is the same.
           left: function () {
             return departures
           },
           away: offscreen,
-          // Whether the page is being unloaded right now. Chrome can unload with `visibilityState` still
+          // Whether the page is unloading right now. Chrome can unload with `visibilityState` still
           // `visible`, so this reads the `pagehide` flag instead.
           leaving: function () {
             return unloading
           },
         }
-        // Strips the `?retry=` number the site adds to its own URLs. Reports are grouped by message,
+        // Strips the `?retry=` number the site adds to its own URLs. Reports group by message,
         // and a fresh number each time would split one fault into many.
         function settled(text) {
           return String(text).replace(/https?:\/\/[^\s'"<>)]+/gi, function (address) {
@@ -771,7 +771,7 @@
           }
           return parts.join(' ')
         }
-        // Preload and prefetch hints can be skipped by the browser, which fires `error` without any loss.
+        // The browser can skip preload and prefetch hints, which fires `error` with nothing lost.
         // The real request reports for itself. A link that is also a stylesheet still reports.
         var speculativeRels = [
           'preload',
@@ -798,7 +798,7 @@
           }
           return tokens > 0
         }
-        // True while something else will still retry this element: the stylesheet recovery, an image's
+        // True while other code will still retry this element: the stylesheet recovery, an image's
         // `data-retry`, or the tracker's `data-tracker`. That code reports if it finally fails.
         function recovering(target) {
           if (!target) return false
@@ -816,8 +816,8 @@
           function (event) {
             try {
               if (event.target && event.target !== window && event.target.tagName) {
-                // data-probe marks a lookup, not a dependency: a missing client favicon just draws a letter tile.
-                // Held, not filed.
+                // data-probe marks a lookup, not a dependency: a missing client
+                // favicon draws a letter tile. Held, not filed.
                 var address = event.target.src || event.target.href || ''
                 if (event.target.hasAttribute('data-probe')) {
                   hold('probe', 'No answer at ' + address, '')
@@ -865,8 +865,8 @@
             if (!loud) event.preventDefault()
           }
         })
-        // Library warnings go to the collector, not the visitor's console. Each captures its stack inline,
-        // since a helper's frame would be the one removed.
+        // Library warnings go to the collector, not the visitor's console. Each captures its stack
+        // inline, since a helper's frame would be the one removed.
         ;['error', 'warn', 'trace'].forEach(function (level) {
           var original = console[level]
           console[level] = function () {
@@ -921,13 +921,13 @@
                     hold('beacon', 'HTTP ' + response.status + ' from ' + where, '')
                     return response
                   }
-                  // The build check is ignored by its caller on any error status too, so it is held.
+                  // The build check's caller ignores any error status too, so it is held.
                   if (buildProbe(target)) {
                     hold('probe', 'HTTP ' + response.status + ' from the build check', '')
                     return response
                   }
-                  // One 504 is the site's proxy timing out on a slow upstream, and the feeds retry. A second from
-                  // the same endpoint means it is down, and that reports.
+                  // One 504 is the proxy timing out on a slow upstream, and the
+                  // feeds retry. A second from the same endpoint means it is down.
                   if (response.status === 504 && !slow[where]) {
                     slow[where] = true
                     hold('slow', 'No answer in time from ' + where, '')
@@ -938,13 +938,13 @@
                 return response
               },
               function (error) {
-                // Components abort their requests on unmount, so an AbortError is normal. Held for the console.
+                // Components abort requests on unmount, so AbortError is normal.
                 if (error && error.name === 'AbortError') {
                   hold('aborted', 'Cancelled ' + target.split('?')[0], '')
                   throw error
                 }
-                // iOS turns a request killed by leaving the page into `TypeError: Load failed`, which looks like
-                // a dead endpoint. If the page was away at any point during the request, it is held.
+                // iOS turns a request killed by leaving the page into `TypeError:
+                // Load failed`. If the page was away during the request, it is held.
                 if (unloading || askedAway || offscreen() || departures !== leftBefore) {
                   hold('aborted', 'Cancelled by leaving ' + target.split('?')[0], '')
                   throw error
@@ -978,11 +978,11 @@
     </script>
     <!--site:analytics-->
     <!-- Traffic analytics; the site key is public and only accepted from this site's origins.
-         data-ignore skips the console and status board, which are the studio's own all-day pages. -->
+         data-ignore skips the console and status board, the studio's own all-day pages. -->
     <script>
       ;(function () {
         // Retries the tracker and decides whether its failure is worth filing, once all tries have
-        // answered. Filed in the same words as the reporter's resource branch, so the reports group.
+        // answered. Worded like the reporter's resource branch, so the reports group.
         var departures = 0
         function offscreen() {
           return document.visibilityState === 'hidden'
@@ -993,13 +993,13 @@
         document.addEventListener('visibilitychange', function () {
           if (offscreen()) departures += 1
         })
-        // Taken before the tag is requested, since the page may leave and come back before it fails.
+        // Taken before the tag is requested, since the page may leave and return before it fails.
         var asked = { left: departures, away: offscreen() }
         var asks = 0
         // The first failing address, so the filed message doesn't change with later tries.
         var address = ''
-        // The same file from this site's origin; `vercel.json` rewrites this path to the tracker. Being
-        // same-origin, its status can be read, so a blocked script can be told from a missing file.
+        // The same file from this site's origin; `vercel.json` rewrites this path to the tracker.
+        // Same-origin, its status can be read, so a blocked script can be told from a missing file.
         var firstParty = '/site/measure.js'
         function stayed() {
           return !asked.away && !offscreen() && departures === asked.left
@@ -1008,7 +1008,7 @@
           if (!address) address = node.src
           var src = address
           asks += 1
-          // If the reader left, nothing more is asked: no answer was possible and no one is there to count.
+          // If the reader left, nothing more is asked: no answer was possible and no one is there.
           if (!stayed()) {
             if (window.__reporter && window.__reporter.hold)
               window.__reporter.hold(
@@ -1020,7 +1020,7 @@
           if (asks < 3) {
             var retry = document.createElement('script')
             retry.async = true
-            // Marked so the reporter holds this try too. Not counted down: there is only one retry here.
+            // Marked so the reporter holds this try too. Not counted down: there is only one retry.
             retry.setAttribute('data-tracker', '')
             // The tracker configures itself from its own element's attributes, so all are copied.
             for (var i = 0; i < node.attributes.length; i += 1) {
@@ -1031,14 +1031,14 @@
             retry.addEventListener('error', function () {
               window.__trackerLost(retry)
             })
-            // No `crossOrigin`. The second try is the same address for proxies that reject CORS; the third is
-            // this site's origin, for readers who block the host or the script type.
+            // No `crossOrigin`. The second try is the same address for proxies that reject
+            // CORS; the third is this site's origin, for readers who block the host.
             retry.src = asks === 1 ? src : firstParty
             document.head.appendChild(retry)
             return
           }
-          // After three failed tries, a plain request to the same-origin copy decides: an error or non-script
-          // reply means the file is missing and is filed; a 200 means this browser blocks it, so it is held.
+          // After three failed tries, a plain request to the same-origin copy decides:
+          // an error or non-script reply is filed as missing; a 200 means it is blocked.
           function file() {
             if (window.__reporter && window.__reporter.file)
               window.__reporter.file('resource', 'Failed to load script: ' + src)

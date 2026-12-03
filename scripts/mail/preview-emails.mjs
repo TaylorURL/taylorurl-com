@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Sends one of every studio message to the inboxes named with `--to`, rendered by the sending code.
-// See --dry-run, --only, --issue and --asset-origin; a send needs RESEND_API_KEY in the environment.
+// Also takes --dry-run, --only, --issue and --asset-origin; a send needs RESEND_API_KEY.
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'

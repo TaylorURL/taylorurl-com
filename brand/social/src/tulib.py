@@ -158,7 +158,7 @@ class Canvas:
         return cx
 
     def wordmark(self, x, y, height, color=BLUE, anchor="l"):
-        """The wordmark, cropped and recoloured. `y` is the baseline, since the lowercase y descends."""
+        """The wordmark, cropped and recoloured. `y` is the baseline; the y descends below it."""
         mark, base = _wordmark(color)
         w = round(height * mark.width / mark.height)
         px = round(x * SS)
@@ -177,7 +177,7 @@ class Canvas:
 
 
 class Sheet:
-    """The shared frame for every image. Measures are multiples of `u` so 9:16 and 1:1 keep margins."""
+    """The shared frame for every image. Sizes are multiples of `u` so 9:16 and 1:1 keep margins."""
 
     def __init__(self, w, h, dark=False, label="TaylorURL LLC · Baytown, TX",
                  url="taylorurl.com", accent=None, grid=True):
@@ -218,7 +218,7 @@ _mark_cache = {}
 
 
 def _wordmark(color):
-    """The logo from `public/`, cropped to its ink and filled with one colour (the PNG has a halo)."""
+    """The logo from `public/`, cut to its ink and filled with one colour; the PNG has a halo."""
     if color in _mark_cache:
         return _mark_cache[color]
     im = Image.open(f"{SRC}/../../../public/images/TaylorURL-Logo.png").convert("RGBA")

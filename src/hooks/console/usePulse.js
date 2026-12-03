@@ -64,7 +64,7 @@ export function usePulse(tick, { enabled, intervalMs, holdWhile = false }) {
  * Makes a feed's first read (even in a hidden tab), then polls it; restarts when load changes.
  * The read owns `failures`, since refresh and tab-return call it too.
  * @param {() => Promise<boolean>} load The feed's read, resolving whether it landed.
- * @param {{enabled?: boolean, intervalMs: number, retryMs?: number[], failures: {current: number}}} options
+ * @param {{enabled?: boolean, intervalMs: number, retryMs?: number[], failures: object}} options
  */
 export function usePoll(load, { enabled = true, intervalMs, retryMs = RETRY_MS, failures }) {
   useEffect(() => {

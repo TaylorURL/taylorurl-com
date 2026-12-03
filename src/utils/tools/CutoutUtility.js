@@ -100,8 +100,8 @@ function reachable({ data, width, height }, background, near) {
  * `unmix` takes the background's colour out of edge pixels, which removes the halo.
  * @param {{ data: Uint8ClampedArray, width: number, height: number }} image
  * @param {object} [options]
- * @param {number[]} [options.background] - The colour to remove; read from the border when not given.
- * @param {number} [options.tolerance] - How far from that colour still counts as background, 0 to 1.
+ * @param {number[]} [options.background] - The colour to remove; read from the border if not given.
+ * @param {number} [options.tolerance] - How far from that colour still counts as background, 0-1.
  * @param {number} [options.softness] - How wide the edge band is, 0 to 1.
  * @param {string} [options.reach] - `outside` or `everywhere`.
  * @param {boolean} [options.unmix] - Whether to remove the background's colour from edge pixels.

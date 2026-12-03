@@ -15,7 +15,13 @@ const UNREACHABLE = 'The server could not be reached. This page keeps trying.'
  * The Sunday Server's self-report, polled, keeping the last good reading through a failure.
  * Check fetchedAt for age, since a feed can answer fine and still be hours old.
  * @param {{token: string|null, enabled: boolean}} options
- * @returns {{server: object|null, error: string|null, fetchedAt: Date|null, loading: boolean, refresh: () => Promise<boolean>}}
+ * @returns {ServerFeed}
+ * @typedef {object} ServerFeed
+ * @property {object|null} server
+ * @property {string|null} error
+ * @property {Date|null} fetchedAt
+ * @property {boolean} loading
+ * @property {() => Promise<boolean>} refresh
  */
 export function useServerFeed({ token, enabled }) {
   const [server, setServer] = useState(null)

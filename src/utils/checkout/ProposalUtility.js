@@ -65,7 +65,7 @@ export function lineOf(raw) {
 }
 
 /**
- * Every line, or null if any one is invalid: a dropped line would make the total disagree with the printed sheet.
+ * Every line, or null if any one is invalid, since a dropped line would break the sheet's total.
  * @param {unknown} list
  * @returns {Array<{name: string, cents: number, per: string, extra: string}>|null}
  */
@@ -88,8 +88,8 @@ export function money(cents) {
 }
 
 /**
- * today is the pre-tax checkout charge: one-time lines plus the first period of each recurring line.
- * rows match the printed sheet's totals.
+ * `today` is the pre-tax charge: one-time lines plus each recurring line's first period.
+ * `rows` match the printed sheet's totals.
  * @param {Array<{cents: number, per: string}>} lines
  * @returns {{today: number, rows: Array<[string, number]>}}
  */
@@ -113,7 +113,7 @@ export function totals(lines) {
 }
 
 /**
- * Agency totals, or null if any line lacks an estimate, since leaving one out would make the agency look cheaper.
+ * Agency totals, or null if any line lacks an estimate, since leaving one out looks cheaper.
  * @param {Array<{per: string, agency: number|null, agencySetup: number}>} lines
  * @returns {Array<[string, number]>|null}
  */
@@ -154,7 +154,8 @@ export function savingsOf(lines) {
 }
 
 /**
- * The ticked add-ons as lines, or an error. Names must match the profile exactly; unknown or repeated names are refused.
+ * The ticked add-ons as lines, or an error. Names must match the profile exactly; unknown or
+ * repeated names are refused.
  * @param {Array<{name: string}>} offered The add-ons on the profile.
  * @param {unknown} names What the page sent.
  * @returns {{lines: Array<object>}|{error: string}}
@@ -178,7 +179,12 @@ export function picked(offered, names) {
  * Stripe allows one interval per subscription, so the shortest becomes the subscription; other
  * recurring lines are charged now and subscribed after payment. $0 lines are left off.
  * @param {Array<{name: string, cents: number, per: string}>} lines
- * @returns {{mode: 'payment'|'subscription', base: string|null, now: Array<{line: object, recurring: object|null}>, later: Array<object>}}
+ * @returns {CheckoutPlan}
+ * @typedef {object} CheckoutPlan
+ * @property {'payment'|'subscription'} mode
+ * @property {string|null} base
+ * @property {Array<{line: object, recurring: object|null}>} now
+ * @property {Array<object>} later
  */
 export function checkoutPlan(lines) {
   const charged = lines.filter(line => line.cents > 0)

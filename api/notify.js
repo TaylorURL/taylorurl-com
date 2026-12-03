@@ -95,7 +95,7 @@ function rawSize(request) {
 /**
  * Claims the ledger row before sending; the unique key refuses a second claim, and failed or stale
  * claims are retaken in one statement. Returns the same id to every retry.
- * @returns {Promise<{id: string|null, claimed: boolean}>} `claimed` is false when already sent or in flight.
+ * @returns {Promise<{id: string|null, claimed: boolean}>} `claimed` is false if sent or in flight.
  */
 async function claim(db, project, notification, recipients) {
   const row = {

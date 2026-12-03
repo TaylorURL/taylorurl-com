@@ -86,7 +86,7 @@ export const views = Object.fromEntries(
  * Loads the modules for a path before hydration, since a lazy() view that suspends then makes
  * React discard the server markup. A failed chunk is left to lazy() and its retries.
  * @param {string} pathname - The address the browser opened.
- * @returns {Promise<Record<string, React.ComponentType>>} Every view that arrived, keyed as the lazy map is.
+ * @returns {Promise<Record<string, React.ComponentType>>} Every view that arrived, by lazy key.
  */
 export async function resolveArrival(pathname) {
   const keys = matchViewKeys(pathname).filter(key => loaders[key])

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Writes `src/constants/portfolio/portfolio-provenance.json` from a day's PageSpeed runs (JSONL).
-// Keeps a url's old record when a run is incomplete; output is ordered and formatted for stable diffs.
+// An incomplete run keeps a url's old record; output is sorted and formatted for stable diffs.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

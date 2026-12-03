@@ -1,5 +1,5 @@
-// Picks businesses worth writing to and finds an address at each one's listed domain. Each run
-// re-applies the rules to stored rows both ways; skips made by hand in the console are never undone.
+// Picks businesses worth writing to and finds an address at each one's own domain. Each run
+// re-applies the rules to stored rows both ways, but never undoes a skip made by hand.
 
 import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
 import { mapWithLimit, runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
@@ -289,8 +289,8 @@ function* chunked(ids) {
   for (let at = 0; at < ids.length; at += SWEEP_CHUNK) yield ids.slice(at, at + SWEEP_CHUNK)
 }
 
-// Re-applies every rule to stored rows, taking back only rule-written skips so a hand skip survives.
-// Rows whose address the sender now refuses go back to 'found' and their drafts are retired.
+// Re-applies every rule to stored rows, taking back only skips a rule wrote. Rows whose address
+// the sender now refuses go back to 'found', and their drafts are retired.
 async function sweep(db, rows, chains) {
   const byReason = new Map()
   const byTaken = new Map()

@@ -71,7 +71,7 @@ export default defineConfig({
     },
   },
   build: {
-    // Pinned: the default moves with Vite versions. Every browser that supports modules clears es2022.
+    // Pinned, since the default moves with Vite versions. Every module-capable browser runs es2022.
     target: 'es2022',
     // Keeps preload tags; the prerender gives them low priority. The motion chunk needs its tag
     // because the boot delays the entry import.

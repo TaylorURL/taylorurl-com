@@ -21,7 +21,7 @@ const ASKED = QUESTIONS.tools
 /**
  * The inquiry form a tool ends on. The tool's findings go in the message and show above the button.
  * @param {object} props
- * @param {Array<{ label: string, value: string }>} props.summary - What the message carries besides the sender's words.
+ * @param {Array<{ label: string, value: string }>} props.summary - Findings sent with the message.
  * @param {string} props.projectType - Which tool the inquiry came from.
  * @param {string} props.idPrefix - Prefix for field ids, so two tools' forms never share ids.
  * @param {string} [props.placeholder] - The prompt in the message field.

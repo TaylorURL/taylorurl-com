@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 /**
  * Locks page scroll while a layer is open, then jumps back to the exact offset (a smooth scroll
  * would animate a move that never happened).
- * @param {boolean} [holding] - Whether the layer is open; leave it out if the layer only exists while open.
+ * @param {boolean} [holding] - Whether the layer is open; leave out if it only exists while open.
  */
 export function useScrollLock(holding = true) {
   useEffect(() => {

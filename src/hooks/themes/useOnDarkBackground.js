@@ -16,7 +16,7 @@ export function useAnnounceGround() {
 
 const DARK_LUMINANCE_THRESHOLD = 0.45
 
-// color() values use 0-1 channels while rgb() uses 0-255; reading one as the other turns white into black.
+// color() channels run 0-1 and rgb() channels 0-255; reading one as the other turns white black.
 function parseColor(value) {
   if (!value || value === 'transparent') return null
   const wide = value.startsWith('color(')
@@ -28,7 +28,7 @@ function parseColor(value) {
 }
 
 // Composites every layer front to back, since a top scrim alone would read as the page.
-// Reads only the colour's alpha, not element opacity, so a fading-in section does not skew the answer.
+// Reads only the colour's alpha, not element opacity, so a section fading in doesn't skew it.
 function backgroundAtPoint(x, y, ignoreEls) {
   let r = 0
   let g = 0
@@ -53,7 +53,7 @@ function backgroundAtPoint(x, y, ignoreEls) {
 /**
  * Whether the background behind a fixed overlay is dark, so the overlay can pick its text colour.
  * @param {{current: Element|null}} probeRef - The element whose centre is sampled.
- * @param {Array<{current: Element|null}>} [ignoreRefs] - Subtrees to look through, chiefly the overlay itself.
+ * @param {Array<{current: Element|null}>} [ignoreRefs] - Subtrees to see through, like the overlay.
  * @returns {boolean} Whether the ground behind the probe is dark.
  */
 export function useOnDarkBackground(probeRef, ignoreRefs = []) {
@@ -75,7 +75,7 @@ export function useOnDarkBackground(probeRef, ignoreRefs = []) {
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', check)
 
-  // GROUND_CHANGE covers backgrounds that change while the page sits still, such as the rotating homepage hero.
+  // GROUND_CHANGE covers backgrounds that change while the page sits still, like the home hero.
   useEffect(() => {
     check()
     window.addEventListener('resize', check, { passive: true })

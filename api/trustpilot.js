@@ -116,7 +116,12 @@ async function readTrustpilot(fetchImpl) {
 /**
  * What the endpoint should answer, without a response object, so tests can drive every branch.
  * @param {{fetchImpl?: typeof fetch, now?: number}} [options]
- * @returns {Promise<{status: number, cache: string, body: object, failure?: {reason: string, detail: string}}>}
+ * @returns {Promise<Standing>}
+ * @typedef {object} Standing
+ * @property {number} status
+ * @property {string} cache
+ * @property {object} body
+ * @property {{reason: string, detail: string}} [failure]
  */
 export async function standing({ fetchImpl = fetch, now = Date.now() } = {}) {
   const links = { profileUrl: TRUSTPILOT_PROFILE_URL, evaluateUrl: TRUSTPILOT_EVALUATE_URL }

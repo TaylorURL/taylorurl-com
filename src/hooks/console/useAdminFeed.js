@@ -20,7 +20,14 @@ const NO_CHANGE = 'That change could not be saved. Try it again.'
  * The admin accounts and sites, plus four changes. Each change re-reads, since a grant moves rows
  * on both sides; `acting` is the key of the row being changed.
  * @param {{token: string|null, enabled: boolean}} options
- * @returns {{data: object|null, error: string|null, loading: boolean, acting: string|null, refresh: () => Promise<void>, act: Function}}
+ * @returns {AdminFeed}
+ * @typedef {object} AdminFeed
+ * @property {object|null} data
+ * @property {string|null} error
+ * @property {boolean} loading
+ * @property {string|null} acting
+ * @property {() => Promise<void>} refresh
+ * @property {(body: object, key: string) => Promise<boolean>} act
  */
 export function useAdminFeed({ token, enabled }) {
   const [data, setData] = useState(null)

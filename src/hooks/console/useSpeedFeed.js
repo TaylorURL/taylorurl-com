@@ -21,7 +21,14 @@ const NO_MEASURE = 'That measurement could not be finished. Try that site again.
  * The stored PageSpeed readings, and measure() to take a new one (about a minute per strategy).
  * A failed measurement only shows a toast, since the stored figures still stand.
  * @param {{token: string|null, enabled: boolean}} options
- * @returns {{sites: object[], error: string|null, loading: boolean, measuring: string|null, refresh: Function, measure: Function}}
+ * @returns {SpeedFeed}
+ * @typedef {object} SpeedFeed
+ * @property {object[]} sites
+ * @property {string|null} error
+ * @property {boolean} loading
+ * @property {string|null} measuring
+ * @property {() => Promise<void>} refresh
+ * @property {(siteId: string) => Promise<boolean>} measure
  */
 export function useSpeedFeed({ token, enabled }) {
   const [data, setData] = useState(null)

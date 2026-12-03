@@ -74,8 +74,8 @@ async function search(query, token) {
       'X-Goog-Api-Key': API_KEY,
       'X-Goog-FieldMask': FIELD_MASK,
     },
-    // A page token belongs to the exact query that made it, so the text and page size must not change
-    // or the endpoint refuses the token.
+    // A page token belongs to the exact query that made it, so the text and page size must stay
+    // the same, or the endpoint refuses the token.
     body: JSON.stringify({
       textQuery: query,
       pageSize: RESULTS_PER_PAGE,

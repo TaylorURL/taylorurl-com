@@ -17,7 +17,11 @@ const WAIT_MS = 5000
 /**
  * A late-loading piece of chrome that retries after it fails: on the next page change and after a
  * wait. Each retry builds a new lazy component, because `React.lazy` caches its failure.
- * @param {{ load: () => Promise<{ default: React.ComponentType }>, renewals?: number, waits?: number, waitMs?: number }} props - `load` must never change.
+ * @param {object} props Everything but `load` is passed on to the piece.
+ * @param {() => Promise<{ default: React.ComponentType }>} props.load Must never change.
+ * @param {number} [props.renewals]
+ * @param {number} [props.waits]
+ * @param {number} [props.waitMs]
  */
 export default function LateChrome({
   load,

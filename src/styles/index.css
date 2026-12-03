@@ -46,7 +46,7 @@
 @tailwind utilities;
 
 :root {
-  /* The field: white, one warm grey for a band that stands apart, one blue for the thing to press. */
+  /* The field: white, a warm grey for a band that stands apart, a blue for the thing to press. */
   --paper: #f3f2ed;
   /* Older names for the card ground and the hairline, kept pointing at the
      refined set below so nothing that still says them goes light. */
@@ -111,7 +111,7 @@
   --r-card: 8px;
   --r-control: 6px;
   --r-tiny: 4px;
-  /* The ring comes first in each shadow, so the edge stays one pixel however far the shadow spreads. */
+  /* The ring comes first in each shadow, so the edge stays one pixel however far it spreads. */
   --edge: 0 0 0 1px var(--paper-hairline);
   --raise:
     0 0 0 1px var(--paper-hairline), 0 1px 2px rgb(20 20 19 / 4%),
@@ -183,7 +183,7 @@
      loud on charcoal, so each ground sets one hold that every brand shape mixes through. */
   --brand-shape-hold: 100%;
 
-  /* The empty tile is a ghost of the page, not Trustpilot's #dcdce6, which glares on a dark page. */
+  /* The empty tile is a ghost of the page, not Trustpilot's #dcdce6, which glares on dark. */
   --tp-tile: color-mix(in srgb, var(--tp-star) var(--brand-shape-hold), var(--paper));
   --tp-tile-empty: color-mix(in srgb, var(--paper-ink) 14%, var(--paper));
   /* A single-ink wordmark is flattened to black, then inverted as far as the ground needs. */
@@ -211,7 +211,7 @@
      figure does not read as one colour and two guesses. */
   --warn-on-paper: #8a5300;
   --good-on-paper: #0f7350;
-  /* In the order a breakdown assigns them; the first two are the accent so the largest slice is ours. */
+  /* In the order a breakdown assigns them; the first two are the accent, so ours is largest. */
   --series-1: var(--accent);
   --series-2: var(--accent-hi);
   --series-3: #8b5cf6;
@@ -232,8 +232,8 @@
      hover tint is one decision rather than a literal at every call site. */
   --wash-accent-strong: rgba(47, 107, 255, 0.16);
   --wash-accent: rgb(47 107 255 / 0.1);
-  /* The plane: a pale, clearly tinted field the card is a window onto. Kept light so the artefact
-     on it is the brightest thing in the frame; mixed into the ground so it works on either setting. */
+  /* The plane: a pale tinted field the card is a window onto, kept light so the artefact on it is
+     the brightest thing; mixed into the ground so it works on either setting. */
   --plane-ground: #faf9f5;
   --plane:
     radial-gradient(
@@ -312,7 +312,7 @@
   /* The dark green vanishes on charcoal, so the bright green carries type here. */
   --tp-ink: #00b67a;
   --bbb-blue: #4eb4d8;
-  /* Pulls brand shapes back toward the charcoal: the gold star lands at 5.1, the Trustpilot tile 3.5. */
+  /* Pulls brand shapes toward the charcoal: the gold star lands at 5.1, the Trustpilot tile 3.5. */
   --brand-shape-hold: 70%;
   --paper: #141413;
   --paper-ink: #f4f3ee;
@@ -364,7 +364,7 @@
 }
 
 /* Section grounds: dark (the deep slab, under the dark setting), paper (a light sheet), and band.
-   Under light every ground stands down; the foot stays on the setting's ground beside its toggle. */
+   Under light every ground stands down; the foot stays on the setting's ground by its toggle. */
 :root[data-theme='dark'] [data-ground='dark'] {
   --bg: #1f1e1d;
   --ink: #f0eee6;
@@ -485,7 +485,7 @@
   body {
     @apply m-0 min-h-dvh bg-paper font-sans text-ink-paper antialiased;
     overflow-x: clip;
-    /* Cross-fades on a setting change; the reduced-motion rule at the end of this file turns it off. */
+    /* Cross-fades on a setting change; the reduced-motion rule at the end of this file stops it. */
     transition:
       background-color 200ms var(--ease-out-soft),
       color 200ms var(--ease-out-soft);
@@ -1732,7 +1732,7 @@
     --tw-ring-color: var(--accent);
   }
 
-  /* The pointer writes --spot-x and --spot-y; hover and focus show it, so React never re-renders. */
+  /* The pointer writes --spot-x and --spot-y; hover and focus show it, so React never redraws. */
   .spotlight-card {
     --spot-x: 50%;
     --spot-y: 50%;
@@ -1880,7 +1880,7 @@
 }
 
 @layer components {
-  /* A lifted card: one ring and two soft shadows, carried in box-shadow so the edge costs no layout.
+  /* A lifted card: one ring and two soft shadows in box-shadow, so the edge costs no layout.
      `.card-lift` is the feature card; `.panel` is one step down. */
   .card-lift {
     border-radius: var(--r-feature);
@@ -1892,7 +1892,7 @@
     box-shadow: var(--raise-hi);
   }
 
-  /* `.review-card` adds no style of its own; it is the hook the rail below uses to reach the cards. */
+  /* `.review-card` adds no style; it is the hook the rail below uses to reach the cards. */
 
   /* The scrollbar is hidden because the dots show position. Padded and pulled back by the ring's
      width so the scroller does not clip the card rings; snap padding matches. */

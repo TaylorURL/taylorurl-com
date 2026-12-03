@@ -1,4 +1,4 @@
-// Sends preview letters: POST {slug} sends one first letter; the scheduled GET sends due follow-ups.
+// Sends preview letters: POST {slug} sends one first letter; the scheduled GET sends follow-ups.
 // A closed mailbox answers 503 and leaves no draft, so the routine retries later.
 
 import { randomUUID } from 'node:crypto'

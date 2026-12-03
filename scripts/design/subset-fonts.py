@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts the two Geist fonts down to the characters and features the site uses, for a faster first paint.
+"""Cuts the two Geist fonts down to the characters and features the site uses, for a fast paint.
 Usage: subset-fonts.py <upstream-dir> [--check]; check-font-coverage.js guards the result."""
 
 import argparse

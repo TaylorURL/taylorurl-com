@@ -13,10 +13,10 @@ import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
  * @param {string} props.description - One line saying what it governs.
  * @param {string} props.effectiveDate - The day this version took effect.
  * @param {string} [props.appliesTo] - Who the document is addressed to.
- * @param {string[]} [props.summary] - A plain-English summary above the clauses, one line per point.
+ * @param {string[]} [props.summary] - A plain-English summary above the clauses, one per line.
  * @param {string} [props.introText] - An opening paragraph before the clauses.
- * @param {Array<{title: string, content: string | React.ReactNode}>} props.sections - The clauses, in reading order.
- * @param {{heading: string, body: React.ReactNode}} [props.footer] - The card saying where to write about it.
+ * @param {Array<{title: string, content: React.ReactNode}>} props.sections - The clauses, in order.
+ * @param {{heading: string, body: React.ReactNode}} [props.footer] - Where to write about it.
  * @param {React.ReactNode} [props.children] - Anything shown before the clauses.
  */
 

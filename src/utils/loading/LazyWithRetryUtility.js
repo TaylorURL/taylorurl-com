@@ -152,8 +152,14 @@ export function warm(factory) {
 /**
  * `React.lazy` that retries a failed chunk at fresh addresses, then re-throws for the boundary.
  * `after` is an earlier error (or a function returning one) and skips the plain address.
- * @param {() => Promise<{ default: React.ComponentType }>} factory - Dynamic import of a module with a default component.
- * @param {{ retries?: number, delayMs?: number, waits?: number, waitMs?: number, after?: unknown, renews?: boolean }} [options]
+ * @param {() => Promise<{ default: React.ComponentType }>} factory - Import of a default component.
+ * @param {object} [options]
+ * @param {number} [options.retries]
+ * @param {number} [options.delayMs]
+ * @param {number} [options.waits]
+ * @param {number} [options.waitMs]
+ * @param {unknown} [options.after]
+ * @param {boolean} [options.renews]
  * @returns {React.LazyExoticComponent} A lazy component with retry built in.
  */
 export function lazyWithRetry(

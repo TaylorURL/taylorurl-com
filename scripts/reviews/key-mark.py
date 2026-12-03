@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Clears the flat ground around a reviewer's mark in place, starting from its border.
-A mark whose border is not one colour is left alone. Usage: key-mark.py <mark>.png (needs Pillow)."""
+A mark whose border is not one colour is left alone. Usage: key-mark.py <mark>.png (needs Pillow)"""
 import sys
 from collections import Counter, deque
 
