@@ -2548,34 +2548,6 @@
   }
 
   /*
-   * The tinted ground an artefact stands on, mixed from the accent rather than
-   * named as a colour of its own, so the one blue on the page is the one blue
-   * in here. It runs to the card's edges, which is what keeps it part of the
-   * card rather than a panel dropped inside one.
-   *
-   * The bottom corners are turned only when the band is the last thing in the
-   * card. A card can stack a foot and then a plane, and a band that rounds
-   * wherever it sits cuts two notches out of the middle of that card - showing
-   * the card's own ground through them, which is invisible on the ivory and
-   * plain on the charcoal. Whichever band ends the card turns the corner; the
-   * ones above it meet the next square.
-   */
-  .card-foot {
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--accent) 5%, transparent),
-        color-mix(in srgb, var(--accent) 9%, transparent)
-      ),
-      var(--paper-field);
-    border-top: 1px solid var(--paper-hairline);
-  }
-
-  .card-foot:last-child {
-    border-radius: 0 0 var(--r-feature) var(--r-feature);
-  }
-
-  /*
    * THE PLANE, AND WHAT STANDS ON IT
    * -------------------------------------------------------------------------
    * The foot above is a wash: it tells the reader the card has a picture in
