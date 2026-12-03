@@ -151,7 +151,7 @@
   gap: var(--console-gap);
   overflow-y: auto;
   /* Scrolls up and down only. Wide content scrolls inside its own card; a tooltip just past a tile
-   was enough to add a sideways scrollbar on phones. */
+     was enough to add a sideways scrollbar on phones. */
   overflow-x: hidden;
   overscroll-behavior: contain;
   /* Same side padding as the bar. Extra space at the bottom so the last card isn't on the edge. */
@@ -773,7 +773,7 @@
   }
 
   /* A minimum height, not a fixed one, so a rare third row pushes the work down instead of
-   overlapping it. */
+     overlapping it. */
   .console-topbar {
     height: auto;
     min-height: var(--console-bar-h);

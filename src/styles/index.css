@@ -53,7 +53,7 @@
   --band: #1b1b1a;
   --line: rgba(244, 243, 238, 0.09);
   /* The palette for a dark-only site: near-black ground, cards one step up, warm white type,
-   one blue to press, a lighter blue for links, and green for a site that is up. */
+     one blue to press, a lighter blue for links, and green for a site that is up. */
   --card: #1b1b1a;
   --card-hi: #222220;
   --edge: rgba(244, 243, 238, 0.09);
@@ -86,7 +86,7 @@
   --rule-paper-fine: rgba(20, 20, 19, 0.03);
 
   /* Ground roles. A section with data-ground restates the whole set for its subtree, so a dark
-   slab can hold light ink inside a light page. */
+     slab can hold light ink inside a light page. */
   --bg: var(--paper);
   --ink: var(--paper-ink);
   --ink-soft: var(--paper-ink-soft);
@@ -106,7 +106,7 @@
   --lift: 0 30px 70px -30px rgba(20, 20, 19, 0.22);
   --rule-under: inset 0 -1px 0 var(--paper-hairline);
   /* Four radii only: feature cards, panels and tiles, controls and chips, then bars and dots.
-   A card and its button cannot share one radius without the button looking swollen. */
+     A card and its button cannot share one radius without the button looking swollen. */
   --r-feature: 12px;
   --r-card: 8px;
   --r-control: 6px;
@@ -120,11 +120,11 @@
     0 0 0 1px var(--paper-hairline-strong), 0 2px 4px rgb(20 20 19 / 5%),
     0 14px 32px -14px rgb(20 20 19 / 16%);
   /* Tighter than a card's raise because a button sits on the page. Restated wherever --raise is,
-   so the shadow follows the ground the key stands on. */
+     so the shadow follows the ground the key stands on. */
   --key-lift: 0 1px 1px rgb(20 20 19 / 8%), 0 2px 5px -1px rgb(20 20 19 / 14%);
   --key-lift-soft: 0 1px 2px rgb(20 20 19 / 5%);
   /* The scrolled bar is translucent so the blur shows through; an open panel needs the solid one,
-   because display type behind a tall panel shows through the words even at 18px blur. */
+     because display type behind a tall panel shows through the words even at 18px blur. */
   --nav-surface: rgba(11, 11, 12, 0.94);
   --nav-surface-solid: #0b0b0c;
   /* The moving highlight a shiny label sweeps, and the ground and edge a glare
@@ -138,7 +138,7 @@
   --spotlight-soft: rgba(47, 107, 255, 0.1);
 
   /* One accent hue, one step per ground: --accent-bright for dark, --accent-lo for light. Both pass
-   AA for 12-13px labels, and each ground scope sets --accent to the right one. */
+     AA for 12-13px labels, and each ground scope sets --accent to the right one. */
   --accent-bright: #3d76ff;
   --accent-hi-bright: #4f86ff;
   --accent-lo: #1a4ed8;
@@ -165,7 +165,7 @@
      third-party logo drawn for a light ground needs behind it. */
   --on-white: #0a0a0a;
   /* Trustpilot's two greens. The bright one (2.3:1 on paper) only fills star tiles; type and
-   filled buttons take the dark one, which passes AA on either ground. */
+     filled buttons take the dark one, which passes AA on either ground. */
   --tp-star: #00b67a;
   --tp-ink: #005128;
   --google-blue: #4285f4;
@@ -180,7 +180,7 @@
   --google-gold: color-mix(in srgb, #fbbc04 var(--brand-shape-hold), var(--paper));
 
   /* How much of a brand colour a shape (star, tile, card bar) keeps. Steps cut for paper are too
-   loud on charcoal, so each ground sets one hold that every brand shape mixes through. */
+     loud on charcoal, so each ground sets one hold that every brand shape mixes through. */
   --brand-shape-hold: 100%;
 
   /* The empty tile is a ghost of the page, not Trustpilot's #dcdce6, which glares on a dark page. */
@@ -190,7 +190,7 @@
   --mark-invert: 0;
 
   /* Each status has a dark-ground step, a fill, and a darker step for small text on paper.
-   Controls name the state, not the colour, so every ground changes together. */
+     Controls name the state, not the colour, so every ground changes together. */
   --danger: #f87171;
   --danger-fill: #ef4444;
   --danger-edge: rgba(239, 68, 68, 0.6);
@@ -208,7 +208,7 @@
   --good-edge: rgba(16, 185, 129, 0.4);
   --good-wash: rgba(16, 185, 129, 0.1);
   /* The steps above fall under 2:1 on a light card. These pass 4.5:1 on paper, so a three-band
-   figure does not read as one colour and two guesses. */
+     figure does not read as one colour and two guesses. */
   --warn-on-paper: #8a5300;
   --good-on-paper: #0f7350;
   /* In the order a breakdown assigns them; the first two are the accent so the largest slice is ours. */
@@ -224,7 +224,7 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-soft: cubic-bezier(0.77, 0, 0.175, 1);
   /* Slower than section controls: a page-wide surface at control speed reads as a flinch.
-   Every nav transition uses these, so reduced motion can stop the whole bar here. */
+     Every nav transition uses these, so reduced motion can stop the whole bar here. */
   --nav-duration: 240ms;
   --nav-duration-slow: 300ms;
   --nav-easing: cubic-bezier(0.16, 1, 0.3, 1);
@@ -233,7 +233,7 @@
   --wash-accent-strong: rgba(47, 107, 255, 0.16);
   --wash-accent: rgb(47 107 255 / 0.1);
   /* The plane: a pale, clearly tinted field the card is a window onto. Kept light so the artefact
-   on it is the brightest thing in the frame; mixed into the ground so it works on either setting. */
+     on it is the brightest thing in the frame; mixed into the ground so it works on either setting. */
   --plane-ground: #faf9f5;
   --plane:
     radial-gradient(
@@ -260,7 +260,7 @@
     0 2px 4px rgba(16, 30, 66, 0.14), 0 14px 28px -8px rgba(16, 30, 66, 0.2),
     0 34px 64px -28px rgba(16, 30, 66, 0.24);
   /* One dim and one blur for every layer. The ink is opaque so a Tailwind slash modifier can set
-   its alpha. */
+     its alpha. */
   --scrim: rgba(0, 0, 0, 0.55);
   --scrim-ink: #000000;
   --scrim-blur: 2px;
@@ -285,7 +285,7 @@
   --z-drawer: 61;
   --z-modal: 200;
   /* Above --z-modal: failed saves are raised from side panels, the shortcut sheet and search, and a
-   notice behind their scrim is never seen. Only the skip link sits higher. */
+     notice behind their scrim is never seen. Only the skip link sits higher. */
   --z-toast: 250;
   --z-skip: 300;
 
@@ -346,7 +346,7 @@
   --spotlight: rgba(47, 107, 255, 0.2);
   --spotlight-soft: rgba(47, 107, 255, 0.12);
   /* #3d76ff is 3.78 on the charcoal, under AA for 12-13px labels. #5c8cff is 4.80 on the paper and
-   5.27 on the slab, #709aff 5.60. A near-black scope still takes the :root pair. */
+     5.27 on the slab, #709aff 5.60. A near-black scope still takes the :root pair. */
   --accent-bright: #5c8cff;
   --accent-hi-bright: #709aff;
   --accent: var(--accent-bright);
@@ -437,7 +437,7 @@
   --rule-ink-fine: var(--rule-paper-fine);
   --lift: 0 30px 70px -30px rgba(10, 10, 10, 0.28);
   /* Dark-setting shadows read as dirt on a white sheet, so the sheet restates every shadow and the
-   plane's ground. */
+     plane's ground. */
   --edge: 0 0 0 1px var(--paper-hairline);
   --raise:
     0 0 0 1px var(--paper-hairline), 0 1px 2px rgb(10 10 10 / 4%),
@@ -585,7 +585,7 @@
   }
 
   /* Pins to the table's own overflow wrapper, not the page, so no nav offset. The rule under it is
-   --rule-under because a collapsed border scrolls away with its row. */
+     --rule-under because a collapsed border scrolls away with its row. */
   thead th {
     position: sticky;
     top: 0;
@@ -605,13 +605,13 @@
 
 @layer components {
   /* Console scope: the console, status board and auth screens. Three grounds one step apart, and
-   the paper roles restated so bg-paper and text-paper-soft follow the setting without a swap. */
+     the paper roles restated so bg-paper and text-paper-soft follow the setting without a swap. */
   [data-theme='console'] {
     --paper: #f0eee6;
     --paper-ink: #443f37;
     --paper-ink-soft: #5d564b;
     /* Each step is measured on the card (#faf9f5) and the rail (#f0eee6). Faint is cut against the
-   rail, the darker of the two: cut against the card it falls under AA on the rail. */
+       rail, the darker of the two: cut against the card it falls under AA on the rail. */
     --paper-ink-mute: #6a6255;
     --paper-ink-faint: #736a5c;
     --paper-ink-ghost: #aea69a;
@@ -623,7 +623,7 @@
     --rule-paper: rgba(68, 63, 55, 0.05);
     --rule-paper-fine: rgba(68, 63, 55, 0.03);
     /* Every console surface takes this one hairline ring and the faintest shadow, so they read as
-   one material. */
+       one material. */
     --console-radius: 10px;
     --console-radius-sm: 7px;
     --console-card-shadow: 0 0 0 1px rgba(68, 63, 55, 0.1), 0 1px 2px rgba(68, 63, 55, 0.04);
@@ -679,20 +679,20 @@
     --series-6: #be185d;
     --series-7: #475569;
     /* The whole frame retunes from these four values. One inset for both the bar and the cards, so
-   headings line up with the cards under them. */
+       headings line up with the cards under them. */
     --console-rail-w: 14rem;
     --console-bar-h: 3.25rem;
     --console-gap: 1rem;
     --console-pad: 1rem;
     /* The rail and bar sit a step under the cards, so the open section reads as a raised card,
-   not an outlined row. */
+       not an outlined row. */
     --console-rail-bg: var(--paper);
     --console-bar-bg: var(--bg);
     --console-card-bg: #faf9f5;
     /* Deeper on the dark setting, where a shadow has less ground to darken. */
     --console-float-shadow: 0 12px 32px -12px rgb(20 20 19 / 28%);
     /* Browser-drawn controls (checkboxes, selects, scrollbars) take colour only from color-scheme.
-   Set here and on the console's portals so they match the palette. */
+       Set here and on the console's portals so they match the palette. */
     color-scheme: light;
     background-color: var(--bg);
     color: var(--ink);
@@ -766,7 +766,7 @@
   }
 
   /* The surface the bar and its panel share. data-surfaced turns the ground on once content
-   scrolls under the bar or a panel opens. */
+     scrolls under the bar or a panel opens. */
   .nav-shell {
     position: relative;
     width: 100%;
@@ -790,7 +790,7 @@
   }
 
   /* An open panel takes a solid ground: through the frosting, the headline behind reads through
-   the panel's text. Fades at the panel's speed so it lasts while the panel closes. */
+     the panel's text. Fades at the panel's speed so it lasts while the panel closes. */
   .nav-shell[data-expanded='true'] {
     background-color: var(--nav-surface-solid);
     transition-duration: var(--nav-duration-slow);
@@ -801,7 +801,7 @@
   }
 
   /* The bar's insets match the page's at every breakpoint. The row is not held to the page column:
-   its contents are wider than the column, so holding it there would overrun it. */
+     its contents are wider than the column, so holding it there would overrun it. */
   .nav-pad {
     padding-inline: 1.5rem;
   }
@@ -842,7 +842,7 @@
   }
 
   /* The file is a 384-unit square with 328x98 of lettering, so the window crops to the lettering
-   or the foot carries two empty bands. */
+     or the foot carries two empty bands. */
   .footer-mark {
     height: 2.75rem;
     width: 7.5rem;
@@ -861,7 +861,7 @@
   }
 
   /* The sheet is one card under the bar, as wide as the bar's row. The anchor's padding covers the
-   gap below the bar, so the sheet stays open while the pointer crosses it. */
+     gap below the bar, so the sheet stays open while the pointer crosses it. */
   .nav-sheet-anchor {
     position: absolute;
     top: 100%;
@@ -890,7 +890,7 @@
   }
 
   /* The plane's recipe, mixed on the cover's own hue so review and accreditation covers tint in
-   the issuer's colour. */
+     the issuer's colour. */
   .nav-cover {
     --plane-hue: var(--accent);
     --cover-ink: var(--accent);
@@ -1262,7 +1262,7 @@
   }
 
   /* Network marks light up in their own colour, never the accent, which would read as claiming
-   the logo. Muted at rest so the column stays one column. */
+     the logo. Muted at rest so the column stays one column. */
   [data-mark='trustpilot'] {
     --mark-brand: var(--tp-star);
   }
@@ -1335,7 +1335,7 @@
   }
 
   /* Held at the longest label's width: the platform is known only after mount, and a growing
-   chip would shift the right of the bar. */
+     chip would shift the right of the bar. */
   .nav-search-kbd {
     @apply hidden rounded-[var(--r-tiny)] text-[11px] font-medium leading-none xl:inline-block;
     min-width: 3.1rem;
@@ -1347,7 +1347,7 @@
   }
 
   /* Search, phone and account share one ring so the filled action is the only thing that asks to
-   be pressed. Each segment is at least the control height square. */
+     be pressed. Each segment is at least the control height square. */
   .nav-cluster {
     display: inline-flex;
     align-items: center;
@@ -1408,7 +1408,7 @@
   }
 
   /* Hangs off the ring so it sits under its segment at every width, flush and square-cornered
-   against it. Solid because it covers a page of type. */
+     against it. Solid because it covers a page of type. */
   .nav-account-menu {
     position: absolute;
     inset-inline-end: 0;
@@ -1782,7 +1782,7 @@
 
 @layer components {
   /* A ring from the press point, on its own layer so overflow cannot clip it. `useClickEffect`
-   owns the listener. */
+     owns the listener. */
   .click-layer {
     position: fixed;
     inset: 0;
@@ -1819,7 +1819,7 @@
 
 @layer components {
   /* Staggers the top sections in reading order. Targets grandchildren because a view returns one
-   element with its sections inside. */
+     element with its sections inside. */
   .page-arrive > * > * {
     animation: page-arrive 420ms var(--ease-out-soft) both;
   }
@@ -1841,7 +1841,7 @@
   }
 
   /* Motion only, no fade: the prerendered page is already painted, and an element first painted
-   at zero opacity is skipped as the largest paint. */
+     at zero opacity is skipped as the largest paint. */
   @keyframes page-arrive {
     from {
       transform: translate3d(0, 14px, 0);
@@ -1860,7 +1860,7 @@
   }
 
   /* The settled bar is the rule and the drop is the keyframe, so the bar shows on the first paint
-   instead of waiting for a script. */
+     instead of waiting for a script. */
   .nav-arrive {
     animation: nav-arrive var(--nav-duration-slow) var(--nav-easing) both;
   }
@@ -1881,7 +1881,7 @@
 
 @layer components {
   /* A lifted card: one ring and two soft shadows, carried in box-shadow so the edge costs no layout.
-   `.card-lift` is the feature card; `.panel` is one step down. */
+     `.card-lift` is the feature card; `.panel` is one step down. */
   .card-lift {
     border-radius: var(--r-feature);
     box-shadow: var(--raise);
@@ -1895,7 +1895,7 @@
   /* `.review-card` adds no style of its own; it is the hook the rail below uses to reach the cards. */
 
   /* The scrollbar is hidden because the dots show position. Padded and pulled back by the ring's
-   width so the scroller does not clip the card rings; snap padding matches. */
+     width so the scroller does not clip the card rings; snap padding matches. */
   .review-rail {
     --rail-room: 4px;
     margin-top: calc(-1 * var(--rail-room));
@@ -1923,7 +1923,7 @@
   }
 
   /* Hovering anywhere on a work card zooms its capture inside the frame. A media query, not
-   `group-hover`, because a tap on a phone would leave the hover stuck. */
+     `group-hover`, because a tap on a phone would leave the hover stuck. */
   @media (hover: hover) and (pointer: fine) {
     .work-card:hover .work-capture {
       transform: scale(1.03);
@@ -2002,7 +2002,7 @@
   }
 
   /* The plane is a lit surface the card is a window onto. `overflow: hidden` crops an artefact laid
-   out wider than the plane, so it reads as continuing past the card. */
+     out wider than the plane, so it reads as continuing past the card. */
   .card-plane {
     position: relative;
     overflow: hidden;
@@ -2031,7 +2031,7 @@
   }
 
   /* Owns `display`, since a utility setting it would show both halves. With no `data-theme` above
-   it, the light half shows. */
+     it, the light half shows. */
   .palette-shot {
     display: none;
   }
@@ -2049,7 +2049,7 @@
 
 @layer components {
   /* Three buttons, one geometry: same height, radius and label; only the ground's loudness differs.
-   Press is a scale, so it also works on touch screens. */
+     Press is a scale, so it also works on touch screens. */
   .btn {
     @apply inline-flex min-h-[48px] cursor-pointer touch-manipulation items-center justify-center gap-2 whitespace-nowrap px-[22px] text-[15px] font-medium leading-none;
     border-radius: 999px;
@@ -2140,7 +2140,7 @@
   }
 
   /* The six heading sizes. Each clamp reaches its ceiling near 1320px, where the rail is full,
-   so every heading stops growing at once. Drawn type (watermarks) sizes itself. */
+     so every heading stops growing at once. Drawn type (watermarks) sizes itself. */
   .display-1 {
     font-size: clamp(2.4rem, 6.05vw, 5rem);
   }
@@ -2166,7 +2166,7 @@
   }
 
   /* Type used as a shape (the towns in the footer, the 404 numeral), sized to the shape, not the
-   scale. */
+     scale. */
   .watermark-set {
     font-size: clamp(1.75rem, 4.2vw, 3.25rem);
   }
@@ -2176,7 +2176,7 @@
   }
 
   /* A page takes one rhythm and keeps it; only the hero and closing call differ. The larger step
-   shrinks on phones, where the gap is paid twice against a short screen. */
+     shrinks on phones, where the gap is paid twice against a short screen. */
   .section-y {
     @apply py-20 sm:py-28;
   }
@@ -2197,14 +2197,14 @@
   }
 
   /* The ring lives in box-shadow so it thickens without moving text. States set the ring and halo
-   separately so they stack; below, each later state outranks the earlier ones. */
+     separately so they stack; below, each later state outranks the earlier ones. */
   .field {
     @apply min-h-[48px] w-full px-4 text-[16px];
     --field-ring: transparent;
     --field-halo: transparent;
     border-radius: 12px;
     /* Set as --paper-field, not background: the base input rule outranks this class, and the
-   autofill repaint reads the same variable. */
+       autofill repaint reads the same variable. */
     --paper-field: #262624;
     background-color: var(--paper-field);
     box-shadow:
@@ -2248,7 +2248,7 @@
   }
 
   /* A radio painted as a tile through a sibling selector, so radio behaviour is kept. Selected
-   takes a focused field's ring. */
+     takes a focused field's ring. */
   .choice-tile {
     @apply flex min-h-[46px] touch-manipulation items-center justify-center px-4 py-3 text-[15px] font-medium;
     border-radius: 12px;
@@ -2310,7 +2310,7 @@
   }
 
   /* The form fades, then its width closes so the panel grows. A width, not `fr`: Safari does not
-   animate `fr`. Stacked, it is max-height from `--check-form-height`, which `CheckStage` sets. */
+     animate `fr`. Stacked, it is max-height from `--check-form-height`, which `CheckStage` sets. */
   .check-stage {
     display: flex;
     flex-direction: column;

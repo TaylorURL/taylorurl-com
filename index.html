@@ -2,76 +2,33 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <!-- `globalThis` on an engine that does not have it.
-         The site reads `globalThis` for the browser's own globals - the session
-         store behind the campaign the reader arrived on, and the analytics and
-         pixel functions the conversion calls are handed - and so does every tag
-         the page loads. Both expect a name that has been in every shipping
-         browser since 2018, and some readers still arrive without it: a user
-         agent string says what a browser wants to be read as rather than what
-         its engine supports, and a proxy browser or a pinned webview reporting
-         itself as a current Chrome is the usual way one of those turns up.
-         Without the name, the page paints and then the first navigation inside
-         it throws on the way through the layout, and the boundary puts its
-         error screen over a page that had loaded - the enquiry page included.
-         One line, first in the document, so the site's own bundle and the
-         vendors' scripts both find the name where the language says it is. -->
+    <!-- Polyfills `globalThis` for old engines, such as proxy browsers that report as current Chrome.
+         Without it the first navigation throws. First in the document so every script finds it. -->
     <script>
       if (typeof globalThis !== 'object') window.globalThis = window
     </script>
     <link href="/favicon-32.png" rel="icon" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <!-- The blog's feed, written at build time from the same route list as the
-         sitemap. Site-wide rather than per-route: the prerender reuses this head
-         on every page it writes, so a reader can subscribe from wherever they
-         happen to have landed. -->
+    <!-- Built from the same route list as the sitemap. In every page's head so any page can subscribe. -->
     <!--site:blog-->
     <link rel="alternate" type="application/rss+xml" title="%SITE_FEED_TITLE%" href="/feed.xml" />
     <!--/site:blog-->
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <!-- The browser's own chrome, standing on the ground the page paints under
-         it: --paper in src/styles/index.css, held here by hand because a meta tag
-         cannot read a custom property. -->
+    <!-- --paper from src/styles/index.css, copied by hand: a meta tag cannot read a custom property. -->
     <meta name="theme-color" content="#141413" />
-    <!-- One setting, stamped before the first paint. The site used to follow
-         the reader's light or dark preference; it now draws dark only, so
-         there is nothing to read back and nothing to guess. -->
+    <!-- The site is dark only, so the setting is stamped before the first paint. -->
     <script>
       document.documentElement.setAttribute('data-theme', 'dark')
     </script>
-    <!-- Every page opens at the top, including one that is reloaded. The
-         browser's own habit is to put a reader back where they were, which is
-         right for a document and wrong for these pages: they are read from
-         their heading down, and the site already returns to the top on every
-         navigation, so a reload was the one way to arrive halfway into a page.
-         Fragment links are untouched - this governs history restoration, not
-         an anchor in the URL. Inline and synchronous, because the restoration
-         happens before a module script has run. -->
+    <!-- Reloads open at the top, since the router already scrolls to top on every navigation. Anchor
+         links still work. Inline because restoration happens before module scripts run. -->
     <script>
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
     </script>
     <!--site:adTracking-->
-    <!-- Google Analytics, property "TaylorURL Home", the Google Ads account, and
-         the Meta Pixel. The property and the ad account are two destinations on
-         one tag, which is why there is a second `config` line and no second
-         script: the loader below drains the queue, sees both, and fetches each
-         destination's configuration itself. They are told different things -
-         the property reads the event name and the campaign parameters, the ad
-         account reads the action and the value - and `conversion.js` is where
-         that split is made.
-
-         The queues and the `gtag` and `fbq` stubs are defined here, synchronously,
-         so a hit recorded anywhere on the page is held whether or not its tag
-         has arrived. Each tag is a fresh origin worth a connection of its own
-         and nothing on the page waits on what either does, so both are fetched
-         once the page has loaded, or at the visitor's first touch if that comes
-         sooner; everything queued in the meantime is sent the moment they land.
-         No page_view is sent to Google from the router: the data stream counts
-         browser history changes, which is what every navigation on a
-         client-side router produces, so a manual call would count each one a
-         second time. The pixel counts only the page it was loaded on, so the
-         layout reports every page after the first to it. -->
+    <!-- Google Analytics, Google Ads (a second `config` on the same tag) and the Meta Pixel; `conversion.js`
+         decides what each hears. No router page_view: GA already counts history changes. -->
     <script>
       window.dataLayer = window.dataLayer || []
       function gtag() {
@@ -94,94 +51,17 @@
         fbq('track', 'PageView')
       })()
       ;(function () {
-        // Google's tag is asked for in CORS mode. Meta's cannot be.
-        //
-        // A throw inside a script from another origin is muted unless that
-        // script was fetched with `crossorigin`: the browser replaces the
-        // message with "Script error.", blanks the file, zeroes the line and
-        // withholds the error object. Fetched with it, the same throw arrives
-        // whole, and that is the difference between a report naming a file and
-        // one naming nothing at all.
-        //
-        // It is set per tag rather than on both, because the attribute is not
-        // free - a script fetched in CORS mode whose reply carries no
-        // `Access-Control-Allow-Origin` is blocked outright. Asked with an
-        // `Origin` header, `googletagmanager.com/gtag/js` reflects the origin
-        // back and loads; `connect.facebook.net/en_US/fbevents.js` sends no
-        // such header at all and is refused. Both checked in a browser against
-        // the live vendors on 2026-09-10.
-        //
-        // So setting it on Meta's would take the pixel off the site, and it
-        // would go the worst way there is: the tag never arrives, nothing
-        // throws, and an account recording no events reads exactly like an
-        // audience nobody reached. Whoever tidies this into one flag later will
-        // find that out from the ads account weeks afterwards.
+        // Google's tag is fetched with `crossorigin` so its errors arrive whole. Meta's must not be:
+        // its CDN sends no CORS header and the pixel would be blocked silently.
         var tags = [
           { src: 'https://www.googletagmanager.com/gtag/js?id=%SITE_GA_ID%', cors: true },
           { src: 'https://connect.facebook.net/en_US/fbevents.js', cors: false },
         ]
-        // The two addresses above, named where the fault reporter can read
-        // them. Each of these libraries goes on to fetch more from its own
-        // host, and this list is the only thing that separates a tag this page
-        // wrote from one the vendor chained off it.
+        // The two addresses above, so the fault reporter can tell these tags from ones the vendors chain.
         window.__siteTags = []
         for (var t = 0; t < tags.length; t += 1) window.__siteTags.push(tags[t].src)
-        // What became of each of them. The reporter holds every failure on these
-        // two addresses and files none of them itself, because one of them read
-        // alone cannot say which of two entirely different things happened. This
-        // is where that is decided, once both have answered.
-        //
-        // Two vendors, two CDNs, nothing in common between them but the reader.
-        // One failing while the other arrives is a real absence and files: a
-        // library that stopped being served, an address this page got wrong, a
-        // policy here refusing one host. Both failing together is not something
-        // this site can cause or fix - no deploy takes Google and Meta down in
-        // the same instant - and it is the everyday shape of a content blocker,
-        // which carries both hosts on one filter list, or of a connection that
-        // has gone.
-        //
-        // #549 quietened the containers Google chains off its own host and left
-        // the tag this page writes reporting, on the grounds that the loader is
-        // the site's own wiring. That is still right and it still reports. What
-        // it could not see from one address is that a blocker does not read
-        // addresses, it reads hosts: the chained container and the loader are
-        // refused in the same instant off the same list, so the half left loud
-        // went on filing the same reader's blocker under a different URL. #558
-        // was nine of those in ten hours, off `/start`, against a page that was
-        // working and a checkout that was taking payments.
-        //
-        // What it files is worded exactly as the reporter's own resource branch
-        // words it. The collector groups by the message, so a wording of its own
-        // here would split one fault into two and start its history over.
-        //
-        // And the rule above reads what became of a request without ever asking
-        // whether the reader was still there while it was outstanding. A script
-        // still in flight when the document is taken off the screen is torn down
-        // by the system, and the element fires `error` for it exactly as it does
-        // for a library that is gone. That is the third thing one tag failing
-        // while the other arrived can mean, and it is the everyday shape of a
-        // phone: the reader taps through, locks the screen or switches apps, and
-        // whatever had not landed yet is cancelled underneath them.
-        //
-        // It lands on this tag rather than the other for the same reason every
-        // recurrence here has. Google's is the heavier of the two and it is the
-        // one asked for twice, so the pixel has usually landed while the second
-        // ask is still going out - one arrived, one refused, filed. A reader
-        // arriving on an ad meets it hardest, because the click parameters take
-        // the fast path below and put both asks into the page's first moment,
-        // which on a throttled connection is the most contended moment there is
-        // and the one a first navigation is most likely to land on top of.
-        //
-        // The reporter already reads every failed `fetch` this way and holds the
-        // ones the reader walked out on. The tag block is the one caller into it
-        // that never did, so this keeps the same bookkeeping: where the document
-        // stood when a tag was first asked for, read again when the verdict on it
-        // is reached. It keeps its own count rather than the reporter's because
-        // this block runs first and the reporter does not exist yet at the moment
-        // an ask goes out.
-        //
-        // A page the reader stayed on files exactly as before. That is the
-        // report this host is worth having and nothing here narrows it.
+        // Decides whether a tag failure is worth filing. Both failing is a blocker or a lost connection;
+        // one failing files, unless the reader left the page while it loaded.
         var departures = 0
         function offscreen() {
           return document.visibilityState === 'hidden'
@@ -218,61 +98,21 @@
               window.__reporter.file('resource', 'Failed to load script: ' + lost[m])
           }
         }
-        // Each tag's own address, held against the moment it answers. Read off
-        // the loop variable instead, every handler would report whichever tag
-        // the loop stopped on.
+        // Captures each tag's address; reading the loop variable would report the last tag for all.
         function answers(src, arrived) {
           return function () {
             settle(src, arrived)
           }
         }
-        // A tag asked for in CORS mode has a second way to fail that has nothing
-        // to do with whether the host answered.
-        //
-        // Only Google's is asked for that way - the comment at the top of this
-        // block says why, and it is still right - and the browser holds a CORS
-        // reply to a standard no reader controls: no `Access-Control-Allow-Origin`
-        // naming this origin and the script is refused, whatever the body was.
-        // Meta's tag is not asked for in CORS mode, so nothing is checked and
-        // nothing can be refused on it.
-        //
-        // Anything that answers on the vendor's behalf therefore takes the two
-        // tags down separately: a blocker that swaps in its own stub, a filtering
-        // proxy returning its notice, an inspecting antivirus re-signing the
-        // reply. The stub loads for Meta and is refused for Google, off one
-        // substitution, in one instant, for one reader - and that is the exact
-        // shape the rule above reads as a real absence. Google's own reply is
-        // never the cause: `gtag/js` reflects whatever origin asks, checked from
-        // here against every domain this site answers on.
-        //
-        // So #558's rule was sound and was handed an asymmetry it could not see
-        // past. Both hosts refused together is a blocker and holds; this reader's
-        // blocker did not refuse both, so it filed - and it would file again on
-        // every visit, which is why this fingerprint keeps coming back against a
-        // site that is working.
-        //
-        // Asking again without CORS is what separates the two, and it is worth
-        // more than the verdict. A tag refused for its CORS mode alone is a tag
-        // this reader can have: it arrives on the second ask, runs, and measures
-        // them. Until now it was simply lost, and lost silently, on every reader
-        // behind a proxy or an antivirus doing this - readers who block nothing
-        // and were never meant to go unmeasured. What the second ask costs is one
-        // request, only ever on a tag that already failed.
-        //
-        // The tag itself is unchanged by how it was fetched. CORS buys the
-        // reporter a whole error out of a throw inside the library rather than a
-        // blanked "Script error.", and on this second ask that detail is what has
-        // already been taken away - so it is the fidelity of a report that is
-        // given up here, never the measurement.
+        // A proxy or antivirus answering for the vendor can make Google's CORS fetch fail alone. Asking
+        // again without CORS loads the tag anyway, at the cost of less detail in error reports.
         function plainly(tag) {
           return function () {
             fetchTag(tag, false)
           }
         }
         function fetchTag(tag, cors) {
-          // The first ask only. A tag refused on its CORS mode is asked again,
-          // and what decides the verdict is whether the reader was there for the
-          // whole of it rather than for the last request of it.
+          // Records only the first ask, so the verdict covers the whole time the tag was loading.
           if (!(tag.src in asked)) asked[tag.src] = { left: departures, away: offscreen() }
           var node = document.createElement('script')
           node.async = true
@@ -291,50 +131,8 @@
           for (var i = 0; i < nudges.length; i += 1) removeEventListener(nudges[i], fetchTags, true)
           for (var j = 0; j < tags.length; j += 1) fetchTag(tags[j], tags[j].cors)
         }
-        // A visitor's first touch fetches them - and a scroll counts, so anybody
-        // reading rather than glancing has already tripped it. Otherwise they
-        // wait until the page has been up long enough that nothing they do can
-        // land on the first screen's account. Fetched on `load` they arrived
-        // inside the window a rating is taken from, and most of what they carry
-        // goes unread on any single visit.
-        //
-        // The wait is ten seconds rather than three because that window is
-        // taken on hardware several times slower than a desk machine, and it
-        // stays open for longer there than the tags used to wait. Google's tag
-        // alone costs the better part of two hundred milliseconds of blocking
-        // time on that hardware, so at three seconds it landed inside the
-        // reading on some runs and outside it on others, and the same bytes
-        // came back fourteen points apart on two readings of the same page.
-        //
-        // A visitor who arrived on an ad is the exception, and waiting on them
-        // costs the thing the ad was bought for. A click identifier exists only
-        // on the address they opened, and the router replaces that address on
-        // the first navigation. Fetched ten seconds later the tag reads whatever
-        // page they moved to, finds no identifier, and writes no click cookie -
-        // so the conversion they make, that visit or three days later, is
-        // recorded against nobody. Nothing announces it: an account whose clicks
-        // are landing and whose conversions are going unattributed reads exactly
-        // like an account whose ads are not working.
-        //
-        // Which is read off the parameters Google Ads appends rather than off
-        // the click identifier alone. `gclid` is the identifier and it is the
-        // thing worth having, but it is not the thing that says an ad was
-        // clicked: auto-tagging writes it, and a click that arrives without it
-        // still carries `gad_source` naming the surface it came from and
-        // `gad_campaignid` naming the campaign that paid for it. The report on
-        // #558 was one of those - a real reader, on `/start`, off campaign
-        // 24232381850, carrying `gad_source=5` and no identifier at all - and
-        // the test here read it as organic traffic and made them wait with
-        // everybody else.
-        //
-        // None of the three appears on a visit nobody paid for, so widening the
-        // test costs no reader who was not already the exception, and a rating
-        // run arrives on the bare address carrying none of them, so it still
-        // costs that reading nothing.
-        //
-        // The wait is what keeps the tag out of the window a performance rating
-        // is taken from, and a rating run never arrives on one of these
-        // addresses, so this costs that reading nothing at all.
+        // Fetched on first touch or after 10s, so the tags stay out of the performance rating window.
+        // Ad visits load at once: the click ID is on the landing URL, which the router replaces.
         if (/[?&](gclid|gbraid|wbraid|gad_source|gad_campaignid)=/.test(location.search)) {
           fetchTags()
         } else {
@@ -352,20 +150,11 @@
     <meta name="geo.region" content="US-TX" />
     <meta name="geo.placename" content="Baytown, Texas" />
     <!--/site:localSeo-->
-    <!-- The analytics script calls this origin on every page load, so the
-         connection is opened alongside the first paint instead of after it. The
-         error reporter below was the second caller until its collector moved;
-         the host it posts to now is deliberately not preconnected, because a
-         page that throws nothing never opens that connection at all. -->
+    <!-- Analytics calls this origin on every page. The error collector's host is not preconnected,
+         because a page with no errors never calls it. -->
     <link rel="preconnect" href="https://gujgtjqqurildqurpffh.supabase.co" crossorigin="" />
-    <!-- Both faces are named by the stylesheet, which means that without these
-         the browser cannot ask for either one until the sheet has arrived and
-         been read: the document fetches the sheet, the sheet fetches the font,
-         and the text on screen is a fallback until the third leg of that chain
-         lands. Named here, they are asked for in the same breath as the sheet
-         and the chain is two legs instead of three. Both are wanted on the
-         first screen - the headline and its paragraph in the one, the labels
-         inside the hero's card in the other. -->
+    <!-- Preloaded so the fonts load with the stylesheet instead of after it. Both are on the first
+         screen. -->
     <link
       rel="preload"
       as="font"
@@ -380,24 +169,9 @@
       href="/fonts/geist-mono-variable.woff2"
       crossorigin="anonymous"
     />
-    <!--
-      Per-route SEO (title, description, canonical, Open Graph, Twitter cards) is
-      owned by the Seo component (react-helmet-async) and baked into each route's
-      HTML at build time by the prerender step. Duplicating those tags here would
-      double them up in the prerendered output, so this file carries only
-      site-wide hints.
-    -->
+    <!-- Per-route SEO tags come from the SEO component at prerender, so none are repeated here. -->
     <!--site:localSeo-->
-    <!--
-      The site-wide business node. The work is carried out from Baytown and
-      reaches the towns around it, with nowhere a visitor can be met, so the
-      address stops at the locality and the area it covers is carried by
-      `areaServed` - the circle for the reach, the cities for the markets the
-      service pages name. A street line here would name a place that answers
-      to nobody. The number is a service-area business's one reachable point, so
-      it is stated in full, and it is the same line the footer prints and every
-      directory listing is matched against.
-    -->
+    <!-- The address stops at the city (no one is met in person); `areaServed` gives the reach. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -535,29 +309,14 @@
     </script>
     <script>
       ;(function () {
-        // The collector the rest of the fleet already reports to. This page
-        // posted to a Supabase Edge Function instead, and that function is gone:
-        // the route answers 404 to OPTIONS and POST alike, while another
-        // function on the same project answers 200, so what was removed was the
-        // function rather than the project, the key or the gateway. Every error
-        // this site threw was discarded at the edge for as long as that URL
-        // stood, which is why the ticket queue has never once carried a fault
-        // against this site while the client sites file against theirs daily.
-        // Nothing announces that. An empty queue reads exactly like a clean
-        // night, so the next quiet stretch should be checked against this
-        // endpoint before it is believed.
+        // The shared error collector. The old Supabase function here was deleted and silently dropped
+        // every report, so check this endpoint before trusting a quiet night.
         var endpoint = 'https://sunday.tail1f78d7.ts.net/report'
         var site = '%SITE_ERROR_LABEL%'
         var sent = 0
-        // The address this document's own inline scripts carry in a stack.
-        // Read here, in the head, before the app mounts: client-side routing
-        // moves `location` on every navigation and the frames go on naming the
-        // URL the document was served from.
+        // Read before the app mounts: the router changes `location`, but stack frames name this URL.
         var documentUrl = String(location.href).split('#')[0]
-        // Nothing the page can intercept reaches the visitor's console. Each
-        // error is reported first and swallowed second, so the report is made
-        // whether or not the suppression holds. What survives is written by the
-        // browser's own network layer, which no page script can reach.
+        // Errors are reported first and then hidden from the visitor's console.
         var loud = false
         var held = []
         // Which endpoints have already answered that they ran out of time. The
@@ -570,9 +329,7 @@
             localStorage.removeItem('reporter-console')
           loud = localStorage.getItem('reporter-console') === '1'
         } catch (ignored) {}
-        // Fields worth naming in a report, read by name rather than enumerated.
-        // A DOM event, a DOMException and most host objects keep their data on
-        // the prototype, where JSON.stringify cannot see it.
+        // Read by name: DOM events and host objects keep these on the prototype, out of JSON's reach.
         var detailFields = [
           'name',
           'type',
@@ -608,23 +365,8 @@
           }
           return parts.join(', ')
         }
-        // What an engine puts in `stack`, which is not the same thing twice.
-        // V8 heads the property with `name: message` and the frames follow it,
-        // so filing the stack files the sentence as well. WebKit writes the
-        // frames alone - `@https://taylorurl.com/services:101:32` and nothing
-        // else - so on every Safari and every iPhone, filing the stack files an
-        // address and no account of what happened at it.
-        //
-        // #529 was that: an unhandled rejection off Applebot whose entire
-        // reported content was one frame, over an Error the boot had built a
-        // sentence for. It names which of the three failures it was and repeats
-        // what the engine said, the ticket title is drawn from the message, and
-        // the queue got `@taylor.website`. Nothing announces it either, because
-        // the same fault off Chrome arrives complete - the reporter looks
-        // correct on the machine it is read on and is empty on half the traffic.
-        //
-        // Only the head is missing, so only the head is put back, and only when
-        // the stack has not already got one.
+        // Safari's `stack` has frames only, no "name: message" line, so the head is added back when
+        // missing. Without it, Safari reports showed only an address.
         function headed(value) {
           var stack = String(value.stack)
           var name = ''
@@ -640,9 +382,7 @@
           if (!head || stack.indexOf(head) === 0) return stack
           return head + '\n' + stack
         }
-        // Turns any thrown or logged value into text a person can act on. The
-        // type name is always kept, so the worst case is a report naming what
-        // arrived rather than one that says nothing at all.
+        // Turns any thrown or logged value into readable text. The type name is always kept.
         function describe(value) {
           if (value === null) return 'null'
           if (value === undefined) return 'undefined'
@@ -667,10 +407,7 @@
           }
           return detail ? label + ' (' + detail + ')' : label
         }
-        // An extension injects its scripts into the page, so a rejection thrown
-        // inside one arrives at this handler with nothing of the site in its
-        // stack. A stack naming only extension scripts describes the visitor's
-        // browser; one carrying a single site frame is the site's.
+        // A stack naming only extension scripts is the visitor's browser, not the site.
         function extensionOnly(stack) {
           var schemes = String(stack || '').match(/[a-z][a-z0-9+.-]*:\/\//gi)
           if (!schemes) return false
@@ -680,103 +417,23 @@
           }
           return true
         }
-        // The same fault where the stack test above cannot reach it. An
-        // extension's own failures do not all arrive as JavaScript throws: on
-        // iOS the extension APIs are a native bridge, and a rejected
-        // `runtime.sendMessage` comes back as an `Error` the bridge built
-        // rather than one any script constructed, so it carries no `stack` at
-        // all. `extensionOnly` is handed an empty string, finds no scheme in it
-        // to judge, and answers no - which is the right answer to the question
-        // it was asked and the wrong verdict on the failure.
-        //
-        // #575 was that: `Invalid call to runtime.sendMessage(). Tab not
-        // found.`, off an iPhone on the home page, filed against this site over
-        // a message from a background page that had gone while its content
-        // script was still talking to it. Safari delivers that rejection to the
-        // page rather than keeping it in the extension's world, so there is no
-        // arrangement here that would stop it arriving.
-        //
-        // What makes it answerable without a stack is that the message names an
-        // API. These belong to the extension platform and to nothing else, and
-        // nothing this site serves can call one: the site has no extension, is
-        // not packaged as one, and would have no bridge to reach if it were. So
-        // a stackless failure naming one of them describes the visitor's
-        // browser as surely as a stack full of `safari-extension://` frames
-        // does.
-        //
-        // Named one at a time rather than by namespace. `runtime` and `tabs`
-        // are the extension's alone, but `storage.local` is a word any wrapper
-        // around `localStorage` might use, and a list that reaches for the
-        // whole namespace to save typing is a list that will one day hold a
-        // real fault off this site.
-        //
-        // Both halves are required. A stack is the better evidence wherever
-        // there is one, so a site frame under a message that merely quotes an
-        // API name keeps reporting exactly as it does today.
+        // Stackless rejections from browser-extension APIs (e.g. Safari's `runtime.sendMessage`). The
+        // site can't call these, so they come from the visitor's browser; any site frame still reports.
         var extensionApis =
           /\b(?:runtime\.(?:sendMessage|connect|sendNativeMessage|lastError|getURL)|tabs\.(?:sendMessage|query|connect))\b/
         function extensionApiOnly(message, stack) {
           if (String(stack || '')) return false
           return extensionApis.test(String(message || ''))
         }
-        // The same shape again, off a host bridge rather than an extension's.
-        //
-        // CefSharp is the .NET wrapper around Chromium, and it keeps the host
-        // objects it exposes to the page in a registry keyed by integer id. Ask
-        // one for a method the .NET side never registered and it rejects with
-        // `Object Not Found Matching Id:1, MethodName:update, ParamCount:4` -
-        // a sentence assembled by the bridge, not thrown by any script, so it
-        // arrives as a bare string with no stack behind it at all. The widest
-        // emitter of it by a long way is Microsoft Defender for Office 365 Safe
-        // Links, which opens every link in an incoming message in a headless
-        // CefSharp browser reporting an ordinary Windows Chrome user agent.
-        //
-        // Nothing this site serves has a host bridge to miss. An object
-        // registry addressed by id, method name and parameter count is not a
-        // thing any browser, any standard API or any dependency in this tree
-        // writes, and the string appears nowhere in the source or the build.
-        //
-        // What makes it worth naming rather than leaving to the tests above is
-        // that it cannot be deduped. The id and the method name vary per
-        // scanner session, so every visit files under a fresh fingerprint and
-        // the collector never sees two of them as one fault - it arrives
-        // forever as a first sighting. #170, #171, #205, #240, #700, #701 and
-        // the two this answers are the same scanner, eight separate
-        // investigations, each correctly concluding that the site is fine. A
-        // cold outreach send puts a link in a mailbox, so the arrivals come in
-        // pairs minutes apart and go on coming for as long as mail goes out.
-        //
-        // Both halves are required, and the stack half is what keeps this
-        // narrow: a site frame anywhere under a message of this shape hands the
-        // whole question back and it reports as it always has.
+        // The CefSharp bridge error from Microsoft Defender's Safe Links scanner, which opens emailed
+        // links. Its IDs change each visit so it can't be grouped; a site frame still reports.
         var hostBridgeMiss = /^Object Not Found Matching Id:\d+, MethodName:\S+, ParamCount:\d+$/
         function hostBridgeOnly(message, stack) {
           if (String(stack || '')) return false
           return hostBridgeMiss.test(String(message || '').trim())
         }
-        // The same judgement where there is no `//` for `extensionOnly` to find.
-        // An app that opens a link in its own web view injects its scripts the
-        // way an extension does, but WebKit names those frames `user-script:`
-        // and that is a scheme with no authority behind it. So the pattern above
-        // matches nothing at all in a stack made entirely of them, finds no
-        // scheme to judge, and answers no - the same shape of miss as the
-        // stackless rejection above, one scheme short instead of one path short.
-        //
-        // #631 was that: a bridge inside an iPhone in-app browser announcing its
-        // own version change, on the home page, off a paid ad. Every frame read
-        // `user-script:804:...` and not one of them named this site.
-        //
-        // Only the host application can inject one - a page cannot reach
-        // `addUserScript`, this site does not ship an app, and nothing served
-        // from this origin is ever given that name. So a stack of them describes
-        // the app the visitor opened the page in as surely as a stack of
-        // `safari-extension://` frames describes their browser, and neither is
-        // this site's to answer for or fixable here if it were.
-        //
-        // A site frame carries `://` in every stack any browser writes, so one
-        // anywhere in here hands the whole question back and the report goes as
-        // it always has. That is the direction that matters: this site's own
-        // console output going quiet would be worse than the tickets.
+        // In-app web views name injected frames `user-script:`, with no `//`. A stack made only of them
+        // belongs to the host app; one site frame (`://`) sends it back to reporting.
         function injectedScriptOnly(stack) {
           var text = String(stack || '')
           if (!text.replace(/\s/g, '')) return false
@@ -788,24 +445,8 @@
           }
           return true
         }
-        // Chrome's word for what `user-script:` is WebKit's word for.
-        //
-        // Code that never came from a file has no file to name, and V8 writes
-        // `<anonymous>` where the URL would go - `at p (<anonymous>:7:465)` for
-        // a frame inside such a block, `at <anonymous>:1:1` for the top of it.
-        // An extension's injected script, anything handed to `eval` or `new
-        // Function`, and a crawler or a devtools client evaluating script in
-        // the page all arrive that way, and nothing this site serves ever does:
-        // its code is files under /assets and inline blocks in this document,
-        // and every one of those names a URL.
-        //
-        // Read whole-stack like the two tests above it, and with the same
-        // direction of doubt - a frame carrying `://` is a file, a file is the
-        // site's, and one anywhere in here hands the question back. V8 also
-        // heads a stack with the error's own description, which names nothing
-        // and is not a frame; it is skipped where it stands and refused
-        // anywhere else, because a line with no `at` after the frames have
-        // started is not a stack this test understands.
+        // Chrome's `<anonymous>` frames: eval, extensions, crawlers. The site's code always has a URL.
+        // The first non-`at` line is the error's own header and is skipped.
         function evaluatedScriptOnly(stack) {
           var lines = String(stack || '').split('\n')
           var frames = 0
@@ -822,42 +463,8 @@
           }
           return frames > 0
         }
-        // The frame this reporter leaves in everybody else's stack.
-        //
-        // `window.fetch` is wrapped further down so a failed request can be
-        // read against where the document stood while it was in flight, and
-        // what that wrapper costs is a frame. The browser records the call
-        // through it as a frame in this document on every fetch the page makes
-        // - including every fetch the site did not make. An extension, a
-        // userscript or a crawler's own instrumentation calls `fetch`, the
-        // request fails, and the stack that arrives here reads `at window.fetch
-        // (<this page>:...)` above frames belonging to code this site has never
-        // seen.
-        //
-        // That one frame stands all three tests above down. `extensionOnly`
-        // finds an `https://` scheme that is not an extension's and answers no;
-        // the other two find a `://` and hand the question straight back. So
-        // the single path on which foreign code is guaranteed to pick up a site
-        // frame is the one path the filters cannot see through, and what goes
-        // out names this site for a request it did not issue. #666 was that: a
-        // `TypeError: Failed to fetch` off Google's crawler, whose only other
-        // two frames were both `<anonymous>`.
-        //
-        // The console wrappers already had this problem and `callerFrames`
-        // already answers it - the reporter's own frame is struck out before
-        // the stack is judged, because a frame the instrumentation contributed
-        // says nothing about whose code failed. This is that same strike, on
-        // the one frame the browser contributes rather than the reporter.
-        //
-        // Struck narrowly: this document's address and the wrapper's own name
-        // together, never the address alone. The boot retry, the stylesheet
-        // recovery and the theme are inline in here too, and a throw inside one
-        // of those is this site's to answer for.
-        //
-        // Nothing the site does itself is lost. Its application code is served
-        // from /assets, so a fetch this site issued keeps a frame naming a real
-        // file and reports exactly as it always has, and a stack struck back to
-        // nothing fails every test below and reports as well.
+        // Removes the frame added by the `fetch` wrapper below, so a failed fetch from foreign code
+        // isn't blamed on the site. Matches this document's URL and the wrapper's name together.
         function withoutOwnFetch(stack) {
           var lines = String(stack || '').split('\n')
           var kept = []
@@ -868,33 +475,8 @@
           }
           return kept.join('\n')
         }
-        // What the browser hands over when it has decided not to say. A throw
-        // inside a script from another origin that was not fetched in CORS mode
-        // is muted: the message becomes "Script error.", the file is blank, the
-        // line and column are zero and there is no error object. So there is no
-        // message to group on, no file to open and no stack to read - and there
-        // never will be, because the muting is the browser's policy rather than
-        // a detail this page dropped.
-        //
-        // Nothing this site serves can arrive that way. Its own bundle is
-        // same-origin and the build marks it `crossorigin` besides, the
-        // analytics tracker carries the attribute, and Google's tag is asked for
-        // with it above, so all three report what they throw in full. What is
-        // left able to mute is Meta's pixel, which no attribute can unmute
-        // because its reply carries no CORS header, and whatever an extension or
-        // an in-app browser's host has injected. None of those three is the
-        // site's code and none of them is fixable here.
-        //
-        // Filed, it is a ticket with nothing in it: #524 came off `/start` on
-        // 2026-09-10, opened from an ad inside an Android in-app browser, and
-        // said "Script error." and not one thing more. Nor does it ever
-        // accumulate into something clearer - every recurrence is the identical
-        // empty message, so it groups with itself forever and reads as one fault
-        // nobody has diagnosed rather than as a class of thing that cannot be.
-        //
-        // So it is held instead, and told what the page had loaded from
-        // elsewhere without the attribute, which is the most that can honestly
-        // be said about it. A live console still shows that something threw.
+        // "Script error." means the browser hid a cross-origin error. The site's own scripts all report
+        // in full, so this is held, with the hosts that could have caused it.
         function muted(event) {
           return (
             (!event.message || event.message === 'Script error.') &&
@@ -903,18 +485,8 @@
             !event.error
           )
         }
-        // The scripts on the page a mute could have come from: another origin,
-        // and no `crossorigin` on them to unmute it. Naming the hosts is worth
-        // more than naming none, and an empty list is itself the answer - it
-        // means nothing on the page accounts for the throw, so something
-        // injected it and left.
-        //
-        // Google's host can appear in this list even though the tag above is
-        // asked for with the attribute, and that is not a bug in either. The
-        // tag's own code appends further scripts once it runs, this page does
-        // not write those tags and cannot put an attribute on them, and they
-        // mute exactly like anything else. So setting it above buys the tag
-        // script itself rather than everything that arrives behind it.
+        // Cross-origin scripts without `crossorigin`. Google's host can appear here because its tag adds
+        // more scripts that this page can't mark.
         function opaqueHosts() {
           var hosts = []
           try {
@@ -928,28 +500,8 @@
           } catch (ignored) {}
           return hosts
         }
-        // The frames underneath the reporter's own. A throw and an unhandled
-        // rejection arrive carrying a stack; a console call arrives carrying
-        // its arguments and nothing whatever about where it came from, so the
-        // test above was handed `undefined` on that path and answered false to
-        // all of it. An extension writing to `console.error` was therefore
-        // filed as a site fault on the one path the extension test could not
-        // reach - six tickets off a single page load on 2026-09-10, every one
-        // of them a userscript in the visitor's browser narrating itself in a
-        // language the site does not publish in.
-        //
-        // So the console wrappers capture a stack of their own, and this
-        // strips the frame that captured it. That frame is always the wrapper,
-        // which sits in this document and would put a site URL in front of the
-        // test every single time - the filter would stay inert with a stack in
-        // hand, which is worse than having none. It is found rather than
-        // counted from the top, because V8 heads a stack with the error itself
-        // and JSC starts straight in on the frames.
-        //
-        // What is left is the caller, and the question is the one the site
-        // already knows how to answer. Nothing the site logs can be lost here:
-        // its own code is served from this origin, never from an extension
-        // one, so a site frame survives the strip and reports as it always has.
+        // Console calls carry no stack, so the wrappers capture one; this removes the wrapper's own frame.
+        // Found by search, since V8 starts the stack with the error and JSC does not.
         function callerFrames(stack) {
           var lines = String(stack || '').split('\n')
           for (var i = 0; i < lines.length; i += 1) {
@@ -957,23 +509,8 @@
           }
           return ''
         }
-        // The frames of the fault, where a console call is carrying one.
-        //
-        // The capture above answers where the call came from, and for a logged
-        // error that is the wrong question. React announces every error a
-        // boundary catches by writing the error itself to `console.error`, so
-        // the frames the wrapper takes are the announcement - the anonymous
-        // microtask in `utils/errors/CaughtErrorUtility` - and the throw is nowhere in
-        // them. #879 resolved one of those columns by hand to establish that
-        // much, and #921 arrived two days later with the identical column,
-        // because the error passed alongside has carried its own stack the
-        // whole time and nothing was reading it.
-        //
-        // So an error logged with a stack reports from that stack, and a call
-        // logging no error keeps the captured frames exactly as before - which
-        // is what the extension test downstream was built to read, and it
-        // reads an error's own frames the same way: site code is served from
-        // this origin and an extension's is not, whichever stack it came from.
+        // React logs caught errors through `console.error`, so the captured frames are React's. If the
+        // logged error has its own stack, report from that instead.
         function loggedStack(args, captured) {
           for (var i = 0; i < args.length; i += 1) {
             var value = args[i]
@@ -985,19 +522,8 @@
           }
           return callerFrames(captured)
         }
-        // The chain under an error that was raised about another error.
-        //
-        // One fault wears two sentences on this page and the outer one says
-        // nothing. React retries a concurrent render that threw by rendering
-        // the whole root synchronously, and when that pass succeeds it reports
-        // `Error(..., { cause: thrown })` - the recovery announcing itself,
-        // with the failure it recovered from hung off it. Filed without the
-        // chain that is a scheduler frame and a paragraph about rendering,
-        // naming no page, no component and no file: #920 was that, filed in the
-        // same second as #921, which was the cause of it.
-        //
-        // Four deep and skipping anything already walked, because a cause is a
-        // reference like any other and nothing says it points away from here.
+        // React reports a recovered render as `Error(..., { cause })`; the useful frames are in the cause.
+        // At most four deep, skipping any already seen.
         function causeChain(error, stack) {
           var text = String(stack || '')
           var seen = [error]
@@ -1014,27 +540,8 @@
           }
           return text
         }
-        // The site's tags fan out to endpoints the site never names. It writes
-        // one script tag for Google's tag library and one for the Meta pixel,
-        // and the vendor's script does the rest: the conversion beacon at
-        // doubleclick, the remarketing pixel, the pixel's own collector. Those
-        // requests render nothing, and they are the most blocked traffic on the
-        // web - every content blocker, privacy extension and filtered corporate
-        // network drops them, a mail scanner detonating a link tears them down
-        // mid-flight, and Google's and Meta's own crawlers refuse them outright
-        // so that crawling a landing page cannot bank a conversion nobody made.
-        // A failure there describes the network the page was opened on. It is
-        // not the site's to answer for and could not be fixed here if it were:
-        // the site does not choose the URL, issue the request or read the
-        // reply. Filed as faults they were nine separate tickets on
-        // 2026-09-08, ruled out one at a time, against a site that was working.
-        //
-        // The loader hosts are deliberately not in here. The tag this page
-        // writes to `googletagmanager.com` and the one it writes to
-        // `connect.facebook.net` are the site's own wiring, and those failing
-        // stays reported. Held either way, because a beacon that starts failing
-        // where it used to answer is worth being able to see from the live
-        // console.
+        // Beacons that Google's and Meta's scripts send on their own. Blockers and crawlers drop them
+        // routinely, so failures are held. The loader hosts are left out: those failures are the site's.
         var beaconHosts = [
           'doubleclick.net',
           'googleadservices.com',
@@ -1042,54 +549,14 @@
           'google-analytics.com',
           'analytics.google.com',
         ]
-        // The two that are also ordinary destinations the site links to, where
-        // the path is the only thing separating a beacon from a link.
-        //
-        // `/g/collect` is the measurement hit itself. It normally goes to
-        // `google-analytics.com`, which is named above and so never arrived
-        // here - but with Google Signals on, the tag sends the same hit to
-        // `www.google.com` as well, and that copy is the one that reaches this
-        // list. It is the identical beacon wearing a hostname the site does
-        // link to, which is what put a blocked analytics hit through as a site
-        // fault while its twin an hour earlier was classified correctly.
-        //
-        // `/measurement/conversion` is the ad account being told a conversion
-        // happened, and it was the last of these to be found because it is the
-        // only one a reader has to send a form to produce. The tag library
-        // builds that address out of itself - the host and the path are both
-        // inside `gtag.js` - and fires it in the same instant as `/ccm/collect`,
-        // `/ccm/form-data`, `/rmkt/collect`, `/pagead/1p-user-list` and
-        // `/pagead/1p-conversion`, every one of which this list already held.
-        // Driven with `www.google.com` refused outright, one send from
-        // `/contact` put fourteen beacons on these hosts and held thirteen: the
-        // message reached the endpoint once, the confirmation showed, nothing
-        // blocked and no error screen appeared, and the single path missing from
-        // here filed three faults against a page that had just worked. A reader
-        // on a network that cannot reach Google is the everyday case, and it
-        // files every time they write in.
+        // Beacon paths on hosts the site also links to, where only the path tells them apart. Missing
+        // `/measurement/conversion` filed three false faults on every form sent from a blocked network.
         var beaconPaths = {
           'google.com': ['/pagead', '/ccm', '/rmkt', '/ads', '/g/collect', '/measurement'],
           'facebook.com': ['/tr'],
         }
-        // A loader host serves two different things and only one of them is the
-        // site's. This page writes exactly one script tag to
-        // `googletagmanager.com`, for the account named in the tag; that
-        // library then loads a further container off the same host for every
-        // other account configured on the page, at an address carrying the
-        // `cx` and `gtm` chain parameters the page never writes. The second is
-        // the vendor fanning out, no different from the conversion beacon at
-        // doubleclick that follows it, and it is blocked by exactly the same
-        // filter lists. One of those container loads was filed as a resource
-        // fault on 2026-09-10, off `/unsubscribe`, against a site that was
-        // working and a tag library that had loaded.
-        //
-        // Which is which is not something the address can be read for: both are
-        // `/gtag/js` on the same host, differing only in an account id nothing
-        // here should have to recognise. So it is answered from what the page
-        // actually wrote, recorded by the block that writes it. No list means
-        // no answer, and the loud reading is the safe one - a failure of the
-        // site's own loader has to keep reporting, so an absent list reports
-        // everything rather than silencing the host.
+        // Google's loader also pulls in extra containers from the same host and path. Only the tag this
+        // page wrote is the site's; with no record of it, everything reports.
         function vendorChain(host, href) {
           var written = window.__siteTags
           if (!written || !written.length) return false
@@ -1106,20 +573,8 @@
           }
           return ours
         }
-        // The complement of `vendorChain`: an address this page wrote itself,
-        // exactly as it wrote it.
-        //
-        // These are held here rather than filed, and the verdict on one is made
-        // by the block that wrote it, which is the only place that can see what
-        // became of the other. A failure read here on its own cannot tell a
-        // library that has stopped being served from a reader who refuses the
-        // host, and #558 is what happens when it guesses: nine tickets in ten
-        // hours naming a file that answers on every fetch from here.
-        //
-        // With no list recorded there is nothing to match and this answers no,
-        // so a page whose tag block never ran files the host exactly as it did
-        // before any of this - the same reason `vendorChain` reads that case
-        // loud.
+        // The opposite of `vendorChain`: an address this page wrote. Held here; the tag block decides,
+        // since only it knows whether the other tag loaded.
         function siteTag(address) {
           var written = window.__siteTags
           if (!written || !written.length) return false
@@ -1154,28 +609,8 @@
           }
           return false
         }
-        // The chunk ladder's own question, and the one request on this page
-        // whose failure the page has already decided means nothing.
-        //
-        // `superseded` in lazyWithRetry asks the server whether the document
-        // this build was served with is still the document being served, and it
-        // asks only because a chunk has already failed - so it is issued, by
-        // definition, on a connection that has just dropped a request, and it
-        // is issued against this document's own address with a `build` token on
-        // it. The call site treats anything short of a clear answer as "not
-        // superseded" on purpose: a probe that failed is no evidence either way,
-        // and its `catch` swallows the rejection and carries on down the ladder.
-        //
-        // Reported, it files a second fault for one event - the chunk that
-        // failed, and the question asked about that chunk - and the second one
-        // is filed against the page's own address, which reads as the page
-        // itself being unreachable when it was served fine and the reader was
-        // recovered. On the home page that address is the site root, so a
-        // dropped diagnostic arrives looking like the front door being down.
-        //
-        // Held rather than reported: the live console still shows the probe went
-        // unanswered, which is the thing worth being able to see, and the real
-        // failure keeps reporting through the ladder that owns it.
+        // lazyWithRetry's check for a newer build is only sent after a chunk has already failed, and its
+        // own failure is ignored there. Reporting it would file the home page as down.
         function buildProbe(address) {
           var parsed
           try {
@@ -1187,35 +622,8 @@
           if (parsed.pathname !== location.pathname) return false
           return /^[0-9]+\.[a-z0-9]+$/.test(parsed.searchParams.get('build') || '')
         }
-        // The chat widget's own question, asked the same way and for the same
-        // reason, and the second request on this page whose failure the page has
-        // already decided means nothing.
-        //
-        // The widget knocks on this door before it draws itself, and the door is
-        // the only request on the site that waits on a machine in a house: the
-        // function behind it crosses the open internet to the assistant and
-        // answers what it found. That route loses a connection now and then with
-        // the assistant up throughout, which is exactly why the call site knocks
-        // four times, spreading the asks over a hundred seconds, and takes the
-        // first yes. A single ask that fails costs the visitor nothing - the next
-        // one draws the widget - and the asks resume whenever the tab comes back
-        // to the front, so one flaky minute files the same spurious fault several
-        // times over against an endpoint that is answering.
-        //
-        // Reported, it is a `network` fault naming a first-party API that returns
-        // 200 to anyone who asks it afterwards, which is unanswerable: by the
-        // time the ticket is read the route is back and the endpoint is healthy.
-        // That is `fp:bbb68a2c46e4`, 57 reports across three weeks and two
-        // tickets, every one of them a knock the widget went on to recover from.
-        //
-        // Held rather than reported, so the live console still shows the knock
-        // went unanswered. Nothing stops being seen: a no that survives all four
-        // asks is said out loud by the widget itself, in words naming the
-        // assistant, and that sentence reports through the console door - so a
-        // chat that is genuinely down files one fault explaining itself instead
-        // of four blaming the connection. The POST that sends a turn is not this
-        // request and still reports; a visitor who typed something and lost it
-        // is a real failure with a real cost.
+        // The chat widget's availability check retries four times and recovers on its own, so a failed
+        // check is held. The widget reports if all four fail; message sends still report.
         function chatProbe(address, method) {
           if (String(method || 'GET').toUpperCase() !== 'GET') return false
           var parsed
@@ -1227,10 +635,8 @@
           if (parsed.origin !== location.origin) return false
           return parsed.pathname === '/api/live-chat'
         }
-        // A request the page makes writes its own failure to the console when it
-        // fails, and a collector that cannot be reached would then be the loudest
-        // thing on the page. The same request issued inside a worker writes
-        // nothing, so reports travel that way while the page is alive.
+        // Reports go through a worker while the page is alive, since a failed page request logs to the
+        // console.
         var unloading = false
         var worker = null
         var workerFailed = false
@@ -1263,19 +669,8 @@
             fetch(endpoint, { method: 'POST', body: body, keepalive: true }).catch(function () {})
           }
         }
-        // How many times this document has been taken off the screen.
-        //
-        // `unloading` answers where the page is at the instant it is read, and
-        // that is the right question for the transport above and the wrong one
-        // for a failed request. A rejection is delivered when the page is
-        // running, never while it is frozen, so a request killed by the phone
-        // suspending the tab reports its failure only once the reader has come
-        // back - by which time `pageshow` has put the flag back to false and
-        // the teardown reads as an endpoint that would not answer.
-        //
-        // This counts the departures instead, so a request can be asked the
-        // question that actually decides it: was this document on screen for
-        // the whole of the request, or did it leave and return underneath it.
+        // Counts times the page was hidden or unloaded, so a request can be checked for whether the page
+        // stayed on screen the whole time. `unloading` alone is already reset by the time it fails.
         var departures = 0
         function offscreen() {
           return document.visibilityState === 'hidden'
@@ -1284,20 +679,11 @@
           unloading = true
           departures += 1
         })
-        // And back again. A page frozen into the back/forward cache fired
-        // `pagehide` and then did not go anywhere, so a document being shown
-        // is a document alive: it has a console to write to and a reader to
-        // answer for, and both are read off this flag.
+        // A page restored from the back/forward cache is alive again.
         addEventListener('pageshow', function () {
           unloading = false
         })
-        // Backgrounding an iPhone is the same teardown without the same event.
-        // Locking the screen or switching apps hides the document and lets the
-        // system suspend the web view under it, which kills whatever was in
-        // flight; `pagehide` fires when the page is frozen or dismantled and
-        // not merely when it goes behind something. So the hide is counted too,
-        // and a request that spanned one is read the same way as a request that
-        // spanned a `pagehide`.
+        // iOS suspends a hidden page without `pagehide`, killing requests in flight, so hiding counts.
         document.addEventListener('visibilitychange', function () {
           if (offscreen()) departures += 1
         })
@@ -1312,115 +698,34 @@
           replay: function () {
             return held.slice()
           },
-          // The one way into the collector from outside this block, and it
-          // exists for one caller. The tag loader holds both its addresses until
-          // both have answered and files through here, because the verdict on
-          // either of them is a fact about the other.
+          // For the tag loader only: it files here once both tags have answered.
           file: function (kind, message) {
             report(kind, message, '')
           },
-          // The same caller's other answer. A tag failure the loader decided not
-          // to file is still worth reading off the live console, the same way
-          // every failure this block holds itself is, so it comes in here rather
-          // than being dropped on the floor.
+          // For the tag loader: a failure it chose not to file still shows in the live console.
           hold: function (kind, message) {
             hold(kind, message, '')
           },
-          // The same caller's last question, asked with the wrapper below out
-          // of the way. `null` where this browser has no `fetch` at all, which
-          // is the caller's cue to answer the way it did before there was one.
-          //
-          // Both asks refused in front of a reader who never left was filed
-          // outright, and two different things end there. One is a file that
-          // has stopped being served, and that is the report on this address
-          // worth having. The other is a browser not reaching the host at all -
-          // a filter list matching the address, an extension's rule, a resolver
-          // answering nothing - and for that reader no ask at that address can
-          // ever land, however many are made. Filed, it accuses a file that is
-          // being served to everybody else, and it does it again on every visit
-          // that reader makes.
-          //
-          // A plain request separates them, because an opaque one answers for
-          // any status there is: it comes back for a 404 as readily as for a
-          // 200, and it fails only where the request never got an answer at
-          // all. So the recovery asks one and reads whether an answer arrived
-          // rather than the body it is not allowed to see.
-          //
-          // Unwrapped, like the collector's own request below and for the same
-          // reason: wrapped, a refusal here would be filed by that handler as a
-          // `network` fault naming the tracker, under a fingerprint of its own,
-          // which is the very report this exists to stop.
+          // A plain no-cors request: it fails only if no answer came at all, which tells a blocked host
+          // from a missing file. Unwrapped, so its own failure isn't filed. `null` without `fetch`.
           plain: function (address, options) {
             if (typeof originalFetch !== 'function') return null
             return originalFetch.call(window, address, options)
           },
-          // The departure bookkeeping, for the one request on this page that is
-          // not a `fetch`.
-          //
-          // The wrapper further down asks whether a document was on screen for
-          // the whole of a request before it files the failure, because a
-          // request torn down with its document reads, by its message alone,
-          // exactly like an endpoint that is down. A route's chunk is asked for
-          // by `import()` rather than by `fetch`, so it never reached that
-          // question - and the browser words its teardown as "Failed to fetch
-          // dynamically imported module", which is the same sentence a chunk a
-          // deploy has deleted produces. `lazyWithRetry` reads these two and
-          // gives back an attempt the document was not present for.
+          // Departure tracking for `import()`, which skips the fetch wrapper. lazyWithRetry uses it to
+          // tell a torn-down page from a deleted chunk; the error text is the same.
           left: function () {
             return departures
           },
           away: offscreen,
-          // And whether the document is on its way out right now, which is a
-          // wider question than whether it is hidden and a different one.
-          //
-          // `away` reads `visibilityState`, and a document being dismantled
-          // does not always turn it. Chrome turns it on a tab switch, a lock
-          // and most navigations, and leaves it `visible` when the renderer
-          // goes - a tab closed, or a measurement client ending its run by
-          // destroying the target rather than navigating it. `pagehide` fires
-          // in every one of those, which is why it is what `unloading` is kept
-          // from.
-          //
-          // The difference decides whether a failure is filed. `lazyWithRetry`
-          // waits for the document to be back before it asks again, and where
-          // the document has gone for good that wait is what stops a fault
-          // being filed against a file that is answering. Read off
-          // `visibilityState` alone the wait ends immediately, the ladder runs
-          // to the end inside the teardown, and the rejection is handed to the
-          // boundary in front of a reader who is not there. #647 was that,
-          // three passes and a filed fault on a chunk that answered 200
-          // throughout.
+          // Whether the page is being unloaded right now. Chrome can unload with `visibilityState` still
+          // `visible`, so this reads the `pagehide` flag instead.
           leaving: function () {
             return unloading
           },
         }
-        // The attempt number this page hung on an address of its own, taken
-        // back off before the failure is filed under it.
-        //
-        // Asking for something a second time means asking at an address the
-        // browser holds no rejection against, so both retries on this site
-        // number a query rather than repeat a URL: `lazyWithRetry` for a chunk,
-        // the capture frames for a portfolio shot. The number is this
-        // document's own bookkeeping, it counts every retried address the page
-        // has spent rather than the attempt at this one, and it never repeats.
-        //
-        // Which makes it the worst thing that can be in a filed message. What
-        // is collected is grouped by what the message says, so an address
-        // carrying a number that has never been seen before is a fault that has
-        // never been seen before: one lost file arrives as several unrelated
-        // faults, none of them ever meets the first attempt's report, and a
-        // fault recurring for weeks is filed forever as a first sighting with
-        // no recurrence ever counted against it. A refused capture on the home
-        // page is six reports under three names, and a chunk a deploy has taken
-        // files a fresh one on every pass.
-        //
-        // So the marker comes off, and what travels is the address the build
-        // wrote - the same for the first attempt and the fourth, and the same
-        // again for the pass after them. Nothing stops being reported: the
-        // failures are all still sent, they are simply all still the one fault.
-        //
-        // This site's own addresses only. `retry` on somebody else's URL is
-        // their parameter and means whatever they say it does.
+        // Strips the `?retry=` number the site adds to its own URLs. Reports are grouped by message,
+        // and a fresh number each time would split one fault into many.
         function settled(text) {
           return String(text).replace(/https?:\/\/[^\s'"<>)]+/gi, function (address) {
             if (address.indexOf('retry=') < 0) return address
@@ -1435,14 +740,10 @@
           })
         }
         function report(kind, message, stack) {
-          // Held raw, filed settled. The live console is being read by somebody
-          // asking which attempt this was, and that is exactly the detail the
-          // collector has to lose to see two attempts as one fault.
+          // The console keeps the raw text; the collector gets it without the retry number.
           hold(kind, message, stack)
           if (sent >= 10) return // a page stuck in an error loop stops at ten
-          // Judged on the stack with this reporter's own frame struck out, and
-          // sent whole, because the frame is noise in the verdict and evidence
-          // in the ticket.
+          // Judged without the reporter's own frame, but sent whole.
           var judged = withoutOwnFetch(stack)
           if (extensionOnly(judged)) return
           if (extensionApiOnly(message, judged)) return
@@ -1470,24 +771,8 @@
           }
           return parts.join(' ')
         }
-        // A hint is an offer, and the browser is free to turn it down.
-        // `preload`, `modulepreload` and `prefetch` say the page would like
-        // something fetched early; they do not say the page depends on it. A
-        // renderer short of time or bandwidth declines them by the dozen, and a
-        // crawler declines almost all of them - being the first thing dropped
-        // when something has to give is what a hint is for.
-        //
-        // Declining one fires exactly the `error` event a real failure fires,
-        // and nothing has been lost when it does: whatever the hint named is
-        // still asked for by the `@font-face` rule, the stylesheet link or the
-        // import that actually needs it, and that request reports for itself if
-        // it genuinely fails. Filing the hint as well accuses a file that is
-        // answering, which is how a crawler dropping its module preloads
-        // arrived as a page whose scripts had gone missing.
-        //
-        // Read as all-or-nothing, because `rel` carries a list: a link that is
-        // also a `stylesheet` is a real dependency wearing a hint, and it keeps
-        // reporting.
+        // Preload and prefetch hints can be skipped by the browser, which fires `error` without any loss.
+        // The real request reports for itself. A link that is also a stylesheet still reports.
         var speculativeRels = [
           'preload',
           'modulepreload',
@@ -1513,49 +798,8 @@
           }
           return tokens > 0
         }
-        // A stylesheet that has somewhere left to go.
-        //
-        // Every recovery on this site reports after it has given up. The boot
-        // rejects once its retries and its reload are spent, a route chunk
-        // reports on its last attempt, and what reaches the collector in both
-        // cases is a file the reader genuinely did not get. The sheet reported
-        // the other way round: this listener runs in the capture phase, which is
-        // ahead of the `onerror` attribute that starts the retries, so the first
-        // dropped request filed a ticket and the retry that fixed it half a
-        // second later filed nothing to say so. A reader who saw the whole page,
-        // dressed, off the second attempt was indistinguishable from a reader
-        // left on the inlined subset. #543 was that ticket, on a sheet that was
-        // on the server and answering the entire time.
-        //
-        // So a link the sheet recovery is holding is kept on the page and not
-        // filed, and `sheetSource` throws when its attempts run out - which
-        // arrives here as an uncaught error naming the sheet, on the reader who
-        // actually lost it. Held, so a live console still shows every attempt.
-        //
-        // The recovery is inline in the head and cannot fail to arrive, but if
-        // it is somehow not there, nothing is going to retry and nothing is
-        // going to file, so the sheet reports for itself as it always did.
-        //
-        // A picture carrying `data-retry` is the same arrangement one tag over.
-        // `retryImage` counts that attribute down a rung at a time and takes it
-        // off the element before the attempt that has nothing after it, so the
-        // presence of the attribute is exactly the question being asked here:
-        // has this element somewhere left to go. The mark is on every page of
-        // both sites twice over, so a reader who loses it and gets it back on
-        // the second ask has lost nothing, and filing that as a fault buries
-        // the reader who lost it for good.
-        //
-        // The traffic tracker is the third, and it is the one script on this
-        // page with somewhere left to go. `data-tracker` marks an ask whose
-        // verdict the recovery below still owns - the refused first ask and the
-        // plain one after it - so neither is filed from here while that is
-        // still being decided. The rung is the attribute exactly as it is for a
-        // picture, except that the recovery never takes it off: it files for
-        // itself once both asks have answered, because it is the only thing
-        // that can see whether the reader was there for them. A page whose
-        // recovery block somehow did not run has no such function, nothing is
-        // going to ask again and nothing else is going to file, so the tag
-        // reports for itself exactly as it did before #2054.
+        // True while something else will still retry this element: the stylesheet recovery, an image's
+        // `data-retry`, or the tracker's `data-tracker`. That code reports if it finally fails.
         function recovering(target) {
           if (!target) return false
           if (target.tagName === 'IMG') return target.hasAttribute('data-retry')
@@ -1572,14 +816,8 @@
           function (event) {
             try {
               if (event.target && event.target !== window && event.target.tagName) {
-                // An element carrying data-probe is one the page is asking
-                // about rather than depending on. The console looks a client
-                // site's favicon up at the three conventional paths and draws a
-                // lettered tile when none of them answers, so a 404 there is the
-                // fallback doing its job - the visitor sees the tile that was
-                // always going to be drawn, and there is no defect to fix. It is
-                // still held for the live console, because a probe that starts
-                // missing where it used to answer is worth being able to see.
+                // data-probe marks a lookup, not a dependency: a missing client favicon just draws a letter tile.
+                // Held, not filed.
                 var address = event.target.src || event.target.href || ''
                 if (event.target.hasAttribute('data-probe')) {
                   hold('probe', 'No answer at ' + address, '')
@@ -1627,13 +865,8 @@
             if (!loud) event.preventDefault()
           }
         })
-        // A library writing to these is addressing whoever maintains the site
-        // rather than whoever is reading the page, so the message travels to the
-        // collector instead of to the visitor's console.
-        //
-        // Each of these captures its stack where it stands rather than calling
-        // something to do it, because a helper would be the frame the strip
-        // takes and the wrapper would survive into the test.
+        // Library warnings go to the collector, not the visitor's console. Each captures its stack inline,
+        // since a helper's frame would be the one removed.
         ;['error', 'warn', 'trace'].forEach(function (level) {
           var original = console[level]
           console[level] = function () {
@@ -1665,13 +898,8 @@
         }
         if (window.fetch) {
           var originalFetch = window.fetch
-          // Named, and the name is load-bearing. V8 titles this frame from the
-          // call site and writes `window.fetch` whatever the function is
-          // called, but JSC and SpiderMonkey title it from `fetch.name` - and
-          // assigning a function expression to a member expression names it
-          // nothing at all, so on those two the frame reads `@<this page>` and
-          // `withoutOwnFetch` cannot tell it from any other inline block in
-          // here. The declaration puts the same word in front of all three.
+          // Must be a named function: Safari and Firefox name this frame from `fetch.name`, and
+          // `withoutOwnFetch` looks for that name.
           window.fetch = function fetch(input) {
             var target = typeof input === 'string' ? input : (input && input.url) || ''
             // Read here rather than in the handler, because `init` is the
@@ -1681,47 +909,25 @@
               (init && init.method) || (typeof input !== 'string' && input && input.method) || 'GET'
             // Reports about the reporter's own request would loop, so the endpoint passes through unwrapped.
             if (target.indexOf(endpoint) === 0) return originalFetch.apply(window, arguments)
-            // Where the document stood when this request was asked for, read
-            // again against where it stands when the answer fails. Taken here
-            // rather than in the handler, because by then the reader is back
-            // and everything on screen says the page never went anywhere.
+            // Read now: by the time a failure arrives, a reader who left has already come back.
             var leftBefore = departures
             var askedAway = offscreen()
             return originalFetch.apply(window, arguments).then(
               function (response) {
                 if (response.status >= 500) {
                   var where = target.split('?')[0]
-                  // A beacon answering 500 is the same thing as one not
-                  // answering: somebody else's endpoint, on a request the site
-                  // did not make. Reported here it would be the identical
-                  // ticket arriving through a different door.
+                  // A failing beacon is someone else's endpoint, so it is held, not filed.
                   if (marketingBeacon(target)) {
                     hold('beacon', 'HTTP ' + response.status + ' from ' + where, '')
                     return response
                   }
-                  // The same diagnostic through the other door. An unhappy
-                  // status answers the probe's question no better than a dropped
-                  // request does, the call site reads both as "not superseded",
-                  // and filed it is the same spurious fault against the page's
-                  // own address.
+                  // The build check is ignored by its caller on any error status too, so it is held.
                   if (buildProbe(target)) {
                     hold('probe', 'HTTP ' + response.status + ' from the build check', '')
                     return response
                   }
-                  // A gateway timeout is this site's own proxy giving up on a
-                  // slow upstream, which is the policy rather than a break: it
-                  // holds a deadline and answers rather than keep a serverless
-                  // function open with nothing to say, and the console's feeds
-                  // carry the last good figures straight through one and ask
-                  // again seconds later. Nobody sees anything. Filed as a
-                  // fault it becomes an incident on the board visitors read -
-                  // raised by a page only the studio can open, and cleared
-                  // before anyone looks at it. That is not a claim worth
-                  // making about a client's site being up.
-                  //
-                  // A second from the same endpoint is a different claim: the
-                  // upstream is not merely slow, it is not coming back. That
-                  // one is reported, so an outage stays as loud as it was.
+                  // One 504 is the site's proxy timing out on a slow upstream, and the feeds retry. A second from
+                  // the same endpoint means it is down, and that reports.
                   if (response.status === 504 && !slow[where]) {
                     slow[where] = true
                     hold('slow', 'No answer in time from ' + where, '')
@@ -1732,58 +938,13 @@
                 return response
               },
               function (error) {
-                // A cancelled request is the page doing its job, not failing
-                // at it. Every fetch here is issued under an AbortController
-                // that the component aborts as it unmounts, so a reader who
-                // navigates or closes the tab while a request is in flight
-                // cancels it by definition. The browsers word it differently -
-                // Safari says the fetch is aborted, Chrome says the user
-                // aborted a request - and the name is the part that is the
-                // same, so the name is what is read. Still held for the live
-                // console, because a cancellation nobody asked for is worth
-                // being able to see.
+                // Components abort their requests on unmount, so an AbortError is normal. Held for the console.
                 if (error && error.name === 'AbortError') {
                   hold('aborted', 'Cancelled ' + target.split('?')[0], '')
                   throw error
                 }
-                // The same cancellation, worded by the platform instead of by
-                // the page, and it arrives without the name that identifies
-                // one. A request still in flight when the document goes away
-                // is torn down by the browser rather than by any controller,
-                // and WebKit calls that a plain `TypeError: Load failed` - so
-                // on an iPhone the reader who closes the tab, follows a link
-                // out or lets the phone sleep produces a rejection
-                // indistinguishable, by its message, from an endpoint that is
-                // down.
-                //
-                // Some of these the page asks for outright: the call desk
-                // hands back the number it was holding from its own `pagehide`
-                // handler, and onboarding flushes what the client typed, both
-                // deliberately issued as the document is dismantled so the work
-                // is not lost. A request whose whole purpose is to outlive the
-                // page cannot also be evidence the page is broken.
-                //
-                // Leaving is the signal that separates them, and reading it off
-                // `unloading` alone missed two thirds of it. That flag is true
-                // only while the document is away, and a rejection cannot be
-                // delivered while the document is away: a frozen page runs no
-                // handlers, so the failure surfaces on the way back, after
-                // `pageshow` has already put the flag down. And a backgrounded
-                // phone hides the tab without firing `pagehide` at all, which
-                // is the state the call desk deliberately keeps working in -
-                // it goes on saying it is here while it holds a number, so a
-                // suspended web view kills its request and nothing else's.
-                // That is why one endpoint on this whole site kept arriving as
-                // a fault while it was answering every other request put to it.
-                //
-                // So the question is asked over the life of the request rather
-                // than at the end of it: a document that was away when this was
-                // asked for, or is away now, or left and came back in between,
-                // did not get an answer because it was not there to receive
-                // one. A request that began on screen, stayed on screen and
-                // failed anyway is a real failure and still reports. Held
-                // rather than reported, so the live console still shows it
-                // went.
+                // iOS turns a request killed by leaving the page into `TypeError: Load failed`, which looks like
+                // a dead endpoint. If the page was away at any point during the request, it is held.
                 if (unloading || askedAway || offscreen() || departures !== leftBefore) {
                   hold('aborted', 'Cancelled by leaving ' + target.split('?')[0], '')
                   throw error
@@ -1800,14 +961,7 @@
                   hold('probe', 'No answer to the chat check from ' + target.split('?')[0], '')
                   throw error
                 }
-                // Filed with the stack the failure already carries. It was
-                // dropped before, which cost this path every test `report`
-                // makes - handed no stack, the extension and injected-script
-                // filters have nothing to read and a request an extension or a
-                // crawler issued through this wrapper is filed as the site's
-                // under a second name. The frames are also the only record of
-                // who asked for the request, which is the first thing anybody
-                // reading the ticket wants.
+                // Sent with its stack, so the extension and injected-script filters can judge it.
                 report(
                   'network',
                   (error && error.message ? error.message : String(error)) +
@@ -1823,75 +977,12 @@
       })()
     </script>
     <!--site:analytics-->
-    <!-- Traffic analytics. The site key is public by design: it says which
-         site a hit belongs to, and the collector accepts it only from this
-         site's own origins. Deferred, so nothing on the page waits for it.
-
-         data-ignore names the pages that are not visits. The console is the
-         studio's own workspace and it is open all day: it stood for well over a
-         third of everything the site recorded, so the traffic figures a
-         decision gets made on were mostly the person making the decision. The
-         tracker files nothing for those paths - no view, no dwell, no beat - so
-         a session spent in there is invisible whether it opened on the console
-         or walked in from a public page.
-
-         The status board is under the console and is left out with it. It is
-         where the studio checks on every site all day, so it was the
-         console's traffic under another name. The collector leaves the same
-         paths out of every figure, including what was filed before this tag
-         said so. -->
+    <!-- Traffic analytics; the site key is public and only accepted from this site's origins.
+         data-ignore skips the console and status board, which are the studio's own all-day pages. -->
     <script>
       ;(function () {
-        // The tracker's second ask, and the bookkeeping that decides whether
-        // its failure is worth a ticket.
-        //
-        // Every other fragile asset on this page already has both. A picture
-        // counts `data-retry` down a rung at a time; a stylesheet has
-        // `__sheetLost`; the two ad tags are asked again without CORS and hold
-        // rather than file when the reader walked out. The tracker had none of
-        // it: one `error` and the reader's traffic was lost for good and a
-        // ticket was filed, on the first ask, from the reporter's plain
-        // resource branch. #2054 was thirty-seven of those behind one
-        // fingerprint, against a function answering 200 to every request that
-        // reached it.
-        //
-        // Three things land on this tag and on nothing else on the page, and
-        // the ad-tag block above already documents two of them.
-        //
-        // It is the only cross-origin script here fetched in CORS mode with no
-        // second ask, and a CORS-mode fetch has a way to fail that has nothing
-        // to do with whether the host answered: anything that replies on the
-        // host's behalf carrying no `Access-Control-Allow-Origin` for this
-        // origin is refused outright, whatever the body was. A filtering proxy
-        // returning its notice, an inspecting antivirus re-signing the reply, a
-        // blocker swapping in its own stub - this project's own edge logs carry
-        // Zscaler traffic, so those readers are here. Asked again plainly the
-        // same file arrives, runs, and measures them. They block nothing and
-        // were never meant to go unmeasured, and that recovery is worth more
-        // than the verdict it also fixes.
-        //
-        // Its host is somebody else's and its path says `analytics-tracker`,
-        // which is two of the commonest tokens on a privacy filter list. A
-        // reader who refuses it refuses it on every visit, which is the shape a
-        // fingerprint coming back thirty-seven times has.
-        //
-        // And it is `defer`, so it is in flight through the page's first
-        // moment - the one a reader is most likely to tap through. A script
-        // still outstanding when the document is taken off the screen is torn
-        // down by the system and fires `error` exactly as a file that has gone
-        // does. #558 and #563 taught the ad tags to read that; this tag never
-        // learned it.
-        //
-        // So the verdict is reached here rather than in the resource branch,
-        // and only once both asks have answered. `recovering()` in the reporter
-        // holds anything carrying `data-tracker` for exactly that reason.
-        //
-        // What it files is worded as the reporter's own resource branch words
-        // it, to the character. The collector groups by the message, so a
-        // wording of its own here would split one fault into two and start its
-        // history over - and this fingerprint's history is the only reason
-        // anybody read past #462, which closed it no-defect off a single
-        // crawler abandoning fetches.
+        // Retries the tracker and decides whether its failure is worth filing, once all tries have
+        // answered. Filed in the same words as the reporter's resource branch, so the reports group.
         var departures = 0
         function offscreen() {
           return document.visibilityState === 'hidden'
@@ -1902,37 +993,13 @@
         document.addEventListener('visibilitychange', function () {
           if (offscreen()) departures += 1
         })
-        // Where the document stood when the tag was first asked for. This block
-        // is inline and immediately above it, so the tag has not been asked for
-        // yet and nothing can have gone anywhere: it is the page's first moment
-        // by construction. Read here rather than at the failure, because a
-        // reader who leaves and comes back has still had the request torn down
-        // and everything on screen by then says they never went.
+        // Taken before the tag is requested, since the page may leave and come back before it fails.
         var asked = { left: departures, away: offscreen() }
         var asks = 0
-        // The address the tag was written with, kept from the first failure.
-        // The third ask is made at a different one and the filed message is
-        // about this one, so the wording cannot be allowed to follow whichever
-        // element happened to fail last.
+        // The first failing address, so the filed message doesn't change with later tries.
         var address = ''
-        // The same file, from this site's own origin. `vercel.json` rewrites
-        // this path onto the tracker, so the bytes, the content type and the
-        // measurement are the same ones - what changes is whose host the
-        // browser is being asked for them, and that is the whole of what the
-        // readers behind this fingerprint were refusing.
-        //
-        // It is also what makes the last question answerable. A cross-origin
-        // request can only be asked opaquely, and an opaque answer carries no
-        // status: #2063 read "something came back" as "the address is reachable
-        // and the script still would not run, so this is the site's own fault"
-        // and filed. For a reader whose filter refuses the request for being a
-        // `script` - uBlock's `$script`, an enterprise category, an extension
-        // rule matched on `resourceTypes` - a plain `fetch` at that same
-        // address is not a script and is let through, so the probe answered
-        // happily on every visit and filed every time, against a file that was
-        // being served. This address is same-origin, so its status can be read,
-        // and the question stops being "did anything come back" and becomes
-        // "is the file there".
+        // The same file from this site's origin; `vercel.json` rewrites this path to the tracker. Being
+        // same-origin, its status can be read, so a blocked script can be told from a missing file.
         var firstParty = '/site/measure.js'
         function stayed() {
           return !asked.away && !offscreen() && departures === asked.left
@@ -1941,12 +1008,7 @@
           if (!address) address = node.src
           var src = address
           asks += 1
-          // The reader who walked out, read before anything else is asked for.
-          // A request torn down with its document reads exactly like a file
-          // that has gone, and there is nobody left to measure either: asking
-          // again or asking plainly from inside a document being dismantled
-          // settles a verdict that is already reached, with requests the page
-          // has no use for.
+          // If the reader left, nothing more is asked: no answer was possible and no one is there to count.
           if (!stayed()) {
             if (window.__reporter && window.__reporter.hold)
               window.__reporter.hold(
@@ -1958,14 +1020,9 @@
           if (asks < 3) {
             var retry = document.createElement('script')
             retry.async = true
-            // Marked like the tag it stands in for, so the reporter holds this
-            // ask too and the verdict stays here. The attribute is not counted
-            // down: there is one retry, and the branch below is what ends it.
+            // Marked so the reporter holds this try too. Not counted down: there is only one retry here.
             retry.setAttribute('data-tracker', '')
-            // Every attribute the tracker configures itself from. It reads them
-            // off the element it was served on, so an ask carrying the address
-            // and nothing else loads and then measures nothing at all - which
-            // would look exactly like a recovery that worked.
+            // The tracker configures itself from its own element's attributes, so all are copied.
             for (var i = 0; i < node.attributes.length; i += 1) {
               var carried = node.attributes[i]
               if (carried.name.indexOf('data-') === 0)
@@ -1974,58 +1031,14 @@
             retry.addEventListener('error', function () {
               window.__trackerLost(retry)
             })
-            // No `crossOrigin` on either, which is the whole point of asking
-            // again. What that gives up is the fidelity of a throw from inside
-            // the library, never the measurement: the file is identical however
-            // it was fetched.
-            //
-            // The second ask is the same address plainly, for the reader behind
-            // a proxy or an antivirus whose only objection was the CORS mode.
-            // The third is this site's own origin, for the reader whose
-            // objection is the host or the fact that this is a script at all -
-            // and that one is a recovery and not a probe: the file arrives, the
-            // tracker runs, and traffic that has been lost on every visit since
-            // this fingerprint opened is measured.
+            // No `crossOrigin`. The second try is the same address for proxies that reject CORS; the third is
+            // this site's origin, for readers who block the host or the script type.
             retry.src = asks === 1 ? src : firstParty
             document.head.appendChild(retry)
             return
           }
-          // Three asks refused in front of a reader who never left, and two
-          // different faults end here.
-          //
-          // One is a file that has stopped being served, and it is the one
-          // report on this address that was ever worth having. The other is a
-          // browser that will not run this script however it is offered: the
-          // path says `analytics-tracker` on somebody else's domain, which is
-          // two of the commonest tokens on a privacy filter list, and the rule
-          // that matches it is matched on the resource type as often as on the
-          // address - `$script` in uBlock's syntax, a `script` entry in an
-          // extension's `resourceTypes`, a whole category on an enterprise
-          // filter. The file is on the server throughout, answering everybody
-          // else, and nothing in the repository can make that browser run it.
-          //
-          // Asking again told the two apart for a proxy. Asking opaquely was
-          // meant to tell them apart here and could not, because the question
-          // it put was the wrong one. An opaque answer carries no status, so
-          // "something came back" had to stand in for "the file is there" - and
-          // for a reader refusing the request for being a script, a `fetch` at
-          // the same address is not a script, is let through, and comes back
-          // happily. #2063 read that as the site's own fault and filed it, on
-          // every visit, for a browser that was refusing the page's script and
-          // a function that served the full file to that same reader seconds
-          // before the report went in.
-          //
-          // So the question is put where it can be answered. The third ask was
-          // this site's own origin, which no third-party rule matches and whose
-          // status can be read, and the same address is asked once more plainly
-          // for that status. A readable failure - a 404, a 500, anything that
-          // is not the script - means the file really is not being served and
-          // is filed in the resource branch's exact wording. The script coming
-          // back 200 from this site's own origin while three script asks have
-          // failed means this browser is refusing to run it, which is held for
-          // the live console and not filed against a file that is being served.
-          // Nothing back at all cannot accuse anything either, and is held the
-          // same way.
+          // After three failed tries, a plain request to the same-origin copy decides: an error or non-script
+          // reply means the file is missing and is filed; a 200 means this browser blocks it, so it is held.
           function file() {
             if (window.__reporter && window.__reporter.file)
               window.__reporter.file('resource', 'Failed to load script: ' + src)
@@ -2041,9 +1054,7 @@
           } catch (ignored) {
             plain = null
           }
-          // No plain request to be had - an ancient browser, or the reporter
-          // block gone. The verdict then is the one it was before this, because
-          // an unanswerable question is not a reason to stop reporting.
+          // With no plain request available, it files as it would have without this check.
           if (!plain || typeof plain.then !== 'function') {
             file()
             return
@@ -2056,12 +1067,7 @@
               } catch (ignored) {
                 type = ''
               }
-              // Read rather than assumed, and the content type is read with the
-              // status. This site answers an address it does not know with the
-              // app's own HTML at 200, so a status alone would call a rewrite
-              // that had gone a healthy file and hold every report on it. What is
-              // being asked is whether the tracker is there, and only the script
-              // coming back is that.
+              // Checks the content type too: unknown paths return the app's HTML with a 200.
               if (!answer || answer.ok !== true || String(type).indexOf('javascript') < 0) {
                 file()
                 return
@@ -2093,9 +1099,8 @@
   <body>
     <div id="root"></div>
     <!--site:adTracking-->
-    <!-- The pixel's fallback for a browser with scripts off. It sits after the
-         root because the prerender carries only what follows the root into the
-         pages it writes; anything before it is left in the template. -->
+    <!-- The pixel's no-script fallback. After the root, because the prerender only copies what
+         follows the root into its pages. -->
     <noscript>
       <img
         height="1"
