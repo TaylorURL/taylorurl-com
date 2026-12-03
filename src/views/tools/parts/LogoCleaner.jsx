@@ -15,7 +15,9 @@ import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import TilePicker from './TilePicker'
-import { ToolHero, ToolNotes, ToolStep } from './ToolParts'
+import { ToolHero } from './ToolHero'
+import { ToolNotes } from './ToolNotes'
+import { ToolStep } from './ToolStep'
 
 const NOT_AN_IMAGE =
   'That file could not be opened as an image. Try a PNG, JPG or WebP export of the logo.'

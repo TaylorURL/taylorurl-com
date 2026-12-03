@@ -13,7 +13,8 @@ import { faultFromResponse, faultMessage } from '@utils/errors/FaultUtility'
 import { FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { RUN_FAULT, toneOf } from '../../../utils/tools/BandUtility'
 import { useElapsed } from '../../../hooks/tools/useElapsed'
-import { ScoreRing, ToolHero } from './ToolParts'
+import { ScoreRing } from './ScoreRing'
+import { ToolHero } from './ToolHero'
 
 // Names the address, not the inner failure, because the address is what the visitor can fix.
 const NOT_READ = 'That address could not be read. Check the spelling and run it again.'

@@ -142,7 +142,7 @@ const homeData = readFileSync(
   'utf8'
 )
 const homeQuote = readFileSync(
-  new URL('../../../../src/views/home/parts/board/BoardParts.jsx', import.meta.url),
+  new URL('../../../../src/views/home/parts/board/Quote.jsx', import.meta.url),
   'utf8'
 )
 if (!/CLIENT_REVIEW_LIST\.find\(/.test(homeData)) {

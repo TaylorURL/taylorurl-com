@@ -7,7 +7,9 @@ import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import TilePicker from './TilePicker'
-import { ToolHero, ToolNotes, ToolStep } from './ToolParts'
+import { ToolHero } from './ToolHero'
+import { ToolNotes } from './ToolNotes'
+import { ToolStep } from './ToolStep'
 
 const NOT_DRAWN = 'That could not be turned into a code. Change what it points at and try again.'
 

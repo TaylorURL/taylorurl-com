@@ -15,7 +15,10 @@ import {
 import BlogCarousel from '../BlogCarousel'
 import { committedStanding } from '@constants/reputation/ReviewStandingConstants'
 import { PUBLISHES_REVIEWS } from '../../../../../lib/constants/site/CurrentSiteConstants.js'
-import { BbbAccredited, Monthly, QuoteCycle, TextThread } from './BoardParts'
+import { BBBAccredited } from './BBBAccredited'
+import { Monthly } from './Monthly'
+import { QuoteCycle } from './QuoteCycle'
+import { TextThread } from './TextThread'
 import {
   MOBILE_SPEED,
   MONTHLY,
@@ -157,7 +160,7 @@ export default function HomeBoard() {
 
       {reviews.length > 0 && (
         <Section label="What clients say">
-          <QuoteCycle reviews={reviews} aside={PUBLISHES_REVIEWS && <BbbAccredited />} />
+          <QuoteCycle reviews={reviews} aside={PUBLISHES_REVIEWS && <BBBAccredited />} />
         </Section>
       )}
 

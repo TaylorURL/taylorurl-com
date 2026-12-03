@@ -17,7 +17,8 @@ import { isValidEmail } from '@utils/forms/ValidationUtility'
 import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { BANDS, RUN_FAULT } from '../../utils/tools/BandUtility'
 import { useElapsed } from '../../hooks/tools/useElapsed'
-import { ScoreRing, ToolHero } from './parts/ToolParts'
+import { ScoreRing } from './parts/ScoreRing'
+import { ToolHero } from './parts/ToolHero'
 
 // The endpoint reads the same modules the rest of the site uses, so a score here matches a score quoted anywhere else.
 const STAGE_LABELS = STAGES.map(stage => stage.label)

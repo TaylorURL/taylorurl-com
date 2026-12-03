@@ -1,12 +1,13 @@
 import { HOME } from '@constants/taylorwebsite/TaylorwebsiteHomeConstants'
 import Reveal from '@components/page-bands/Reveal'
-import { Card, Plane } from './CapabilityCard'
+import { CapabilityCard } from './CapabilityCard'
+import { CapabilityPlane } from './CapabilityPlane'
 
 // Each row is read from the service line's record, so prices match the service page.
 
 function Terms({ line }) {
   return (
-    <Plane className="p-8 sm:p-10">
+    <CapabilityPlane className="p-8 sm:p-10">
       <dl className="plane-inset divide-y divide-[color:var(--plane-hairline)]">
         {HOME.lines.rows.map(row => (
           <div key={row.label} className="flex flex-col gap-1.5 p-5 sm:p-6">
@@ -17,7 +18,7 @@ function Terms({ line }) {
           </div>
         ))}
       </dl>
-    </Plane>
+    </CapabilityPlane>
   )
 }
 
@@ -34,7 +35,7 @@ export default function ServiceLinesSection() {
 
         <div className="mt-14 grid gap-5 lg:grid-cols-3">
           {HOME.lines.cards.map(line => (
-            <Card
+            <CapabilityCard
               key={line.slug}
               to={line.path}
               cta={HOME.lines.cta}
@@ -42,7 +43,7 @@ export default function ServiceLinesSection() {
               blurb={line.blurb}
             >
               <Terms line={line} />
-            </Card>
+            </CapabilityCard>
           ))}
         </div>
       </div>
