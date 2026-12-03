@@ -14,7 +14,7 @@ import {
 } from '@constants/navigation/NavigationConstants'
 import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
-import { QUESTIONS } from '@lib/constants/enquiry/QuestionConstants.js'
+import { QUESTIONS } from '@lib/constants/enquiries/QuestionConstants.js'
 import { BIO_NAME } from '@lib/utils/mail/BioUtility.js'
 import { hasMinLength, isValidEmail } from '@utils/forms/ValidationUtility'
 import { faultMessage } from '@utils/errors/FaultUtility'

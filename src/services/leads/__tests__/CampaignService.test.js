@@ -31,7 +31,7 @@ import {
   referrerFrom,
   textBody,
 } from '../../../../api/contact.js'
-import { QUESTIONS, questionsFor } from '../../../../lib/constants/enquiry/QuestionConstants.js'
+import { QUESTIONS, questionsFor } from '../../../../lib/constants/enquiries/QuestionConstants.js'
 import { referrerHost } from '../../../../lib/services/leads/LeadRecordService.js'
 import { arrivalFrom, keepLead } from '../../../../lib/services/leads/LeadSpineService.js'
 import { escapeHtml } from '../../../../lib/utils/mail/EscapeUtility.js'
