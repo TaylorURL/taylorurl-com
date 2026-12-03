@@ -1060,6 +1060,17 @@ check(
     'and every reader behind a proxy or a filter list stays unmeasured'
 )
 
+// The address this site serves the same file from, rewritten onto the tracker
+// in `vercel.json`. Same origin, so a request for it has a status that can be
+// read - which is the whole of what the opaque ask at the tracker's own address
+// could not give.
+const FIRST_PARTY = '/site/measure.js'
+// What this site answers that address with when all is well.
+const SERVED = {
+  ok: true,
+  status: 200,
+  headers: { get: () => 'application/javascript; charset=utf-8' },
+}
 const trackerRecovery = scripts.find(source => source.includes('window.__trackerLost = function'))
 if (!trackerRecovery) {
   fail('the page no longer carries the block that asks for the tracker a second time')
@@ -1111,9 +1122,11 @@ function trackerLoader({ plain = true } = {}) {
       probes.push({
         address,
         options,
-        // Something came back, whatever its status was.
-        answers: () => {
-          answer({})
+        // An answer came back, and what it was is the caller's to choose. The
+        // default is the one the site serves: the tracker itself, 200, from
+        // this origin.
+        answers: (response = SERVED) => {
+          answer(response)
           return answered.then(
             () => {},
             () => {}
@@ -1154,6 +1167,13 @@ function trackerLoader({ plain = true } = {}) {
     refused: () => sandbox.window.__trackerLost(tag),
     // The second, which exists only where the first was refused.
     again: () => appended[0] && appended[0].on.error({}),
+    // And the third, at this site's own origin, which exists only where the
+    // second was refused too.
+    firstParty: () => appended[1] && appended[1].on.error({}),
+    // The third ask arriving, which is the recovery this is for: the reader
+    // whose browser refuses the tracker's host, or refuses a script from it,
+    // gets the same file from the site they are reading and is measured.
+    arrives: () => appended[1] && appended[1].on.load && appended[1].on.load({}),
     asks: () => appended,
     probes: () => probes,
     hides: () => hideDocument(sandbox, watching),
@@ -1227,57 +1247,144 @@ check(
     'resource branch and the departure check never gets to see it'
 )
 
-// Both asks refused in front of a reader who never left is still two faults,
-// and the plain request at the end is what tells them apart. A `script` tag
-// cannot: a host this browser refuses outright and a file that has stopped
-// being served both arrive as no answer, no status and one `error`. So nothing
-// is filed until that question has been put.
+// Both asks at the tracker's own host refused in front of a reader who never
+// left, and nothing is filed on it: the reader is asked for one more time, from
+// this site's own origin. That ask is the recovery. A rule that refuses the
+// tracker refuses it for its host or for being a script from that host, and
+// neither reaches a first-party path - so the file arrives, the tracker runs,
+// and a reader who has gone unmeasured on every visit is measured.
 const gone = trackerLoader()
 gone.refused()
 gone.again()
 check(
-  gone.filed.length === 0 && gone.probes().length === 1,
-  'the tracker was filed as a file that had gone before anything had asked whether this browser ' +
-    'reaches the host at all, so a reader whose filter list matches the address opens a ticket on ' +
-    'every visit against a function answering 200 to everybody else'
+  gone.asks().length === 2 && gone.filed.length === 0 && gone.kept.length === 0,
+  'the tracker was given a verdict after two asks at the host that had just refused it twice, so ' +
+    'a reader whose browser will not take this file from that host is never offered it from the ' +
+    'site they are reading and is never measured'
 )
 
-// Opaque, which is the whole of what makes it an answer worth reading: it comes
-// back for a 404 or a 500 as readily as for a 200, and fails only where nothing
-// came back at all. Asked in CORS mode it would be refused for its mode again
-// and say nothing either way.
+const ownOrigin = gone.asks()[1] || { getAttribute: () => null, hasAttribute: () => false }
+check(
+  ownOrigin.src === FIRST_PARTY,
+  'the third ask is not made at this site\u2019s own origin, so it meets the same host rule the ' +
+    'first two met and the recovery cannot work for the reader it is for'
+)
+// A tracker that loads and then measures nothing looks exactly like a recovery
+// that worked.
+check(
+  ownOrigin.getAttribute('data-site') === 'taylorurl' &&
+    ownOrigin.getAttribute('data-ignore') === '/console,/login' &&
+    ownOrigin.hasAttribute('data-tracker'),
+  'the first-party ask drops the attributes the tracker configures itself from, so it loads and ' +
+    'then measures nothing while the page reads as recovered'
+)
+
+// The whole point of it, and the one case that files nothing anywhere: the file
+// arrives from this site and the reader is counted.
+const measured = trackerLoader()
+measured.refused()
+measured.again()
+measured.arrives()
+check(
+  measured.filed.length === 0 && measured.kept.length === 0 && measured.probes().length === 0,
+  'the tracker arriving from this site\u2019s own origin still ends in a report or a held ' +
+    'failure, so a recovery that worked is filed as a fault'
+)
+
+// Three script asks refused in front of a reader who never left is still two
+// faults, and the last question is what tells them apart. It is asked at the
+// first-party address and not at the tracker's own, because that is the one
+// whose status can be read.
+//
+// #2063 asked the tracker's own address opaquely and read "something came back"
+// as "the file is there, so this is the site's fault". An opaque answer carries
+// no status, and a reader refusing the request for being a `script` - uBlock's
+// `$script`, an extension rule matched on `resourceTypes`, an enterprise
+// category - lets a plain `fetch` at that same address straight through. So the
+// probe answered, the report was filed, and it was filed again on the next
+// visit, against a function that had served that same reader the whole file
+// seconds earlier.
+gone.firstParty()
+check(
+  gone.filed.length === 0 && gone.probes().length === 1,
+  'the tracker was filed as a file that had gone before anything had asked whether this site is ' +
+    'serving it, so a reader whose browser refuses the script opens a ticket on every visit ' +
+    'against a file being served to everybody else'
+)
 const lastAsk = gone.probes()[0] || {}
 check(
-  lastAsk.address === TRACKER_SRC && lastAsk.options && lastAsk.options.mode === 'no-cors',
-  'the last question is not a plain opaque request for the tracker, so its answer cannot separate ' +
-    'a host this browser refuses from a file that has stopped being served'
+  lastAsk.address === FIRST_PARTY && !(lastAsk.options && lastAsk.options.mode === 'no-cors'),
+  'the last question is an opaque one, or asked somewhere other than this site\u2019s own copy, ' +
+    'so its answer carries no status and cannot separate a browser refusing the script from a ' +
+    'file that has stopped being served - which is the report #2063 shipped and this one is'
 )
 
-// An answer of any kind means the address is reachable from here and the script
-// still would not run. That is this site's own fault and it is the one report
-// on this address that was ever worth having.
+// The script coming back 200 from this site's own origin, with three script
+// asks refused: the file is being served and this browser will not run it.
+// Nothing in the repository can change that, and filing it accuses a file that
+// is answering everybody else.
 await lastAsk.answers()
 check(
-  gone.filed.length === 1 &&
-    gone.filed[0].kind === 'resource' &&
-    gone.filed[0].message === 'Failed to load script: ' + TRACKER_SRC,
-  'the host answered the plain request and the lost tracker was not filed, so the second ask and ' +
-    'the one after it have silenced the only report on this address worth having'
+  gone.filed.length === 0,
+  'this site served the tracker on the plain request and the failure was still filed as a file ' +
+    'that had gone, so the reader whose browser refuses the script files a ticket on every visit'
+)
+check(
+  gone.kept.length === 1 && gone.kept[0].kind === 'tag',
+  'a tracker the recovery declined to file was dropped rather than held, so a reader losing it ' +
+    'cannot be seen from the live console at all'
 )
 
-// And nothing back at all is the reader's own browser refusing the host. No ask
-// at that address can ever land for them, the file is on the server throughout,
-// and nothing in this repository can change either fact - so it is held for the
+// And the one report on this address that was ever worth having. The file has
+// stopped being served, this site says so with a status that can be read, and
+// the wording is the reporter's own resource branch to the character - the
+// collector groups by the message, and a wording of its own here would split
+// one fault into two and start this fingerprint's history over.
+const trackerGone = trackerLoader()
+trackerGone.refused()
+trackerGone.again()
+trackerGone.firstParty()
+await trackerGone
+  .probes()[0]
+  .answers({ ok: false, status: 404, headers: { get: () => 'text/plain' } })
+check(
+  trackerGone.filed.length === 1 &&
+    trackerGone.filed[0].kind === 'resource' &&
+    trackerGone.filed[0].message === 'Failed to load script: ' + TRACKER_SRC,
+  'this site answered that the tracker is not there and nothing was filed, so the second ask and ' +
+    'the two after it have silenced the only report on this address worth having'
+)
+
+// A 200 that is not the script is the same answer. This site answers an address
+// it does not know with the app's own HTML at 200, so a rewrite that had been
+// removed or misdirected would read as a healthy file on a status alone, and
+// every report on a tracker that had genuinely gone would be held forever.
+const notTheScript = trackerLoader()
+notTheScript.refused()
+notTheScript.again()
+notTheScript.firstParty()
+await notTheScript
+  .probes()[0]
+  .answers({ ok: true, status: 200, headers: { get: () => 'text/html; charset=utf-8' } })
+check(
+  notTheScript.filed.length === 1 &&
+    notTheScript.filed[0].message === 'Failed to load script: ' + TRACKER_SRC,
+  'this site answered the first-party address with something that is not the tracker and it was ' +
+    'read as the file being there, so a rewrite that had gone would hold every report on it'
+)
+
+// And nothing back at all cannot accuse anything either. It is held for the
 // live console and not filed against a file that has gone nowhere.
 const refusedOutright = trackerLoader()
 refusedOutright.refused()
 refusedOutright.again()
+refusedOutright.firstParty()
 await refusedOutright.probes()[0].refuses()
 check(
   refusedOutright.filed.length === 0,
   'a tracker this browser refused on every ask, including a plain one that never got an answer, ' +
     'was filed as a file that had stopped being served, which is the report #2054 shipped a ' +
-    'second ask to stop and that a second ask cannot reach'
+    'second ask to stop and that no ask at that host can reach'
 )
 check(
   refusedOutright.kept.length === 1 && refusedOutright.kept[0].kind === 'tag',
@@ -1291,12 +1398,14 @@ check(
 const unasked = trackerLoader({ plain: false })
 unasked.refused()
 unasked.again()
+unasked.firstParty()
 check(
   unasked.filed.length === 1 &&
     unasked.filed[0].message === 'Failed to load script: ' + TRACKER_SRC,
-  'a browser that cannot make the plain request files nothing when the tracker fails on both ' +
-    'asks, so the report is lost on every browser the question cannot be put in'
+  'a browser that cannot make the plain request files nothing when the tracker fails on every ' +
+    'ask, so the report is lost on every browser the question cannot be put in'
 )
+
 // The reader who tapped through. A `defer` script is outstanding through the
 // page's first moment, and one torn down by the system fires `error` exactly as
 // a file that has gone does.
@@ -1379,7 +1488,9 @@ check(
 // over on the next deploy - and this fingerprint's history is the only reason
 // anybody read past #462, which closed the first sighting no-defect.
 check(
-  gone.filed[0] && unrecovered.posted[0] && gone.filed[0].message === unrecovered.posted[0].message,
+  trackerGone.filed[0] &&
+    unrecovered.posted[0] &&
+    trackerGone.filed[0].message === unrecovered.posted[0].message,
   'the recovery files a lost tracker in different words from the reporter’s own resource branch, ' +
     'so one fault reaches the collector under two names and neither ever counts a recurrence'
 )
