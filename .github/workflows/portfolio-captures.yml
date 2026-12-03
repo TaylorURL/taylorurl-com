@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: develop
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -64,15 +64,10 @@ jobs:
           git config user.name "Trenton Taylor"
           git config user.email "trenton.taylor.email@gmail.com"
           git checkout -b "$branch"
-          # No version step. The version names a release and moves once inside
-          # /merge, so a branch that moves it collides with the next release by
-          # construction - and this one moved it wrong, rewriting the badge's
-          # URL and leaving the alt text beside it on the old number. The CI
-          # gate that was cited for it only runs on a pull request into main.
           git add -A
           git commit -m "Refresh the portfolio previews that moved" -m "${moved} committed shot(s) no longer matched the live site."
           git push -u origin "$branch"
-          gh pr create --base develop --head "$branch" \
+          gh pr create --base main --head "$branch" \
             --title "Refresh the portfolio previews that moved" \
             --body "${moved} committed preview(s) no longer matched the live site, and were recaptured on the nightly run."
           gh pr merge "$branch" --auto --squash --delete-branch
