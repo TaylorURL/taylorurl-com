@@ -1,24 +1,11 @@
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
-/**
- * Closing an account, for good.
- *
- * Deleting an account is the one thing a signed-in browser cannot do for
- * itself: Supabase puts it behind the admin API, and the key that opens it
- * belongs on a server. So the caller's session comes in on the Authorization
- * header, is exchanged for the account it belongs to, and that account - and
- * only that account - is the one deleted. The id is never taken from the
- * request body, which would make this an endpoint for deleting anybody.
- *
- * The delete cascades: the profile row, the site memberships, and the recovery
- * codes all reference auth.users and go with it. Sites the account owned are
- * handed back to nobody rather than removed.
- */
+// Deletes the caller's own account. The id comes from the session, never the body,
+// or this would delete anybody. Supabase cascades profile, memberships and recovery codes.
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gujgtjqqurildqurpffh.supabase.co'
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 const TIMEOUT_MS = 8000
 
-/** One call to the auth API, with a ceiling on how long it may take. */
 async function call(path, init) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
@@ -51,7 +38,7 @@ export default async function handler(request, response) {
   }
 
   try {
-    // Whose session this is, answered by the project rather than by the caller.
+    // Identity comes from the auth API, not from anything the caller sends.
     const who = await call('/user', {
       headers: { apikey: SERVICE_KEY, Authorization: authorization },
     })
@@ -74,11 +61,7 @@ export default async function handler(request, response) {
       },
     })
     if (!removed.ok) {
-      // What the auth API says here is written for whoever holds the service
-      // key, and the person reading this asked to close their account and is
-      // now being told a number. The status and the body go to the log, where
-      // they are what we need to find out why; what they get told is that the
-      // account is still theirs and nothing has happened to it.
+      // The auth API's error is for the service-key holder; log it and tell the user nothing changed.
       const said = await removed.text().catch(() => '')
       console.error(`account-delete: the auth API answered ${removed.status}`, said.slice(0, 500))
       response.status(502).json({

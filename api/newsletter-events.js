@@ -1,28 +1,7 @@
 /**
- * newsletter-events — what Resend reports back about a message after it left.
- *
- * The send itself learns one thing: that Resend accepted the message. Every
- * fact worth having after that - whether it was delivered, whether it was
- * opened, whether a link was followed, whether the address bounced, whether
- * somebody marked it as spam - arrives here, minutes or days later, on a
- * webhook. Each event names the message by Resend's own id, which is why the
- * send stores that id: without it an event names a message nothing can find.
- *
- * A bounce and a complaint are the two that matter beyond a figure. Both
- * suppress the address, which holds it off every list rather than only this
- * one, and a complaint also marks the subscriber, because somebody who called
- * a letter spam is not a lapsed reader to be won back.
- *
- * Two doors, and one of them is enough. A shared secret on the URL is the one
- * this codebase already uses for the scheduler, and a Svix signature over the
- * exact bytes of the body is the one Resend offers. Either satisfies the
- * endpoint; neither is optional in the sense that a request carrying neither
- * is refused.
- *
- * Every event is written idempotently. A webhook is delivered at least once,
- * so a repeated delivery must not move a count: the first timestamp is kept
- * where it stands, and a repeat of an event already recorded for that message
- * is answered without writing.
+ * Resend webhook for newsletter events (delivered, opened, clicked, bounced, spam). Accepts the URL
+ * secret or a Svix signature. Bounces and spam reports suppress the address on every list.
+ * Webhooks can arrive more than once, so repeats never change a count.
  */
 
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
@@ -35,27 +14,16 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 const SHARED_SECRET = process.env.NEWSLETTER_WEBHOOK_SECRET || ''
 const SIGNING_SECRET = process.env.RESEND_WEBHOOK_SECRET || ''
 
-// The body is read as bytes rather than as an object, because a signature is
-// over what was sent and not over what a parser made of it.
+// Raw bytes, because the signature covers the exact body sent, not the parsed object.
 export const config = { api: { bodyParser: false } }
 
-/**
- * Whether the signature Resend sent matches the body that arrived, checked
- * against this webhook's own secret. The check itself is lib/utils/mail/WebhookUtility.js,
- * shared with every other endpoint Resend posts to.
- */
+/** Whether Resend's signature matches the body, checked with this webhook's secret. */
 export function signed(headers, body, secret = SIGNING_SECRET) {
   return signedByResend(headers, body, secret)
 }
 
-/**
- * The message the event is about.
- *
- * Not every message Resend sends has a row here: a signup confirmation goes out
- * through the same account and belongs to no issue. Such an event still carries
- * an address, which is enough to suppress a bounce or a complaint, so a missing
- * row is a narrower answer rather than a refusal.
- */
+// Signup confirmations have no send row but still carry an address, which is enough to
+// suppress a bounce or complaint.
 async function sendFor(db, providerId) {
   if (!providerId) return null
   const { data, error } = await db
@@ -70,7 +38,7 @@ async function sendFor(db, providerId) {
   return data
 }
 
-/** Holds an address off every list, keeping whatever reason it already carries. */
+// Keeps the reason an address already has.
 async function suppress(db, email, reason, note) {
   if (!email) return
   const { error } = await db
@@ -80,11 +48,8 @@ async function suppress(db, email, reason, note) {
 }
 
 /**
- * What one event changes.
- *
- * A first timestamp is written once and never moved, since what it answers is
- * when a thing first happened. The latest one and the count move on every
- * event, which is what separates a message glanced at from one returned to.
+ * Records one event. The first timestamp is never moved; the latest timestamp and the count
+ * change on every event.
  */
 export async function apply(db, event) {
   const type = String(event?.type || '')
@@ -119,8 +84,7 @@ export async function apply(db, event) {
     await markSubscriber(db, email, { status: 'complained', complained_at: at })
     await suppress(db, email, 'complained', 'newsletter: marked as spam')
   } else {
-    // email.sent and email.delivery_delayed say nothing the send row does not
-    // already hold, and an event this endpoint does not know is not a fault.
+    // The send row already holds what these say, and unknown events are not errors.
     return 'ignored'
   }
 
@@ -130,13 +94,7 @@ export async function apply(db, event) {
   return 'recorded'
 }
 
-/**
- * Moves the subscriber the event is about.
- *
- * An address that already unsubscribed or complained keeps that standing: both
- * are a person's own decision, and a later bounce is a fact about a mailbox
- * rather than a reason to overwrite one.
- */
+// A later bounce never overwrites an unsubscribe or complaint: those were the person's own choice.
 async function markSubscriber(db, email, { status, last_bounce_at, complained_at, bump }) {
   if (!email) return
   const { data: person, error } = await db
@@ -198,8 +156,7 @@ export default async function handler(request, response) {
     response.status(200).json({ ok: true, outcome })
   } catch (cause) {
     console.error('newsletter-events: %s', cause.message)
-    // A 500 is what makes Resend try again, which is what a transient database
-    // fault deserves. An event that simply matched nothing answers 200 above.
+    // A 500 makes Resend retry, which is right for a brief database fault.
     response.status(500).json({ error: 'the event was not recorded' })
   }
 }

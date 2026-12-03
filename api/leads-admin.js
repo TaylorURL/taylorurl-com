@@ -1,31 +1,6 @@
 /**
- * Everybody who has written to the studio, whichever door they came through,
- * what was said each way, and the way to answer them. The console's Inbox is
- * drawn from this and nothing else.
- *
- * It reads the spine, where every door writes: a reply to a cold letter, a
- * new-business letter or a preview letter (the inbox watcher files all three
- * as 'outreach-reply', matched through the prospect each letter went to), and
- * an enquiry from the site or the ads. Automated replies - out-of-office
- * notes, "we received your email" receipts, help-desk tickets - are read again
- * here with today's reader and left out, so the list is the people and what
- * they wrote, and nothing else. Calls are the Call List's, not the Inbox's.
- *
- * Three reads. The list is the rows, newest first, with the first line of the
- * latest reply beside each one a cold letter produced, and the saved replies
- * the reply box starts from. One lead's conversation is everything they wrote
- * and everything sent to them: the letters and replies the outreach mailbox
- * holds under their prospect, the new-business letter where they had one, and
- * every message sent to them from here.
- *
- * Two writes. The mark records what the studio has done about a lead -
- * answered it, or ruled it out - and the send answers one lead by mail and
- * records the message under them.
- *
- * A send is one lead at a time, always. There is no verb here that takes a
- * list, because a hundred addresses beside one button is a mistake waiting
- * for a slow afternoon; the console reaches this with a single id, from
- * inside that lead's own record, with the whole message on screen.
+ * Console Inbox API: lists people who wrote in (automated replies left out), reads one
+ * conversation, marks a lead, and sends one reply. Sends take a single lead id, never a list.
  */
 
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
@@ -44,31 +19,25 @@ import { BIO_NAME } from '../lib/utils/mail/BioUtility.js'
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
 
-// What one answer carries. Newest first, so the cap takes the leads nobody
-// has heard from in longest rather than the ones somebody opened the Inbox to
-// read.
+// Rows are newest first, so the cap drops the oldest leads.
 const LIST_ROWS = 500
 
-/** The messages one conversation carries, each way. */
 const THREAD_ROWS = 100
 
-/** Prospects asked about in one request, so the address stays a sane length. */
+// Keeps the query URL a sane length.
 const PROSPECT_BATCH = 100
 
-/** How much of a reply the list carries beside its row. */
+// Characters of reply text kept per row.
 const SAID_LIMIT = 1200
 
-/** The line a phone's mail app adds under whatever was typed. */
+// The line a phone's mail app adds under what was typed.
 const SIGN_OFF =
   /^(?:get outlook for (?:ios|android)|sent from my (?:iphone|ipad|android|phone|galaxy))\b.*$/i
 
-/** Where the saved replies and the record of sends live. */
 const TEMPLATES = 'lead_templates'
 const MESSAGES = 'lead_messages'
 
-// The columns the Inbox draws. Named rather than starred so a column added to
-// the table later is a decision to show it rather than a thing that appears.
-// `trade` is here for the saved replies, which can carry it as a blank.
+// Named rather than * so a column added later is not shown by accident.
 const COLUMNS = [
   'id',
   'source',
@@ -90,18 +59,16 @@ const COLUMNS = [
   'dismissed_at',
 ].join(', ')
 
-/** The marks a reader can put on a lead, and the column each is written in. */
 const MARKS = {
   contacted: 'contacted_at',
   dismissed: 'dismissed_at',
 }
 
-/** The prospect a lead's reply was filed under, where it came from one. */
 function prospectOf(lead) {
   return lead?.source === SOURCES.outreachReply ? uuid(lead.source_ref) : null
 }
 
-/** What somebody typed, out of a reply with its quoted copy and sign-off cut. */
+/** Returns the typed part of a reply (no quoted copy or phone sign-off), or null. */
 export function ownWords(body) {
   const text = newText(body)
     .split('\n')
@@ -113,28 +80,14 @@ export function ownWords(body) {
   return text ? text.slice(0, SAID_LIMIT) : null
 }
 
-/**
- * Whether a message is somebody writing rather than a machine answering. The
- * watcher's own verdict is read first, then the message is read again with
- * today's reader, since a reply filed before the reader learned a pattern
- * still carries the verdict it was filed under. An opt-out is a person and
- * stays in, because it is what they said.
- */
+// Rechecks with the current filter: older rows keep the verdict they were filed under.
 function written(row) {
   if (row.direction !== 'inbound') return true
   return !isAutomated({ intent: row.intent, subject: row.subject, body: row.body_text })
 }
 
-/**
- * The latest thing each prospect wrote, by prospect, for the list's rows, and
- * which prospects the mailbox holds any reply from at all.
- *
- * The spine keeps a short excerpt of the first reply with its whitespace
- * folded, which is the quoted letter as often as it is the answer. The row
- * wants the answer: the newest reply a person wrote, cut where the quoted copy
- * begins. A prospect heard from with no entry in `said` only ever had a
- * machine answer for it.
- */
+// The spine's excerpt is often the quoted letter, so the newest person-written reply is read
+// instead. A prospect in `heard` but not in `said` only got machine replies.
 async function lastWords(db, leads) {
   const prospects = [...new Set(leads.map(prospectOf).filter(Boolean))]
   const said = new Map()
@@ -164,13 +117,8 @@ async function lastWords(db, leads) {
 }
 
 /**
- * Whether a lead belongs in the Inbox: somebody who wrote to the studio, in
- * their own words.
- *
- * A reply whose mail the record holds is in when a person wrote any of it, and
- * out when every message was a machine's. A reply filed before the mailbox kept
- * its copy is judged on the excerpt on the row, which is all there is. Calls
- * are logged by whoever made them and live on the Call List.
+ * Whether a lead belongs in the Inbox. Replies filed before the mailbox kept a copy are judged
+ * on the row's excerpt. Calls belong to the Call List.
  */
 export function inInbox(lead, { said, heard }) {
   if (lead.source === SOURCES.call) return false
@@ -181,13 +129,7 @@ export function inInbox(lead, { said, heard }) {
   return Boolean(lead.note) && !isAutomated({ intent: null, subject: null, body: lead.note })
 }
 
-/**
- * The saved replies the reply box offers, oldest first so the list holds its
- * order.
- *
- * A deployment reading ahead of the table's own migration answers with none
- * rather than failing the whole Inbox: the people are still the point.
- */
+// A missing table returns no templates rather than failing the whole Inbox.
 async function readTemplates(db) {
   const { data, error } = await db
     .from(TEMPLATES)
@@ -200,10 +142,8 @@ async function readTemplates(db) {
   return data || []
 }
 
-/** An empty record, for a deployment reading ahead of its own migration. */
 const NOTHING = { leads: [], complete: true, templates: [] }
 
-/** Reads the Inbox: the rows, each with what they last said, and the saved replies. */
 async function read(db, response) {
   const { data, error } = await db
     .from(SPINE)
@@ -212,9 +152,7 @@ async function read(db, response) {
     .limit(LIST_ROWS)
 
   if (error) {
-    // A table its migration has not created yet answers as an empty record
-    // rather than as a failure, so the console draws the Inbox rather than a
-    // refusal nobody can act on.
+    // A missing table answers empty so the console still draws the Inbox.
     if (tableMissing(error)) return response.status(200).json(NOTHING)
     throw error
   }
@@ -237,7 +175,6 @@ async function read(db, response) {
   })
 }
 
-/** One message sent from here, as a line in the conversation. */
 function sentEntry(row) {
   return {
     id: `sent-${row.id}`,
@@ -250,12 +187,7 @@ function sentEntry(row) {
   }
 }
 
-/**
- * What the outreach mailbox holds under one prospect: every letter that went
- * to them and every reply a person wrote back, the reply cut to what they
- * typed. A letter that never left - drafted, refused - is not a letter they
- * read, and a bounce is a mail server talking.
- */
+// Drafts, refused letters and bounces are left out: the prospect never read them.
 async function outreachThread(db, prospectId) {
   const { data, error } = await db
     .from('outreach_messages')
@@ -281,12 +213,8 @@ async function outreachThread(db, prospectId) {
   })
 }
 
-/**
- * The new-business letter, where the prospect is a new company's mirror row.
- * That pipeline records its own letters in its own table and only the replies
- * land in the outreach mailbox's, so without this the conversation would open
- * on an answer to a letter it never showed.
- */
+// New-business letters live in their own table; without them the thread would open on a reply
+// to a letter it never showed.
 async function newBusinessLetters(db, prospectId) {
   const { data: companies, error } = await db
     .from('new_business_leads')
@@ -323,7 +251,6 @@ async function newBusinessLetters(db, prospectId) {
   }))
 }
 
-/** Every message written to one lead from here or through the reply relay. */
 async function sentFromHere(db, leadId) {
   const { data, error } = await db
     .from(MESSAGES)
@@ -338,14 +265,10 @@ async function sentFromHere(db, leadId) {
   return (data || []).map(sentEntry)
 }
 
-/** The answers a configurator leaves when a question was skipped. */
+// What the configurator writes for a skipped question.
 const UNANSWERED = /^(?:not chosen|none given|none checked)$/i
 
-/**
- * What an enquiry said, as the door wrote it on the row: the note, or the
- * configurator's answers where it left a brief instead, without the questions
- * they skipped.
- */
+/** Returns an enquiry's note, or its configurator answers minus skipped ones, or null. */
 export function enquiryText(lead) {
   if (lead?.note) return lead.note
   if (!Array.isArray(lead?.brief)) return null
@@ -355,7 +278,6 @@ export function enquiryText(lead) {
   return answers.length ? answers.join('\n') : null
 }
 
-/** An enquiry's words as the one message in its conversation. */
 function enquiryEntry(lead) {
   const body = enquiryText(lead)
   if (!body) return []
@@ -373,10 +295,6 @@ function enquiryEntry(lead) {
 
 const at = entry => (entry.at ? new Date(entry.at).getTime() : 0)
 
-/**
- * One lead's conversation, oldest first: what they wrote and what was sent
- * back, from every record that holds a part of it.
- */
 async function readConversation(db, leadId, response) {
   const { data: lead, error } = await db
     .from(SPINE)
@@ -396,9 +314,7 @@ async function readConversation(db, leadId, response) {
     sentFromHere(db, leadId),
   ])
 
-  // A reply whose mail the record holds is read from the mail. Where it holds
-  // none - a row written before the mailbox kept its copy - the excerpt on the
-  // row is all there is, and it is better read than missing.
+  // Rows older than the mailbox copy only have the excerpt, so show that instead.
   const theirs = mail.some(entry => entry.from === 'them') ? [] : enquiryEntry(lead)
 
   response.setHeader('Cache-Control', 'private, no-store')
@@ -407,13 +323,7 @@ async function readConversation(db, leadId, response) {
   })
 }
 
-/**
- * Marks a lead answered or ruled out, or takes either back.
- *
- * A mark is sent as the thing that happened and a flag saying whether it did,
- * so the same field both stamps and clears. Reading it as 'present means true'
- * would leave a reader no way to undo a misclick.
- */
+// `on: false` clears the mark, so a misclick can be undone.
 async function mark(db, request, response) {
   const body = readBody(request)
   const id = uuid(body.id)
@@ -437,7 +347,6 @@ async function mark(db, request, response) {
   return response.status(200).json({ lead: data })
 }
 
-/** A trimmed field for a message, or null where it is empty or over its room. */
 function draftField(value, limit) {
   if (typeof value !== 'string') return null
   const trimmed = value.replace(/\r\n/g, '\n').trim()
@@ -445,20 +354,8 @@ function draftField(value, limit) {
   return trimmed
 }
 
-/**
- * Answers one lead by mail, and records that it happened.
- *
- * The message goes exactly as composed - the endpoint fills nothing in, so
- * what was on screen is what arrives. What it does hold is the door: a lead
- * with no address that can take mail, one who has unsubscribed, and one on
- * the suppression list are each refused with the reason, because the same
- * list the newsletter and the outreach pipeline answer to has to hold here
- * or an unsubscribe means less than it says.
- *
- * The send happens before the record is written. A message that went and was
- * not recorded costs a line in the conversation; a message recorded and never
- * sent would cost a lead an answer they appear to have been given.
- */
+// Unsubscribed and suppressed addresses are refused so an unsubscribe holds everywhere.
+// Sends before recording: a lost record is better than a recorded message that never went.
 async function send(db, account, body, response) {
   const id = uuid(body.id)
   if (!id) return response.status(400).json({ error: 'Which lead?' })
@@ -510,8 +407,7 @@ async function send(db, account, body, response) {
     urgent: false,
   })
 
-  // The record, after the send. Losing it is a gap in the conversation rather
-  // than a refusal, because the mail is already on its way.
+  // Logged, not refused: the mail has already gone.
   const templateId = uuid(body.template_id)
   const { data: message, error: recordFault } = await db
     .from(MESSAGES)
@@ -530,9 +426,8 @@ async function send(db, account, body, response) {
     console.error('leads-admin: the send was not recorded: %s', recordFault.message)
   }
 
-  // A lead written to is a lead answered, as of now. The time moves with every
-  // answer rather than keeping the first, because the Inbox reads a lead as
-  // handled when the last answer is newer than the last thing they wrote.
+  // Moves on every send: the Inbox treats a lead as handled when the last answer is newer
+  // than their last message.
   const answered = new Date().toISOString()
   const stamp = { contacted_at: answered, updated_at: answered }
   const { data: after, error: stampFault } = await db
@@ -552,7 +447,6 @@ async function send(db, account, body, response) {
   })
 }
 
-/** The one door a write with a body comes through. */
 async function act(db, account, request, response) {
   const body = readBody(request)
   if (body.action === 'send') return send(db, account, body, response)

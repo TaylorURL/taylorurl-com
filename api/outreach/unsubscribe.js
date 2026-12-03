@@ -1,27 +1,6 @@
 /**
- * unsubscribe — one request takes a prospect off the list.
- *
- * `unsub_token` is the whole credential and the whole interaction. A GET from
- * the link in a message and a POST from an RFC 8058 one-click header both do
- * the same work on arrival: the prospect moves to 'unsubscribed' and the
- * address goes onto `public.suppression` with the reason 'unsubscribed', which
- * holds it off every other list too.
- *
- * There is no confirmation step and no session. This is the one endpoint under
- * api/outreach that stands outside the door in lib/services/outreach/OutreachRuntimeService.js, because
- * the reader following the link carries neither the scheduler's secret nor a
- * console account, and asking for either would make the link useless. The token
- * is what stands in for both: it is a UUID, it is checked against the shape of
- * one before it reaches the database, and it identifies exactly one row.
- *
- * A browser gets the page at /unsubscribe, told what happened in the query
- * string, so the reader sees a plain statement rather than a JSON body. A
- * mailbox provider sending the one-click POST gets JSON and renders nothing.
- *
- * What it writes: the prospect's stage and unsubscribed timestamp, one
- * suppression row, and the mailing list row for the same address where one
- * exists. An address already suppressed keeps the reason it arrived with, since
- * a bounce or a complaint is the more specific fact.
+ * Unsubscribes a prospect by `unsub_token` on GET (link) or POST (RFC 8058 one-click), with no confirmation step.
+ * Deliberately outside the OutreachRuntimeService auth: the reader has no secret or session, so the UUID token is the credential.
  */
 
 import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
@@ -30,8 +9,6 @@ import { connect } from '../../lib/services/db/DBClientService.js'
 import { UUID_PATTERN } from '../../lib/utils/db/FieldUtility.js'
 
 /**
- * Moves one prospect off the list.
- *
  * @returns {'done'|'already'|'invalid'|'failed'} What the token turned out to be.
  */
 async function retire(db, token) {
@@ -51,10 +28,7 @@ async function retire(db, token) {
     .eq('id', prospect.id)
   if (updateError) return 'failed'
 
-  // The stage stops this pipeline and the suppression stops the rest, so an
-  // address that asked once is off every list without asking again. A prospect
-  // sourced without an address has nothing to suppress and is already stopped
-  // by its stage.
+  // Suppression keeps the address off every other list; ignoreDuplicates keeps an earlier, more specific reason.
   if (prospect.email) {
     const address = String(prospect.email).toLowerCase()
     const { error: suppressionError } = await db
@@ -65,12 +39,7 @@ async function retire(db, token) {
       )
     if (suppressionError) return 'failed'
 
-    // The mailing list carries the same address, because being written to is
-    // what put it there. Suppression is already enough to stop every send, but
-    // a row still reading 'subscribed' says on screen that somebody is on a
-    // list they have just left - so the record is corrected as well as
-    // overruled. An address that was never on the list updates nothing, which
-    // is the right answer rather than an error.
+    // Suppression already stops sends; this keeps the list screen from showing the address as subscribed.
     const { error: listError } = await db
       .from('subscribers')
       .update({ status: 'unsubscribed', unsubscribed_at: new Date().toISOString() })

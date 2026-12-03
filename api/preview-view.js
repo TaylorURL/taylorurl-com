@@ -1,22 +1,7 @@
 /**
- * preview-view - a prospect looked at their preview site.
- *
- * The preview page (TaylorURL/previews, src/site.js) posts here once a visit
- * has passed its own gate: a preview rather than a sample, not the studio's own
- * browser, not an automated one, and on screen for a few seconds. That gate
- * cannot see a mail scanner, which runs a real browser and waits as long as it
- * is asked to, so the question that can is asked here: whose network the visit
- * came from (lib/utils/outreach/ScannerUtility.js).
- *
- * The database's `preview_view()` writes every visit to `preview_views` with
- * its address, agent and network, and counts it on the preview only when it is
- * none of: the studio's own connection, an automated agent, a scanner's
- * network, or so soon after the letter went that nobody could have read it.
- *
- * The answer is always 204. The page has no use for the verdict, and a scanner
- * trying shapes learns nothing from it.
+ * Records a preview view. The page's own gate cannot spot mail scanners (they run real
+ * browsers), so the visit's network is checked here. Always answers 204 so a scanner learns nothing.
  */
-
 import { connect } from '../lib/services/db/DBClientService.js'
 import { readBody } from '../lib/utils/http/BodyUtility.js'
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
@@ -26,10 +11,9 @@ import { judgeVisit } from '../lib/utils/outreach/ScannerUtility.js'
 const SLUG = /^[a-z0-9-]{2,63}$/
 const TEMPLATE = /^[a-z]{2,24}$/
 
-// One view a visit, and a reader rarely opens more than a few previews.
 const views = callerWindow({ limit: 10, windowMs: 60 * 1000 })
 
-/** The view as the database will take it, or null when it is not one. */
+/** Returns { slug, template } when the body is a valid view, else null. */
 export function cleanView(body) {
   if (!body || typeof body !== 'object') return null
   const { slug, template } = body

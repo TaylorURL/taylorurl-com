@@ -1,65 +1,36 @@
 /**
- * site-audit - the public reading behind the Google Presence Check.
- *
- *   GET ?site=<host or url>   what Google can measure and read on that address
- *
- * The console's own PageSpeed route is session-gated and works from a stored
- * site id, so it cannot answer for an address a stranger typed. This one takes
- * the address itself, which is why everything below is arranged around not
- * trusting it.
- *
- * What it reads: PageSpeed Insights for both strategies, which carries the lab
- * scores and, where Google holds enough traffic for the origin, the field
- * record real visitors produced; the page's own HTML for the things a crawler
- * reads out of it; and robots.txt and sitemap.xml at the origin.
- *
- * What it returns: measurements and facts, never sentences. The wording a
- * visitor reads is composed in the browser from this, so the copy can be
- * rewritten without redeploying a function and the same reading can be shown
- * more than one way.
- *
- * What stops it: a caller gets five readings a quarter hour, an address that
- * resolves anywhere other than the public internet is refused before a single
- * request is made, and the answer is cached at the edge for a day per address.
+ * Public Google Presence Check: GET ?site=<host or url> returns PageSpeed scores and page facts,
+ * never wording. The address is untrusted: non-public hosts are refused, five checks per
+ * 15 minutes per caller, and answers are cached a day at the edge.
  */
-
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
 import { target } from '../lib/utils/http/TargetUtility.js'
 
-// Held on the endpoint as well so `src/utils/tools/__tests__/FindingsUtility.test.js` can hold the
-// address guard to the list it must refuse without a network between the two.
 export { target }
 
 const PSI = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed'
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']
 const API_KEY = process.env.GOOGLE_PAGESPEED_API_KEY || ''
 
-// The two strategies are asked for one after the other rather than together.
-// Google queues concurrent Lighthouse runs behind each other and charges the
-// wait to both: measured against one client site, the phone reading alone came
-// back in 22 seconds and the same reading alongside a desktop one took 144.
-// In turn, each is quick and only the second can be late.
+// Ask for mobile and desktop one at a time: Google queues runs that overlap, making both slow.
 const PSI_TIMEOUT_MS = 60_000
-// The desktop reading is the one nothing is written from, so it waits less and
-// is dropped rather than allowed to hold up a report that is already complete.
+// Desktop is extra, so it waits less and is dropped on timeout.
 const PSI_EXTRA_TIMEOUT_MS = 30_000
 const PAGE_TIMEOUT_MS = 8000
 const FILE_TIMEOUT_MS = 5000
 
-// Characters of a page read. A document past this is one whose head has long
-// since gone by, and the head is all this reads.
+// Characters; only the <head> is read, and it comes well before this.
 const PAGE_LIMIT = 300_000
 
 const USER_AGENT =
   'Mozilla/5.0 (compatible; TaylorURLTools/1.0; +https://www.taylorurl.com/tools/google-presence-check)'
 
-// What one address may ask for inside one window, held on this endpoint alone.
 const READS = callerWindow({ limit: 5, windowMs: 15 * 60 * 1000 })
 
 export const config = { maxDuration: 300 }
 
-/** The score out of a hundred, from Lighthouse's fraction of one. */
+// Lighthouse scores are 0 to 1; this returns 0 to 100.
 function score(categories, key) {
   const raw = categories?.[key]?.score
   return typeof raw === 'number' ? Math.round(raw * 100) : null
@@ -70,21 +41,14 @@ function millis(audits, key) {
   return typeof raw === 'number' ? Math.round(raw) : null
 }
 
-/** Whether an audit passed, failed, or was not applicable to the page. */
+// null means the audit did not apply to the page.
 function audited(audits, key) {
   const audit = audits?.[key]
   if (!audit || typeof audit.score !== 'number') return null
   return audit.score >= 0.9
 }
 
-/**
- * What the page is carrying in pictures beyond what it displays them at.
- *
- * The figure sits one level further down than the other savings: the insight
- * audit reports a row per image and the waste on each of its sub-items, so a
- * reading taken off the top level comes back empty on a page that is in fact
- * carrying megabytes it never shows.
- */
+// Wasted bytes sit on each image's sub-items, not the top level, which reads as empty.
 function wastedImageBytes(audits) {
   const items = audits?.['image-delivery-insight']?.details?.items
   if (!Array.isArray(items)) return null
@@ -97,11 +61,7 @@ function wastedImageBytes(audits) {
   return Math.round(wasted)
 }
 
-/**
- * One PageSpeed reading. A quota refusal is passed on with its own sentence
- * rather than turned into a fault, because it is a state the reader can do
- * something about: wait.
- */
+// A quota refusal (429) keeps its own message because the visitor can fix it by waiting.
 async function measure(url, strategy, timeoutMs = PSI_TIMEOUT_MS) {
   const query = new URLSearchParams({ url, strategy })
   for (const category of CATEGORIES) query.append('category', category)
@@ -111,8 +71,7 @@ async function measure(url, strategy, timeoutMs = PSI_TIMEOUT_MS) {
   try {
     response = await fetch(`${PSI}?${query}`, { signal: AbortSignal.timeout(timeoutMs) })
   } catch (cause) {
-    // An abort arrives with a message written for a programmer, and this one
-    // reaches a visitor, so the stage that gave up says so in its own words.
+    // This message reaches the visitor, so the abort's programmer wording is replaced.
     const error = new Error(
       cause.name === 'TimeoutError' || cause.name === 'AbortError'
         ? 'Google took too long to load that address. It may be slow or refusing automated visits.'
@@ -127,13 +86,7 @@ async function measure(url, strategy, timeoutMs = PSI_TIMEOUT_MS) {
     throw error
   }
   if (!response.ok) {
-    // What Google says here is a Lighthouse error body — a status, a code and
-    // a stack of its own — and this message is rendered under the address
-    // field of a page written for somebody who owns a business, not a build.
-    // Reading it, they learn that the site is broken and that they broke it,
-    // both of which are wrong. So the body is read by the log and never by
-    // them, and the two things they can act on are what is left: whether the
-    // address itself is the problem, and whether waiting will fix it.
+    // Google's error body goes only to the log; it would mislead a business owner.
     const said = await response.text().catch(() => '')
     const detail = API_KEY ? said.replaceAll(API_KEY, '[redacted]') : said
     console.error(
@@ -183,12 +136,7 @@ async function measure(url, strategy, timeoutMs = PSI_TIMEOUT_MS) {
   }
 }
 
-/**
- * The field record at the 75th percentile, which is the figure Google's own
- * thresholds are written against. An origin Google holds too little traffic
- * for reports nothing, and nothing is what gets shown rather than a lab number
- * standing in for a reading of real visitors.
- */
+// Real-visitor data at the 75th percentile, which Google's thresholds use. Low-traffic sites get null.
 function fieldRecord(metrics) {
   if (!metrics) return null
   const at = key => {
@@ -202,7 +150,6 @@ function fieldRecord(metrics) {
   return { lcpMs, inpMs, cls: clsRaw === null ? null : clsRaw / 100 }
 }
 
-/** One page's HTML, or null when the address does not answer with any. */
 async function readPage(url) {
   try {
     const response = await fetch(url, {
@@ -218,7 +165,6 @@ async function readPage(url) {
   }
 }
 
-/** Whether a file exists at the origin, and its first bytes when it does. */
 async function readFile(origin, path) {
   try {
     const response = await fetch(`${origin}${path}`, {
@@ -243,7 +189,6 @@ const attribute = (tag, name) => {
   return found ? found[1].trim() : null
 }
 
-/** The meta tag whose `name` or `property` is this one, as its content. */
 function metaContent(html, key) {
   const tags = html.match(/<meta\b[^>]*>/gi) || []
   for (const tag of tags) {
@@ -253,14 +198,7 @@ function metaContent(html, key) {
   return null
 }
 
-/**
- * What a crawler reads out of the document.
- *
- * Regex rather than a parser, the way the rest of this project reads a page it
- * did not build: the handful of tags below sit in the head of documents that
- * are otherwise a megabyte of application, and pulling in a DOM to reach them
- * would cost the function more than the reading is worth.
- */
+// Regex, not a DOM parser: only a few head tags are needed, and a parser costs more than it gives.
 function inspect(html) {
   const headings = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi) || []
   const images = html.match(/<img\b[^>]*>/gi) || []
@@ -269,14 +207,7 @@ function inspect(html) {
     return alt !== null && alt.length > 0
   })
 
-  // A business's own details, which is what puts hours, address and phone into
-  // a search result rather than leaving Google to guess them off the page.
-  //
-  // What the finding turns on is whether the business is described, not
-  // whether it picked a particular word for itself: schema.org carries about a
-  // hundred LocalBusiness subtypes and a barber shop calling itself a HairSalon
-  // is correctly described. So the properties are read alongside the types, and
-  // an address or a phone number on a business-shaped node is the answer.
+  // Read properties, not just types: schema.org has about a hundred LocalBusiness subtypes.
   const blocks = html.match(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi) || []
   const types = new Set()
   const carries = { address: false, telephone: false, hours: false, geo: false }
@@ -300,7 +231,7 @@ function inspect(html) {
       }
       collect(JSON.parse(body))
     } catch {
-      // A block that will not parse is a block Google does not read either.
+      // Google skips a block that will not parse, so it is skipped here too.
     }
   }
 
@@ -324,11 +255,7 @@ function inspect(html) {
   }
 }
 
-/**
- * Whether both spellings of the host answer, and whether they end up in the
- * same place. A site reachable at two addresses that never agree is a site
- * whose standing is split between them.
- */
+// Checks that the bare and www hosts end up at the same place; if not, search ranking is split.
 async function origins(url) {
   const bare = url.hostname.replace(/^www\./i, '')
   const pair = [`https://${bare}`, `https://www.${bare}`]
@@ -357,15 +284,7 @@ async function origins(url) {
   }
 }
 
-/**
- * A reading that is allowed to fail.
- *
- * The report speaks from the phone measurement, so that one is the check and
- * the desktop one is extra. Google answers slowly and sometimes not at all -
- * a 502 after four minutes on the desktop strategy is a thing it really does -
- * and losing the whole reading to the half nothing is written from would be
- * the tool failing at the one moment somebody is waiting on it.
- */
+// The report is built from mobile; a slow or failed desktop run must not sink it.
 async function optional(url, strategy) {
   try {
     return await measure(url, strategy, PSI_EXTRA_TIMEOUT_MS)
@@ -382,8 +301,7 @@ export default async function handler(request, response) {
     return
   }
 
-  // Settled before the window is spent, so a mistyped address costs the
-  // visitor a correction rather than one of their five readings.
+  // Checked before the rate limit so a typo does not use up one of the five checks.
   const chosen = target(request.query.site)
   if (chosen.fault) {
     response.status(400).json({ error: chosen.fault })
@@ -400,9 +318,7 @@ export default async function handler(request, response) {
   const address = url.toString()
 
   try {
-    // The phone reading and the reads of the site itself go together: those
-    // are the visitor's own server rather than Google's, so nothing queues
-    // behind anything. The desktop reading follows once Google is free again.
+    // The site reads hit the visitor's server, not Google, so they run alongside mobile.
     const [mobile, page, robots, sitemap, hosts] = await Promise.all([
       measure(address, 'mobile'),
       readPage(address),
@@ -412,8 +328,6 @@ export default async function handler(request, response) {
     ])
     const desktop = await optional(address, 'desktop')
 
-    // A day at the edge, keyed by the address the caller asked for, because a
-    // site does not change between two people checking it the same afternoon.
     response.setHeader(
       'Cache-Control',
       'public, max-age=0, s-maxage=86400, stale-while-revalidate=86400'

@@ -1,19 +1,7 @@
 /**
- * The preview funnel, for the Call List: of the preview sites sent, how many
- * were opened by a person, how many businesses came to look, what they did
- * there and how many wrote back, by layout family, by the week each was sent,
- * and before and after the new layouts.
- *
- * GET answers with the funnel as lib/utils/outreach/FunnelUtility.js counts it, from the
- * rows lib/services/outreach/FunnelRowService.js reads. Nothing is written, and nothing but
- * GET is answered.
- *
- * The tables carry row-level security with no public policy, so they are read
- * with the service role, and the service role never leaves this function. The
- * session is verified first and any role other than admin is refused, the
- * same door the Call List's own endpoint stands behind.
+ * Admin-only GET of the preview funnel. The tables have row-level security with no public
+ * policy, so they are read with the service role, which never leaves this function.
  */
-
 import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
 import { tableMissing } from '../lib/services/db/RowService.js'
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
@@ -25,8 +13,7 @@ export const config = { maxDuration: 30 }
 const UNREAD = 'The preview results could not be read. Try again in a moment.'
 
 /**
- * The funnel as the page reads it, with whether every row behind it was read.
- *
+ * Returns the preview funnel plus `complete`, which is false when not every row was read.
  * @param {object} db
  * @param {Date} [now]
  */

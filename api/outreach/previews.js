@@ -1,53 +1,8 @@
 /**
- * Sends the draft preview chain: the first letter on request, the rest on a
- * schedule.
- *
- * The draft preview chain is one of the four outreach chains (lawsuit, new
- * business, draft preview, cold intro). A business enters it only when it has
- * an address and a built draft with its four letters written, and only when
- * nothing has been sent to it before, since a business never moves from one
- * chain to another. Its draft is the first letter; the three after it go a
- * fixed number of days after that one (PREVIEW_FIRST_DAYS), and the last of
- * them says the draft comes down, after which the business is taken off the
- * list.
- *
- * A POST naming a `slug` sends that preview's first letter. It is what the
- * preview routine calls once a site is built and live, under the scheduler
- * secret, and what an admin can call from a session. A preview already sent
- * is refused rather than sent twice, and so is one whose site does not yet
- * answer on its own subdomain: a letter pointing at a site that is not there
- * is worse than a letter a day late.
- *
- * A GET is the schedule's: every preview whose next letter has come due is
- * sent it, threaded under the first. Inside the sending hours it also sends
- * the first letter of every draft that was built and filed but not sent, under
- * the same checks as a POST. The routine builds overnight, outside the hours,
- * and a draft it could not send then must not sit waiting for a run that
- * never comes. A business that has replied,
- * unsubscribed or bounced since is skipped and its letters closed, since a
- * nudge to somebody who already answered is the one letter worse than none.
- *
- * Every letter goes out as a note from Trenton: under his name, with no
- * unsubscribe link in the letter and no list header on the envelope, since it
- * is one person writing to one business rather than a list being sent.
- *
- * The view figures on the row are reset at the moment the first letter goes,
- * because every view before it was the studio checking its own work.
- *
- * The letters ride the cold letter's switches: nothing reaches the transport
- * unless `sending_enabled` and OUTREACH_SEND_ARMED are both on.
- *
- * They ride the cold letter's mailbox too. While Gmail has it resting, or it
- * has carried its day's worth across every sender, a request is answered 503
- * with the reason and nothing is drafted, and a refusal of the mailbox partway
- * through a run stops the run there with the same answer. A preview the
- * mailbox turned away keeps no draft and no failed row, so the routine asks
- * for it again once the mailbox opens; see lib/utils/outreach/sending/MailboxUtility.js.
- *
- * Every letter is drafted with a reading for the postscript lib/services/outreach/ProofService.js
- * writes under the first one, taken from Trustpilot here and kept for an hour,
- * so a run sending thirty letters reads it once. Trustpilot not answering
- * costs the line nothing but the check, never the letter.
+ * Sends the draft preview chain: POST {slug} sends one first letter; the scheduled GET sends due
+ * follow-ups and, during sending hours, first letters the overnight build could not send.
+ * Letters go as one person's note, so they carry no unsubscribe link or list header.
+ * A closed mailbox answers 503 and leaves no draft, so the routine retries later.
  */
 
 import { randomUUID } from 'node:crypto'
@@ -93,7 +48,6 @@ export const config = { maxDuration: 300 }
 const ARMED = process.env.OUTREACH_SEND_ARMED === 'true'
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** The stages after which a business is written to no further. */
 const CLOSED = new Set(['replied', 'unsubscribed', 'bounced', 'undeliverable'])
 
 const SITE_COLUMNS =
@@ -109,7 +63,7 @@ async function prospectOf(db, id) {
   return data
 }
 
-/** Why this business is not to be written to, or null when it may be. */
+/** Returns why the business is barred, or null when it may be written to. */
 async function barred(db, prospect) {
   if (!prospect?.email) return 'it has no address'
   if (prospect.replied_at) return 'it has replied'
@@ -119,16 +73,11 @@ async function barred(db, prospect) {
 }
 
 /**
- * Drafts, delivers and records one letter of the chain: the first where
- * `nth` is -1, otherwise the follow-up of that number, threaded under the
- * first. The row is written before the transport is reached, so a crash leaves
- * a draft rather than a second copy.
+ * `nth` -1 is the first letter; otherwise the follow-up number, threaded under the first.
+ * The row is written before delivery, so a crash leaves a draft instead of a second copy.
  */
 async function sendOne(db, settings, site, prospect, nth = -1, thread = null) {
-  // The address it leaves from: the one the thread began on, so a follow-up
-  // threads under it, or for a first letter whichever address has room; see
-  // lib/utils/outreach/sending/SenderUtility.js. None with room is a letter put off, the
-  // way a closed mailbox puts one off.
+  // Follow-ups reuse the thread's address so they thread under it.
   const roster = await readRoster(db, settings)
   const picked = thread
     ? (senderFor(roster.senders, thread.from_address) ?? roster.senders[0])
@@ -136,9 +85,7 @@ async function sendOne(db, settings, site, prospect, nth = -1, thread = null) {
   if (!picked) {
     throw new MailboxClosed({ reason: 'no sending address has room left today' })
   }
-  // The studio's mailbox is asked before the draft is written, so a letter it
-  // would turn away leaves nothing behind. An address of its own is not held
-  // to it; the roster has already shut the studio's while it rests.
+  // Checked before the draft is written, so a refused letter leaves nothing behind.
   if (studioSender(picked)) await assertMailboxOpen(db)
   const from = { ...picked, name: PREVIEW_FIRST_SENDER }
   const track = randomUUID()
@@ -162,12 +109,7 @@ async function sendOne(db, settings, site, prospect, nth = -1, thread = null) {
       from_address: from.address,
       to_address: prospect.email,
       track_token: track,
-      // The chain and the step this letter belongs to, written on the row the
-      // same way the cold sender writes them, so one list holds every chain
-      // and the recap counts across all of them rather than per table.
-      //
-      // `nth` is -1 for the draft itself and 0, 1, 2 for the notes after it,
-      // which is the first step and then the three behind it.
+      // nth -1 (the draft) is step 1; follow-ups 0-2 are steps 2-4.
       chain: PREVIEW_CHAIN_MANIFEST.id,
       channel: 'email',
       step: nth + 2,
@@ -182,10 +124,7 @@ async function sendOne(db, settings, site, prospect, nth = -1, thread = null) {
       inReplyTo: thread?.provider_id ?? null,
     })
   } catch (cause) {
-    // A letter the mailbox turned away never reached the mail server, so its
-    // draft is taken back rather than filed as a refusal. Left at 'drafted', a
-    // preview letter for a business never written to would read to the cold
-    // queue as that business's own reviewed draft.
+    // Deleted, not left 'drafted': the cold queue would read it as a reviewed draft.
     if (cause instanceof MailboxClosed) {
       await db.from('outreach_messages').delete().eq('id', message.id).eq('status', 'drafted')
       throw cause
@@ -194,12 +133,9 @@ async function sendOne(db, settings, site, prospect, nth = -1, thread = null) {
       .from('outreach_messages')
       .update({ status: 'failed', error: String(cause?.message || cause).slice(0, 500) })
       .eq('id', message.id)
-    // An address the guard refused is filed by its verdict, as the cold
-    // sender files one, so the business is not offered the same refusal on
-    // every run: an undeliverable one is closed, and barred() then says so.
+    // Filed so the same refused address is not retried every run.
     if (cause instanceof Undeliverable) await markAddress(db, prospect, cause)
-    // A refusal from the mail server while the outreach catch-up is open ends
-    // it for every sender; see lib/services/outreach/sending/CatchUpService.js.
+    // A mail server refusal ends the catch-up for every sender.
     if (!(cause instanceof Undeliverable) && catchUpOf(settings).active) {
       await endCatchUp(db, String(cause?.message || cause).slice(0, 300))
     }
@@ -215,7 +151,7 @@ async function sendOne(db, settings, site, prospect, nth = -1, thread = null) {
   return { id: message.id, at, subject: letter.subject, providerId }
 }
 
-/** Why the site is not there to point at, or null when it serves its own page. */
+/** Returns why the preview site is not live, or null when it serves its own page. */
 async function siteMissing(slug) {
   const url = `${previewUrl(slug)}/`
   try {
@@ -247,9 +183,7 @@ async function sendFirst(db, settings, slug, counts) {
   const bar = await barred(db, prospect)
   if (bar) return { note: `${slug} was not sent: ${bar}` }
 
-  // A business enters this chain only on its first letter from the studio, and
-  // only once all four of its letters are written; one already written to is
-  // on another chain and stays there.
+  // A business never switches chains, so only never-contacted businesses enter this one.
   if (prospect.source === LAWSUIT_SOURCE) {
     return { note: `${slug} was not sent: it is on the lawsuit chain` }
   }
@@ -297,7 +231,6 @@ async function sendFirst(db, settings, slug, counts) {
   return { note: `${slug} sent to ${prospect.email}`, message: sent.id }
 }
 
-/** How many letters this studio has sent a business, of every kind. */
 async function lettersSent(db, prospectId) {
   const { count, error } = await db
     .from('outreach_messages')
@@ -309,11 +242,7 @@ async function lettersSent(db, prospectId) {
   return count ?? 0
 }
 
-/**
- * One follow-up on the chain: the next of the three written for this
- * business, each owed a fixed number of days after the first letter. The last
- * one says the draft comes down, so the business is then taken off the list.
- */
+/** The last follow-up says the draft comes down, so the business is then suppressed. */
 async function followUp(db, settings, site, prospect, counts) {
   const nth = site.follow_ups ?? 0
   if (nth >= PREVIEW_FIRST_DAYS.length) {
@@ -372,14 +301,11 @@ async function followUps(db, settings, counts) {
       const prospect = await prospectOf(db, site.prospect_id)
       const bar = await barred(db, prospect)
       if (bar) {
-        // Closed rather than left due, so the row stops being offered and the
-        // console says the follow-up is not coming.
         await db.from('preview_sites').update({ follow_up_due_at: null }).eq('id', site.id)
         done.push(`${site.slug} closed: ${bar}`)
         continue
       }
-      // A preview sent under the old crossover, before the chains were split,
-      // has no letters of its own left to send, so it is closed, not written to.
+      // Previews sent before the chains were split have no letters left to send.
       if (!site.expires_at || !isPreviewFirst(site)) {
         await db.from('preview_sites').update({ follow_up_due_at: null }).eq('id', site.id)
         done.push(`${site.slug} closed: it is not on the draft preview chain`)
@@ -389,8 +315,7 @@ async function followUps(db, settings, counts) {
         done.push(await followUp(db, settings, site, prospect, counts))
       } catch (cause) {
         if (!(cause instanceof Undeliverable)) throw cause
-        // One that could not be settled (a lookup that timed out) stays due
-        // for a later run; one refused outright is closed.
+        // An unsettled lookup stays due for a later run; an outright refusal closes it.
         if (cause.verdict !== 'undeliverable') {
           done.push(`${site.slug} put off: ${cause.message}`)
           continue
@@ -400,9 +325,7 @@ async function followUps(db, settings, counts) {
       }
     }
   } catch (cause) {
-    // The mailbox turned a letter away, or Gmail refused it. Every letter
-    // behind this one would meet the same, so the run stops here and the
-    // rest stay due for the run after the mailbox opens.
+    // Every later letter would be refused too, so the rest stay due for the next run.
     const stop = mailboxStopOf(cause)
     if (!stop) throw cause
     return { ...resting(stop), note: [...done, `stopped: ${stop}`].join('; ') }
@@ -410,15 +333,9 @@ async function followUps(db, settings, counts) {
   return { note: done.length ? done.join('; ') : 'no preview follow-up is due' }
 }
 
-// The most unsent drafts one scheduled run sends the first letter of. Each
-// letter checks its site answers first, so a run of them is not quick.
+// Small because each letter first checks its site is live.
 const FIRST_BATCH = 10
 
-/**
- * The first letter of every draft built and filed but not yet sent, oldest
- * first, each through the same checks a POST makes, so a draft the routine
- * could not send in its own run goes in the next scheduled one.
- */
 async function firstLetters(db, settings, counts) {
   const { data: waiting, error } = await db
     .from('preview_sites')
@@ -449,20 +366,14 @@ async function firstLetters(db, settings, counts) {
   return { done, stopped: null }
 }
 
-/** Whether the sending hours are open now, on a day letters leave at all. */
 function inHours(now = new Date()) {
   const { minutes } = localDay(now)
   return sendsOn(now) && minutes >= OPENS && minutes < CLOSES
 }
 
-/**
- * The answer to a run the mailbox stopped: a 503, since the letters are not
- * refused but put off, with the reason in words. The routine reads the status
- * and asks again later rather than filing the preview as broken.
- */
+/** 503 tells the routine to retry later instead of filing the preview as broken. */
 const resting = reason => ({ status: 503, skipped: reason })
 
-/** The preview a POST names, or null when it names none that could exist. */
 function slugOf(request) {
   const slug = String(request.body?.slug ?? '')
     .trim()
@@ -470,24 +381,15 @@ function slugOf(request) {
   return /^[a-z0-9-]{2,63}$/.test(slug) ? slug : null
 }
 
-/**
- * One run of the job, for the request that started it: the first letter of the
- * preview a POST names, or, on the schedule, the first letters of the drafts
- * left unsent and every follow-up that has come due.
- */
+/** POST sends the named preview's first letter; GET sends unsent first letters and due follow-ups. */
 export async function work({ db, settings, counts, request }) {
   if (!settings.sending_enabled || !ARMED) {
     return { note: 'sending is switched off, so this run sent no preview letter' }
   }
-  // Outreach is a weekday thing; see lib/utils/outreach/sending/ScheduleUtility.js.
   if (!sendsOn(new Date())) {
     return { note: 'it is the weekend in Texas, so this run sent no preview letter' }
   }
-  // The mailbox, asked before anything is read for the run. A request it
-  // cannot carry now is answered as one to make again, not as a failure. A
-  // first letter can still leave from an address of its own while the studio's
-  // rests, so a named preview goes on to the roster, which says whether any
-  // address has room.
+  // While the studio mailbox rests, first letters may still leave from addresses of their own.
   const mailbox = await readMailbox(db, new Date(), settings)
   const ownRoom = mailbox.resting && hasOwnSenders()
   if (!mailbox.open && !(request.method === 'POST' && ownRoom) && !(inHours() && ownRoom)) {
@@ -504,8 +406,7 @@ export async function work({ db, settings, counts, request }) {
       return { ...resting(stop), note: `${slug} was not sent: ${stop}` }
     }
   }
-  // The drafts left unsent go first, since each is a business that has heard
-  // nothing yet; a follow-up is a day or two less urgent.
+  // First letters go before follow-ups: those businesses have heard nothing yet.
   let first = { done: [], stopped: null }
   if (inHours()) {
     first = await firstLetters(db, settings, counts)
