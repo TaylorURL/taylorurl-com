@@ -7,11 +7,8 @@ import { TRUSTPILOT_EVALUATE_URL, TRUSTPILOT_PROFILE_URL } from './TrustpilotCon
 
 const FACEBOOK_REVIEWS_URL = `${FACEBOOK_PAGE_URL}&sk=reviews`
 
-/**
- * Every network the business is reviewed on. Order is display order. `reads` and
- * `writes` may be empty, and an empty one draws nothing. BBB wording follows
- * bbbAccredited() so the site never claims accreditation it lacks.
- */
+// Every network the business is reviewed on, in display order. BBB wording follows
+// bbbAccredited() so the site never claims accreditation it lacks.
 export const REVIEW_SOURCES = [
   {
     key: 'bbb',
@@ -77,11 +74,8 @@ export function reviewSourcesWith(link) {
   return REVIEW_SOURCES.filter(source => source[link])
 }
 
-/**
- * Keyed by the portfolio's displayUrl. Quotes must match the published review word for
- * word. `rating` is left out where the network has none (Facebook); never fill one in.
- * Order alternates networks on purpose so a row of cards does not look one-sourced.
- */
+// Keyed by the portfolio's displayUrl. Quotes match the published review word for word, and
+// `rating` is left out where the network has none; never fill one in.
 export const CLIENT_REVIEWS = {
   'baytowngokarts.com': {
     name: 'Bryan Venegas',

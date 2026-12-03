@@ -1,6 +1,5 @@
-# The vendors and phrases the shared check refuses (ship/attribution.sh in
-# TaylorURL/.github), kept here in the same shape. CI is the wall; these are the
-# guard rail before it. If the wall moves, move this with it.
+# The vendors and phrases the shared check refuses, copied from ship/attribution.sh in
+# TaylorURL/.github; keep the two in step.
 
 # An identity that names an AI vendor. A bare `[bot]` is deliberately not
 # matched: dependabot writes no prose and is not what this is about.

@@ -1,8 +1,5 @@
-/**
- * Checks the console uses only palette tokens, so it works in light and dark mode.
- * Browser-drawn controls follow `color-scheme`, so both palettes and the three body portals must set it.
- * Letter previews and two-factor codes stay on white on purpose.
- */
+// Checks the console uses only palette tokens, so it works in light and dark mode. Letter previews
+// and two-factor codes stay on white on purpose.
 
 import { readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
@@ -13,7 +10,7 @@ import { filesUnder } from '../../../../scripts/harness/files.js'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 
 // The status board and charts live elsewhere but only render inside the console.
-const SCANNED = ['src/views/console', 'src/components/charts']
+const SCANNED = ['src/views/console', 'src/components/console', 'src/components/charts']
 
 const PALETTES = 'src/styles/index.css'
 const LAYER = 'src/styles/console.css'
@@ -30,13 +27,7 @@ function sources(dir) {
     .map(file => relative(ROOT, file))
 }
 
-const FILES = [
-  ...SCANNED.flatMap(sources),
-  LAYER,
-  'src/components/console/ConsoleUI.jsx',
-  'src/components/console/SiteIcon.jsx',
-  'src/constants/charts/ChartKitConstants.js',
-]
+const FILES = [...SCANNED.flatMap(sources), LAYER, 'src/constants/charts/ChartKitConstants.js']
 
 const LITERAL =
   /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\b(?:bg|text|border|fill|stroke|ring|divide|decoration|outline|from|via|to|accent|caret|placeholder)-(?:white|black|slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)\b/

@@ -6,11 +6,8 @@ import {
 import { SERVICE_PAGES as TAYLORWEBSITE_PAGES } from '../taylorwebsite/TaylorwebsiteServiceDetailConstants.js'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-/**
- * Page copy per service slug. Name, summary and path stay in ServiceConstants so a rename reaches every surface.
- * `description` must fit the 155 characters a search result shows. `sections[].as` is `cards`, `steps` or `question`.
- * Email, SEO, apps and booking have their own views under `@views/services` and hold their copy there.
- */
+// Page copy per service slug; name, summary and path stay in ServiceConstants. `description` must
+// fit the 155 characters a search result shows.
 const DETAIL = {
   'new-website': {
     title: 'Designed around your business, not a template.',

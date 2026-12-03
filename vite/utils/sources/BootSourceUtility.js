@@ -1,14 +1,5 @@
-/**
- * Returns the inline script that loads the app entry `src`, with recovery for each failure:
- * - a dropped fetch is retried twice at `?retry=n.TOKEN` addresses. The browser caches a failed URL,
- *   and vercel.json marks /assets/ immutable for a year even on a 404, so each page gets its own token;
- * - a chunk deleted by a deploy reloads the page once per tab. The flag clears when a boot succeeds;
- * - a SyntaxError is never retried. If the browser can't compile es2022 the reader is told; otherwise it is thrown;
- * - with no reload left, one more try 5 s later, since short outages last 2-3 s; then the reader is told.
- * `Function` probes the syntax because a literal would break parsing of this script itself.
- * The last button pressed before boot is held for `useEarlyPress`, and any press starts the boot
- * because background tabs may never get an animation frame.
- */
+// The inline script that loads the app entry and recovers from each kind of failure: retries,
+// one reload after a deploy, a clear message for old browsers. Read bootSource for the steps.
 export function bootSource(src) {
   return `(function(){
 var entry=${JSON.stringify(src)}

@@ -1,25 +1,5 @@
-/**
- * How the notify checks put a request to the endpoint and read what it said,
- * and what the two of them post and seed.
- *
- * The endpoint answers into a response the way Vercel hands it one, and a case
- * reads back the status, the body and the headers. Header names are kept
- * lowercased, so a case asks for `cache-control` however the endpoint spelled
- * it.
- *
- * Several of the requests are refusals the endpoint is right to log, and a
- * passing run should read as a passing run, so its logging is held back for the
- * length of the call.
- *
- * The endpoint is handed in rather than imported here. It reads its environment
- * once, at load, and each check sets that environment before importing it.
- *
- * One check drives the endpoint through the client it holds and the other
- * through the HTTP that client speaks, so each has a database stand-in of its
- * own. What both stand-ins have to agree with the real tables on - how a
- * project's secret is held, and how a column that ignores case compares - is
- * written here once, beside the notification both of them post.
- */
+// Shared helpers for the notify checks: a fake response that lowercases header names, quiet logs
+// during a call, and the seed data both database stand-ins must agree on.
 import { createHash } from 'node:crypto'
 import { quietly } from '../harness/checks.js'
 

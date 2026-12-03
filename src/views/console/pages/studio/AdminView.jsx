@@ -1,21 +1,19 @@
 import { useState } from 'react'
 import { Plus, X } from 'lucide-react'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { useAdminFeed } from '@hooks/console/useAdminFeed'
 import { displayDomain } from '@utils/domains/DomainUtility'
-import {
-  Area,
-  Badge,
-  ConsoleError,
-  ConsolePage,
-  EmptyRow,
-  Panel,
-  PanelBody,
-  PanelFoot,
-  SectionNotice,
-  SkeletonRows,
-  ViewNav,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { Badge } from '../../../../components/console/Badge'
+import { ConsoleError } from '../../../../components/console/ConsoleError'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { EmptyRow } from '../../../../components/console/EmptyRow'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { PanelFoot } from '../../../../components/console/PanelFoot'
+import { SectionNotice } from '../../../../components/console/SectionNotice'
+import { SkeletonRows } from '../../../../components/console/SkeletonRows'
+import { ViewNav } from '../../../../components/console/ViewNav'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
 import {
   CELL_TIGHT,
@@ -581,7 +579,7 @@ const ADMIN_VIEWS = [
   { key: 'sites', label: 'Sites' },
 ]
 
-export default function AdminPage() {
+export default function AdminView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const { data, error, loading, acting, act } = useAdminFeed({ token, enabled: Boolean(token) })

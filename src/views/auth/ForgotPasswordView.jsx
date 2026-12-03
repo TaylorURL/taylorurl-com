@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { useToast } from '@hooks/chrome/useToast'
 import { supabase } from '@services/supabase/SupabaseService'
 import { faultMessage } from '@utils/errors/FaultUtility'
@@ -14,7 +14,7 @@ const STATUS_ID = 'forgot-status'
 const SENT_NOTE =
   'If that address has an account, a link to set a new password is on its way. The link works once and expires in an hour. If nothing arrives in a few minutes, check your spam folder, then send it again.'
 
-export default function ForgotPassword() {
+export default function ForgotPasswordView() {
   // Prefilled after a payment, so the buyer doesn't have to recall which address they gave Stripe.
   const [query] = useSearchParams()
   const [email, setEmail] = useState(() => (query.get('email') || '').trim())
@@ -46,7 +46,7 @@ export default function ForgotPassword() {
 
   return (
     <>
-      <Seo
+      <SEO
         title="Reset Your Password"
         description="Ask for a link to set a new password on your TaylorURL console account."
         path="/forgot-password"

@@ -1,7 +1,11 @@
 import { ThumbsUp } from 'lucide-react'
 import ReviewStars from '@components/reviews/ReviewStars'
 import TrustpilotLogo from '@components/marks/TrustpilotLogo'
-import { reviewSourceFill, reviewSourceInk, reviewSourceMark } from '@components/marks/ReviewMarks'
+import {
+  reviewSourceFill,
+  reviewSourceInk,
+  reviewSourceMark,
+} from '@utils/reputation/ReviewSourceMarkUtility'
 import { reviewSource } from '@constants/reputation/ReviewConstants'
 
 /** Shared by the placeholder and every badge, so none drift. */
@@ -127,13 +131,10 @@ function labelOf(standing, source) {
 }
 
 /**
- * One network's standing, linked to its source and in its own colours,
- * so it cannot read as a score the site gave itself.
- *
+ * One network's standing, linked to its source and in its own colours, so it can't look like a
+ * score the site gave itself. A `pending` standing draws a placeholder.
  * @param {object} props
- * @param {object} props.standing A showable standing, carrying the key of the
- *   network it belongs to. `pending` instead draws the placeholder, which is
- *   what a live reading that has not arrived yet holds its place with.
+ * @param {object} props.standing A showable standing, with the key of its network.
  */
 export default function ReviewStandingBadge({ standing }) {
   if (standing.pending) return <StandingPlaceholder />

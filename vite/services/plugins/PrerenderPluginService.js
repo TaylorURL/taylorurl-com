@@ -64,9 +64,8 @@ function outputPathFor(outDir, route) {
   return join(outDir, route, 'index.html')
 }
 
-// Starts the bundle one frame after first paint, so a slow phone shows the page before running scripts.
-// Module preloads are low priority. The entry must stay the first modulepreload: SheetSourceUtility and
-// LazyWithRetryUtility read it to learn the build. Dependencies keep a preload tag, or they are fetched only at import().
+// Starts the bundle one frame after first paint, so a slow phone shows the page first. The entry
+// must stay the first modulepreload, because the boot scripts read it to learn the build.
 function paintFirst(head) {
   const entry = head.match(/<script type="module" crossorigin src="([^"]+)"><\/script>/)
   if (!entry) throw new Error('prerender: the built head carries no module entry')

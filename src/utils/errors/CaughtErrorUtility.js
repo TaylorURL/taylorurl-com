@@ -1,6 +1,5 @@
-// A caught error is reported here instead of by React's default handler, so a boundary that
-// recovers (e.g. LateChrome) can claim it and report only if its retries run out.
-// Decisions wait one microtask because `componentDidCatch` claims the error right after this handler.
+// Reports caught errors instead of React's default handler, so a boundary that recovers (like
+// LateChrome) can claim one. It waits a microtask, since `componentDidCatch` claims right after.
 
 const claimed = new WeakSet()
 

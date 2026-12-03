@@ -1,8 +1,5 @@
-/**
- * Retries critical images at fresh `retry` addresses: a failed <img> never asks again, and a re-set `src`
- * is answered from cache, where vercel.json's /images/ header keeps even a failed answer.
- * settled() in index.html strips `retry` so reports dedupe to the built address.
- */
+// Retries critical images at fresh `retry` addresses, because a re-set `src` is answered from
+// cache. settled() in index.html strips `retry` so reports dedupe to the built address.
 
 // The quick rung covers a dropped request; the 5 s rung outlasts the 2-3 s outages seen in practice.
 // Exported so capture frames use the same timing.
@@ -113,9 +110,8 @@ function retriedSet(value, token) {
 }
 
 /**
- * Restores a hidden-then-shown picture's budget and points it back at its own address. Nav covers stay
- * mounted after their sheet closes, so a spent ladder would otherwise leave them blank for the visit.
- * A picture that has drawn is left alone.
+ * Resets a re-shown picture's retries and points it back at its own address, since nav covers stay
+ * mounted after their sheet closes. A picture that has drawn is left alone.
  * @param {HTMLImageElement | null | undefined} image - The picture being shown again.
  * @param {string} address - The address the markup draws it from.
  */

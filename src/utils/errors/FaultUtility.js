@@ -1,8 +1,5 @@
-/**
- * Turns any failure into one plain sentence for the reader. Known causes get a written sentence,
- * text that already reads as a person's sentence passes through, and anything else is replaced.
- * Per-field validation messages belong under their field, not here.
- */
+// Turns any failure into one plain sentence for the reader: known causes get a written sentence,
+// readable text passes through, and anything else is replaced.
 
 export const FALLBACK_FAULT = 'That did not go through. Nothing was lost, so try it again.'
 

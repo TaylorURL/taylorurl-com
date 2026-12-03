@@ -9,16 +9,13 @@ const COLUMNS = {
 
 /**
  * One setting out of a few, as choice tiles over real radios, so focus and arrow keys work.
- *
  * @param {object} props
  * @param {string} props.name - The group's name, and the legend over it.
  * @param {string} props.legend - What the group asks.
- * @param {Array<{ id: string, label: string }>} props.options - The choices, in
- *   the order they are laid out.
+ * @param {Array<{ id: string, label: string }>} props.options - The choices, in layout order.
  * @param {string} props.current - The id of the one picked.
  * @param {(id: string) => void} props.onPick - Picks an option by its id.
- * @param {(option: object) => string} [props.describe] - The short fact under an
- *   option's name, where the name alone does not say what picking it does.
+ * @param {(option: object) => string} [props.describe] - A short note under an option's name.
  * @param {1 | 2 | 3} [props.columns] - Columns from the small breakpoint up.
  */
 export default function TilePicker({

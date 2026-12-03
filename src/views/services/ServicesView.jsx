@@ -1,13 +1,11 @@
-import {
-  CallToAction,
-  FactList,
-  Grid,
-  LinkCard,
-  PageIntro,
-  Section,
-  SectionHead,
-} from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
+import { CallToAction } from '@components/kit/CallToAction'
+import { FactList } from '@components/kit/FactList'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import SEO from '@components/seo/SEO'
 import { SERVICE_LINES } from '@constants/pages/ServiceConstants'
 import {
   INCLUDED_SERVICE_PAGES,
@@ -112,10 +110,10 @@ const SECOND_SITE = {
 
 const DOC = IS_SECOND_SITE ? SECOND_SITE : STUDIO
 
-export default function Services() {
+export default function ServicesView() {
   return (
     <div>
-      <Seo
+      <SEO
         title={DOC.seoTitle}
         description={DOC.seoDescription}
         path="/services"

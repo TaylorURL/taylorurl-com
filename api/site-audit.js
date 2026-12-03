@@ -1,8 +1,5 @@
-/**
- * Public Google Presence Check: GET ?site=<host or url> returns PageSpeed scores and page facts,
- * never wording. The address is untrusted: non-public hosts are refused, five checks per
- * 15 minutes per caller, and answers are cached a day at the edge.
- */
+// Public Google Presence Check: GET ?site= returns PageSpeed scores and page facts. Private hosts
+// are refused, each caller gets five checks per 15 minutes, and answers are cached a day.
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
 import { target } from '../lib/utils/http/TargetUtility.js'

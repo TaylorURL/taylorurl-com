@@ -1,23 +1,12 @@
-/**
- * What a console section has to be wired into, asked the same way for every
- * section a check is written for.
- *
- * The four files a section is registered in, the shape of its entry in the
- * menu and the door its endpoint answers at are the same for every section, and
- * a check that lists them for itself goes on listing four when a fifth arrives.
- * So they are named here once, and each section's check says only which
- * section it means.
- */
+// The files and menu entry every console section must be wired into, named once here so each
+// section's check says only which section it means.
 import { same } from '../harness/checks.js'
 import { read } from '../harness/files.js'
 
 const SECTIONS = 'src/constants/console/ConsoleSectionConstants.js'
 
-/**
- * Every file that does not register a section, as a fault naming it. `id` is
- * the section's address under /console, `key` the name its route and its
- * loader share, and `called` how a fault names it.
- */
+// Every file that does not register a section, as a fault naming it. `id` is its /console
+// address, `key` the name its route and loader share, and `called` how a fault names it.
 export function unregistered({ id, key, called }) {
   const places = [
     [SECTIONS, `id: '${id}'`],

@@ -2,12 +2,11 @@ import { lazyWithRetry } from '@utils/loading/LazyWithRetryUtility'
 import { HAS_ACCOUNTS, matchViewKeys } from '@constants/routes/RouteConstants'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-// Factories, not lazy() components, so resolveArrival can load a module before
-// hydration. Gated on the same build-time constants as the route table, so
-// Rollup drops chunks a site can never mount (the console stays out of the second site).
+// Factories, not lazy() components, so resolveArrival can load a module before hydration. Gated
+// on build-time constants so Rollup drops chunks a site never mounts.
 const loaders = {
   Home: () => import('@views/home/HomeView'),
-  About: () => import('@views/company/AboutView'),
+  About: () => import('@views/companies/AboutView'),
   Services: () => import('@views/services/ServicesView'),
   ServiceDetail: () => import('@views/services/ServiceDetailView'),
   ...(IS_SECOND_SITE
@@ -18,11 +17,11 @@ const loaders = {
         MobileApps: () => import('@views/services/MobileAppsView'),
         OnlineTools: () => import('@views/services/OnlineToolsView'),
       }),
-  Contact: () => import('@views/company/ContactView'),
+  Contact: () => import('@views/companies/ContactView'),
   ...(IS_SECOND_SITE
     ? {}
     : {
-        Live: () => import('@views/company/LiveView'),
+        Live: () => import('@views/companies/LiveView'),
         Start: () => import('@views/start/StartView'),
       }),
   Privacy: () => import('@views/legal/PrivacyView'),
@@ -31,7 +30,7 @@ const loaders = {
     ? {}
     : {
         License: () => import('@views/legal/LicenseView'),
-        Process: () => import('@views/company/ProcessView'),
+        Process: () => import('@views/companies/ProcessView'),
         Portfolio: () => import('@views/portfolio/PortfolioView'),
         Industries: () => import('@views/industries/IndustriesView'),
         Industry: () => import('@views/industries/IndustryView'),
@@ -44,9 +43,9 @@ const loaders = {
         Blog: () => import('@views/blog/BlogView'),
         BlogPost: () => import('@views/blog/BlogPostView'),
         BlogSeries: () => import('@views/blog/BlogSeriesView'),
-        FAQ: () => import('@views/company/FAQView'),
+        FAQ: () => import('@views/companies/FAQView'),
         // Target of `api/lead-unsubscribe.js` and `api/outreach/unsubscribe.js`.
-        Unsubscribe: () => import('@views/subscription/UnsubscribeView'),
+        Unsubscribe: () => import('@views/subscriptions/UnsubscribeView'),
       }),
   NotFound: () => import('@views/errors/NotFoundView'),
   ...(HAS_ACCOUNTS
@@ -67,7 +66,7 @@ const loaders = {
         ResetPassword: () => import('@views/auth/ResetPasswordView'),
         // Gated with accounts: paying opens an account.
         Pay: () => import('@views/pay/PayView'),
-        SessionScope: () => import('@components/account/SessionScope'),
+        SessionScope: () => import('@components/accounts/SessionScope'),
       }
     : {}),
 }
@@ -84,13 +83,10 @@ export const views = Object.fromEntries(
 )
 
 /**
- * Loads the modules for a path before hydration. A lazy() view that suspends
- * during hydration makes React throw away the server markup. A chunk that fails
- * is left to the lazy() copy and its retries.
- *
+ * Loads the modules for a path before hydration, since a lazy() view that suspends then makes
+ * React discard the server markup. A failed chunk is left to lazy() and its retries.
  * @param {string} pathname - The address the browser opened.
- * @returns {Promise<Record<string, React.ComponentType>>} Views keyed as the
- *   lazy map is, holding every view that arrived.
+ * @returns {Promise<Record<string, React.ComponentType>>} Every view that arrived, by lazy key.
  */
 export async function resolveArrival(pathname) {
   const keys = matchViewKeys(pathname).filter(key => loaders[key])

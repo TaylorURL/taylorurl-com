@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { useCaptureLadder } from '@utils/mockups/CaptureLadderUtility'
+import { useCaptureLadder } from '@hooks/mockups/useCaptureLadder'
 
 const BOX = {
   desktop: { width: '1200', height: '750' },

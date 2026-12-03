@@ -253,7 +253,7 @@ const SURFACES = [
     derives: ['PORTFOLIO_AVERAGES'],
   },
   {
-    file: 'src/views/company/FAQView.jsx',
+    file: 'src/views/companies/FAQView.jsx',
     what: 'the FAQ answer on platforms',
     reads: [],
     derives: ['PORTFOLIO_AVERAGES'],

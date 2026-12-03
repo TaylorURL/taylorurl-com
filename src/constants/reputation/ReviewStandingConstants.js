@@ -6,11 +6,8 @@ import {
   bbbAccredited,
 } from './BBBConstants.js'
 
-/**
- * Read by hand off each profile, because these networks offer no usable API.
- * Trustpilot is read live instead. `check-review-standings` fails on a reading older
- * than REVIEW_STANDING_MAX_AGE_DAYS. A zero is kept so an empty profile still has a date.
- */
+// Copied by hand from each profile, since these networks have no usable API. A check fails on a
+// reading older than REVIEW_STANDING_MAX_AGE_DAYS; a zero is kept so it still has a date.
 export const REVIEW_STANDINGS = {
   // BBB publishes no score; the seal stands in for stars.
   bbb: {

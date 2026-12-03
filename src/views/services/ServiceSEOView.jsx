@@ -1,4 +1,4 @@
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import {
   AREA_SERVED,
   BUSINESS_ID,
@@ -87,10 +87,10 @@ const QUESTIONS = [
 
 const RELATED = ['care', 'ad-tracking', 'new-website']
 
-export default function ServiceSeo() {
+export default function ServiceSEOView() {
   return (
     <div>
-      <Seo
+      <SEO
         title="SEO and Google Rankings in Baytown, TX"
         description="Local SEO for Baytown, TX businesses: pages built for search, local signals, structured data, and speed. Part of the monthly fee, not sold separately."
         path={PAGE_PATH}

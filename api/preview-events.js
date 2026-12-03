@@ -1,8 +1,5 @@
-/**
- * Takes tracker batches from preview sites. Scanner and automated traffic is dropped here;
- * preview_track() in the database drops the studio's own visits. The caller's address is never stored.
- * Always answers 204 so a probing scanner learns nothing.
- */
+// Takes tracker batches from preview sites and drops scanner traffic. The caller's address is
+// never stored, and it always answers 204 so a scanner learns nothing.
 import { connect } from '../lib/services/db/DBClientService.js'
 import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
 import { readBody } from '../lib/utils/http/BodyUtility.js'

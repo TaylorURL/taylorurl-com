@@ -1,6 +1,6 @@
 import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
-import SessionScope from './components/account/SessionScope'
+import SessionScope from './components/accounts/SessionScope'
 import Providers from './components/app-shell/Providers'
 import App from './App'
 import { matchViewKeys } from './constants/routes/RouteConstants'

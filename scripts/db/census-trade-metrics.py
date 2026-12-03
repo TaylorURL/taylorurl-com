@@ -1,25 +1,5 @@
-"""
-The Census figures the Call List ranks trades by, for public.call_trade_metrics.
-
-For each trade on the list, over the Houston-area counties it covers: how many
-businesses run with no staff (Nonemployer Statistics) against how many employ
-people (County Business Patterns), and what a one-person business in the trade
-takes in a year. The first is the Call List's measure of whether the owner is
-the one who answers; the second is its measure of whether they can pay.
-
-Both files are free downloads from the Census and need no key:
-
-  https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22co.zip
-  https://www2.census.gov/programs-surveys/nonemployer-statistics/datasets/2022/historical-datasets/nonemp22co.zip
-
-Unzip both into one folder and run:
-
-  python3 scripts/db/census-trade-metrics.py <folder> > metrics.sql
-
-The output is one insert, run against the database, that replaces every row.
-A new trade on the list gets a line in TRADES; a new Census year changes the two
-file names and YEAR.
-"""
+"""Writes public.call_trade_metrics from the free Census CBP and Nonemployer county files.
+Usage: python3 scripts/db/census-trade-metrics.py <folder with both files unzipped> > metrics.sql"""
 
 import csv
 import sys
@@ -29,9 +9,8 @@ YEAR = 2022
 # Harris, Galveston, Chambers, Brazoria, Fort Bend, Montgomery, Liberty.
 COUNTIES = {'201', '167', '071', '039', '157', '339', '291'}
 
-# Each trade's industry code. The two files do not carry every code at the
-# same detail, so the code used is the most detailed one both carry, and the
-# name stored is the name of that code rather than of the one asked for.
+# Each trade's industry code, at the most detailed level both files carry; the stored name is that
+# code's name.
 TRADES = {
     'auto repair': '8111',
     'real estate agency': '531210',

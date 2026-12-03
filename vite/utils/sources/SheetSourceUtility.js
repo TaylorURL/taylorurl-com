@@ -1,15 +1,5 @@
-/**
- * Recovery for stylesheets. Beasties loads the main sheet on media="print" and only switches it on
- * when it arrives, so a sheet that never arrives fails without any sign.
- * - Each failed sheet is retried at 350 ms and 700 ms, then once more 5 s later, since outages last 2-3 s.
- *   Retries use `?retry=n.TOKEN` because vercel.json caches /assets/ 404s for a year.
- * - Retries use fetchpriority=high: print-media links otherwise go out at the lowest priority.
- * - When retries run out, it reloads only if the live page names a newer entry (a deploy deleted the sheet).
- *   That reload counts against reloadGuard's shared limit. Otherwise it throws so the fault is reported.
- * - The served link stays in the head, because Rollup's preload helper would re-add the failed address.
- * - Sheets Rollup adds later are given the same onerror by a MutationObserver. Its callback runs before
- *   any network result can arrive.
- */
+// Retries stylesheets that fail to load, which otherwise fail silently, and reloads once if a
+// deploy deleted the sheet. Retry addresses carry a token because vercel.json caches 404s.
 
 // Short because it is written into every prerendered page.
 export const SHEET_HANDLER = '__sheetLost'

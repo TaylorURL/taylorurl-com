@@ -20,11 +20,8 @@ const values = site => ({
   ADS_ID: site.adsId,
 })
 
-/**
- * Fills index.html for the site being built: replaces `%SITE_X%` tokens and keeps or cuts flag fences.
- * The prerender reuses this one head on every route, so there is one file, not one per site.
- * Throws on an unfilled token or an unmatched fence, since either would ship without any visible error.
- */
+// Fills index.html for the site being built: replaces `%SITE_X%` tokens and keeps or cuts flag
+// fences. Throws on an unfilled token or unmatched fence, since either would fail silently.
 export function withSiteHead(html, site = SITE) {
   const table = values(site)
 

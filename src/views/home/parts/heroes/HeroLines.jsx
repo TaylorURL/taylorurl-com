@@ -1,6 +1,6 @@
 import { m } from 'framer-motion'
 import { EASE, rise } from '@constants/animations/AnimationConstants'
-import { AccentGradient } from '@components/reactbits/ReactbitsKit'
+import { AccentGradient } from '@components/reactbits/AccentGradient'
 import { HOME } from '@constants/taylorwebsite/TaylorwebsiteHomeConstants'
 import HeroActions from './HeroActions'
 

@@ -35,9 +35,7 @@ const Magnet = ({
     let frame = 0
     let next = null
 
-    // The offset is written to the node rather than held in state: it changes
-    // with every frame the pointer moves, and state would re-render the whole
-    // subtree that often.
+    // Written straight to the node, not to state, since it changes every frame the pointer moves.
     const apply = () => {
       frame = 0
       inner.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`

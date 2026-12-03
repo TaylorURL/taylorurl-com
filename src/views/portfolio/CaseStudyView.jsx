@@ -1,15 +1,13 @@
 import { useParams } from 'react-router-dom'
-import {
-  CallToAction,
-  DeviceShowcase,
-  FactRow,
-  PageIntro,
-  Prose,
-  Section,
-} from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
+import { CallToAction } from '@components/kit/CallToAction'
+import { DeviceShowcase } from '@components/kit/DeviceShowcase'
+import { FactRow } from '@components/kit/FactRow'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Prose } from '@components/kit/Prose'
+import { Section } from '@components/kit/Section'
+import SEO from '@components/seo/SEO'
 import ClientTestimonialCard from '@components/reviews/ClientTestimonialCard'
-import NotFound from '@views/errors/NotFoundView'
+import NotFoundView from '@views/errors/NotFoundView'
 import { formatMeasuredDate, portfolioPreviewSrc } from '@constants/portfolio/PortfolioConstants'
 import { portfolioStudyBySlug } from '@constants/portfolio/PortfolioStudyConstants'
 import { reviewFor } from '@constants/reputation/ReviewConstants'
@@ -45,7 +43,7 @@ function Study({ project }) {
 
   return (
     <>
-      <Seo
+      <SEO
         title={study.title}
         description={study.description}
         path={`/portfolio/${slug}`}
@@ -130,12 +128,12 @@ function Study({ project }) {
   )
 }
 
-export default function CaseStudy() {
+export default function CaseStudyView() {
   const { slug } = useParams()
   const project = portfolioStudyBySlug(slug)
 
   // Only known slugs are prerendered, so a mistyped or retired URL lands here in the browser.
-  if (!project) return <NotFound />
+  if (!project) return <NotFoundView />
 
   return <Study project={project} />
 }

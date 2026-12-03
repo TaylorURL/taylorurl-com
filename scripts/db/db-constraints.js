@@ -1,25 +1,5 @@
-/**
- * What the database will accept in a column, read off its own CHECK constraints.
- *
- * A Supabase write answers rather than throws, and the answer a rejected write
- * gives names the constraint rather than the value, so the fault reads as
- * infrastructure long after it is a plain disagreement between two files. The
- * disagreement that prompted this one: `outreach_messages_intent_check` allowed
- * `opt_out` alone, `api/outreach/watch.js` wrote `auto_reply` for an
- * out-of-office, and every automatic reply the mailbox had ever received failed
- * to insert. The suite passed throughout, because the database the tests run
- * against is a plan in memory and a plan accepts anything.
- *
- * So the constraints are held in the tree, beside the code that has to satisfy
- * them, and `DBClientService.Values.test.js` reads both. This module is the part they share:
- * turning a constraint definition into the set of values it permits, and saying
- * plainly when a definition is not that shape.
- *
- * Only value lists are read. A range, a cross-column rule and a pinned id are
- * all real constraints and none of them is a set of words a route can be caught
- * writing the wrong one of, so they are carried in the snapshot as definitions
- * and nothing pretends to check them.
- */
+// Reads the database's CHECK constraints into the value sets each column allows, so
+// `DBClientService.Values.test.js` can catch code writing a value the database would reject.
 
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -41,23 +21,11 @@ where ns.nspname = 'public' and con.contype = 'c'
 order by rel.relname, con.conname`
 
 /**
- * The values a constraint definition permits, where it names a set of them.
- *
- * Two shapes are read, because Postgres prints a set of one differently from a
- * set of several: `col = ANY (ARRAY['a'::text, 'b'::text])` and `col =
- * 'a'::text`. A definition wrapping either in `col IS NULL OR ...` reads the
- * same, since a CHECK is only broken by a result of false and a comparison
- * against NULL yields NULL. That is why writing null was never the failure here
- * and why null is not carried in the set: whether a column takes null is its
- * NOT NULL setting, which is a different constraint and a different question.
- *
- * Every clause read has to name the same column. A rule spanning two of them
- * says something about the pair rather than about either alone, and a set of
- * words is the wrong summary of it.
+ * The values a constraint allows, read from `col = ANY (ARRAY[...])` or `col = '...'`, with or
+ * without `IS NULL OR`. Every clause must name the same column.
  *
  * @param {string} definition - `pg_get_constraintdef` output.
- * @returns {{column: string, allows: string[]} | null} The column and what it
- *   takes, or nothing where the definition is not a value list.
+ * @returns {{column: string, allows: string[]} | null} The column and what it takes, or null.
  */
 export function readValueList(definition) {
   const found = new Map()
@@ -84,11 +52,7 @@ export function readValueList(definition) {
   const [column, values] = [...found][0]
   if (values.length === 0) return null
 
-  // A clause about any other column makes the definition a rule about the
-  // pair rather than a list for this one. `(direction = 'inbound') OR
-  // (prospect_id IS NOT NULL)` names one value for `direction` and is not a
-  // list of what `direction` takes: it says an outbound row needs a prospect.
-  // Read as a list it would refuse every outbound write in the tree.
+  // A clause about another column makes this a rule about a pair, not a list of values for one.
   const named = new Set()
   for (const [, other] of definition.matchAll(/\b(\w+)\s+IS\s+(?:NOT\s+)?NULL/g)) named.add(other)
   for (const [, other] of definition.matchAll(/\b(\w+)\s*(?:<>|>=|<=|=|<|>)\s*(?:'|ANY|\d)/g)) {
@@ -119,11 +83,8 @@ export function loadSnapshot(path = SNAPSHOT) {
 }
 
 /**
- * The snapshot as it would be written from a set of constraint rows.
- *
- * Shared with the refresh so the file a refresh writes is the file the gate
- * expects, and so a snapshot edited by hand is caught rather than believed.
- *
+ * The snapshot for a set of constraint rows, shared with the refresh so a hand-edited file is
+ * caught.
  * @param {Array<{table_name: string, constraint_name: string, definition: string}>} rows
  * @returns {object} The snapshot document.
  */

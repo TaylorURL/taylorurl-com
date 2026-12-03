@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Check } from 'lucide-react'
-import Seo from '@components/seo/SEO'
-import { Button, Container, PhoneButton } from '@components/kit/Kit'
+import SEO from '@components/seo/SEO'
+import { Button } from '@components/kit/Button'
+import { Container } from '@components/kit/Container'
+import { PhoneButton } from '@components/kit/PhoneButton'
 import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import { useAnnounceGround } from '@hooks/theme/useOnDarkBackground'
+import { useAnnounceGround } from '@hooks/themes/useOnDarkBackground'
 import {
   agencyTotals,
   billingWord,
@@ -12,7 +14,7 @@ import {
   PROPOSAL_KEY,
   savingsOf,
   totals,
-} from '@models/checkout/Proposal'
+} from '@utils/checkout/ProposalUtility'
 import { payProposal, readProposal } from '@services/checkout/ProposalPayService'
 
 function longDate(iso) {
@@ -104,7 +106,7 @@ function Notice({ heading, body }) {
 
 // Pay sends only the ticked names; the server reads prices from the profile.
 // The key is in the query string because unknown paths are not routed to the app, so the page is one prebuilt address.
-export default function Pay() {
+export default function PayView() {
   useAnnounceGround()
   const [params] = useSearchParams()
   const key = params.get('p') || ''
@@ -169,7 +171,7 @@ export default function Pay() {
   }
 
   const seo = (
-    <Seo
+    <SEO
       title="Your Proposal"
       description="Choose add-ons and pay for a TaylorURL proposal."
       path="/pay"

@@ -1,23 +1,21 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { m } from 'framer-motion'
 import { fadeInUp } from '@constants/animations/AnimationConstants'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { ago, useNow } from '@hooks/console/useNow'
 import { useServerFeed } from '@hooks/console/useServerFeed'
 import { formatInstant } from '@lib/utils/time/ZoneUtility.js'
-import {
-  Area,
-  Badge,
-  ConsoleError,
-  ConsolePage,
-  Metric,
-  Panel,
-  PanelBody,
-  SectionNotice,
-  SkeletonBar,
-  SkeletonRows,
-  StatCard,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { Badge } from '../../../../components/console/Badge'
+import { ConsoleError } from '../../../../components/console/ConsoleError'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { Metric } from '../../../../components/console/Metric'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { SectionNotice } from '../../../../components/console/SectionNotice'
+import { SkeletonBar } from '../../../../components/console/SkeletonBar'
+import { SkeletonRows } from '../../../../components/console/SkeletonRows'
+import { StatCard } from '../../../../components/console/StatCard'
 import {
   CELL_TIGHT,
   ROW_HEIGHT,
@@ -361,7 +359,7 @@ function MachineCard({ server, loading }) {
   )
 }
 
-export default function ServerPage() {
+export default function ServerView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const { server, error, fetchedAt, loading } = useServerFeed({

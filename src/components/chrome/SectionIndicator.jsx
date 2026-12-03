@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { m, AnimatePresence } from 'framer-motion'
-import { useOnDarkBackground } from '@hooks/theme/useOnDarkBackground'
+import { useOnDarkBackground } from '@hooks/themes/useOnDarkBackground'
 import { useScrolledPast } from '@hooks/scroll/useScrolledPast'
 import { chromeSlideIn } from '@constants/animations/AnimationConstants'
 

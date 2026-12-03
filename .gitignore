@@ -11,9 +11,8 @@ dist-ssr
 *.local
 .vscode/
 .idea/
-# Agent session state is per-machine, but the startup hook and the settings
-# that register it have to reach a fresh clone: they are what points git at
-# .githooks/ and gives the session an identity that is not an AI vendor's.
+# Session state stays local, but the startup hook and its settings must reach a fresh clone: they
+# point git at .githooks/ and set the session's git identity.
 .claude/*
 !.claude/settings.json
 !.claude/hooks/

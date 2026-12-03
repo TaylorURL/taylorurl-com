@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Area, ConsolePage } from '../../../components/console/ConsoleUI'
+import { Area } from '../../../components/console/Area'
+import { ConsolePage } from '../../../components/console/ConsolePage'
 import { ROW_HEIGHT } from '../../../constants/console/ConsoleTokenConstants'
 import { recalledRows, rememberRows } from '../../../utils/console/RowMemoryUtility'
 import { bareDomain, displayDomain } from '@utils/domains/DomainUtility'

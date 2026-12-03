@@ -1,13 +1,6 @@
 /**
- * After adding an entry, run `npm run capture:portfolio` for its preview images.
- * Order alternates category on purpose: insert a new entry where it breaks up its neighbors.
- *
- * - `kind`       'client' or 'product'. Products are left out of client averages.
- * - `trades`     Trade slugs this site is proof for. Slugs with no trade page yet are fine.
- * - `town`       The one town the trade and town pages join on. Regional sites have none.
- * - `alsoIn`     Extra towns; only town pages read it.
- * - `hasStudy`   Whether PortfolioStudyConstants has a case study. Studies live there to keep this file small.
- * - `pagespeed`  Median PageSpeed scores over `runs` runs. Re-measure and update the date; never carry an old figure.
+ * After adding an entry, run `npm run capture:portfolio`, and place it between other categories.
+ * Products are left out of client averages. Re-measure `pagespeed` with its date; never reuse one.
  */
 export const PORTFOLIO_PROJECTS = [
   {
@@ -230,11 +223,8 @@ export function formatMeasuredDate(iso) {
   return `${MONTHS[Number(month) - 1]} ${Number(day)}, ${year}`
 }
 
-/**
- * Client work only; studio products don't count toward claims about client sites.
- * The pure markers on this file's top-level calls let bundlers drop it from pages
- * that don't use it, such as taylor.website.
- */
+// Client work only; studio products don't count toward claims about client sites. The pure
+// markers let bundlers drop this file from pages that don't use it.
 export const CLIENT_PROJECTS = /*#__PURE__*/ PORTFOLIO_PROJECTS.filter(
   project => project.kind === 'client'
 )

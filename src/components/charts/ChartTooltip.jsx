@@ -1,5 +1,5 @@
 /** The shared tooltip card for console charts: the bucket, then one row per series. */
-export function TooltipCard({ title, rows }) {
+export function ChartTooltip({ title, rows }) {
   return (
     <div className="panel-static bg-paper px-3 py-2">
       <p className="text-paper-faint font-mono text-[11px]">{title}</p>

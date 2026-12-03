@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import ConsoleShell from '@components/account/ConsoleShell'
-import Seo from '@components/seo/SEO'
+import ConsoleShell from '@components/accounts/ConsoleShell'
+import SEO from '@components/seo/SEO'
 import Waiting from '@components/app-shell/Waiting'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { supabase } from '@services/supabase/SupabaseService'
 import { claimCheckout } from '@services/checkout/CheckoutClaimService'
 import { BUTTONS } from '@constants/kit/KitStyleConstants'
@@ -14,7 +14,7 @@ import { welcomeScreen } from '../../utils/auth/AuthScreenUtility'
 // The session id stays in the address so a refresh can still find the buyer's address.
 // A failed key is not shown as an error: the build is paid for either way, so the screen points to setting a password.
 
-export default function Welcome() {
+export default function WelcomeView() {
   const { session, email: signedInAs, checking } = useSession()
   const [query] = useSearchParams()
   const navigate = useNavigate()
@@ -68,7 +68,7 @@ export default function Welcome() {
     return (
       <>
         {exit}
-        <Seo
+        <SEO
           title="Your Build Is Open"
           description="Open the TaylorURL console for the build you have just paid for."
           path="/welcome"
@@ -88,7 +88,7 @@ export default function Welcome() {
 
   return (
     <>
-      <Seo
+      <SEO
         title="Set a Password"
         description="Set a password on the account holding the build you have paid for."
         path="/welcome"

@@ -1,24 +1,11 @@
 /**
- * The runner every check under scripts/ reports through.
- *
- * A check is a sentence and whatever decides it. A function is a case: `finish`
- * calls it later, in the order it was checked, and the first assertion to throw
- * inside it is its failure. Anything else is decided where it stands, which is
- * how a check walking a table or a tree says what held at each row without
- * stopping at the first that did not.
- *
- * A failure is printed the moment it is known and the run carries on, so one
- * pass reports every fault rather than the first. `finish` then ends the process
- * non-zero if anything failed, which is what `npm test` stops on, so the
- * sentence a script closes on is only ever printed by a run in which everything
- * held.
+ * The runner every check reports through. A function check runs later in `finish`; anything else
+ * is decided at once. Failures print and the run continues; `finish` exits non-zero.
  */
 import { basename } from 'node:path'
 import { inspect } from 'node:util'
 
-// Held as the console stood when this loaded. Several checks silence
-// `console.error` while the code under test logs what it is right to log, and a
-// failure found in that stretch still has to reach whoever is reading the run.
+// Saved now, so failures still print while a check has silenced `console.error`.
 const print = console.log.bind(console)
 const complain = console.error.bind(console)
 
@@ -80,11 +67,7 @@ export function report(faults) {
   if (faults.length) throw new Error(faults.join('\n'))
 }
 
-/**
- * What `run` threw, or null when it did not throw. A refusal is often what a
- * case is about, so it is held as a value the case can ask about - its kind, its
- * code, its reason - rather than as a throw that would end the case.
- */
+/** What `run` threw, or null. Returned as a value so a case can check a refusal. */
 export async function raised(run) {
   try {
     await run()
@@ -104,12 +87,7 @@ export async function refusal(run) {
   return null
 }
 
-/**
- * Runs `run` with `console.error` held back, and answers what it answered. The
- * code under test logs the refusals it is right to log, and a passing run should
- * read as a passing run rather than as a page of the errors it proved were
- * handled.
- */
+/** Runs `run` with `console.error` muted, so expected error logs don't clutter a passing run. */
 export async function quietly(run) {
   const held = console.error
   console.error = () => {}
@@ -120,20 +98,12 @@ export async function quietly(run) {
   }
 }
 
-// How far into `cases` the runner has got, so a script can finish one stretch
-// of checks, say what held, and go on to check more without running the first
-// stretch twice.
+// How many cases have run, so `finish` can be called more than once.
 let ran = 0
 
 /**
- * Runs every case not yet run, in the order it was checked, and answers how
- * many passed.
- *
- * A case that returns a promise is awaited before the next one starts, and a
- * case that returns nothing is followed straight away, so a run of synchronous
- * cases never yields between two of them. `listed` prints each case as it
- * passes. When anything has failed, the count is followed by `hint`, the line
- * that tells a reader where to look, and the process ends.
+ * Runs the cases not yet run, in order, awaiting any that return a promise. `listed` prints each
+ * pass. On failure, prints `hint` and exits. Returns how many passed.
  */
 export function finish({ hint, listed = false } = {}) {
   let passed = 0

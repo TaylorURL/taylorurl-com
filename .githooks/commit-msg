@@ -1,16 +1,6 @@
 #!/bin/sh
-#
-# Takes the attribution trailers out of a commit message.
-#
-# An agent harness appends `Co-Authored-By:` and `Claude-Session:` to every
-# message it writes, and the author of the commit is usually not the one who
-# put them there — they arrive after the message was composed. Refusing the
-# commit for them would be refusing somebody for something they did not do, so
-# they are removed instead, and the removal is reported rather than silent.
-#
-# Only whole lines that are attribution are dropped. Prose that happens to
-# mention a vendor is left alone: the patterns are anchored on the trailer or
-# the phrase, never on the bare name.
+# Removes AI attribution trailers from a commit message and says so. A harness adds them after the
+# author writes, so they are removed rather than refused; only whole trailer lines are dropped.
 set -eu
 
 . "$(dirname "$0")/attribution.sh"

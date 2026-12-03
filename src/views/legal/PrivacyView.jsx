@@ -1,5 +1,5 @@
 import LegalPage from '@components/page-bands/LegalPage'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { BRAND_NAME, COMPANY_PHONE, SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
 import { PRIVACY as SECOND_SITE } from '@constants/taylorwebsite/TaylorwebsiteLegalConstants'
@@ -131,10 +131,10 @@ const STUDIO = {
 
 const DOC = IS_SECOND_SITE ? SECOND_SITE : STUDIO
 
-export default function Privacy() {
+export default function PrivacyView() {
   return (
     <>
-      <Seo
+      <SEO
         title={DOC.seoTitle}
         description={DOC.seoDescription}
         path="/privacy"

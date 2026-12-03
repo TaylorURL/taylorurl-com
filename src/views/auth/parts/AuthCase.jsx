@@ -1,5 +1,5 @@
 import { useStatusFeed } from '@hooks/console/useStatusFeed'
-import { CheckList } from '@components/kit/Kit'
+import { CheckList } from '@components/kit/CheckList'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 
 // The figures are live from the public status feed, not a mock-up.

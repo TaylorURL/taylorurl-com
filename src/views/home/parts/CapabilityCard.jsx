@@ -6,7 +6,7 @@ import Reveal from '@components/page-bands/Reveal'
 
 // The corner arrow is part of the same link as the label, so the card has one tab stop.
 // Reveal wraps the article itself; a wrapper would become a grid cell and need the wide card's span.
-export function Card({ title, blurb, to, cta, children, wide }) {
+export function CapabilityCard({ title, blurb, to, cta, children, wide }) {
   return (
     <Reveal
       as="article"
@@ -35,12 +35,4 @@ export function Card({ title, blurb, to, cta, children, wide }) {
       {children}
     </Reveal>
   )
-}
-
-export function Foot({ children, className = '' }) {
-  return <div className={`card-foot mt-auto ${className}`}>{children}</div>
-}
-
-export function Plane({ children, className = '' }) {
-  return <div className={`card-plane mt-auto ${className}`}>{children}</div>
 }

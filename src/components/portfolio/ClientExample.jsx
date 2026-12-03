@@ -1,4 +1,8 @@
-import { DeviceShowcase, Grid, Section, TextLink, WorkCard } from '@components/kit/Kit'
+import { DeviceShowcase } from '@components/kit/DeviceShowcase'
+import { Grid } from '@components/kit/Grid'
+import { Section } from '@components/kit/Section'
+import { TextLink } from '@components/kit/TextLink'
+import { WorkCard } from '@components/kit/WorkCard'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import { detailOf, studyHref } from '../../utils/portfolio/WorkUtility'
 

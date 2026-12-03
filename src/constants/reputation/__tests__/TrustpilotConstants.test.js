@@ -1,8 +1,5 @@
-/**
- * Drives /api/trustpilot through every answer a fake Trustpilot can give. A hidden
- * badge looks like zero reviews, so the endpoint must never answer empty.
- * Offline. Run: npm run check:trustpilot
- */
+// Runs /api/trustpilot against every answer a fake Trustpilot can give; it must never answer empty,
+// since a hidden badge looks like zero reviews. Run: npm run check:trustpilot
 import { readFileSync } from 'node:fs'
 import { readingFrom, standing, standingWithin } from '../../../../api/trustpilot.js'
 import {

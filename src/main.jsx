@@ -11,9 +11,8 @@ import { takeEarlyPress } from './hooks/chrome/useEarlyPress'
 // Before the router mounts: the first navigation replaces the address that carries the campaign tags.
 rememberCampaign(window.location.search)
 
-// Hydrates the prerendered markup. The landed route's chunk loads first, or its boundary would be
-// torn down and redrawn. The error handlers make each failure one report (see CaughtErrorUtility).
-// Early presses are taken in the same tick React attaches its listeners, so none is answered twice.
+// Hydrates the prerendered page. The current route's chunk loads first, or React would tear down
+// and redraw it; early clicks are replayed as React attaches, so none is handled twice.
 resolveArrival(window.location.pathname).then(arrival => {
   takeEarlyPress()
   hydrateRoot(

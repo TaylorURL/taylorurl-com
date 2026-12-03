@@ -1,7 +1,5 @@
-// Reports a sent inquiry to Google Analytics, Google Ads and the Meta Pixel.
-// Fires on the endpoint's answer, not on submit, so a refused form is not counted.
-// Held campaign tags go with Google's event because by the time a form is sent
-// the visitor is on an untagged page.
+// Reports a sent inquiry to Google Analytics, Google Ads and the Meta Pixel, on the endpoint's
+// answer rather than on submit, so a refused form is not counted.
 
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 import { campaignHeld } from './CampaignService.js'
@@ -117,10 +115,8 @@ export function e164(value) {
 }
 
 /**
- * User data for Ads enhanced conversions, or null with no email. Sent unhashed
- * because Google's tag hashes it; hashing here would be async and could lose
- * the report on page unload. Only fields the forms collect are sent.
- *
+ * Ads enhanced-conversion data, or null with no email. Sent unhashed because Google's tag hashes
+ * it; hashing here is async and could lose the report on unload.
  * @param {{name?: string, email?: string, phone?: string}} person
  * @returns {object|null}
  */
@@ -143,12 +139,9 @@ export function identityOf(person) {
 }
 
 /**
- * Reports one delivered inquiry. `gtag` and `fbq` may be missing (build-time
- * render, blocked snippet); a missing one just skips that side.
- *
+ * Reports one delivered inquiry; a missing `gtag` or `fbq` just skips that side.
  * @param {string} form Which form was sent: `contact`, `start` or `tools`.
- * @param {{held?: object|null, person?: object|null, tag?: Function|null,
- *   pixel?: Function|null, site?: object}} [where]
+ * @param {object} [where] Optional `held`, `person`, `tag`, `pixel` and `site`.
  * @returns {object|null} What Google was told, or null when neither tag was there.
  */
 export function recordLead(

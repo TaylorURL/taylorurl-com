@@ -10,11 +10,11 @@ import {
   serves,
 } from '@constants/navigation/NavigationConstants'
 import { HAS_ACCOUNTS } from '@constants/routes/RouteConstants'
-import { Logo } from '@components/kit/Kit'
-import { NavSearchButton } from './NavSearchEntry'
+import { Logo } from '@components/kit/Logo'
+import { NavSearchEntry } from './NavSearchEntry'
 import { useSearchShortcut } from '@hooks/chrome/useSearchShortcut'
 import { useToast } from '@hooks/chrome/useToast'
-import { useSessionGlimpse } from '@hooks/session/useSessionGlimpse'
+import { useSessionGlimpse } from '@hooks/sessions/useSessionGlimpse'
 import { useScrollLock } from '@hooks/scroll/useScrollLock'
 import QuietBoundary from '../app-shell/QuietBoundary'
 import { claimCaught } from '@utils/errors/CaughtErrorUtility'
@@ -295,7 +295,7 @@ export default function Navigation() {
           </ul>
 
           <div className="wa-actions">
-            <NavSearchButton
+            <NavSearchEntry
               className="wa-icon"
               labelClass="sr-only"
               markClass="h-[19px] w-[19px]"

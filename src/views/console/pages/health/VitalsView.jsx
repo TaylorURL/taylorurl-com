@@ -1,21 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Gauge, Smartphone, Monitor } from 'lucide-react'
-import { useSession } from '@hooks/session/useSession'
-import { useConsole } from '../../../../context/console/ConsoleContext'
+import { useSession } from '@hooks/sessions/useSession'
+import { useConsole } from '@hooks/console/useConsole'
 import { useSpeedFeed } from '@hooks/console/useSpeedFeed'
 import { displayDomain } from '@utils/domains/DomainUtility'
-import {
-  Area,
-  Badge,
-  ConsoleError,
-  ConsolePage,
-  EmptyRow,
-  Panel,
-  PanelBody,
-  PanelFoot,
-  SectionNotice,
-  SkeletonRows,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { Badge } from '../../../../components/console/Badge'
+import { ConsoleError } from '../../../../components/console/ConsoleError'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { EmptyRow } from '../../../../components/console/EmptyRow'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { PanelFoot } from '../../../../components/console/PanelFoot'
+import { SectionNotice } from '../../../../components/console/SectionNotice'
+import { SkeletonRows } from '../../../../components/console/SkeletonRows'
 import {
   CELL_TIGHT,
   MONO_LABEL,
@@ -341,7 +339,7 @@ function SiteReading({ name, site, siteId, loading, measuring, measure }) {
   )
 }
 
-export default function VitalsPage() {
+export default function VitalsView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const {

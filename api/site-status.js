@@ -1,9 +1,5 @@
-/**
- * Answers whether a client site should show its holding page (an invoice a week overdue).
- * Sites with no row, no customer or an exemption say no. Failures answer 503 uncached,
- * which the site middleware reads as no, so an outage never takes sites down.
- * GET ?site=example.com answers { paused }.
- */
+// GET ?site=example.com answers { paused }: whether a client site shows its holding page. Any
+// failure answers 503, which sites read as no, so an outage never takes sites down.
 import { holdsSite, siteName } from '../lib/utils/billing/OverdueUtility.js'
 import { connect } from '../lib/services/db/DBClientService.js'
 import { methodsOr405, servedHereOr404 } from '../lib/utils/http/GuardUtility.js'

@@ -3,11 +3,8 @@ import { join } from 'node:path'
 
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-/**
- * Fills `public/` files (robots.txt, site.webmanifest) per site and removes files the current
- * site must not serve. Markers use each file's own comment syntax; JSON gets tokens only.
- * In `vite dev` these files are served unfilled, with the tokens still in them.
- */
+// Fills `public/` files (robots.txt, site.webmanifest) per site and removes files this site must
+// not serve. `vite dev` serves them unfilled.
 
 const TOKEN = /%SITE_([A-Z_]+)%/g
 

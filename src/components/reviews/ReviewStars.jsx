@@ -1,6 +1,6 @@
 import { Star } from 'lucide-react'
 import TrustpilotStars from '@components/reviews/TrustpilotStars'
-import { reviewSourceStarInk } from '@components/marks/ReviewMarks'
+import { reviewSourceStarInk } from '@utils/reputation/ReviewSourceMarkUtility'
 import { reviewSource } from '@constants/reputation/ReviewConstants'
 
 /** How far the rating carries into one star, clamped to that star. */

@@ -15,7 +15,7 @@ import {
   linesOf,
   picked,
   totals,
-} from '../src/models/checkout/Proposal.js'
+} from '../src/utils/checkout/ProposalUtility.js'
 
 const SECRET_KEY = process.env.STRIPE_SECRET_KEY || ''
 const SITE_URL = process.env.SITE_URL || 'https://www.taylorurl.com'

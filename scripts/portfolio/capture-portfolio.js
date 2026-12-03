@@ -1,24 +1,6 @@
 /**
- * Regenerates the portfolio preview images in `public/portfolio/`.
- *
- * Screenshots are rendered by thum.io — the same service the Portfolio view
- * already trusts as its fallback — so nothing runs a browser on this machine.
- * Each entry in `PORTFOLIO_PROJECTS` is captured twice, a desktop view and a
- * phone view, then encoded to WebP with cwebp. Output paths come from
- * `portfolioPreviewSrc`, the same helper the Portfolio view reads from, so the
- * files land exactly where the page looks for them.
- *
- * Run it whenever a client site changes enough that its preview should too:
- *
- *   npm run capture:portfolio                      every entry
- *   npm run capture:portfolio -- tiretracker.app   only these display URLs
- *
- * One client rebranding does not make the other previews wrong, and a full run
- * rewrites every committed file, so naming the sites that moved keeps the diff
- * to the sites that moved.
- *
- * A per-run cache-busting query on the target URL forces thum.io to render
- * the current site rather than serve a shot cached from an earlier run.
+ * Re-captures the portfolio images in `public/portfolio/` through thum.io, desktop and phone, as
+ * WebP. Run: npm run capture:portfolio [-- display URLs]. A cache-buster forces fresh renders.
  */
 import { execFile } from 'node:child_process'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
@@ -44,24 +26,17 @@ const DEVICES = ['desktop', 'phone']
 const POLL_ATTEMPTS = 12
 const POLL_DELAY_MS = 8000
 
-// A shot taken before the page painted comes back as a valid but near-blank
-// image a few KB in size, an order of magnitude under any real page shot.
-// Undersized results are rejected and re-rendered under a fresh cache-buster;
-// thum.io would serve the cached blank again under the same URL.
+// A shot taken before paint comes back near-blank and only a few KB; it is retried with a fresh
+// cache-buster, since thum.io would serve the same blank again.
 const MIN_IMAGE_BYTES = 10_000
 const RENDER_ATTEMPTS = 3
 
 const RUN_STAMP = Date.now()
 
-// The desktop stage in the Portfolio view is 16:10, but thum.io's desktop
-// render comes back taller. Cropping to the stage ratio at encode time keeps
-// every shipped byte visible instead of hiding the overflow behind
-// object-cover.
+// thum.io's desktop render is taller than the page's 16:10 frame, so it is cropped at encode time.
 const DESKTOP_STAGE_RATIO = 10 / 16
 
-// The email copy is drawn 542px wide, so twice that is sharp on a retina
-// screen. The quality holds a screenshot's text legible while keeping three of
-// them in one message under a quarter of a megabyte.
+// Twice the 542px the email draws it at, for retina screens.
 const EMAIL_JPEG_WIDTH = 1084
 const EMAIL_JPEG_QUALITY = 62
 
@@ -126,16 +101,8 @@ async function capture(project, device) {
   }
 }
 
-/**
- * The desktop capture again as a JPEG, which is the copy an outreach message
- * shows. Written in the same pass as the WebP from the same bytes, so the two
- * are one capture in two formats rather than two captures taken at different
- * times.
- *
- * `sips` ships with macOS and is what the crop and the encode both go through.
- * A machine without it leaves the JPEG untouched and says so, because a stale
- * proof band is worth a line of output and is not worth failing a capture over.
- */
+// The desktop capture as a JPEG for outreach email, made from the same bytes as the WebP. Needs
+// macOS `sips`; without it the JPEG is left as is with a warning.
 async function captureForEmail(project, sourcePath, crop) {
   const outputPath = join(PUBLIC_DIR, portfolioEmailPreviewSrc(project))
   const arguments_ = ['-s', 'format', 'jpeg', '-s', 'formatOptions', String(EMAIL_JPEG_QUALITY)]

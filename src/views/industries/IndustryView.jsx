@@ -1,19 +1,17 @@
 import { useParams } from 'react-router-dom'
-import {
-  CallToAction,
-  CheckList,
-  FactList,
-  Grid,
-  LinkCard,
-  PageIntro,
-  Questions,
-  Section,
-  SectionHead,
-  WorkCard,
-} from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { CheckList } from '@components/kit/CheckList'
+import { FactList } from '@components/kit/FactList'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Questions } from '@components/kit/Questions'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import { WorkCard } from '@components/kit/WorkCard'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import Seo from '@components/seo/SEO'
-import NotFound from '@views/errors/NotFoundView'
+import SEO from '@components/seo/SEO'
+import NotFoundView from '@views/errors/NotFoundView'
 import ClientExample from '@components/portfolio/ClientExample'
 import {
   LAUNCH_FACTS,
@@ -63,13 +61,13 @@ function townsFor(trade) {
 }
 
 // A slug no group names renders the not-found state rather than a half-built page.
-export default function Industry() {
+export default function IndustryView() {
   const { slug } = useParams()
   const index = INDUSTRY_SLUGS.indexOf(slug)
   const trade = index >= 0 ? tradeById(slug) : null
   const copy = trade ? industryCopyFor(trade.id) : null
 
-  if (!trade || !copy) return <NotFound />
+  if (!trade || !copy) return <NotFoundView />
 
   const tools = toolsForTrade(trade)
   const ownTools = tools.filter(tool => trade.tools.includes(tool.id))
@@ -112,7 +110,7 @@ export default function Industry() {
 
   return (
     <>
-      <Seo
+      <SEO
         title={`${trade.name} Websites in Baytown, TX`}
         description={copy.metaDescription}
         path={`/industries/${trade.id}`}

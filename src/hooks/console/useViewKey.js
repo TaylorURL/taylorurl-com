@@ -2,12 +2,11 @@ import { useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 /**
- * Which of a section's views is open, kept in the address so back, reload and links work.
- * The first view is the default and sets no parameter.
+ * Which of a section's views is open, kept in the address so back, reload and links work. The
+ * first view is the default and sets no parameter.
  * @param {ReadonlyArray<{key: string}>} views The views, first one default.
  * @param {{key?: string}} [options] The parameter the view is held under.
  * @returns {[string, (next: string, extra?: Record<string, string|number|null|undefined>) => void, URLSearchParams]}
- *   The open view, the move to another, and every parameter as it stands.
  */
 export function useViewKey(views, { key = 'view' } = {}) {
   const [params, setParams] = useSearchParams()

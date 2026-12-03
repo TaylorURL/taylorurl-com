@@ -9,13 +9,10 @@ const PHOTOS_PATH = '/api/calls-admin'
 const NO_PHOTOS = 'The photos did not load.'
 
 /**
- * The photos on one business's Google listing. Answers are cached per business while the screen is open,
- * since each photo URL is a billed Google request; refusals aren't cached.
- *
+ * The photos on one business's Google listing, cached per business while the screen is open,
+ * since each photo costs a paid Google request. Refusals aren't cached.
  * @param {{token: string|null, id: string|null}} options
- * @returns {{loading: boolean, photos: Array<{uri: string, width: number|null,
- *   height: number|null, by: Array<{name: string, uri: string|null}>}>,
- *   listed: boolean, error: string|null}}
+ * @returns {{loading: boolean, photos: object[], listed: boolean, error: string|null}}
  */
 export function usePlacePhotos({ token, id }) {
   const kept = useRef(new Map())

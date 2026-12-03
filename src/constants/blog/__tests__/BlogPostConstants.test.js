@@ -1,18 +1,6 @@
 #!/usr/bin/env node
-/**
- * Refuses drafts that repeat published articles. Score: shared five-word phrases over the
- * smaller article's count. The 0.10 bar is about 3x the highest score between distinct articles.
- *
- *   node src/constants/blog/__tests__/BlogPostConstants.test.js                     every published article against every other
- *   node src/constants/blog/__tests__/BlogPostConstants.test.js --distribution      the pairwise spread the bar is read from
- *   node src/constants/blog/__tests__/BlogPostConstants.test.js --candidate <file>  a draft against everything published
- *   node src/constants/blog/__tests__/BlogPostConstants.test.js --self-test         the cases the measure has to get right
- *
- * `--candidate` takes a module exporting an array of article objects, `--as`
- * gives the path it would live at so its relative imports resolve, and
- * `--json` prints the verdict for a caller rather than a reader. Exit 1 is a
- * collision, exit 2 is a run that could not reach a verdict.
- */
+// Refuses drafts that repeat published articles: shared five-word phrases over 0.10 of the shorter
+// one. Flags: --candidate <file> [--as path] [--json], --distribution, --self-test.
 import path from 'node:path'
 import { existsSync } from 'node:fs'
 import { registerHooks } from 'node:module'

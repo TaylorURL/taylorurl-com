@@ -7,7 +7,7 @@ import {
   SUPPORT_EMAIL,
 } from '@constants/navigation/NavigationConstants'
 import Magnet from '@components/reactbits/Magnet'
-import { AccentGradient } from '@components/reactbits/ReactbitsKit'
+import { AccentGradient } from '@components/reactbits/AccentGradient'
 import Reveal from '@components/page-bands/Reveal'
 import { HOME } from '@constants/taylorwebsite/TaylorwebsiteHomeConstants'
 import { IS_SECOND_SITE } from '../../../../lib/constants/site/CurrentSiteConstants.js'
@@ -22,7 +22,7 @@ const STUDIO_REPLIES = [
 
 const REPLIES = IS_SECOND_SITE ? HOME.cta.replies : STUDIO_REPLIES
 
-export default function FinalCtaSection() {
+export default function FinalCTASection() {
   return (
     <section className="section-y-lg border-hair-paper relative overflow-hidden border-t bg-paper">
       <div className="container-rail relative">

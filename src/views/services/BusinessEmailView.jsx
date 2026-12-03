@@ -1,4 +1,4 @@
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
 import ServiceLanding from './parts/ServiceLanding'
@@ -76,10 +76,10 @@ const QUESTIONS = [
 
 const RELATED = ['new-website', 'care', 'online-tools']
 
-export default function BusinessEmail() {
+export default function BusinessEmailView() {
   return (
     <div>
-      <Seo
+      <SEO
         title="Company Email Setup in Baytown, TX"
         description="Company email on your own domain: mailboxes, forwarding, aliases, and migration to Google Workspace or Microsoft 365, set up for Houston-area businesses."
         path={PAGE_PATH}

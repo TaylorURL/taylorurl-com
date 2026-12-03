@@ -2,25 +2,23 @@ import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Copy, ShieldCheck } from 'lucide-react'
 import { supabase } from '@services/supabase/SupabaseService'
-import { useSession } from '@hooks/session/useSession'
-import { useMfa } from '@hooks/session/useMfa'
+import { useSession } from '@hooks/sessions/useSession'
+import { useMfa } from '@hooks/sessions/useMfa'
 import { useToast } from '@hooks/chrome/useToast'
 import { faultFromResponse, faultMessage } from '@utils/errors/FaultUtility'
 import { isValidEmail } from '@utils/forms/ValidationUtility'
-import {
-  Area,
-  Badge,
-  Board,
-  ConsolePage,
-  Metric,
-  Panel,
-  PanelBody,
-  PanelFoot,
-  SkeletonBar,
-  ViewNav,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { Badge } from '../../../../components/console/Badge'
+import { Board } from '../../../../components/console/Board'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { Metric } from '../../../../components/console/Metric'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { PanelFoot } from '../../../../components/console/PanelFoot'
+import { SkeletonBar } from '../../../../components/console/SkeletonBar'
+import { ViewNav } from '../../../../components/console/ViewNav'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
-import { useConsole } from '../../../../context/console/ConsoleContext'
+import { useConsole } from '@hooks/console/useConsole'
 import {
   BUTTON,
   CONTROL_H,
@@ -223,7 +221,7 @@ function SendingPanel({ token }) {
   )
 }
 
-export default function SettingsPage() {
+export default function SettingsView() {
   const { session, email, userId, signOut, signOutEverywhere } = useSession()
   const mfa = useMfa({ userId })
   const toast = useToast()
