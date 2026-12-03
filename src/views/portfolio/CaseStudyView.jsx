@@ -1,12 +1,10 @@
 import { useParams } from 'react-router-dom'
-import {
-  CallToAction,
-  DeviceShowcase,
-  FactRow,
-  PageIntro,
-  Prose,
-  Section,
-} from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { DeviceShowcase } from '@components/kit/DeviceShowcase'
+import { FactRow } from '@components/kit/FactRow'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Prose } from '@components/kit/Prose'
+import { Section } from '@components/kit/Section'
 import SEO from '@components/seo/SEO'
 import ClientTestimonialCard from '@components/reviews/ClientTestimonialCard'
 import NotFoundView from '@views/errors/NotFoundView'

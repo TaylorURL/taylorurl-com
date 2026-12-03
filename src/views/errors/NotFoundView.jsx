@@ -1,4 +1,6 @@
-import { Button, Container, PhoneButton } from '@components/kit/Kit'
+import { Button } from '@components/kit/Button'
+import { Container } from '@components/kit/Container'
+import { PhoneButton } from '@components/kit/PhoneButton'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import SEO from '@components/seo/SEO'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'

@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import { TextLink } from '@components/kit/Kit'
+import { TextLink } from '@components/kit/TextLink'
 import NotFoundView from '@views/errors/NotFoundView'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { serves } from '@constants/navigation/NavigationConstants'

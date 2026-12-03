@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import { CallToAction } from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
 import { toolBySlug } from '@constants/pages/ToolConstants'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import NotFoundView from '../errors/NotFoundView'

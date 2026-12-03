@@ -1,5 +1,5 @@
 import SEO from '@components/seo/SEO'
-import { TextLink } from '@components/kit/Kit'
+import { TextLink } from '@components/kit/TextLink'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import { ToolPaypal } from '@components/marks/ToolPaypal'
 import { ToolSquare } from '@components/marks/ToolSquare'

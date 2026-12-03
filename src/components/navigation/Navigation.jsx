@@ -10,7 +10,7 @@ import {
   serves,
 } from '@constants/navigation/NavigationConstants'
 import { HAS_ACCOUNTS } from '@constants/routes/RouteConstants'
-import { Logo } from '@components/kit/Kit'
+import { Logo } from '@components/kit/Logo'
 import { NavSearchEntry } from './NavSearchEntry'
 import { useSearchShortcut } from '@hooks/chrome/useSearchShortcut'
 import { useToast } from '@hooks/chrome/useToast'

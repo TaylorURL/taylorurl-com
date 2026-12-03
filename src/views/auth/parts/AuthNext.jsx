@@ -1,4 +1,4 @@
-import { CheckList } from '@components/kit/Kit'
+import { CheckList } from '@components/kit/CheckList'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 
 // The three asks listed here must match the ones seeded into every new project's tracker.

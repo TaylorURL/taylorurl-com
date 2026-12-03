@@ -1,4 +1,4 @@
-import { Container } from '@components/kit/Kit'
+import { Container } from '@components/kit/Container'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 
 /**

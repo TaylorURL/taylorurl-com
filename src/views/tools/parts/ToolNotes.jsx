@@ -1,4 +1,5 @@
-import { CheckList, Section } from '@components/kit/Kit'
+import { CheckList } from '@components/kit/CheckList'
+import { Section } from '@components/kit/Section'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 
 /**

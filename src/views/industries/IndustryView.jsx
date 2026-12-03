@@ -1,16 +1,14 @@
 import { useParams } from 'react-router-dom'
-import {
-  CallToAction,
-  CheckList,
-  FactList,
-  Grid,
-  LinkCard,
-  PageIntro,
-  Questions,
-  Section,
-  SectionHead,
-  WorkCard,
-} from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { CheckList } from '@components/kit/CheckList'
+import { FactList } from '@components/kit/FactList'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Questions } from '@components/kit/Questions'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import { WorkCard } from '@components/kit/WorkCard'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import SEO from '@components/seo/SEO'
 import NotFoundView from '@views/errors/NotFoundView'

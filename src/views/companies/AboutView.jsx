@@ -1,12 +1,10 @@
-import {
-  CallToAction,
-  CheckList,
-  PageIntro,
-  Section,
-  SectionHead,
-  StatPanel,
-  Steps,
-} from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { CheckList } from '@components/kit/CheckList'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import { StatPanel } from '@components/kit/StatPanel'
+import { Steps } from '@components/kit/Steps'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import SEO from '@components/seo/SEO'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'

@@ -1,4 +1,4 @@
-import { Prose } from '@components/kit/Kit'
+import { Prose } from '@components/kit/Prose'
 import { sanitizeBlogHtml } from '@utils/blog/SanitizeBlogHTMLUtility'
 
 /**

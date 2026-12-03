@@ -1,17 +1,15 @@
-import {
-  CallToAction,
-  DeviceShowcase,
-  FeatureRow,
-  Grid,
-  PageIntro,
-  PhoneShot,
-  Section,
-  SectionHead,
-  StatPanel,
-  Statement,
-  Steps,
-  WorkCard,
-} from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { DeviceShowcase } from '@components/kit/DeviceShowcase'
+import { FeatureRow } from '@components/kit/FeatureRow'
+import { Grid } from '@components/kit/Grid'
+import { PageIntro } from '@components/kit/PageIntro'
+import { PhoneShot } from '@components/kit/PhoneShot'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import { StatPanel } from '@components/kit/StatPanel'
+import { Statement } from '@components/kit/Statement'
+import { Steps } from '@components/kit/Steps'
+import { WorkCard } from '@components/kit/WorkCard'
 import BlogCarousel from '../BlogCarousel'
 import { committedStanding } from '@constants/reputation/ReviewStandingConstants'
 import { PUBLISHES_REVIEWS } from '../../../../../lib/constants/site/CurrentSiteConstants.js'

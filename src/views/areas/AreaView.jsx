@@ -1,15 +1,13 @@
 import { Fragment } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  CallToAction,
-  FactList,
-  Grid,
-  LinkCard,
-  PageIntro,
-  Prose,
-  Section,
-  SectionHead,
-} from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { FactList } from '@components/kit/FactList'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Prose } from '@components/kit/Prose'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import SEO from '@components/seo/SEO'
 import NotFoundView from '@views/errors/NotFoundView'

@@ -3,7 +3,7 @@ import { Check, Plus } from 'lucide-react'
 import SEO from '@components/seo/SEO'
 import SendButton from '@components/conversion/SendButton'
 import ContactMethodChoice from '@components/conversion/ContactMethodChoice'
-import { Container } from '@components/kit/Kit'
+import { Container } from '@components/kit/Container'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { useToast } from '@hooks/chrome/useToast'
 import {

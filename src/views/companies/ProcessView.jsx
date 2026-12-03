@@ -1,11 +1,9 @@
-import {
-  CallToAction,
-  CheckList,
-  PageIntro,
-  Section,
-  SectionHead,
-  Steps,
-} from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { CheckList } from '@components/kit/CheckList'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import { Steps } from '@components/kit/Steps'
 import SEO from '@components/seo/SEO'
 import { PROCESS_TIMELINE } from '@constants/pages/HomeConstants'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'

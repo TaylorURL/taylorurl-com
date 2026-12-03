@@ -1,4 +1,4 @@
-import { CheckList } from '@components/kit/Kit'
+import { CheckList } from '@components/kit/CheckList'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 
 export function Monthly({ items }) {

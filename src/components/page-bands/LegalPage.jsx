@@ -1,4 +1,8 @@
-import { CheckList, FactList, PageIntro, Prose, Section } from '@components/kit/Kit'
+import { CheckList } from '@components/kit/CheckList'
+import { FactList } from '@components/kit/FactList'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Prose } from '@components/kit/Prose'
+import { Section } from '@components/kit/Section'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 

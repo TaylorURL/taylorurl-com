@@ -535,9 +535,11 @@ check(
 )
 
 // Kit pictures are unhashed /public files, so they need the ladder too.
-const KIT = readFileSync(path.join(APP, 'components/kit/Kit.jsx'), 'utf8')
+const KIT = ['components/kit/SiteShot.jsx', 'components/kit/Logo.jsx'].map(file =>
+  readFileSync(path.join(APP, file), 'utf8')
+)
 check(
-  /\{\.\.\.retryable\(\)\}/.test(KIT),
+  KIT.every(source => /\{\.\.\.retryable\(\)\}/.test(source)),
   'the kit draws its screenshots and wordmark with no ladder, so one dropped request takes a picture off every page that draws it until the reader’s cache lets go'
 )
 

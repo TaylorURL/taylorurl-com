@@ -1,17 +1,15 @@
-import {
-  CallToAction,
-  CheckList,
-  DeviceShowcase,
-  FactList,
-  Grid,
-  LinkCard,
-  PageIntro,
-  Questions,
-  Section,
-  SectionHead,
-  Steps,
-  TextLink,
-} from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { CheckList } from '@components/kit/CheckList'
+import { DeviceShowcase } from '@components/kit/DeviceShowcase'
+import { FactList } from '@components/kit/FactList'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Questions } from '@components/kit/Questions'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import { Steps } from '@components/kit/Steps'
+import { TextLink } from '@components/kit/TextLink'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { CLIENT_PROJECTS } from '@constants/portfolio/PortfolioConstants'
 import { IS_SECOND_SITE } from '../../../../lib/constants/site/CurrentSiteConstants.js'

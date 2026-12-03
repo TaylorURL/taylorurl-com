@@ -1,4 +1,5 @@
-import { Button, Container } from '@components/kit/Kit'
+import { Button } from '@components/kit/Button'
+import { Container } from '@components/kit/Container'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { useAnnounceGround } from '@hooks/themes/useOnDarkBackground'
 

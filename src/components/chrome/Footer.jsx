@@ -11,7 +11,7 @@ import {
 } from '@constants/navigation/NavigationConstants'
 import { HAS_ACCOUNTS } from '@constants/routes/RouteConstants'
 import { BBB_PROFILE_URL } from '@constants/reputation/BBBConstants'
-import { Logo } from '@components/kit/Kit'
+import { Logo } from '@components/kit/Logo'
 import { MarkBBB } from '@components/marks/MarkBBB'
 import { MarkFacebook } from '@components/marks/MarkFacebook'
 import { MarkInstagram } from '@components/marks/MarkInstagram'

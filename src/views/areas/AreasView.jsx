@@ -1,12 +1,10 @@
-import {
-  CallToAction,
-  Grid,
-  LinkCard,
-  PageIntro,
-  Section,
-  SectionHead,
-  WorkCard,
-} from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import { WorkCard } from '@components/kit/WorkCard'
 import SEO from '@components/seo/SEO'
 import { detailOf, studyHref } from '@utils/portfolio/WorkUtility'
 import { AREAS } from '@constants/towns-and-trades/AreaConstants'
