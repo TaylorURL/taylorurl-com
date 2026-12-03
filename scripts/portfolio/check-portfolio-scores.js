@@ -104,7 +104,7 @@ check(
  * deploy away from a score on a public page that had never been measured
  * against that site.
  *
- * The precondition is not a thing that happened once. `develop` holds two pairs
+ * The precondition is not a thing that happened once. `main` holds two pairs
  * of entries with byte-identical `pagespeed` lines today - Impressiva Printing
  * with SETX Football, Dylan Jordan Real Estate with Hollingshead Harbor - and
  * they are legitimate readings that happened to agree, which is why refusing an
@@ -264,7 +264,7 @@ check(
 )
 // And a correct tree still passes, which is the half that keeps this from being
 // a gate nobody can land under: two entries agreeing on every figure is a
-// coincidence rather than a fault, and `develop` holds two such pairs today.
+// coincidence rather than a fault, and `main` holds two such pairs today.
 check(
   'two entries that genuinely measured the same are not refused for agreeing',
   unaccounted(

@@ -8,7 +8,7 @@
 # git at them, and the session's own git identity is `Claude
 # <noreply@anthropic.com>` until something changes it. Neither is the kind of
 # thing anyone remembers before the first commit — two commits reached
-# `develop` under that identity before anything noticed, and a protected branch
+# a protected branch under that identity before anything noticed, and a protected branch
 # does not let them be taken back out.
 #
 # Both are one line of config, and this is the one place in the repository that

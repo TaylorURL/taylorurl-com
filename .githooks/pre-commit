@@ -6,7 +6,7 @@
 # commit it writes carries that as both author and committer. This repository
 # forbids it, and the only gate that saw it was `check`, which runs on a pull
 # request and therefore never on a push straight to a branch. Two such commits
-# reached `develop` twenty minutes apart before anything said so, and neither
+# reached a protected branch twenty minutes apart before anything said so, and neither
 # could be taken back out without a force-push the branch does not allow.
 #
 # So it is refused here, before the commit exists, where the fix is still one
@@ -30,7 +30,7 @@ Refusing the commit: git is configured under an AI identity.
   user.email  $(git config user.email || echo '(unset)')
 
 Every commit in this repository is authored by the person responsible for it,
-and .github/workflows/ci.yml refuses anything else — a commit written now is a
+and the shared CI check refuses anything else — a commit written now is a
 commit that cannot be merged and, on a protected branch, cannot be removed.
 
 Set the identity for this clone, then commit again:

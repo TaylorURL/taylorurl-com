@@ -1,8 +1,6 @@
-# The vendors and phrases .github/workflows/ci.yml refuses, kept here in the
-# same shape so the two cannot drift into disagreeing about what attribution
-# is. CI is the wall; these are the guard rail before it. If the wall moves,
-# move this with it — scripts/repo/check-attribution-guard.js fails when the two
-# stop matching.
+# The vendors and phrases the shared check refuses (ship/attribution.sh in
+# TaylorURL/.github), kept here in the same shape. CI is the wall; these are the
+# guard rail before it. If the wall moves, move this with it.
 
 # An identity that names an AI vendor. A bare `[bot]` is deliberately not
 # matched: dependabot writes no prose and is not what this is about.
