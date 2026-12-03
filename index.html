@@ -1909,14 +1909,53 @@
         // reader who leaves and comes back has still had the request torn down
         // and everything on screen by then says they never went.
         var asked = { left: departures, away: offscreen() }
-        var again = false
+        var asks = 0
+        // The address the tag was written with, kept from the first failure.
+        // The third ask is made at a different one and the filed message is
+        // about this one, so the wording cannot be allowed to follow whichever
+        // element happened to fail last.
+        var address = ''
+        // The same file, from this site's own origin. `vercel.json` rewrites
+        // this path onto the tracker, so the bytes, the content type and the
+        // measurement are the same ones - what changes is whose host the
+        // browser is being asked for them, and that is the whole of what the
+        // readers behind this fingerprint were refusing.
+        //
+        // It is also what makes the last question answerable. A cross-origin
+        // request can only be asked opaquely, and an opaque answer carries no
+        // status: #2063 read "something came back" as "the address is reachable
+        // and the script still would not run, so this is the site's own fault"
+        // and filed. For a reader whose filter refuses the request for being a
+        // `script` - uBlock's `$script`, an enterprise category, an extension
+        // rule matched on `resourceTypes` - a plain `fetch` at that same
+        // address is not a script and is let through, so the probe answered
+        // happily on every visit and filed every time, against a file that was
+        // being served. This address is same-origin, so its status can be read,
+        // and the question stops being "did anything come back" and becomes
+        // "is the file there".
+        var firstParty = '/site/measure.js'
         function stayed() {
           return !asked.away && !offscreen() && departures === asked.left
         }
         window.__trackerLost = function (node) {
-          var src = node.src
-          if (!again) {
-            again = true
+          if (!address) address = node.src
+          var src = address
+          asks += 1
+          // The reader who walked out, read before anything else is asked for.
+          // A request torn down with its document reads exactly like a file
+          // that has gone, and there is nobody left to measure either: asking
+          // again or asking plainly from inside a document being dismantled
+          // settles a verdict that is already reached, with requests the page
+          // has no use for.
+          if (!stayed()) {
+            if (window.__reporter && window.__reporter.hold)
+              window.__reporter.hold(
+                'tag',
+                'No answer from ' + src.split('?')[0] + ', asked for across a page the reader left'
+              )
+            return
+          }
+          if (asks < 3) {
             var retry = document.createElement('script')
             retry.async = true
             // Marked like the tag it stands in for, so the reporter holds this
@@ -1935,58 +1974,70 @@
             retry.addEventListener('error', function () {
               window.__trackerLost(retry)
             })
-            // No `crossOrigin`, which is the whole point of asking twice. What
-            // that gives up is the fidelity of a throw from inside the library,
-            // never the measurement: the file is identical however it was
-            // fetched.
-            retry.src = src
+            // No `crossOrigin` on either, which is the whole point of asking
+            // again. What that gives up is the fidelity of a throw from inside
+            // the library, never the measurement: the file is identical however
+            // it was fetched.
+            //
+            // The second ask is the same address plainly, for the reader behind
+            // a proxy or an antivirus whose only objection was the CORS mode.
+            // The third is this site's own origin, for the reader whose
+            // objection is the host or the fact that this is a script at all -
+            // and that one is a recovery and not a probe: the file arrives, the
+            // tracker runs, and traffic that has been lost on every visit since
+            // this fingerprint opened is measured.
+            retry.src = asks === 1 ? src : firstParty
             document.head.appendChild(retry)
             return
           }
-          if (!stayed()) {
-            if (window.__reporter && window.__reporter.hold)
-              window.__reporter.hold(
-                'tag',
-                'No answer from ' + src.split('?')[0] + ', asked for across a page the reader left'
-              )
-            return
-          }
-          // Both asks refused in front of a reader who never left, and two
+          // Three asks refused in front of a reader who never left, and two
           // different faults end here.
           //
           // One is a file that has stopped being served, and it is the one
           // report on this address that was ever worth having. The other is a
-          // browser that is not reaching this host at all: the path says
-          // `analytics-tracker` on somebody else's domain, which is two of the
-          // commonest tokens on a privacy filter list, and a rule matching the
-          // address refuses every ask made at it - the CORS one, the plain one
-          // after it, and the one the next visit makes. The file is on the
-          // server throughout, answering everybody else, and nothing in the
-          // repository can make that reader's own browser fetch it.
+          // browser that will not run this script however it is offered: the
+          // path says `analytics-tracker` on somebody else's domain, which is
+          // two of the commonest tokens on a privacy filter list, and the rule
+          // that matches it is matched on the resource type as often as on the
+          // address - `$script` in uBlock's syntax, a `script` entry in an
+          // extension's `resourceTypes`, a whole category on an enterprise
+          // filter. The file is on the server throughout, answering everybody
+          // else, and nothing in the repository can make that browser run it.
           //
-          // Asking again told the two apart for a proxy and cannot tell them
-          // apart here, because both ends look the same from a `script` tag:
-          // no answer, no status, one `error`. #2054 shipped the second ask and
-          // the reports that survived it are this, one a visit, filed against a
-          // function that answered 200 to every request that reached it.
+          // Asking again told the two apart for a proxy. Asking opaquely was
+          // meant to tell them apart here and could not, because the question
+          // it put was the wrong one. An opaque answer carries no status, so
+          // "something came back" had to stand in for "the file is there" - and
+          // for a reader refusing the request for being a script, a `fetch` at
+          // the same address is not a script, is let through, and comes back
+          // happily. #2063 read that as the site's own fault and filed it, on
+          // every visit, for a browser that was refusing the page's script and
+          // a function that served the full file to that same reader seconds
+          // before the report went in.
           //
-          // So the last question is asked plainly rather than as a script. An
-          // opaque request answers for any status there is - it comes back for
-          // a 404 or a 500 as readily as for a 200 - and it fails only where
-          // the request never got an answer at all. An answer of any kind means
-          // the address is reachable from here and the script still would not
-          // run, which is this site's own fault and is filed in the resource
-          // branch's exact wording. Nothing at all back means this browser is
-          // refusing the host, which is held for the live console and not filed
-          // against a file that has gone nowhere.
+          // So the question is put where it can be answered. The third ask was
+          // this site's own origin, which no third-party rule matches and whose
+          // status can be read, and the same address is asked once more plainly
+          // for that status. A readable failure - a 404, a 500, anything that
+          // is not the script - means the file really is not being served and
+          // is filed in the resource branch's exact wording. The script coming
+          // back 200 from this site's own origin while three script asks have
+          // failed means this browser is refusing to run it, which is held for
+          // the live console and not filed against a file that is being served.
+          // Nothing back at all cannot accuse anything either, and is held the
+          // same way.
           function file() {
             if (window.__reporter && window.__reporter.file)
               window.__reporter.file('resource', 'Failed to load script: ' + src)
           }
+          function refusing(why) {
+            if (window.__reporter && window.__reporter.hold)
+              window.__reporter.hold('tag', 'No answer from ' + src.split('?')[0] + ', ' + why)
+          }
           var plain = null
           try {
             if (window.__reporter && window.__reporter.plain)
-              plain = window.__reporter.plain(src, { mode: 'no-cors', cache: 'no-store' })
+              plain = window.__reporter.plain(firstParty, { cache: 'no-store' })
           } catch (ignored) {
             plain = null
           }
@@ -1997,15 +2048,34 @@
             file()
             return
           }
-          plain.then(file, function () {
-            if (window.__reporter && window.__reporter.hold)
-              window.__reporter.hold(
-                'tag',
-                'No answer from ' +
-                  src.split('?')[0] +
-                  ', refused on both asks and on a plain request, so this browser is not reaching the host'
+          plain.then(
+            function (answer) {
+              var type = ''
+              try {
+                type = (answer && answer.headers && answer.headers.get('content-type')) || ''
+              } catch (ignored) {
+                type = ''
+              }
+              // Read rather than assumed, and the content type is read with the
+              // status. This site answers an address it does not know with the
+              // app's own HTML at 200, so a status alone would call a rewrite
+              // that had gone a healthy file and hold every report on it. What is
+              // being asked is whether the tracker is there, and only the script
+              // coming back is that.
+              if (!answer || answer.ok !== true || String(type).indexOf('javascript') < 0) {
+                file()
+                return
+              }
+              refusing(
+                'served by this site at ' +
+                  firstParty +
+                  ' and refused on every script ask, so this browser is not running it'
               )
-          })
+            },
+            function () {
+              refusing('refused on every ask, including a plain one that never got an answer')
+            }
+          )
         }
       })()
     </script>
