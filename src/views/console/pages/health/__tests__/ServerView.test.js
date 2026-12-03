@@ -116,7 +116,7 @@ check('the machine is looked up here rather than left to the platform to find', 
   // fails before sending. `reach` tries the system resolver first, then a public one.
   const endpoint = read(ENDPOINT)
   const faults = []
-  if (!/from '\.\.\/lib\/http\/reach\.js'/.test(endpoint)) {
+  if (!/from '\.\.\/lib\/services\/http\/ReachService\.js'/.test(endpoint)) {
     faults.push('the endpoint does not resolve the machine itself')
   }
   if (!/await reach\(/.test(endpoint)) faults.push('the read does not go through that lookup')

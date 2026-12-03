@@ -1,6 +1,6 @@
 /**
  * The file the daily post is added to. Start a new numbered file at about forty articles.
- * Order does not matter: index.js sorts by date.
+ * Order does not matter: BlogPostConstants.js sorts by date.
  */
 export const BLOG_ARTICLES_4 = [
   {

@@ -12,7 +12,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 
 // Node resolves neither the bundler's aliases nor extensionless imports; only React-free modules load this way.
 const ALIASES = {
-  '@data': 'src/data',
   '@utils': 'src/utils',
   '@constants': 'src/constants',
 }

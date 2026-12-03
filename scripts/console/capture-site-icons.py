@@ -207,7 +207,7 @@ def ground_for(tile):
 
 def hosts():
     """The sites the console lists, read from the file the console reads."""
-    source = ROOT / "src" / "app" / "data" / "console" / "siteIcons.js"
+    source = ROOT / "src" / "utils" / "console" / "SiteIconUtility.js"
     if source.exists():
         return re.findall(r"'([a-z0-9.-]+\.[a-z]{2,})'", source.read_text())
     return []

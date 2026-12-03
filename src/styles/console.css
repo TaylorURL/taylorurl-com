@@ -2475,7 +2475,7 @@
 }
 
 /* Anything that swaps in from a placeholder with no entrance appears rather
-   than arrives, which reads as a repaint. `ui.jsx` keys the figure on the
+   than arrives, which reads as a repaint. `ConsoleUI.jsx` keys the figure on the
    loading state, so this runs once on the element that replaces the
    placeholder and never again; a real table row is matched by not carrying the
    aria-hidden its placeholder does. */

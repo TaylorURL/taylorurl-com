@@ -305,7 +305,7 @@ if (laddering) {
     'a piece that leaves reports a chunk the deploy deleted as a fault the reader met, so every release files one no address can recover and no later report can ever join'
   )
   check(
-    /from '@utils\/caughtErrors'/.test(laddering.source),
+    /from '@utils\/errors\/CaughtErrorUtility'/.test(laddering.source),
     'the ladder has no way to say a failure is accounted for, so anything it decides about one is already filed by the time a boundary catches it'
   )
   check(
@@ -334,7 +334,7 @@ if (laddering) {
   )
   const boundary = readFileSync(path.join(APP, 'components/app-shell/ErrorBoundary.jsx'), 'utf8')
   check(
-    /from '@utils\/reloadGuard'/.test(boundary) && !/sessionStorage/.test(boundary),
+    /from '@utils\/loading\/ReloadGuardUtility'/.test(boundary) && !/sessionStorage/.test(boundary),
     'the boundary keeps its own copy of the reload guard, so the two callers each hold a budget and a broken chunk gets two reloads instead of one'
   )
 }

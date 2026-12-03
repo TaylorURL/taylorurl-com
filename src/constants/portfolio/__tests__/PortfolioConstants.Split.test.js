@@ -78,6 +78,9 @@ const ALIASES = {
   '@views': 'src/views',
   '@constants': 'src/constants',
   '@utils': 'src/utils',
+  '@services': 'src/services',
+  '@models': 'src/models',
+  '@context': 'src/context',
   '@app': 'src',
   '@lib': 'lib',
 }

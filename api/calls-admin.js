@@ -641,7 +641,7 @@ async function claimsFor(db, ids) {
   return held
 }
 
-/** Opens and visits are counted as `engaged.js` counts them, so mail scanners and link checkers do not count.
+/** Opens and visits are counted as `EngagedUtility.js` counts them, so mail scanners and link checkers do not count.
  * Dropped once dealt with after its latest reason; a new open after a call brings it back. */
 async function engagedList(db, now) {
   const since = new Date(now.getTime() - OPEN_LOOKBACK_DAYS * 86_400_000).toISOString()

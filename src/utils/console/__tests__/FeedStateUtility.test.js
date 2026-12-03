@@ -11,13 +11,13 @@ import { cases, check, finish, report, same } from '../../../../scripts/harness/
 const HERE = dirname(fileURLToPath(import.meta.url))
 const SCANNED = [
   'src/views/console',
-  'src/views/console/shell',
+  'src/views/console/parts',
+  'src/views/console/parts/shell',
   'src/views/console/pages/health',
   'src/views/console/pages/traffic',
   'src/views/console/pages/inbox',
   'src/views/console/pages/calls',
   'src/views/console/pages/studio',
-  'src/views/status',
 ]
 
 check('a feed that has read nothing answers nothing', () => {
