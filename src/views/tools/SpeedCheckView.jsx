@@ -19,7 +19,7 @@ import { isValidEmail } from '@utils/forms/ValidationUtility'
 import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { BANDS, RUN_FAULT } from '../../utils/tools/BandUtility'
 import { useElapsed } from '../../hooks/tools/useElapsed'
-import { ScoreRing } from './parts/ScoreRing'
+import { PageSpeedRing } from './parts/PageSpeedRing'
 import { ToolHero } from './parts/ToolHero'
 
 // The endpoint reads the same modules the rest of the site uses, so a score here matches a score quoted anywhere else.
@@ -180,7 +180,7 @@ function Reading({ reading }) {
           <p className="mt-1.5 break-all text-[17px] font-medium text-ink">{reading.host}</p>
 
           <div className="mt-7 flex items-center gap-5">
-            <ScoreRing score={reading.score} stroke={tone.stroke} size={84} width={6} />
+            <PageSpeedRing score={reading.score} stroke={tone.stroke} size={84} width={6} />
             <div>
               <span
                 className={`block text-[52px] font-semibold tabular-nums leading-none tracking-[-0.03em] ${tone.ink}`}

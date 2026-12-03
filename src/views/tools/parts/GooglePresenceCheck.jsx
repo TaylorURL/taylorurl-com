@@ -14,7 +14,7 @@ import { faultFromResponse, faultMessage } from '@utils/errors/FaultUtility'
 import { FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { RUN_FAULT, toneOf } from '../../../utils/tools/BandUtility'
 import { useElapsed } from '../../../hooks/tools/useElapsed'
-import { ScoreRing } from './ScoreRing'
+import { PageSpeedRing } from './PageSpeedRing'
 import { ToolHero } from './ToolHero'
 
 // Names the address, not the inner failure, because the address is what the visitor can fix.
@@ -230,7 +230,7 @@ function Scores({ reading }) {
                   <div key={score.key}>
                     <dt className="sr-only">{score.label}</dt>
                     <dd className="flex items-center gap-3">
-                      <ScoreRing
+                      <PageSpeedRing
                         score={scored ? value : null}
                         stroke={toneOf(value).stroke}
                         size={44}
