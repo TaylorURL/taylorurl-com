@@ -307,6 +307,12 @@
       "permanent": true
     }
   ],
+  "rewrites": [
+    {
+      "source": "/site/measure.js",
+      "destination": "https://gujgtjqqurildqurpffh.supabase.co/functions/v1/analytics-tracker"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
