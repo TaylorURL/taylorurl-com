@@ -31,7 +31,7 @@
     <!--/site:blog-->
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <!-- The browser's own chrome, standing on the ground the page paints under
-         it: --paper in src/index.css, held here by hand because a meta tag
+         it: --paper in src/styles/index.css, held here by hand because a meta tag
          cannot read a custom property. -->
     <meta name="theme-color" content="#141413" />
     <!-- One setting, stamped before the first paint. The site used to follow
@@ -963,7 +963,7 @@
         // error that is the wrong question. React announces every error a
         // boundary catches by writing the error itself to `console.error`, so
         // the frames the wrapper takes are the announcement - the anonymous
-        // microtask in `app/utils/caughtErrors` - and the throw is nowhere in
+        // microtask in `utils/errors/CaughtErrorUtility` - and the throw is nowhere in
         // them. #879 resolved one of those columns by hand to establish that
         // much, and #921 arrived two days later with the identical column,
         // because the error passed alongside has carried its own stack the

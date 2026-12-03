@@ -1,39 +1,14 @@
-/**
- * One request takes a lead off the list, and off every other one.
- *
- * A lead carries an `unsub_token` from the row it was written in, and this is
- * the link built on it. `unsub_token` is the whole credential and the whole
- * interaction: the reader following it carries no session and no account, and
- * asking for either would make the link useless, which is the same thing as
- * not having one.
- *
- * What it writes is a timestamp on the lead and a row on `public.suppression`
- * with the reason 'unsubscribed', which is the list the newsletter and the
- * outreach pipeline both answer to. So unsubscribing here is not a preference
- * about one message; it is this domain being told to stop, and it stops
- * everything.
- *
- * A browser gets the page at /unsubscribe with the outcome in the query
- * string. A mailbox provider sending the one-click POST gets JSON and renders
- * nothing. This mirrors api/outreach/unsubscribe.js deliberately: two links
- * that behave differently is two links a reader has to trust separately.
- */
+// Lead unsubscribe link: unsub_token is the only credential. Adds a suppression row, which stops the
+// newsletter and outreach too. Behaves like api/outreach/unsubscribe.js so both links act the same.
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { answer, readToken } from '../lib/http/unsubscribe.js'
-import { connect } from '../lib/db/clients.js'
-import { UUID_PATTERN } from '../lib/db/fields.js'
-import { LEADS } from '../lib/leads/record.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { answer, readToken } from '../lib/utils/http/UnsubscribeUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
+import { LEADS } from '../lib/services/leads/LeadRecordService.js'
 
 /**
- * Takes one lead off the list.
- *
- * The suppression row goes on first. If only one of the two writes lands, the
- * one that must have landed is the one that stops the mail: a lead marked
- * unsubscribed with no suppression row would still be reachable by the
- * newsletter, while a suppression row with no timestamp on the lead costs a
- * figure in the console and nothing else.
- *
+ * Suppression row first: if only one write lands, it must be the one that stops mail.
  * @returns {'done'|'already'|'invalid'|'failed'}
  */
 async function retire(db, token) {
@@ -47,8 +22,7 @@ async function retire(db, token) {
   if (!lead) return 'invalid'
   if (lead.unsubscribed_at) return 'already'
 
-  // An address already on the list keeps the reason it arrived with, since a
-  // bounce or a complaint is the more specific fact about it.
+  // An address already suppressed keeps its reason; a bounce or complaint is more specific.
   const { error: suppressError } = await db
     .from('suppression')
     .upsert(

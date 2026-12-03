@@ -11,7 +11,7 @@
  * against is a plan in memory and a plan accepts anything.
  *
  * So the constraints are held in the tree, beside the code that has to satisfy
- * them, and `check-db-values.js` reads both. This module is the part they share:
+ * them, and `DBClientService.Values.test.js` reads both. This module is the part they share:
  * turning a constraint definition into the set of values it permits, and saying
  * plainly when a definition is not that shape.
  *

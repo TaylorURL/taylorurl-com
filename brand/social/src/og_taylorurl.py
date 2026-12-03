@@ -114,7 +114,7 @@ def build(path):
         c.text(MARGIN, 243 + i * 100, line, head, fill=SLAB_INK, tracking=-0.02)
 
     # The services and the towns, which is the back half of the alt text
-    # `lib/site/registry.js` already gives this image. Nothing on the card is
+    # `lib/constants/site/SiteRegistryConstants.js` already gives this image. Nothing on the card is
     # written for the card, so a reader who follows the link lands on the
     # sentence they just read.
     sub = font(28, "regular")

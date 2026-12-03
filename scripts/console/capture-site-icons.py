@@ -207,7 +207,7 @@ def ground_for(tile):
 
 def hosts():
     """The sites the console lists, read from the file the console reads."""
-    source = ROOT / "src" / "app" / "data" / "console" / "siteIcons.js"
+    source = ROOT / "src" / "utils" / "console" / "SiteIconUtility.js"
     if source.exists():
         return re.findall(r"'([a-z0-9.-]+\.[a-z]{2,})'", source.read_text())
     return []
@@ -221,7 +221,7 @@ def main():
 
     targets = args.hosts or hosts()
     if not targets:
-        print("no hosts given and none listed in src/app/data/console/siteIcons.js")
+        print("no hosts given and none listed in src/utils/console/SiteIconUtility.js")
         return 1
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -267,7 +267,7 @@ def main():
 
     dark = sorted(host for host, ground in grounds.items() if ground == "dark")
     if grounds:
-        print("\nDARK_GROUND, for src/app/data/console/siteIcons.js:")
+        print("\nDARK_GROUND, for src/utils/console/SiteIconUtility.js:")
         print("  " + (", ".join(f"'{host}'" for host in dark) if dark else "(none)"))
 
     print(f"\n{written} written, {kept} kept, {len(missing)} without an icon")

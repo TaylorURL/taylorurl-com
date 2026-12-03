@@ -5,7 +5,7 @@
  *   npm run refresh:db-constraints -- --query          # the query to run
  *   <the query's JSON result> | npm run refresh:db-constraints
  *
- * The snapshot is what `check-db-values.js` holds the routes to, and it is a
+ * The snapshot is what `DBClientService.Values.test.js` holds the routes to, and it is a
  * copy, so it goes stale the moment a migration lands without one. Run this in
  * the same breath as the migration and the copy and the schema agree again; the
  * diff it writes is the review of what the migration actually did.

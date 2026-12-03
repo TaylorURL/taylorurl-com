@@ -1,0 +1,51 @@
+/** Thousands as `1.2k`, millions as `3.4m`. Anything under a thousand is exact. */
+export function compactCount(value) {
+  const n = Number(value) || 0
+  if (n < 1000) return String(n)
+  if (n < 1_000_000) return `${(n / 1000).toFixed(n < 10_000 ? 1 : 0)}k`
+  return `${(n / 1_000_000).toFixed(1)}m`
+}
+
+export function fullCount(value) {
+  return (Number(value) || 0).toLocaleString('en-US')
+}
+
+/** Milliseconds as `0s`, `48s`, `3m 20s` or `1h 04m`. */
+export function duration(ms) {
+  const total = Math.max(0, Math.round((Number(ms) || 0) / 1000))
+  if (total < 60) return `${total}s`
+  const minutes = Math.floor(total / 60)
+  const seconds = total % 60
+  if (minutes < 60) return `${minutes}m ${String(seconds).padStart(2, '0')}s`
+  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`
+}
+
+/** `62.5%`, or a dash when there was nothing to take a percentage of. */
+export function percent(value, places = 1) {
+  if (value === null || value === undefined) return '—'
+  return `${Number(value).toFixed(places)}%`
+}
+
+/** Short chart label: the hour for hourly buckets, the date for daily ones. */
+export function bucketLabel(value, grain) {
+  const date = new Date(value)
+  if (grain === 'hour') {
+    const hour = date.getHours() % 12 || 12
+    return `${hour}${date.getHours() >= 12 ? 'p' : 'a'}`
+  }
+  return date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
+}
+
+export function bucketTitle(value, grain) {
+  const date = new Date(value)
+  const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  if (grain !== 'hour') return day
+  const hour = date.getHours() % 12 || 12
+  return `${day}, ${hour}:00 ${date.getHours() >= 12 ? 'PM' : 'AM'}`
+}
+
+/** `12a`, `1p` — the x axis of the hour-of-day chart, where a tick has no room. */
+export function hourLabel(hour) {
+  const h = hour % 12 || 12
+  return `${h}${hour >= 12 ? 'p' : 'a'}`
+}

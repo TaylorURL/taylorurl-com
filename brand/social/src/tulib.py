@@ -61,8 +61,6 @@ class Canvas:
         self.im = Image.new("RGB", (w * SS, h * SS), ground)
         self.d = ImageDraw.Draw(self.im, "RGBA")
 
-    # Geometry ---------------------------------------------------------------
-
     def rect(self, x, y, w, h, fill=None, outline=None, width=1, radius=0):
         box = [x * SS, y * SS, (x + w) * SS - 1, (y + h) * SS - 1]
         if radius:
@@ -83,8 +81,6 @@ class Canvas:
 
     def dot(self, cx, cy, r, fill):
         self.d.ellipse([(cx - r) * SS, (cy - r) * SS, (cx + r) * SS, (cy + r) * SS], fill=fill)
-
-    # Type -------------------------------------------------------------------
 
     def measure(self, s, f, tracking=0.0):
         """Advance width of a string, including the tracking `text` will apply."""
@@ -145,8 +141,6 @@ class Canvas:
         for i, line in enumerate(lines):
             self.text(x, y + i * leading, line, f, fill=fill, tracking=tracking, anchor=anchor)
         return y + (len(lines) - 1) * leading
-
-    # Furniture --------------------------------------------------------------
 
     def grid(self, step, color=INK, alpha=0.045, origin=(0, 0)):
         """The drawing-sheet grid the site runs behind its sections."""

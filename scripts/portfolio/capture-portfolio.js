@@ -31,8 +31,8 @@ import {
   portfolioEmailPreviewSrc,
   portfolioPreviewSrc,
   portfolioScreenshotServiceUrl,
-} from '../../src/app/data/portfolio.js'
-import { wait } from '../../lib/time/wait.js'
+} from '../../src/constants/portfolio/PortfolioConstants.js'
+import { wait } from '../../lib/utils/time/WaitUtility.js'
 
 const run = promisify(execFile)
 

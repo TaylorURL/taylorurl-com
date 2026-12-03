@@ -1,41 +1,19 @@
 /**
- * preview-events - what a prospect did on their preview site, in batches.
- *
- * The preview page (TaylorURL/previews, src/track.js) posts here with
- * sendBeacon once a visit has passed the same gate the view count waits on: a
- * preview rather than a sample, not the studio's own browser, not an automated
- * one, and actually looked at. The body is sent as text/plain so the browser
- * never asks first, and nothing the page could act on comes back.
- *
- * A batch from a mail scanner's network, or from an agent that says it is
- * automated, is dropped here before it reaches the database: the same question
- * /api/preview-view asks before a view is counted (lib/outreach/scanners.js).
- * The answer for an address is kept for the life of the instance, so a reader
- * sending a batch every ten seconds is looked up once.
- *
- * Everything else is decided in the database by `preview_track()`, which asks
- * `preview_view_ours()` - the same function `preview_site()` asks before it
- * counts a view - whether the caller is on one of the studio's own connections,
- * and drops the batch when it is, or when the preview's letter has not gone.
- * The caller's address is read for that question and for the rate limit, and
- * is never written anywhere.
- *
- * The answer is always 204, whatever happened to the batch. A tracker has no
- * use for the reason, and a scanner trying shapes learns nothing from it.
+ * Takes tracker batches from preview sites. Scanner and automated traffic is dropped here;
+ * preview_track() in the database drops the studio's own visits. The caller's address is never stored.
+ * Always answers 204 so a probing scanner learns nothing.
  */
+import { connect } from '../lib/services/db/DBClientService.js'
+import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
+import { readBody } from '../lib/utils/http/BodyUtility.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { judgeVisit } from '../lib/utils/outreach/ScannerUtility.js'
 
-import { connect } from '../lib/db/clients.js'
-import { UUID_PATTERN } from '../lib/db/fields.js'
-import { readBody } from '../lib/http/body.js'
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { judgeVisit } from '../lib/outreach/scanners.js'
-
-/** The most a batch can be, in characters, and in events. */
+// Batch limits: characters, then events.
 const MAX_BODY = 48 * 1024
 const MAX_EVENTS = 200
 
-/** Every kind of event the tracker sends. Anything else is dropped. */
 export const EVENT_TYPES = new Set([
   'page',
   'scroll',
@@ -55,12 +33,10 @@ export const EVENT_TYPES = new Set([
 const SLUG = /^[a-z0-9-]{2,63}$/
 const TEMPLATE = /^[a-z]{2,24}$/
 
-// A reader sends a batch every ten seconds at most, and more on a hidden tab
-// or a page change. Thirty a minute is a busy reader on a fast click-through.
+// The tracker sends every ten seconds plus on tab hide or page change; 30/min allows a fast reader.
 const batches = callerWindow({ limit: 30, windowMs: 60 * 1000 })
 
-// Whether an address and agent belong to a person, as judged the first time
-// they sent a batch. Cleared whole when it grows, which costs a lookup each.
+// Caches the person-or-scanner verdict per address and agent; cleared whole when full.
 const judged = new Map()
 const JUDGED_MAX = 500
 
@@ -77,12 +53,7 @@ async function fromPerson(address, agent) {
 const text = (value, n) => (typeof value === 'string' ? value.slice(0, n) : undefined)
 const number = value => (Number.isFinite(value) ? Math.round(value) : undefined)
 
-/**
- * The batch as the database will take it, or null when it is not one.
- *
- * Every field is picked by name and cut to length, so anything the page did
- * not mean to send - or a caller who is not the page - goes no further.
- */
+/** Returns the batch with only known fields, each cut to length, or null when it is not a batch. */
 export function cleanBatch(body) {
   if (!body || typeof body !== 'object') return null
   const { slug, template, sid, vid, path = '', ctx = {}, ev } = body

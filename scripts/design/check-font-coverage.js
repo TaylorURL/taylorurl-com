@@ -253,7 +253,9 @@ const TEXT = /\.(jsx?|tsx?|css|html|json|md|svg)$/
 function sourceFiles() {
   return [
     ...SOURCE_FILES.map(file => path.join(ROOT, file)),
-    ...SOURCE_DIRS.flatMap(dir => filesUnder(path.join(ROOT, dir), TEXT)),
+    ...SOURCE_DIRS.flatMap(dir =>
+      filesUnder(path.join(ROOT, dir), TEXT).filter(file => !file.includes('/__tests__/'))
+    ),
   ]
 }
 

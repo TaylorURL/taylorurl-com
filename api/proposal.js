@@ -1,71 +1,35 @@
 /**
- * A proposal's pay page, read and paid.
- *
- * The `/proposal` skill prints a sheet for a meeting and saves what it printed
- * as a profile, and the QR code on the sheet opens `/pay` with the profile's
- * private key. This is what that page talks to: a GET answers with the sheet as
- * it stands now, and a POST turns the add-ons ticked on the page into a Stripe
- * checkout and answers with where to send the browser.
- *
- * It is public and takes no sign-in, so the one thing it must never take is a
- * price. The page sends the key and the names of the add-ons it ticked and
- * nothing else; every figure is read off the profile here, the names are
- * matched against the add-ons that profile offers, and anything that does not
- * match is refused rather than ignored. The worst a forged request can do is
- * open a checkout for exactly what the sheet already offered at exactly the
- * sheet's prices.
- *
- * The key is the whole of the access, the way an unsubscribe token is: 18
- * random bytes, printed on a sheet handed across a table. It is checked for
- * shape before it reaches the database and answered no-store, so an edit made
- * in a chat is what the next scan of the code shows.
- *
- * A profile that has been paid, or whose prices have run out, still reads -
- * the page says which - but will not open a checkout.
- *
- * The checkout carries the same one-use key every build checkout carries, so
- * `api/stripe-webhook.js` opens the buyer's account and project off it exactly
- * as it does for a hand-opened link, and the buyer lands on the same welcome
- * screen. The webhook is also what finishes a proposal, because Stripe's
- * checkout opens one subscription at one interval: see `checkoutPlan` for how
- * a monthly fee and a quarterly add-on are paid for together.
+ * Public read and pay endpoint behind a proposal's QR code; the key is the only access.
+ * It never takes a price: every figure comes from the stored profile, and unknown add-on names are refused.
  */
-
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { callerAddress, callerWindow } from '../lib/http/rate.js'
-import { connect } from '../lib/db/clients.js'
-import { dayIn } from '../lib/time/zone.js'
-import { ensureProducts } from '../lib/stripe/catalogue.js'
-import { claimReturnUrl, mintClaim } from '../lib/stripe/claim.js'
-import { form, openSession } from '../lib/stripe/session.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { dayIn } from '../lib/utils/time/ZoneUtility.js'
+import { ensureProducts } from '../lib/services/stripe/StripeCatalogueService.js'
+import { claimReturnUrl, mintClaim } from '../lib/utils/stripe/ClaimUtility.js'
+import { form, openSession } from '../lib/services/stripe/StripeSessionService.js'
 import {
   PROPOSAL_KEY,
   checkoutPlan,
   linesOf,
   picked,
   totals,
-} from '../src/app/data/checkout/proposal.js'
+} from '../src/models/checkout/Proposal.js'
 
 const SECRET_KEY = process.env.STRIPE_SECRET_KEY || ''
 const SITE_URL = process.env.SITE_URL || 'https://www.taylorurl.com'
 
-// A visitor reads the page once and presses pay once or twice; a back button
-// from Stripe and a second try is a handful more. Past this is somebody
-// working through keys.
+// A real visitor needs only a few tries; more than this looks like someone guessing keys.
 const readWindow = callerWindow({ limit: 60, windowMs: 10 * 60 * 1000 })
 const payWindow = callerWindow({ limit: 12, windowMs: 10 * 60 * 1000 })
 
-// Stripe keeps a metadata value to 500 characters. Both lists written there
-// are a handful of short names, and one that has outgrown the field is refused
-// before Stripe refuses it with a message the visitor cannot use.
+// Stripe caps each metadata value at 500 characters; refuse first so the visitor gets a usable message.
 const METADATA_LIMIT = 500
 
-// Written without the brackets the number usually wears, because the page reads
-// every refusal through `faultMessage`, and a three-digit number in brackets
-// is the mark it uses to spot a status code dressed as a sentence.
+// No brackets around the area code: `faultMessage` reads a bracketed three-digit number as a status code.
 const CALL = 'Call 936-391-1956.'
 
-/** The profile behind a key, or null where there is none. */
 async function profileFor(db, key) {
   const { data, error } = await db
     .from('proposals')
@@ -76,12 +40,7 @@ async function profileFor(db, key) {
   return data
 }
 
-/**
- * The recurring lines the checkout cannot carry, as the webhook reads them back.
- *
- * Names, cents and how often - the three things a subscription is opened
- * from - and nothing else, since the field holds 500 characters.
- */
+/** Returns the recurring lines the checkout cannot carry, as JSON for the webhook, or ''. Kept small for the 500-character metadata limit. */
 export function laterOf(plan) {
   return plan.later.length
     ? JSON.stringify(
@@ -90,7 +49,7 @@ export function laterOf(plan) {
     : ''
 }
 
-/** Whether the profile can be paid today, and if not, why. */
+/** Returns 'paid', 'expired' or 'open'. */
 export function stateOf(profile, today = dayIn()) {
   if (profile.status === 'paid') return 'paid'
   if (profile.good_until < today) return 'expired'
@@ -98,15 +57,8 @@ export function stateOf(profile, today = dayIn()) {
 }
 
 /**
- * The body sent to Stripe for one choice.
- *
- * Split out from the handler so the suite can read it without opening a
- * session. Each line hangs on the product named after it, so the receipt reads
- * as the sheet does. What the checkout cannot carry - the recurring lines on a
- * longer interval than the subscription it opens - is written onto the session
- * for the webhook to open once the money has cleared, with the first period
- * already charged here as a one-time line.
- *
+ * Builds the Stripe checkout form. Recurring lines on a longer interval go into metadata for the
+ * webhook to subscribe after payment; their first period is charged here as a one-time line.
  * @param {object} order
  * @returns {URLSearchParams}
  */
@@ -120,8 +72,6 @@ export function proposalFields({ profile, key, plan, products, chosen, claim }) 
     'metadata[business_name]': profile.client,
     'metadata[proposal]': profile.id,
     'metadata[claim]': claim.hash,
-    // What the project is opened with: the one-time lines are the build, and
-    // the monthly lines are what the subscription renews at.
     'metadata[build_cents]': plan.now
       .filter(({ line }) => line.per === 'once')
       .reduce((sum, { line }) => sum + line.cents, 0),
@@ -151,8 +101,7 @@ export function proposalFields({ profile, key, plan, products, chosen, claim }) 
     fields['subscription_data[metadata][business_name]'] = profile.client
     fields['subscription_data[metadata][proposal]'] = profile.id
   } else {
-    // A payment checkout makes no customer unless asked, and the project and
-    // the account the webhook opens both hang on one.
+    // Payment checkouts skip creating a customer unless asked, and the webhook needs one.
     fields.customer_creation = 'always'
     fields['payment_intent_data[description]'] = `TaylorURL services for ${profile.client}`
   }
@@ -160,7 +109,6 @@ export function proposalFields({ profile, key, plan, products, chosen, claim }) 
   return form(fields)
 }
 
-/** The sheet as the page draws it: every figure, nothing about the profile's insides. */
 function sheetOf(profile, items, addons) {
   return {
     client: profile.client,
