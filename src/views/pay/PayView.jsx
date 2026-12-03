@@ -4,7 +4,7 @@ import { Check } from 'lucide-react'
 import Seo from '@components/seo/SEO'
 import { Button, Container, PhoneButton } from '@components/kit/Kit'
 import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import { useAnnounceGround } from '@hooks/theme/useOnDarkBackground'
+import { useAnnounceGround } from '@hooks/themes/useOnDarkBackground'
 import {
   agencyTotals,
   billingWord,

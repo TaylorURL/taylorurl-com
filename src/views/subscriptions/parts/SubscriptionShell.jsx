@@ -1,6 +1,6 @@
 import { Button, Container } from '@components/kit/Kit'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import { useAnnounceGround } from '@hooks/theme/useOnDarkBackground'
+import { useAnnounceGround } from '@hooks/themes/useOnDarkBackground'
 
 /**
  * The card both list pages report into.
