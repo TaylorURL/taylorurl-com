@@ -458,7 +458,7 @@ check(
 
 // Images that will retry carry `data-retry`, so the reporter holds their errors. It must come off before the last attempt,
 // or a capture that is truly missing is never reported.
-const FRAME = readFileSync(path.join(APP, 'utils/mockups/CaptureLadderUtility.js'), 'utf8')
+const FRAME = readFileSync(path.join(APP, 'hooks/mockups/useCaptureLadder.js'), 'utf8')
 check(
   /'data-retry':/.test(FRAME),
   'the capture ladder no longer marks the rungs it is still climbing, so a capture fetched on the second ask is filed as a fault the reader met'

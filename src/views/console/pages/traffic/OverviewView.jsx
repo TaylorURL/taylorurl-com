@@ -1,4 +1,4 @@
-import { useConsole } from '../../../../context/console/ConsoleContext'
+import { useConsole } from '@hooks/console/useConsole'
 import { TrafficChart } from '../../../../components/charts/TrafficChart'
 import { fullCount } from '../../../../utils/analytics/AnalyticsFormatUtility'
 import { visitorGroups } from '../../../../utils/console/OnNowUtility'

@@ -1,6 +1,6 @@
 import { useStatusFeed } from '@hooks/console/useStatusFeed'
 import { bareDomain } from '@utils/domains/DomainUtility'
-import { useConsole } from '../../../../context/console/ConsoleContext'
+import { useConsole } from '@hooks/console/useConsole'
 import { StatusBoard } from '../../parts/StatusBoard'
 
 // The status feed comes from the uptime monitor, never analytics: a site can be up with no

@@ -20,7 +20,7 @@ import {
   ViewNav,
 } from '../../../../components/console/ConsoleUI'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
-import { useConsole } from '../../../../context/console/ConsoleContext'
+import { useConsole } from '@hooks/console/useConsole'
 import {
   BUTTON,
   CONTROL_H,

@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useModifierLabel } from '@utils/keyboard/KeyboardUtility'
+import { useModifierLabel } from '@hooks/keyboard/useModifierLabel'
 import { warm } from '@utils/loading/LazyWithRetryUtility'
 
 /**
