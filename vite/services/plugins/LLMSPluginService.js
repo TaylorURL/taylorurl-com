@@ -13,20 +13,7 @@ const PREAMBLE =
   'Every link below is a page the site serves to anyone. Pages behind a sign-in are not ' +
   'listed, and robots.txt disallows them.'
 
-/**
- * The sections of llms.txt, in the order they are laid out, keyed by the
- * `group` every route in the table carries.
- *
- * A sitemap is a set of addresses. This file is read instead of the site, so it
- * is arranged the way the site is: the families a reader would ask for by name,
- * each under a line saying what the family is. The order runs from what the
- * studio is, out through what it sells and who it sells to, and ends on the
- * pages that are published because they have to be rather than to be read.
- *
- * Splitting the article series from the articles is the one division that is
- * not a route family. The series are the shape of the writing and the articles
- * are the writing, and a reader looking for one is not looking for the other.
- */
+// llms.txt sections in display order, keyed by each route's `group`.
 const STUDIO_SECTIONS = [
   {
     id: 'company',
@@ -77,14 +64,7 @@ const STUDIO_SECTIONS = [
   },
 ]
 
-/**
- * The sections for whichever site is building.
- *
- * Both the headings and the sentence under each one name what that site
- * actually publishes, so they belong to the site rather than to this plugin. The
- * empty-section refusal below then means the same thing for both: a section this
- * site declared, that no page reached.
- */
+// Each site names its own sections; a declared section that no page reaches stops the build.
 const SECTIONS = SITE.llmsSections ?? STUDIO_SECTIONS
 
 const KNOWN_GROUPS = new Set(SECTIONS.map(section => section.id))
@@ -95,12 +75,8 @@ function entryLine({ path, name, summary }) {
 }
 
 /**
- * llms.txt for a set of routes.
- *
- * Every route is placed or the build stops. A page reachable on the site and
- * missing from this file is the failure the file exists to prevent, and a route
- * family added to the table with a group no section claims would otherwise
- * vanish from the guide while the sitemap kept growing.
+ * Builds llms.txt from routes. Throws if a route has no name, an unknown group, or a duplicate path,
+ * or if a section ends up empty, so no page can go missing from the file.
  *
  * @param {Array<object>} routes Every published route, each carrying `path`,
  *   `name`, `summary` and `group`.
@@ -136,10 +112,7 @@ export function llmsText(routes) {
   return [`# ${TITLE}`, `> ${SUMMARY}`, CONTACT, PREAMBLE, ...body].join('\n\n') + '\n'
 }
 
-/**
- * Writes llms.txt from the same route table the sitemap is built from, so the
- * two can never publish different sites.
- */
+// Built from the same routes as the sitemap, so the two always list the same pages.
 export default function llmsPlugin() {
   let outDir = 'dist'
   return {

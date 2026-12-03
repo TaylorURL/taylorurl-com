@@ -1,15 +1,4 @@
-/**
- * What taylor.website's about page says.
- *
- * Same shape as the studio's half of `@constants/pages/AboutConstants`, because one view renders
- * both pages. What differs is the offer and the reach, not the layout.
- *
- * Nothing here names a town, a trade or a client, and the figures are counts of
- * what this site sells rather than measurements off a portfolio, because this
- * site has no portfolio to measure. The studio's stats are read off
- * `@constants/portfolio/PortfolioConstants`; these are written out, since a second site quoting the
- * studio's client scores would be borrowing proof it has not earned.
- */
+/** Figures are written out, not portfolio stats: this site must not quote the studio's client scores. */
 export const ABOUT_PAGE = {
   seo: {
     title: 'About Trenton Taylor, Software Engineer',
@@ -24,9 +13,7 @@ export const ABOUT_PAGE = {
       'I am Trenton Taylor, a software engineer. I build software to order, repair conversion tracking that reports the wrong numbers, and run outbound email for companies anywhere.',
   },
 
-  // The line under the photograph, in his words. The photo is of him and
-  // Whitney; the dogs are named because they are part of the household a
-  // reader is being introduced to, not because they are in the frame.
+  // The dogs are named as part of the household, not because they are in the photo.
   photo: {
     alt: 'Trenton Taylor and his wife, Whitney',
     caption:

@@ -1,16 +1,5 @@
-/**
- * Proves that the console's scope behaves at every size it can be.
- *
- * The scope is a set of sites, and its three readings are easy to get wrong in
- * ways nothing else catches: a set of one has to behave exactly as a single
- * site does or every section quietly changes what it draws, a set of two has to
- * narrow the per-site lists or a reader comparing two sites is shown fifteen,
- * and an empty set has to mean every site rather than none.
- *
- * The menu is checked here too, because it is the other half of what a reader
- * is offered: a client reads Overview, Speed and Status, and every section
- * marked for an admin stays out of anybody else's column.
- */
+// A set of one must behave like a single site, two must narrow per-site lists, and empty means every site.
+// Also checks that admin-only sections stay out of a client's menu.
 
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -19,11 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { cases, check, finish, same } from '../../../../../../scripts/harness/checks.js'
 
-// The catalogue names the drawing beside each label, so it imports the marks
-// through the alias the app is built with. The rules under test are pure, but
-// they live in that file and are tested there rather than in a copy of them
-// that could drift: the module is put through the same resolver the build uses
-// and the result is imported.
+// Imports through the build's resolver so the real rules are tested, not a copy that could drift.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../../..')
 const out = mkdtempSync(path.join(tmpdir(), 'console-scope-'))
 const bundle = path.join(out, 'sections.mjs')
@@ -43,8 +28,6 @@ rmSync(out, { recursive: true, force: true })
 
 const has = (rows, id) => rows.some(section => section.id === id)
 
-// What the shell derives from the set, in the shape it takes there, so the
-// readings can be checked without mounting the console.
 const readingOf = (siteIds, sites) => ({
   siteId: siteIds.length === 1 ? siteIds[0] : null,
   inScope: siteIds.length ? sites.filter(row => siteIds.includes(row.site_id)) : sites,
@@ -87,7 +70,6 @@ check('a store holding one bare id is read as a scope of one', () => {
 
 const ids = rows => rows.map(section => section.id).join(',')
 
-// What a client reads, and what only the studio's own account reads.
 const CLIENT = ['overview', 'vitals', 'status']
 const STUDIO = ['inbox', 'calls', 'payments', 'admin', 'server']
 

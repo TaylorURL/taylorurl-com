@@ -3,14 +3,7 @@ import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
 import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
 
-// The name and the path come from the same data the menu and the cards read,
-// so this page cannot be called one thing in the bar and another in its own
-// breadcrumb.
-//
-// Read as optional because the subsidiary compiles this view too, and its
-// prerender evaluates the module even though its route table never mounts it.
-// There the service does not exist, the record is null, and a bare `.path` at
-// the top level stopped that site's build.
+// Optional chaining: the second site's prerender loads this module, where the service record is null.
 const SLUG = 'mobile-apps'
 const PAGE = servicePage(SLUG)
 const PAGE_PATH = PAGE?.path
@@ -22,8 +15,6 @@ const FACTS = [
   { label: 'Store fees', value: 'Paid by you, straight to the stores' },
 ]
 
-// What the work is, in the order it lands: the stores, the screens, the site
-// underneath, the sign-in, the notifications, and the listing.
 const COVERS = [
   {
     title: 'Both stores',
@@ -51,7 +42,6 @@ const COVERS = [
   },
 ]
 
-// What a local business puts an app in front of, and who opens it.
 const USES = [
   {
     title: 'Booking and ordering',
@@ -73,8 +63,6 @@ const USES = [
 
 const SECTIONS = [{ id: 'uses', title: 'What a local business puts in an app', items: USES }]
 
-// The honest question, answered before the quote: most businesses do not need
-// one, and the page says so rather than selling one to everybody who lands.
 const FIT = [
   {
     title: 'The site is enough when',
@@ -108,11 +96,6 @@ const QUESTIONS = [
 
 const RELATED = ['desktop-apps', 'online-tools', 'automation']
 
-/**
- * The apps on their own page. An app is a project with its own decisions and
- * its own gatekeepers, and the pages that mention it elsewhere name it in a
- * list rather than explain it.
- */
 export default function MobileApps() {
   return (
     <div>

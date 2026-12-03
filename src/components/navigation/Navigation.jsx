@@ -23,18 +23,10 @@ import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants
 
 const loadSiteSearch = () => import('./SiteSearch')
 
-// How many times a search that would not arrive is built again from scratch.
-//
-// One, and the press is what spends it. The reader reaching for it again is the
-// better signal: it costs nothing on a page where nothing failed, and it never
-// fires at somebody who has stopped caring. Past it the notice stands and the
-// reload it names is the recovery.
+// One rebuild, spent on the next press; after that the notice says to reload.
 const SEARCH_RENEWALS = 1
 
-// The links across the middle of the bar, after whatsapp.com's "Features ⌄,
-// Privacy, Blog, Apps, Help Center, For Business": the pages the bar has always
-// named, then the free tools, the blog and the contact page. A link whose name
-// matches a footer column opens that column as its dropdown.
+// A link whose name matches a footer column opens that column as its dropdown.
 const MENUS = { Services: 'Services', 'Free Tools': 'Free Tools' }
 const EXTRA_LINKS = IS_SECOND_SITE
   ? []
@@ -50,19 +42,10 @@ const NAV_ITEMS = [...HEADER_LINKS, ...EXTRA_LINKS].map(link => ({
     : null,
 }))
 
-// How long an open menu waits after the pointer leaves it before it closes,
-// measured off whatsapp.com's own (it holds for about a fifth of a second, so a
-// pointer that slips off the panel on its way down does not lose it).
+// Milliseconds. Keeps a menu open when the pointer slips off the panel on its way down.
 const CLOSE_AFTER = 200
 
-/**
- * One of the bar's dropdowns, built the way whatsapp.com builds "Features":
- * the label with a growing underline and a chevron that flips, and under it a
- * rounded panel that unrolls (max-height) while it fades and drops into place,
- * its links rising a beat behind it. The timings and curves are in
- * src/styles/index.css under "The bar"; they are whatsapp.com's, measured frame by
- * frame.
- */
+/** One dropdown. Its timings and curves are in src/styles/index.css under "The bar". */
 function NavDropdown({ item, open, onOpen, onLeave, onClose, active, isActive }) {
   const panelId = `nav-menu-${item.label.toLowerCase().replace(/\s+/g, '-')}`
   const pressedBy = useRef('')
@@ -82,10 +65,8 @@ function NavDropdown({ item, open, onOpen, onLeave, onClose, active, isActive })
         aria-expanded={open}
         aria-controls={panelId}
         aria-current={active ? 'page' : undefined}
-        // A mouse has already opened the menu by pointing at it, so its click
-        // only keeps it open - on whatsapp.com a click on "Features" never
-        // snaps the panel shut under the pointer. A finger or the keyboard
-        // toggles it.
+        // A mouse already opened it by hovering, so a click only keeps it open.
+        // Touch and keyboard toggle it.
         onPointerDown={event => {
           pressedBy.current = event.pointerType
         }}
@@ -104,8 +85,7 @@ function NavDropdown({ item, open, onOpen, onLeave, onClose, active, isActive })
           <ChevronDown className="h-4 w-4" strokeWidth={1.8} />
         </span>
       </button>
-      {/* Each row carries its distance from the bottom of the list as --i, so
-          the rows rise in one after another from the bottom up, as on whatsapp.com. */}
+      {/* --i counts up from the bottom so the rows rise in from the bottom up. */}
       <div id={panelId} className="wa-panel" role="group" aria-label={item.label}>
         <div className="wa-panel-in">
           <div className="wa-panel-col">
@@ -131,23 +111,7 @@ function NavDropdown({ item, open, onOpen, onLeave, onClose, active, isActive })
   )
 }
 
-/**
- * The bar, after whatsapp.com's header, one for one in TaylorURL's colours.
- *
- * A sticky bar the colour of the page, 80px tall on a wide screen and 56px on
- * a phone. The wordmark at the left; the links centred, 16px and 40px apart,
- * each underlined from the left in the brand blue when pointed at; Services and
- * Free Tools opening whatsapp.com's dropdown; and at the right the search, an
- * outlined "Sign In" pill and the filled "Get a Price" pill, both filling with
- * a rising circle when pointed at.
- *
- * Under 1177px wide (whatsapp.com folds its bar at 1176px): a two-line burger
- * that turns into a cross, the wordmark centred in the room left between it and
- * the filled pill, which stays in the bar as whatsapp.com's "Download" does; the
- * menu takes the screen under the bar at once,
- * big 28px rows between hairlines, a group opening its own view with a way
- * back, and a dark foot with the pills.
- */
+/** The site bar. Under 1177px wide it folds into a menu button. */
 export default function Navigation() {
   const location = useLocation()
   const { signedIn } = useSessionGlimpse()
@@ -155,11 +119,7 @@ export default function Navigation() {
   const [dropdown, setDropdown] = useState(null)
   const [sheetGroup, setSheetGroup] = useState(null)
   const [searchOpen, setSearchOpen] = useState(false)
-  // Which copy of the search is in use. The chunk is lazy, and `lazy` keeps a
-  // rejection for the life of the component it made, so a fetch that failed
-  // once would fail every press after it. A renewal builds a new copy from the
-  // same loader, carrying the failure across so it starts past the address
-  // that failed.
+  // `lazy` remembers a failed load forever, so a retry needs a fresh lazy copy.
   const [searchAttempt, setSearchAttempt] = useState(0)
   const searchCause = useRef(null)
   const searchSpent = useRef(0)
@@ -173,7 +133,6 @@ export default function Navigation() {
   const SiteSearch = searchBuilt.current.Component
   const toggleRef = useRef(null)
   const toast = useToast()
-  // The hairline once the page has moved.
   const [barRaised, setBarRaised] = useState(false)
   useEffect(() => {
     const onScroll = () => setBarRaised(window.scrollY > 4)
@@ -221,9 +180,7 @@ export default function Navigation() {
   }
   useSearchShortcut(openSearch)
 
-  // A search chunk that did not arrive closes the panel and says so. The first
-  // time it offers another press, which builds a fresh copy; after that only a
-  // newer document can reach the file, so it says to reload.
+  // A search chunk that fails closes the panel: the first time it offers a retry, then says to reload.
   const reportSearchUnavailable = useCallback(
     error => {
       claimCaught(error)
@@ -241,7 +198,6 @@ export default function Navigation() {
     [toast]
   )
 
-  // A new page closes whatever the bar had open.
   useEffect(() => {
     setMenuOpen(false)
     setDropdown(null)
@@ -249,7 +205,6 @@ export default function Navigation() {
     setSearchOpen(false)
   }, [location.pathname])
 
-  // Closing the menu forgets the group it was in, so it opens on the top list.
   useEffect(() => {
     if (!menuOpen) setSheetGroup(null)
   }, [menuOpen])
@@ -280,8 +235,6 @@ export default function Navigation() {
     to === '/' || exact ? location.pathname === to : location.pathname.startsWith(to)
   const groupActive = item =>
     isActive(item.to) || (item.items ?? []).some(sub => isActive(sub.to, true))
-  // The way into the console, on every site that has accounts: Sign In for a
-  // visitor, Console for someone already signed in.
   const account = HAS_ACCOUNTS
     ? signedIn
       ? { to: '/console', label: 'Console' }
@@ -456,11 +409,7 @@ export default function Navigation() {
         )}
       </header>
 
-      {/* The search is a piece of the bar rather than the page, so a chunk it
-          cannot fetch fails here instead of at the boundary above the routes,
-          which answers for a page by reloading the document. Mounted only while
-          it is open, which keeps the index it carries out of the bundle every
-          visitor is served. */}
+      {/* Its own boundary, so a failed chunk fails here and not at the route boundary, which reloads the page. */}
       {searchOpen && (
         <QuietBoundary key={searchAttempt} onFail={reportSearchUnavailable}>
           <Suspense fallback={null}>

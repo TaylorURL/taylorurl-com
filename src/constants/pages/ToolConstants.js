@@ -1,23 +1,6 @@
 /**
- * The free tools, in the order the index lays them out.
- *
- * - `slug`        Last segment of the tool's own page, and the key the view
- *                 joins its flow and its mark on.
- * - `name`        The label on a card, a menu row, and the page heading.
- * - `summary`     The one line a card or a menu row carries.
- * - `title`       Page title written for search. Short, because the brand
- *                 suffix is appended to it.
- * - `description` What a search result says under the title.
- * - `lede`        The sentence under the page heading, longer than `summary`
- *                 and written for somebody who has already arrived.
- *
- * `vite/constants/routes/SiteRouteConstants.js` imports this module under plain Node to build the
- * route and sitemap lists, so nothing here may be aliased and nothing here may
- * be a component. The marks live with the views for that reason.
- *
- * A tool is listed here only once its flow exists. The registry drives the
- * routes, the navigation, the sitemap and the prerender list together, so a
- * slug added before its page is a menu row and a sitemap line leading nowhere.
+ * Imported under plain Node by SiteRouteConstants, so no aliases or components here.
+ * List a tool only once its page exists: this drives routes, menu and sitemap. `title` stays short; the brand suffix is appended.
  */
 const TOOLS = [
   {

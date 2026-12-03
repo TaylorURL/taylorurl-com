@@ -1,18 +1,6 @@
 /**
- * The brand marks a tool list draws beside a product name.
- *
- * The path data for Stripe, Square, PayPal, QuickBooks, Xero, DoorDash and
- * Uber Eats is vendored from simple-icons
- * (https://github.com/simple-icons/simple-icons), released under CC0-1.0. Each
- * is the vendor's own mark, one filled path on a twenty-four unit grid, taking
- * its colour from the text around it and its size from a class.
- *
- * Microsoft is absent from that set, so its four-square logotype is drawn here
- * as four equal squares on the same grid.
- *
- * Every other product named on the page is set as its name in type and carries
- * no mark. A drawn stand-in reads as a vendor's trademark without being one,
- * so nothing here is a mark the vendor does not use.
+ * Paths for Stripe through Uber Eats are from simple-icons (CC0-1.0); Microsoft is four squares.
+ * Other products get no mark: a made-up stand-in would pass for a trademark.
  */
 
 const BASE = {
@@ -22,7 +10,6 @@ const BASE = {
   focusable: 'false',
 }
 
-/** Stripe. */
 export function ToolStripe(props) {
   return (
     <svg {...BASE} {...props}>
@@ -31,7 +18,6 @@ export function ToolStripe(props) {
   )
 }
 
-/** Square. */
 export function ToolSquare(props) {
   return (
     <svg {...BASE} {...props}>
@@ -40,7 +26,6 @@ export function ToolSquare(props) {
   )
 }
 
-/** PayPal. */
 export function ToolPaypal(props) {
   return (
     <svg {...BASE} {...props}>
@@ -49,7 +34,6 @@ export function ToolPaypal(props) {
   )
 }
 
-/** QuickBooks. */
 export function ToolQuickBooks(props) {
   return (
     <svg {...BASE} {...props}>
@@ -58,7 +42,6 @@ export function ToolQuickBooks(props) {
   )
 }
 
-/** Xero. */
 export function ToolXero(props) {
   return (
     <svg {...BASE} {...props}>
@@ -67,7 +50,6 @@ export function ToolXero(props) {
   )
 }
 
-/** DoorDash. */
 export function ToolDoorDash(props) {
   return (
     <svg {...BASE} {...props}>
@@ -76,7 +58,6 @@ export function ToolDoorDash(props) {
   )
 }
 
-/** Uber Eats. */
 export function ToolUberEats(props) {
   return (
     <svg {...BASE} {...props}>

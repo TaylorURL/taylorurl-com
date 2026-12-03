@@ -29,14 +29,8 @@ const TRAITS = [
 
 const LINK = 'text-[color:var(--link)] underline underline-offset-[3px] hover:text-ink'
 
-/**
- * The assistant's page.
- *
- * The chat itself is mounted by the layout, which opens it on arrival here
- * wherever it is a panel rather than a sheet over the page. This page says who
- * is answering - the assistant first, Trenton next - what it can and cannot
- * answer, and how to skip it.
- */
+// The chat is mounted by the layout, which opens it here when it shows as a side panel.
+
 export default function Live() {
   return (
     <>

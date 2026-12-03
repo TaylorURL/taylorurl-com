@@ -10,24 +10,15 @@ import { AUTH_NOTE } from '../../constants/auth/AuthStyleConstants'
 
 const STATUS_ID = 'forgot-status'
 
-// What the page says once the form has been sent, whoever it was sent for. The
-// address either has an account or it does not, and the difference is not this
-// page's to hand out: a form that answers differently for the two is a way to
-// find out which addresses are registered.
+// Same note for every address, so the form can't be used to find out who has an account.
 const SENT_NOTE =
   'If that address has an account, a link to set a new password is on its way. The link works once and expires in an hour. If nothing arrives in a few minutes, check your spam folder, then send it again.'
 
 export default function ForgotPassword() {
-  // The address, where whatever sent somebody here already knows it. A buyer
-  // arriving from the screen after a payment has one job on this page and has
-  // just typed that address into Stripe; asking for it again is asking them to
-  // remember which of their addresses the card was used with, and getting it
-  // wrong sends the link nowhere and says nothing about why.
+  // Prefilled after a payment, so the buyer doesn't have to recall which address they gave Stripe.
   const [query] = useSearchParams()
   const [email, setEmail] = useState(() => (query.get('email') || '').trim())
   const [busy, setBusy] = useState(false)
-  // The shape of the address, which is the only thing on this page that is
-  // about the box it is written under.
   const [error, setError] = useState(null)
   const [sent, setSent] = useState(false)
   const toast = useToast()
@@ -44,12 +35,8 @@ export default function ForgotPassword() {
       redirectTo: `${window.location.origin}/reset-password`,
     })
     setBusy(false)
-    // Whether the address has an account is not something this can fail on -
-    // the service answers a registered address and an unregistered one the same
-    // way, which is what keeps the note below true for both and keeps the form
-    // from being a way to test addresses. So what is left to fail is the
-    // sending, and the note going up anyway sends somebody to wait at an inbox
-    // nothing is on its way to.
+    // Only a failed send can error here; showing the note anyway would leave the visitor waiting on an email that isn't coming.
+
     if (cause) {
       toast(faultMessage(cause, 'That link could not be sent. Try again in a moment.'), 'error')
       return

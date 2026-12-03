@@ -9,20 +9,7 @@ import AuthCase from './AuthCase'
 import AuthNext from './AuthNext'
 import { AUTH_LINK } from '../../../constants/auth/AuthStyleConstants'
 
-/**
- * One labelled field, so the auth screens cannot drift apart in the small
- * things — label case, spacing, height, which state the error is described by.
- *
- * `id` ties the label, the input and the line under the form together, and
- * `describedBy` points the field at that line, so the rule it broke is read out
- * with it. `invalid` marks the field the refused value was typed into. Only the
- * rules a form checks for itself go there; a failure that is not about one box
- * is announced in the corner and points at no field, because pointing it at one
- * says the value in it is wrong when it is not.
- *
- * A password field carries a reveal, because the alternative to seeing what was
- * typed is typing it again.
- */
+// Only errors about this field's value go in `describedBy`; other failures show in the corner.
 export function Field({
   id,
   label,
@@ -72,45 +59,11 @@ export function Field({
 }
 
 /**
- * The account screens: the wordmark and the way back to the site along the top,
- * a short headline, and the form in a card - laid out the way the Start page
- * is, with what the account opens under the headline on a wide screen. On a
- * phone the form has the screen to itself.
- *
- * The status line carries the rules a form checks for itself - a password too
- * short, two that do not match, an address in the wrong shape - and nothing
- * else. `statusId` is the id the caller's fields point at, which is what puts
- * the rule on the field that broke it, and passing one is what draws the line:
- * it then holds its own height from the first render, so a rule arriving does
- * not push the button down the page under the cursor that is about to press it
- * again. A screen that checks no rules of its own passes no id and gets no
- * line. Everything else that goes wrong here - the account, the service, the
- * connection - is not about a field and is said in the corner instead.
- *
- * `alternative` is the other screen this one leads to, and it is optional: the
- * two-factor step is reached from here rather than chosen, so it offers none.
- * Its `lead` is optional too.
- *
- * `formName` is what makes each screen its own form rather than the same one
- * with different fields in it. A browser remembers the password field a form
- * carried, and a second step submitted through that same form is read as the
- * first one being completed - which is how a password manager comes to offer
- * to save a six-digit code as somebody's password. A name of its own gives the
- * step a form of its own, carrying no password and asking to save nothing.
- *
- * `autoComplete` is the form's own, for a step that is not a sign-in and has
- * nothing worth filling in from a saved entry.
- *
- * `bought` is the one arrival this screen closes itself around. A buyer has
- * already decided and paid, so for them the wordmark stops being a link and
- * stays a mark, the way out is not drawn, and the panel says what happens next
- * instead of why to hold an account. Nothing is hidden that they need - the
- * way in is one press away and the site is one browser button behind them.
- *
- * `framed` is a screen the site's own bar and footer stand around - the two
- * password screens, which the layout does not draw bare. The bar already
- * carries the wordmark and the way home, so the screen's own pair is left out
- * rather than drawn a second time under it.
+ * Layout for the account screens.
+ * @param statusId - Passing it draws a fixed-height status line for the form's own checks, so the button doesn't move.
+ * @param formName - A distinct name per step, or password managers offer to save a 2FA code as the password.
+ * @param bought - For a buyer who just paid: no links away, and the panel shows next steps.
+ * @param framed - The site bar is already shown, so the screen's own wordmark and home link are left out.
  */
 export default function AuthShell({
   title,
@@ -135,10 +88,7 @@ export default function AuthShell({
     <ConsoleShell>
       <div className={`glow ${framed ? '' : 'min-h-[100dvh]'}`.trim()}>
         <Container className={`flex flex-col ${framed ? '' : 'min-h-[100dvh]'}`.trim()}>
-          {/* Two ways off, because the sign-in screen is the one page on the
-              site with no navigation on it. The wordmark is the brand and goes
-              home; the named link says where it goes and is the one a reader
-              who has decided not to sign in actually looks for. */}
+          {/* This page has no site navigation, so it offers two ways back home. */}
           <div
             className={framed ? 'hidden' : 'flex min-h-[72px] items-center justify-between gap-4'}
           >
@@ -188,10 +138,8 @@ export default function AuthShell({
                 </p>
               )}
 
-              {/* A step that has nothing left to submit carries no button. The
-                  screen saying an email is on its way is the one of these that
-                  asks for nothing, and a disabled button under it would read as
-                  something the reader had failed to fill in. */}
+              {/* No button when nothing is left to submit; a disabled one would look like a missed field. */}
+
               {submitLabel && (
                 <button
                   type="submit"

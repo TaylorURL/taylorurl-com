@@ -1,31 +1,8 @@
-/**
- * A proposal's figures, read one way by everything that reads them.
- *
- * The `/proposal` skill prints a sheet and saves what it printed as a profile:
- * the services, the Monthly Fee and the add-ons, each a name, a price and how
- * often it is charged. Three things read that profile back - the page the
- * sheet's QR code opens, the endpoint that turns a choice on that page into a
- * checkout, and the suite that holds the two together - and a figure worked
- * out twice is a figure that can come out two ways. So the reading lives here,
- * once, with no browser and no server in it.
- *
- * Prices arrive in dollars because that is how the skill writes them, and
- * leave in cents because that is the only unit Stripe takes. The conversion
- * refuses anything that is not a whole number of cents rather than rounding it
- * into something plausible: every price on a profile was typed into a chat, and
- * a fraction of a cent there is a typo to be found, not a charge to be guessed.
- *
- * Each line can also carry what a typical agency would charge for it, which
- * the sheet prints beside the price and the page shows the same way. It is
- * there to be read, never charged: nothing that opens a checkout looks at it.
- */
+// The one reader of a saved proposal profile, shared by the pay page, the checkout endpoint and its tests.
+// Prices come in as dollars and leave as cents for Stripe; a fraction of a cent is refused as a typo.
+// Agency estimates are display only and never charged.
 
-/**
- * How often a line is charged, and what each frequency means to Stripe.
- *
- * Quarterly is three months rather than a frequency of its own, because that
- * is how Stripe spells it. `months` orders them, so the shortest can be found.
- */
+// Stripe has no quarterly interval, so quarterly is 3 months. months is used to find the shortest.
 export const PERS = {
   once: { word: 'One time', months: 0, perYear: 0 },
   month: { word: 'Monthly', months: 1, perYear: 12, interval: 'month', count: 1, period: 'month' },
@@ -40,18 +17,14 @@ export const PERS = {
   year: { word: 'Yearly', months: 12, perYear: 1, interval: 'year', count: 1, period: 'year' },
 }
 
-/**
- * The most one line may cost. Not a policy about prices: the guard against a
- * zero typed twice, the same one the hand-opened payment link keeps.
- */
+// Guards against an extra zero typed by mistake, matching the manual payment link's limit.
 const LINE_CEILING_CENTS = 5000000
 
-/** The private key a pay link carries: 18 random bytes, base64url. */
+// 18 random bytes, base64url.
 export const PROPOSAL_KEY = /^[A-Za-z0-9_-]{24}$/
 
 /**
- * A price in dollars as whole cents, or null where it is not one.
- *
+ * A dollar price as whole cents, or null if it is not a valid one.
  * @param {unknown} price
  * @returns {number|null}
  */
@@ -63,10 +36,7 @@ export function centsOf(price) {
   return cents
 }
 
-/**
- * An agency estimate in dollars as whole cents: null where the line has none,
- * undefined where it has one that will not read.
- */
+// null when the line has no estimate, undefined when it has one that is not valid.
 function estimateOf(price) {
   if (price === undefined || price === null) return null
   const cents = centsOf(price)
@@ -74,12 +44,7 @@ function estimateOf(price) {
 }
 
 /**
- * One line off a profile, as the page and the checkout use it.
- *
- * `agency` is what a typical agency would charge for the line in the line's
- * own billing, and `agencySetup` a one-time setup the agency adds on top; a
- * profile saved before the sheet carried them reads with `agency` null.
- *
+ * One profile line, or null if it is not valid. agency is null on profiles saved without estimates.
  * @param {unknown} raw A line as the skill saved it.
  * @returns {{name: string, cents: number, per: string, extra: string,
  *   agency: number|null, agencySetup: number}|null}
@@ -101,12 +66,7 @@ export function lineOf(raw) {
 }
 
 /**
- * Every line in a saved list, or null when any one of them will not read.
- *
- * All or nothing, because a page that quietly dropped the line it could not
- * read would show a total that leaves out a charge the sheet in their hand
- * carries.
- *
+ * Every line, or null if any one is invalid: a dropped line would make the total disagree with the printed sheet.
  * @param {unknown} list
  * @returns {Array<{name: string, cents: number, per: string, extra: string}>|null}
  */
@@ -116,12 +76,11 @@ export function linesOf(list) {
   return lines.every(Boolean) ? lines : null
 }
 
-/** What the billing column says, the way the printed sheet says it. */
 export function billingWord(line) {
   return line.cents === 0 ? 'No charge' : PERS[line.per].word
 }
 
-/** Cents as the dollars a person reads: `$2,500`, or `$12.50` where there are cents. */
+// Cents to `$2,500`, or `$12.50` when there are cents.
 export function money(cents) {
   const dollars = cents / 100
   return Number.isInteger(dollars)
@@ -130,13 +89,8 @@ export function money(cents) {
 }
 
 /**
- * What a set of lines comes to.
- *
- * `today` is what the checkout charges before tax: every one-time line and the
- * first period of every recurring one. The rows are the sheet's own totals -
- * first year and each year after when there is a mix, one figure when there is
- * not - so the page and the paper agree line for line.
- *
+ * today is the pre-tax checkout charge: one-time lines plus the first period of each recurring line.
+ * rows match the printed sheet's totals.
  * @param {Array<{cents: number, per: string}>} lines
  * @returns {{today: number, rows: Array<[string, number]>}}
  */
@@ -160,10 +114,7 @@ export function totals(lines) {
 }
 
 /**
- * What a typical agency would charge for the same lines, totalled the way the
- * sheet totals its own, or null where any line has no estimate: a comparison
- * that left a line out would make the agency look cheaper than it is.
- *
+ * Agency totals, or null if any line lacks an estimate, since leaving one out would make the agency look cheaper.
  * @param {Array<{per: string, agency: number|null, agencySetup: number}>} lines
  * @returns {Array<[string, number]>|null}
  */
@@ -172,7 +123,7 @@ export function agencyTotals(lines) {
   return theirs ? totals(theirs).rows : null
 }
 
-/** The same lines at what an agency charges, its setups as one one-time line. */
+// Agency setups are added as a single one-time line.
 function agencyLines(lines) {
   if (!lines.length || lines.some(line => line.agency === null || line.agency === undefined)) {
     return null
@@ -182,7 +133,6 @@ function agencyLines(lines) {
   return setups ? [...priced, { cents: setups, per: 'once' }] : priced
 }
 
-/** The first year and each year after, in cents, whatever shape the totals take. */
 function yearsOf(lines) {
   const once = lines.filter(line => line.per === 'once').reduce((sum, line) => sum + line.cents, 0)
   const yearly = lines
@@ -192,9 +142,7 @@ function yearsOf(lines) {
 }
 
 /**
- * What these lines save against a typical agency: the first year and each year
- * after, in cents, or null where the agency figure cannot be totalled.
- *
+ * Savings versus an agency, in cents, or null if the agency total cannot be worked out.
  * @param {Array<{cents: number, per: string, agency: number|null, agencySetup: number}>} lines
  * @returns {{first: number, after: number}|null}
  */
@@ -207,12 +155,7 @@ export function savingsOf(lines) {
 }
 
 /**
- * The add-ons a visitor ticked, as lines, or the reason the choice cannot stand.
- *
- * Matched by exact name against the add-ons on the profile and nothing else, so
- * the only thing a request can do is pick from what the sheet offered; a name
- * that is not there, or one named twice, is refused rather than ignored.
- *
+ * The ticked add-ons as lines, or an error. Names must match the profile exactly; unknown or repeated names are refused.
  * @param {Array<{name: string}>} offered The add-ons on the profile.
  * @param {unknown} names What the page sent.
  * @returns {{lines: Array<object>}|{error: string}}
@@ -233,20 +176,8 @@ export function picked(offered, names) {
 }
 
 /**
- * How a set of lines is charged.
- *
- * Stripe's checkout opens one subscription and every recurring price on it has
- * to share one interval; asked for a monthly fee and a quarterly add-on
- * together it refuses outright. So the shortest interval among the recurring
- * lines is the subscription the checkout opens, and every other recurring line
- * is charged its first period at the checkout as a one-time line and gets a
- * subscription of its own once the payment has cleared, starting one period
- * on. The visitor pays everything due today in one place, and nothing is
- * charged twice.
- *
- * Lines that cost nothing are left off: there is nothing to charge, and a $0
- * line on a receipt reads as a mistake.
- *
+ * Stripe needs one interval per subscription, so the shortest recurring interval becomes the subscription.
+ * Other recurring lines are charged once now and get their own subscription after payment. $0 lines are left off.
  * @param {Array<{name: string, cents: number, per: string}>} lines
  * @returns {{
  *   mode: 'payment'|'subscription',

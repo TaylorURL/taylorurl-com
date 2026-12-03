@@ -8,23 +8,13 @@ import GooglePresenceCheck from './parts/GooglePresenceCheck'
 import LogoCleaner from './parts/LogoCleaner'
 import QrCodeGenerator from './parts/QRCodeGenerator'
 
-// The flow each tool runs, keyed on the slug its route ends in. A tool in the
-// registry with nothing here has no page, which is what stops a half-built
-// tool from reaching the navigation and the sitemap.
+// A registry tool with no flow here has no page, which keeps half-built tools out of the navigation and sitemap.
 const FLOWS = {
   'google-presence-check': GooglePresenceCheck,
   'logo-background-remover': LogoCleaner,
   'qr-code-generator': QrCodeGenerator,
 }
 
-/**
- * A free tool's page.
- *
- * One view answers for every tool, the way `ServiceDetail` answers for every
- * service line. The flow is the page rather than something under a hero: it
- * carries the heading and puts the tool in a card straight under it, so a
- * visitor arrives with the box to type in already on the screen.
- */
 export default function ToolPage() {
   const { slug } = useParams()
   const tool = toolBySlug(slug)

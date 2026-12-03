@@ -2,35 +2,10 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import Reveal from '@components/page-bands/Reveal'
 
-/**
- * The card the home page's second section is laid out in, and the two surfaces
- * an artefact stands on inside it.
- *
- * Both sites draw this band and neither draws the same thing on it: the studio
- * puts a client's site, a measured score and the board that watches them on the
- * plane, and the second site - which has no portfolio, no scores and no board -
- * puts the terms of each service line there instead. What they share is the
- * card, so a card restyled is restyled once and the two bands cannot drift into
- * two different objects.
- */
+// Shared by both sites' bands so a restyle lands once and the two cannot drift apart.
 
-/**
- * A capability card: a heading, a sentence, a way in, and the thing itself.
- *
- * The artefact sits on a lit plane rather than inside a second box. A card that
- * draws a border around its own picture reads as two panels; a plane the
- * picture stands on and runs out of reads as a view of something larger, which
- * is what lets four cards of different heights still scan as a set.
- *
- * The corner mark is the card's affordance and not a second control: it belongs
- * to the same link the label does, so the card offers one tab stop and one
- * destination however many places the pointer can find it.
- *
- * The card is also the thing that arrives when the band is scrolled to, and
- * the arrival is on the article itself rather than on a wrapper: a wrapper in
- * a grid is a cell the grid has to be told about, and the wide card's span
- * would have had to move onto it.
- */
+// The corner arrow is part of the same link as the label, so the card has one tab stop.
+// Reveal wraps the article itself; a wrapper would become a grid cell and need the wide card's span.
 export function Card({ title, blurb, to, cta, children, wide }) {
   return (
     <Reveal
@@ -62,12 +37,10 @@ export function Card({ title, blurb, to, cta, children, wide }) {
   )
 }
 
-/** The tinted foot, for a card whose artefact is a line of text. */
 export function Foot({ children, className = '' }) {
   return <div className={`card-foot mt-auto ${className}`}>{children}</div>
 }
 
-/** The lit plane, for a card with a real object to stand on it. */
 export function Plane({ children, className = '' }) {
   return <div className={`card-plane mt-auto ${className}`}>{children}</div>
 }

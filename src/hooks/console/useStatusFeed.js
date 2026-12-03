@@ -3,17 +3,12 @@ import { usePoll } from './usePulse'
 
 const STATUS_FEED_PATH = '/api/status-feed'
 const POLL_MS = 30_000
-// A failed read is usually a restart or a blip a couple of seconds wide.
-// Waiting a full poll to discover that leaves the page reporting a problem it
-// no longer has, so a failure retries soon and backs off if the feed is
-// genuinely gone.
+// A failure is usually a brief restart, so retry soon and back off.
 const RETRY_MS = [3_000, 5_000, 10_000]
 
 /**
- * Live status feed for the status page. Polls the server-side proxy while the
- * tab is visible and keeps the last good payload through a failed fetch, so a
- * blip in the feed never blanks a page that was already showing data. Runs
- * only in the browser: the prerender renders the loading shell.
+ * Status page feed: polls while the tab is visible and keeps the last good data through a failed read.
+ * Browser only; the prerender shows the loading shell.
  */
 export function useStatusFeed() {
   const [data, setData] = useState(null)

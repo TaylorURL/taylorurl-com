@@ -1,21 +1,5 @@
-/**
- * The console's own pages are not visits - to the tracker, and to the console.
- *
- * The rule is declared twice by necessity. The tracker reads it off the script
- * tag in `index.html`, because one tracker serves every site TaylorURL looks
- * after and the declaration belongs to the site making it; the console reads it
- * from `counted.js`, because the rows recorded before the tag carried it are
- * still in the table and still at the top of every page ranking. Two readers,
- * one rule, and nothing but this script to stop them drifting - which would
- * leave the console either hiding pages the tracker is still counting or
- * counting pages it has stopped filing, both silently.
- *
- * The site test is the other half. A client's `/login` is an ordinary page with
- * sixty-odd views on it, and taking it out of their figures because this site
- * calls that path a workspace would be a wrong nobody would think to look for.
- *
- *   npm run check:traffic-ignore
- */
+// The ignore rule lives on the tracker's tag in `index.html` and in CountedUtility.js; this keeps
+// them in step and checks the rule only applies to this site's rows.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,7 +9,6 @@ import { expect as check, finish } from '../../../../scripts/harness/checks.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 
-// One rule, both readers.
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8')
 const tag = html.match(/<script[^>]*analytics-tracker[^>]*>/)
 check(Boolean(tag), 'index.html carries no analytics-tracker script tag')
@@ -36,9 +19,7 @@ check(
   `the tag declares "${declared ? declared[1] : ''}" and the console reads "${IGNORE_RULE}"`
 )
 
-// What the rule says, read the way the tracker reads it: a path is not counted
-// when it sits under an entry, unless it sits under an exception, and a prefix
-// is a path boundary rather than a string one.
+// A prefix matches on a path boundary, and an exception wins over the entry it sits under.
 const PATHS = [
   ['/', true],
   ['/work', true],
@@ -61,8 +42,6 @@ for (const [path, visit] of PATHS) {
   check(counted(path) === visit, `${path} reads as ${counted(path) ? 'a visit' : 'not a visit'}`)
 }
 
-// The rule is this site's, and it is applied to this site's rows alone. The
-// figures are the ones the table actually held when the rows were still drawn.
 const ACROSS = [
   { site: 'taylorurl.com', path: '/console', pageviews: 691 },
   { site: 'taylorurl.com', path: '/console/status', pageviews: 475 },
@@ -80,7 +59,7 @@ check(
   `across the account the table kept: ${kept.join(' ') || 'nothing'}`
 )
 
-// Scoped to one site the rows name no site, so the scope does.
+// A scoped read's rows name no site, so the scope decides.
 const SCOPED = [
   { path: '/console', pageviews: 691 },
   { path: '/console/status', pageviews: 475 },
@@ -102,7 +81,6 @@ check(
 )
 check(countedPages(null, 'taylorurl.com').length === 0, 'a payload with no pages threw')
 
-// The payload is otherwise untouched, and unchanged when nothing was dropped.
 const payload = {
   totals: { pageviews: 4000 },
   referrers: [{ source: 'Direct', sessions: 12 }],

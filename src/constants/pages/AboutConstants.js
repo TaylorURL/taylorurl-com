@@ -2,25 +2,7 @@ import { PORTFOLIO_AVERAGES } from '@constants/portfolio/PortfolioConstants'
 import { ABOUT_PAGE as TAYLORWEBSITE_ABOUT } from '../taylorwebsite/TaylorwebsiteAboutConstants.js'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-/**
- * What the about page says, for whichever site is building.
- *
- * `@views/About` renders one layout and takes every sentence from here, so the
- * second site is a body of copy rather than a second view: a section added to
- * the page is added once, and neither site can quietly lose it.
- *
- * The studio's values are transcribed from where they were written into the
- * view, down to the wording and the punctuation, because this file existing
- * must not move a page that has been indexed for a year.
- *
- * - `story.paragraphs` are the three under the story heading, in order.
- * - `stats` are the figures in the panel, each a written `value` and its label.
- * - `place` is the card beside the story: the label over it and the paragraph
- *   that says where the work happens.
- * - `work` and `processIntro` are the two section headings, each written as a
- *   first line and the rest of the sentence.
- * - `closing` is the ask at the foot of the page.
- */
+/* The studio copy keeps its exact wording: the page has been indexed for a year. */
 const STUDIO_ABOUT = {
   seo: {
     title: 'About Trenton Taylor, Baytown Web Designer',
@@ -35,9 +17,7 @@ const STUDIO_ABOUT = {
       'I am Trenton Taylor, a web designer and developer. I answer the phone, I build the site, and when your hours change you text me.',
   },
 
-  // The line under the photograph, in his words. The photo is of him and
-  // Whitney; the dogs are named because they are part of the household a
-  // reader is being introduced to, not because they are in the frame.
+  // The dogs are named as part of the household, not because they are in the frame.
   photo: {
     alt: 'Trenton Taylor and his wife, Whitney',
     caption:
@@ -54,11 +34,7 @@ const STUDIO_ABOUT = {
     ],
   },
 
-  // The two measured figures are read off the portfolio rather than written
-  // here. Both were literals, and a literal is the kind nobody revisits: one
-  // re-measured client left this page averaging a set of scores the portfolio
-  // no longer held. The page names no count of clients; the scores are the
-  // claim, and a count is a number a reader holds against the business.
+  // Read off the portfolio so a re-measured client never leaves a stale average here.
   stats: [
     { value: '2–4 weeks', label: 'Average build time' },
     { value: String(PORTFOLIO_AVERAGES.mobile), label: 'Average mobile speed score' },
@@ -143,8 +119,7 @@ const STUDIO_ABOUT = {
     },
   ],
 
-  // The page joins the heading and its tail into one sentence and supplies the
-  // full stop where the tail has none, so the two sites can write it either way.
+  // The page joins heading and tail and adds a missing full stop.
   closing: {
     eyebrow: 'Get in Touch',
     heading: 'Tell me about',
@@ -154,11 +129,5 @@ const STUDIO_ABOUT = {
   },
 }
 
-/**
- * The page for whichever site is building.
- *
- * Compared against the substituted literal rather than looked up, so the site
- * that lost is dropped from the bundle instead of shipping the other offer's
- * copy inside this one.
- */
+/* Branches on the build-time literal so the other site's copy is dropped from the bundle. */
 export const ABOUT = IS_SECOND_SITE ? TAYLORWEBSITE_ABOUT : STUDIO_ABOUT

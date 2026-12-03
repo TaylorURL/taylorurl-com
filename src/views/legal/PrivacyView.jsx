@@ -5,12 +5,8 @@ import { BRAND_NAME, COMPANY_PHONE, SUPPORT_EMAIL } from '@constants/navigation/
 import { PRIVACY as SECOND_SITE } from '@constants/taylorwebsite/TaylorwebsiteLegalConstants'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-// The two hats, and the reason this page opens on them. Everything on
-// taylorurl.com is collected by us and answers to us. Everything on a site
-// built for a client - a booking, an enquiry, a customer record - belongs to
-// that client and is only held on their instructions, and a policy that blurs
-// the two tells a shop's customer to write to the wrong person about their own
-// data. It is the first section for that reason.
+// Opens on who owns the data: taylorurl.com data belongs to the studio, client-site data to the client,
+// so a client's customer knows whom to contact.
 const SECTIONS = [
   {
     title: 'Who This Covers',
@@ -110,15 +106,7 @@ If we refuse a request you can appeal it by replying and saying so. An appeal is
   },
 ]
 
-/**
- * The studio's own answers, in the shape the second site's record already takes.
- *
- * Gathered into an object rather than left inline so that one page renders both
- * sites. The words are untouched and stay in this file: moving them into a data
- * module beside the subsidiary's would put every line of the studio's published
- * policy through a diff nobody asked for, and a legal page is a bad place to
- * find out that a refactor dropped a paragraph.
- */
+// Kept in this file, not a data module, so the published policy text never passes through a refactor.
 const STUDIO = {
   seoTitle: 'Privacy Policy',
   seoDescription:

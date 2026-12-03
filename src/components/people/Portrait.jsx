@@ -12,21 +12,8 @@ const SRC_SET = WIDTHS.map(width => `/images/trenton-taylor-photo-${width}.webp 
 )
 
 /**
- * Trenton's photograph, at whatever size the surface draws it.
- *
- * The face is what tells a reader who they are dealing with, so it hangs where
- * the site says who answers: the about page, the home page's who-builds-it band,
- * the contact page, the start page and the head of the chat panel. Drawing it
- * from one place keeps the sources, the frame and the retry ladder the same on
- * all of them - an `<img>` that fails never asks again, and a byline with an
- * empty box where the face goes is worse than no byline.
- *
- * The photograph is drawn whole, at its own proportions, never cut to a square.
- * `size` is its height; the width follows from it, so a caller that asked for
- * 56 gets a picture 56 tall and as wide as the photograph is at that height.
- *
- * `alt` is the name for a portrait that stands on its own. One drawn beside the
- * name passes an empty string, so a screen reader does not read the name twice.
+ * The owner's photograph, drawn whole with the retry ladder. `size` is its height.
+ * Pass an empty `alt` when the name is beside it, so it is not read twice.
  */
 export default function Portrait({ size = 80, alt = BIO_NAME, eager = false, className = '' }) {
   const width = Math.round((size * PHOTO.width) / PHOTO.height)

@@ -2,28 +2,8 @@ import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { CONTACT_METHODS } from '@constants/navigation/NavigationConstants'
 import { REPLY_QUESTIONS } from '@lib/constants/enquiry/QuestionConstants.js'
 
-/**
- * How the sender wants to be answered, asked once and rendered the same way
- * wherever an inquiry is taken.
- *
- * The number is on the page, so a reader who wants to talk can already press it
- * and skip the form entirely. What is left for this control is the inquiry that
- * arrived in writing: the sender says how they want to be answered rather than
- * being answered on whichever channel they happened to arrive through.
- *
- * A number is asked for only once it has somewhere to go. Collecting one from
- * a sender who asked for email is a field they have to think about and nobody
- * will ever use.
- *
- * The control is a real radio group. The input carries the state and the focus,
- * and the tile beside it is painted from that state through `peer-`, so the
- * keyboard contract is the browser's own rather than something rebuilt on top
- * of a div.
- *
- * The two questions are read from the shared set rather than typed here, so
- * the notice that lands in the inbox reports the words the sender actually
- * saw, whichever form they saw them on.
- */
+// A real radio group styled with `peer-`, so the browser handles keyboard use. The phone field
+// shows only when a call is wanted. Labels come from REPLY_QUESTIONS so the inbox notice matches.
 export default function ContactMethodChoice({
   value,
   phone,

@@ -4,42 +4,12 @@ import { Link } from 'react-router-dom'
 import { useDismiss } from '@hooks/chrome/useDismiss'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
 
-/**
- * The account, at the head of the column, with everything belonging to it
- * behind one control.
- *
- * The panel is a switcher first. Under the account sit the sites this reader
- * can open, with a check against the one in scope, because changing scope is
- * the thing done most often and a select in the bar above the work is a second
- * place to look for it. The person signed in and the way out are their own
- * block at the foot: they answer who is reading rather than what is being read.
- *
- * It is a surface rather than a tint - the card ground, its own lift - so
- * nothing of the column shows through a panel covering it.
- *
- * The list of sites is the one part that has no length. An account with three
- * sites and an account with forty both open the same panel, so the switcher
- * scrolls inside its own block while the account above it and the way out below
- * it hold still. Without that the panel grows to whatever the account happens to
- * own and the sign-out row ends up under the bottom of the window, which is the
- * one row a reader most needs to be able to reach.
- *
- * Past a dozen sites, picking one by eye is reading a list rather than choosing
- * from a menu, so a filter appears at that point and not before it.
- *
- * One row in it is not the account's own business but the studio's: an admin can
- * ask to be shown the console the way a client sees it. It sits here rather than
- * in the bar because it changes who the console thinks is reading, which is the
- * question this whole panel answers, and it is taken away for the length of the
- * preview so that what an admin opens while previewing is exactly what a client
- * opens. The way back out is the strip across the top, which is the one thing on
- * that screen a client never has.
- */
+// The site list scrolls inside its own block so sign-out stays reachable on long accounts.
+// The admin preview row hides itself during preview so the panel matches a client's exactly.
 
-/** The number of sites past which the list is worth filtering rather than reading. */
+// Past this many sites a filter field appears.
 const FILTER_FROM = 12
 
-/** The letter drawn on the tile, taken from the address the account signs in with. */
 function initialOf(email) {
   return String(email ?? '?')
     .trim()
@@ -67,8 +37,7 @@ export function ConsoleAccount({
 
   useDismiss(open, holder, '.console-account-button', () => setOpen(false))
 
-  // A filter left behind from the last open is a list that comes back missing
-  // rows for a reason nothing on screen explains.
+  // Clear the filter on open, or rows come back missing for no visible reason.
   useEffect(() => {
     if (!open) setFilter('')
   }, [open])
@@ -139,12 +108,7 @@ export function ConsoleAccount({
               <Settings className="console-account-glyph" strokeWidth={1.75} aria-hidden="true" />
               <span>Settings</span>
             </Link>
-            {/* Offered on the real role and taken away by the drawn one, which
-                is what makes the panel an admin opens while previewing the same
-                panel a client opens. A row reading "Leave Preview" here would
-                be the one thing on that screen a client has no equivalent of,
-                and the whole rehearsal would be of a console nobody is
-                shown. */}
+            {/* Hidden while previewing so the panel matches a client's; the way out is the preview strip. */}
             {canPreview && !preview ? (
               <button
                 type="button"
@@ -220,8 +184,7 @@ export function ConsoleAccount({
                       className="console-account-row"
                       onClick={() => pick(site.site_id)}
                     >
-                      {/* The box adds this site beside whatever is already in
-                          scope; the row replaces the scope with this one. */}
+                      {/* The box adds this site to the scope; the row replaces the scope with it. */}
                       <span
                         role="checkbox"
                         tabIndex={-1}

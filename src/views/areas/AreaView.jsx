@@ -24,16 +24,9 @@ import {
 import { TRADES } from '@constants/towns-and-trades/TradeConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 
-// How many more sites in the same town run under the one the page leads with,
-// before the block stops reading as proof and starts reading as a directory.
-// Houston is the town that needs the third: two clients of its own, plus the
-// concrete platform and the tire product whose work runs there as well.
+// More than this many extra sites and the block reads as a directory, not proof.
 const ALSO_LIMIT = 3
 
-/**
- * The places a town's page also answers for, as a sentence, with each one that
- * has a page of its own linked to it.
- */
 function Coverage({ places }) {
   return (
     <p>
@@ -49,17 +42,6 @@ function Coverage({ places }) {
   )
 }
 
-/**
- * One town's page, in the landing layout: the point and the town's facts, the
- * client work live there (or the nearest worth showing), what the work around
- * it looks like, and the trades it most often calls for.
- *
- * A town whose profile names a client leads with that work; a town without one
- * shows one site from the towns around it, under the heading every such town
- * shares, because a line of its own per town for the same absent fact is one
- * sentence copied five ways. A slug no town answers to renders the not-found
- * state rather than a page about nowhere.
- */
 export default function Area() {
   const { slug } = useParams()
   const area = areaBySlug(slug)
@@ -68,27 +50,17 @@ export default function Area() {
 
   const profile = area.profile
   const local = workInTown(area.name)
-  // What the page leads with: this town's own work where there is any, and
-  // otherwise the one nearest site that is worth showing it. A town with a
-  // second client of its own runs that under the first.
   const lead = local[0] || workNear(area)
   const alsoLocal = local.slice(1, 1 + ALSO_LIMIT)
-  // The sites the facts beside the headline say are live here: the ones filed
-  // under this town, leaving out work that only reaches it, such as a studio
-  // product used in Houston, so the line names businesses that trade here.
+  // Leaves out work that only reaches the town, so the line names businesses that trade here.
   const filedHere = local.filter(
     project => project.town === area.name || project.slug === profile?.client
   )
-  // Where that site is. Most entries carry a town; one carries only the
-  // "Pasadena, Texas" it prints, so the town is read off that rather than
-  // guessed, and a sentence that would have to guess is not written at all.
-  // The sentence says where rather than how near: workNear picks on trade and
-  // on measured speed, so the site it lands on is not always the closest one.
+  // One entry has only a printed "Pasadena, Texas", so the town is read off that.
+  // workNear picks by trade and speed, so the sentence says where, not how near.
   const leadTown = lead && (lead.town || lead.location?.split(',')[0])
   const trades = area.trades.map(id => TRADES.find(trade => trade.id === id)).filter(Boolean)
   const counties = profile?.local.counties || []
-  // Twelve of the thirteen rails name at least one town with a page of its own,
-  // so the names resolve to links here.
   const nearby = (profile?.local.nearby || []).map(name => {
     const town = areaBySlug(townSlug(name))
     return town && town.name !== area.name ? { name, to: `/areas/${town.slug}` } : { name }

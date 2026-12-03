@@ -1,37 +1,14 @@
-/**
- * The campaign a visit arrived on, held for as long as the visit might turn
- * into an inquiry.
- *
- * The tags only ever exist on the address a reader first opens. The router
- * replaces the query string on the first navigation, and the analytics tracker
- * reads `location.search` afresh on every pageview, so the second page of a
- * visit already carries nothing. A form filled in on the fourth page has no
- * campaign in front of it at the moment it is sent, so the tags have to come
- * from somewhere other than the address the sender is on.
- *
- * So the tags are copied out of the entry address once and kept. The store is
- * `localStorage` rather than the tab's own: a prospect who opens the link on
- * Monday and writes on Wednesday is the case worth catching, and a session
- * store forgets before then.
- *
- * The newest tagged arrival wins. A prospect who was sent two messages and
- * clicked the second is answering the second, and crediting the first because
- * it came first would put the count on the wrong opener.
- */
+// The router drops the query string on the first page change, so campaign tags
+// are saved to localStorage to still count days later. The newest tagged visit wins.
 
 import { browserStore } from '../../utils/storage/StorageUtility.js'
 
-/** Where the held campaign lives. */
 const KEY = 'tu_campaign'
 
-/**
- * How long a campaign is still worth crediting. Past this the arrival and the
- * inquiry are two separate visits that happen to share a browser, and reading
- * them as one is a claim the data does not support.
- */
+// Past this, the arrival and the inquiry are treated as unrelated visits.
 export const LOOKBACK_MS = 90 * 24 * 60 * 60 * 1000
 
-/** The tags carried, in the spelling both the URL and the database use. */
+// Same spelling in the URL and the database.
 export const CAMPAIGN_FIELDS = [
   'utm_source',
   'utm_medium',
@@ -40,53 +17,22 @@ export const CAMPAIGN_FIELDS = [
   'utm_content',
 ]
 
-/**
- * The identifiers an ad platform writes on a click of its own.
- *
- * Separate from the tags above because they answer a separate question and go
- * to a separate place. A tag says which message an arrival came from and is
- * read by a person in a console; a click identifier names one click in one ad
- * account, is meaningless anywhere else, and is the only thing that lets a sale
- * reported from the server be credited back to the ad that produced it.
- *
- * All four, because which one a click carries is the platform's choice and not
- * the advertiser's: `gclid` on the web, `gbraid` and `wbraid` where the browser
- * gives Google no identifier to write one against, and `fbclid` from Meta.
- *
- * They are held for the same reason the tags are. The identifier exists only on
- * the address the reader opened, the router replaces that address on the first
- * navigation, and a buyer reaches the payment page several pages later.
- */
+// Ad click identifiers: the only way a server-side sale is credited back to its ad.
+// Which one a click carries is the platform's choice, so all four are kept.
 const CLICK_FIELDS = ['gclid', 'gbraid', 'wbraid', 'fbclid']
 
-/** Everything an arrival is worth keeping, tags and click identifiers alike. */
 const HELD_FIELDS = [...CAMPAIGN_FIELDS, ...CLICK_FIELDS]
 
-/**
- * Room for a real tag and nothing beyond it. These values reach a database
- * column and a log line, and their length is not something the visitor chose.
- */
+// Values reach a database column and logs, and their length is visitor-controlled.
 const LIMIT = 200
 
-/** One tag, flattened to a single line and cut to its limit. */
 function tag(value) {
   if (typeof value !== 'string') return ''
   return value.replace(/\s+/g, ' ').trim().slice(0, LIMIT)
 }
 
-/**
- * Whether an arrival is worth crediting anything to.
- *
- * `utm_source` decides it, or a click identifier does. A link tagged with a
- * medium and no source says where a reader came in but not from what, which is
- * not an attribution, and treating it as one would displace a real campaign
- * already held. An identifier with no tags beside it is the opposite case and
- * the commonest one there is: an ad account tags its own clicks and nothing
- * else, so a paid arrival routinely carries an identifier and no source.
- *
- * @param {object} found
- * @returns {boolean}
- */
+// A source or a click identifier is required: a medium with no source would
+// displace a real held campaign, while ad clicks often carry only an identifier.
 function credited(found) {
   return Boolean(found.utm_source) || CLICK_FIELDS.some(field => found[field])
 }
@@ -110,10 +56,8 @@ export function campaignIn(search) {
 }
 
 /**
- * Copies the campaign off an address into the store, where there is one to
- * copy. An untagged address leaves whatever is held alone: most pages of a
- * visit are untagged, and clearing on each of them would lose the campaign one
- * navigation after it arrived.
+ * Saves the campaign from a query string. An untagged address keeps what is
+ * held, since most pages of a visit are untagged.
  *
  * @param {string} search The entry address's query string.
  * @param {{now?: number, store?: object}} [where]
@@ -128,8 +72,7 @@ export function rememberCampaign(
   try {
     store.setItem(KEY, JSON.stringify({ ...found, at: now }))
   } catch {
-    // A full or refused store costs this visit its attribution and nothing
-    // else, so the page carries on rather than failing in front of a reader.
+    // A full or blocked store only loses attribution; the page carries on.
     return null
   }
   return found
@@ -158,24 +101,8 @@ export function campaignHeld({ now = Date.now(), store = browserStore('localStor
 }
 
 /**
- * Where the visit came in from, where the browser names somewhere off this
- * site.
- *
- * Held here beside the campaign because every form that files an arrival asks
- * both questions, and asks them of the same visit: the enquiry forms and the
- * speed check send the two together, and the server keeps the referrer only
- * where the campaign is empty.
- *
- * Only a tagged link says which campaign brought somebody in, and most
- * arrivals carry no tags at all, so every one of them was reported as having
- * come from nowhere. The referrer is what the browser knows instead: a search
- * partner, a directory, a link on somebody else's page.
- *
- * It survives the whole visit rather than the first page of it, because the
- * router moves between pages without loading a document and the referrer
- * belongs to the document. A referrer naming this site is one page of a visit
- * pointing at the next, which says nothing about where the visit came from, so
- * it is dropped and the arrival reads as direct.
+ * The off-site referrer of the document, or '' when there is none or it is
+ * this site (one page pointing at the next says nothing about the arrival).
  */
 export function referrerNow() {
   try {

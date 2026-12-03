@@ -1,19 +1,5 @@
-/**
- * Proves that no console section ever draws a figure it has not been given.
- *
- * A section that renders while its read is still out has nothing to render
- * from, and every default it falls back on is a statement: `|| 0` says nobody
- * visited, `|| []` says nothing was recorded, an aside counting an empty list
- * says the account holds no sites. All three are read as findings, and all
- * three are replaced a second later by the real ones, which is the console
- * appearing to change its mind.
- *
- * Two halves, because the fault had two causes. The rule below is the feed's:
- * what came back is filed under the query that asked for it, so a new window
- * or a new filter reports as loading again rather than handing back the last
- * answer. The scan is the section's: every list, table and counted aside has
- * to consult a loading flag before it draws.
- */
+// No console section may draw a figure before its read answers: defaults like `|| 0` read as
+// real findings and then change a second later.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -23,9 +9,6 @@ import { answerFor, NOTHING_HELD } from '../FeedStateUtility.js'
 import { cases, check, finish, report, same } from '../../../../scripts/harness/checks.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-// Everything a reader of the console actually looks at. Scanning the sections
-// alone left the shell, the scope chooser, the account panel and the status
-// board outside the net, and four of them were stating findings.
 const SCANNED = [
   'src/views/console',
   'src/views/console/shell',
@@ -37,8 +20,6 @@ const SCANNED = [
   'src/views/status',
 ]
 
-// -- the feed's rule ---------------------------------------------------------
-
 check('a feed that has read nothing answers nothing', () => {
   same(answerFor(NOTHING_HELD, 'view=site&days=7'), null, 'first read')
 })
@@ -49,16 +30,13 @@ check('a payload answers the query it was filed under', () => {
 })
 
 check('a payload never answers a different query', () => {
-  // The window moved from 7 days to 30. The seven-day figures are on screen and
-  // are not a partial answer to the thirty-day question.
+  // Figures for the old window are not a partial answer for the new one.
   const held = { key: 'view=site&days=7', value: { totals: { visitors: 12 } } }
   same(answerFor(held, 'view=site&days=30'), null, 'window changed')
   same(answerFor(held, 'view=site&days=7&site=abc'), null, 'site scoped')
 })
 
 check('a failure never carries across to the next query', () => {
-  // A collector that was down for the last window must not leave this one
-  // reporting an error it has not had, nor skip the wait for its own answer.
   const failed = { key: 'view=site&days=7', value: new Error('collector down') }
   same(answerFor(failed, 'view=site&days=30'), null, 'error is query-scoped')
 })
@@ -70,20 +48,13 @@ check('loading is the absence of both, which reopens on every new query', () => 
   same(loadingFor('view=overview&days=30'), true, 'asking again')
 })
 
-// -- the sections' rule ------------------------------------------------------
-
 const sources = SCANNED.flatMap(folder =>
   readdirSync(join(HERE, '../../../..', folder))
     .filter(name => name.endsWith('.jsx'))
     .map(name => ({ name, text: readFileSync(join(HERE, '../../../..', folder, name), 'utf8') }))
 )
 
-/**
- * The open tags of one element name, whole, with their attributes.
- *
- * A regex to the next `>` stops inside `aside={`${n} tracked`}`, so this walks
- * the tag counting the braces, quotes and template literals it passes through.
- */
+// Walks braces, quotes and template literals, since a regex to the next `>` stops inside `aside={`...`}`.
 function openTags(text, element) {
   const found = []
   const marker = `<${element}`
@@ -112,23 +83,11 @@ function openTags(text, element) {
   return found
 }
 
-/**
- * The head reads a figure out of the payload rather than stating a word.
- *
- * A bare interpolation counts too: `${liveNow} open` states a live count as
- * plainly as `${fullCount(total)}` does, and reads "0 open" from the same
- * default.
- */
+// A bare interpolation like `${liveNow} open` counts as reading a figure too.
 const COUNTS =
   /\.length|fullCount\(|compactCount\(|percent\(|\bcount\b|\$\{\s*(liveNow|total|matching|outstanding|sessions|visitors|pageviews)\b/
 
-/**
- * The body of the component one tag sits in.
- *
- * A card handed its data as a prop is drawn by whoever already waited for it,
- * and has no read of its own to wait on. What tells the two apart is whether
- * the component around the tag holds a loading flag at all.
- */
+// A card given its data as a prop has no read to wait on; the enclosing component's loading flag tells them apart.
 function enclosing(text, at) {
   const before = text.lastIndexOf('\nfunction ', at)
   const exported = text.lastIndexOf('\nexport default function ', at)
@@ -140,19 +99,12 @@ function enclosing(text, at) {
   return text.slice(start, ends.length ? Math.min(...ends) : text.length)
 }
 
-/** A figure the code states rather than reads: a cap, a page size, a limit. */
 const STATED = /^[A-Z][A-Z0-9_]*$/
 
-/**
- * `scoped` is the window's own row for the site in scope, so it goes missing
- * for the length of every window change. `scopeName` and `siteId` outlive it
- * and are what a section asking which site it answers for is meant to read.
- */
+// `scoped` disappears on every window change; `scopeName` and `siteId` outlive it.
 const WINDOWED_SCOPE = /\bscoped\b/
 
 check('every ranked list is told whether its rows have landed', () => {
-  // A list with no rows draws "nothing recorded", which is a finding. Before
-  // the read lands there is no finding to state.
   const faults = []
   for (const { name, text } of sources) {
     for (const tag of openTags(text, 'RankedList')) {
@@ -165,8 +117,6 @@ check('every ranked list is told whether its rows have landed', () => {
 })
 
 check('every table body holds placeholder rows', () => {
-  // An empty tbody under live column headings is a table saying the query came
-  // back with nothing in it.
   const faults = []
   for (const { name, text } of sources) {
     const bodies = text.split('<tbody').slice(1)
@@ -181,20 +131,17 @@ check('every table body holds placeholder rows', () => {
 })
 
 check('every counted aside waits for the count', () => {
-  // "0 tracked" over a loading table is the card stating the account is empty.
   const faults = []
   for (const { name, text } of sources) {
     for (const tag of [...openTags(text, 'Panel'), ...openTags(text, 'SidePanel')]) {
       const aside = tag.match(/aside=\{([\s\S]*?)\}\s*(?:\n|[a-zA-Z]|\/?>)/)
       if (!aside) continue
-      // A limit the code carries is not a figure the feed answers for.
       const counted = aside[1].replace(/\b\w+\(([^)]*)\)/g, (whole, argument) =>
         STATED.test(argument.trim()) ? '' : whole
       )
       if (!COUNTS.test(counted)) continue
       if (/\bloading=\{/.test(tag)) continue
-      // Some heads weigh a second condition beside the flag - a feed that is
-      // down as well as one that has not answered - and state their own wait.
+      // Some heads also wait on a feed being down and show their own wait state.
       if (/\bloading\b/.test(aside[1])) continue
       if (!/\bloading\b/.test(enclosing(text, text.indexOf(tag)))) continue
       faults.push(
@@ -206,17 +153,12 @@ check('every counted aside waits for the count', () => {
 })
 
 check('every section that reads the console reads its loading flag too', () => {
-  // A section can only draw from `detail`, `sites`, `totals` or the live feed
-  // once one of those reads has answered, so it has to hold the flag saying
-  // whether it has.
-  // Only the sections that take figures out of the context. A section reading
-  // it for the scope alone has no figure of its own to wait for.
+  // Only sections that take figures from the context need the flag; reading it for scope alone does not.
   const FIGURES = /\b(detail|totals|sites|liveSites|liveNow|liveForSite|overview)\b/
   const faults = []
   for (const { name, text } of sources) {
     const taken = text.match(/const \{([^}]*)\} = useConsole\(\)/)
     if (!taken || !FIGURES.test(taken[1])) continue
-    // Either the shell's flag, or the feed the section reads for itself.
     if (!/\bloading\b/.test(text)) {
       faults.push(`${name}: takes figures out of the console context without a loading flag`)
     }
@@ -225,14 +167,11 @@ check('every section that reads the console reads its loading flag too', () => {
 })
 
 check('no section decides which site it is answering for from the window', () => {
-  // `scoped` is a row of the window's figures. Branching on it makes a scoped
-  // section fall through to its account-wide reading every time the window
-  // moves, which is how the status board silently widened to the portfolio.
+  // Branching on `scoped` makes a section fall back to account-wide figures whenever the window moves.
   const faults = []
   for (const { name, text } of sources) {
     const taken = text.match(/const \{([^}]*)\} = useConsole\(\)/)
     if (!taken || !WINDOWED_SCOPE.test(taken[1])) continue
-    // Reading a figure off the row is what it is for. Choosing a branch is not.
     const branching = /\bscoped\s*\?/.test(text) || /if \(scoped\)/.test(text)
     if (branching && !/\b(siteId|scopeName)\b/.test(taken[1])) {
       faults.push(`${name}: branches on the window's own row instead of the scope`)

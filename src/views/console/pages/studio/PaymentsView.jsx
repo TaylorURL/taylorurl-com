@@ -24,53 +24,17 @@ import {
   TH_TIGHT,
 } from '../../../../constants/console/ConsoleTokenConstants'
 
-/**
- * Who pays, what they pay, and everything they have paid.
- *
- * The console could say what a build was waiting on and what a site's traffic
- * came to, and nowhere could it say who was paying for any of it. That reading
- * lived in the Stripe dashboard, which holds the money for more than one trade
- * and sorts none of it.
- *
- * Two views, because there are two questions and they are asked at different
- * times. Subscribers is the standing arrangement - what each client is on, and
- * what is wrong with it. Payments is the record of money actually received,
- * newest first, which is the reading for a month's takings or for finding the
- * one invoice somebody is asking about.
- *
- * No two clients are on the same terms and the table is built for that rather
- * than around it. The monthly is a figure per client rather than a plan they
- * belong to, the up-front fee is its own column because a third of them paid a
- * different one and two paid none, and the interval sits beside the amount
- * because a year at three hundred and a month at twenty-five are the same
- * column and not the same thing.
- *
- * Nothing on this page changes anything. There is no control here that could
- * void, refund, cancel or charge, and the endpoint underneath holds no verb
- * that could either, so the section can be opened and read without any risk of
- * a keystroke costing somebody money. What it does instead is say plainly when
- * an arrangement is not what it should be, and leave the fixing to Stripe.
- */
+// Read-only on purpose: the endpoint has no verb that can void, refund, cancel or charge.
 
-/** The two readings the section keeps, one view each. */
 const VIEWS = [
   { key: 'subscribers', label: 'Subscribers' },
   { key: 'payments', label: 'Payments' },
 ]
 
-/**
- * How the columns give way as the page narrows.
- *
- * The address goes first: it names the client twice over, since the business
- * is already in the first column. What was paid in total goes next, being the
- * one figure that is a history rather than a state. What a client pays and
- * what is wrong with it never leave, because they are the whole reason to
- * open the page.
- */
+// Email hides first (the client is already named), then the paid total; fee and standing always stay.
 const HIDE_SM = 'hidden sm:table-cell'
 const HIDE_LG = 'hidden lg:table-cell'
 
-/** Cents as dollars, in the one place the page writes a figure. */
 function money(cents, { cents: showCents = true } = {}) {
   if (cents === null || cents === undefined || !Number.isFinite(cents)) return '—'
   return `$${(cents / 100).toLocaleString('en-US', {
@@ -79,14 +43,7 @@ function money(cents, { cents: showCents = true } = {}) {
   })}`
 }
 
-/**
- * An epoch second as the day it fell on, in the studio's own zone.
- *
- * Read as an instant rather than as a calendar date, because that is what it
- * is: Stripe stamps the second the money moved, and a payment taken at half
- * past ten on a Sunday night in Texas belongs to that Sunday rather than to the
- * Monday it already was in UTC.
- */
+// Stripe stamps the instant money moved, so a late Sunday payment in Texas stays on Sunday, not UTC Monday.
 function day(seconds) {
   if (!seconds) return '—'
   return formatInstant(new Date(seconds * 1000), {
@@ -96,7 +53,6 @@ function day(seconds) {
   })
 }
 
-/** What a client pays, written as one phrase. */
 function fee(arrangement) {
   if (!arrangement) return 'Nothing recurring'
   if (!arrangement.cents) return 'Amount unknown'
@@ -104,13 +60,7 @@ function fee(arrangement) {
   return `${money(arrangement.cents)} / ${every}${arrangement.interval}`
 }
 
-/**
- * The state of an arrangement, said in a word.
- *
- * A subscription billed by hand is called out as such rather than shown as
- * active, because the two are not the same promise: one renews itself and the
- * other renews when somebody remembers.
- */
+// "By Hand" is not "Active": nothing renews it automatically.
 function standing(arrangement) {
   if (!arrangement) return { label: 'None', tone: 'plain' }
   if (arrangement.status === 'hand') return { label: 'By Hand', tone: 'warn' }
@@ -123,7 +73,6 @@ function standing(arrangement) {
   return { label: arrangement.status, tone: 'plain' }
 }
 
-/** What an invoice was for, in the word the payments table groups on. */
 const KIND_LABEL = {
   setup: 'Up Front',
   monthly: 'Monthly',
@@ -131,13 +80,6 @@ const KIND_LABEL = {
   other: 'Other',
 }
 
-/**
- * One client, and what is wrong with their billing underneath them.
- *
- * The troubles are a second line inside the row rather than a column of their
- * own, because there can be two of them and each is a sentence. A column would
- * have to be wide enough for the longest one on every row that has none.
- */
 function ClientRow({ client }) {
   const state = standing(client.arrangement)
   return (
@@ -178,7 +120,6 @@ function ClientRow({ client }) {
   )
 }
 
-/** The standing arrangements, one row each. */
 function Subscribers({ clients, loading, area }) {
   return (
     <Panel
@@ -233,7 +174,6 @@ function Subscribers({ clients, loading, area }) {
   )
 }
 
-/** Every payment, newest first. */
 function Payments({ payments, loading, area }) {
   return (
     <Panel
@@ -320,14 +260,6 @@ export default function PaymentsPage() {
   const payments = useMemo(() => data?.payments || [], [data])
   const totals = useMemo(() => data?.totals || {}, [data])
 
-  /**
-   * The account, as records.
-   *
-   * What is collected has a history and draws it; the rest are shares of
-   * something - clients of clients, money owed against money taken - and are
-   * drawn against that instead. A figure with neither says so by leaving the
-   * room empty rather than by inventing one.
-   */
   const paymentFigures = useMemo(() => {
     const monthly = totals.monthlyCents ?? 0
     const paying = totals.paying ?? 0
@@ -336,8 +268,6 @@ export default function PaymentsPage() {
     const open = totals.openCents ?? 0
     const troubled = totals.troubled ?? 0
 
-    // Every month with money in it, newest last, so the run reads left to
-    // right the way the rest of the console's charts do.
     const months = new Map()
     for (const one of payments) {
       if (one.status !== 'paid' || !one.at) continue
@@ -349,10 +279,8 @@ export default function PaymentsPage() {
       .sort((a, b) => a[0].localeCompare(b[0]))
       .slice(-12)
       .map(([key, cents]) => ({
-        // The key is a calendar month rather than an instant, so it is read and
-        // written in the same fixed zone. Left to the machine's own, a builder
-        // running in UTC renders local midnight as the evening before and the
-        // bar comes out labelled with the previous month.
+        // The key is a calendar month, not an instant, so read and write it in UTC; a UTC build
+        // server would otherwise label the bar with the previous month.
         at: new Date(`${key}-01T00:00:00Z`).toLocaleDateString('en-US', {
           timeZone: 'UTC',
           month: 'short',
@@ -492,8 +420,6 @@ export default function PaymentsPage() {
 
   const shown = troubledOnly ? clients.filter(one => one.troubles.length) : clients
 
-  // A refusal with nothing behind it is the whole answer, so it stands in place
-  // of the tables rather than above two empty ones.
   if (error && !data) return <SectionNotice>{error}</SectionNotice>
 
   return (

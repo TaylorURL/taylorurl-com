@@ -6,23 +6,13 @@ import { usePulse } from './usePulse'
 
 const FUNNEL_PATH = '/api/previews-admin'
 
-/**
- * How often the funnel is read again. An open or a visit lands whenever a
- * business gets round to its mail, and the read walks every preview ever
- * sent, so the beat is a slow one.
- */
+// Slow beat: the read walks every preview ever sent.
 const PULSE_MS = 5 * 60_000
 
-/** What the owner is told when the funnel does not load. */
 const NO_READ = 'The preview results could not be read. Try again in a moment.'
 
 /**
- * The preview funnel the Call List carries: of the preview sites sent, how
- * many were opened by a person, how many businesses came to look, and how
- * many wrote back, by layout and by week (api/previews-admin.js).
- *
- * Nothing here writes; the endpoint behind it cannot.
- *
+ * Read-only preview funnel for the Call List: sent, opened, visited and replied, by layout and week.
  * @param {{token: string|null}} options
  * @returns {{data: object|null, error: string|null, loading: boolean}}
  */
@@ -55,7 +45,6 @@ export function usePreviewFunnel({ token }) {
 
   usePulse(load, { enabled: Boolean(token), intervalMs: PULSE_MS })
 
-  // Only the first read leaves the page with nothing to draw; a beat after it
-  // redraws figures already on screen rather than blanking them.
+  // Later beats redraw figures in place instead of blanking them.
   return { data, error, loading: !data && !error }
 }

@@ -1,22 +1,6 @@
-/**
- * QR encoding in byte mode, versions 1 through 40.
- *
- * A QR code is a fixed grid of light and dark modules carrying the payload
- * twice over: once as the data itself and once as Reed-Solomon parity, which
- * is what lets a scanner read a code through a fingerprint or a fold. Encoding
- * runs in four movements - the payload becomes a bitstream, the bitstream is
- * split into blocks and given parity, the blocks are interleaved and laid into
- * the grid around its fixed patterns, and one of eight masks is chosen to break
- * up the runs of one colour that would otherwise confuse a scanner.
- *
- * Byte mode alone, because everything a visitor puts in is a URL or a line of
- * text: numeric and alphanumeric modes pack denser but only for inputs made
- * entirely of digits or of a 45-character subset, and choosing between three
- * modes to save a version on some inputs is complexity nobody sees.
- */
+// QR encoding, versions 1 to 40, byte mode only: inputs are URLs or text, so the denser modes rarely help.
 
-// The primitive polynomial the specification fixes for the field, and the two
-// logarithm tables that turn multiplication in it into addition.
+// The field polynomial fixed by the QR spec, plus log tables that turn multiplication into addition.
 const GF_PRIMITIVE = 0x11d
 const EXP = new Uint8Array(512)
 const LOG = new Uint8Array(256)
@@ -35,11 +19,7 @@ function gfMultiply(a, b) {
   return EXP[LOG[a] + LOG[b]]
 }
 
-/**
- * The generator polynomial for `degree` parity codewords, which is the product
- * of (x - 2^i) for i below the degree. Each degree is built once and kept,
- * since a code with many blocks asks for the same one per block.
- */
+/** Generator polynomial for `degree` parity codewords, cached because every block asks for it. */
 const generators = new Map()
 
 function generatorPolynomial(degree) {
@@ -77,18 +57,14 @@ function parityFor(data, count) {
   return remainder
 }
 
-// Total codewords a version holds, data and parity together. Every other
-// capacity figure is derived from this one, so a version's arithmetic has a
-// single source rather than four tables that can disagree.
+// Total codewords per version, data plus parity; other capacity figures derive from it.
 const TOTAL_CODEWORDS = [
   26, 44, 70, 100, 134, 172, 196, 242, 292, 346, 404, 466, 532, 581, 655, 733, 815, 901, 991, 1085,
   1156, 1258, 1364, 1474, 1588, 1706, 1828, 1921, 2051, 2185, 2323, 2465, 2611, 2761, 2876, 3034,
   3196, 3362, 3532, 3706,
 ]
 
-// Parity codewords per block, and how many blocks the data is split into, both
-// indexed by version and then by correction level in L, M, Q, H order. The two
-// together fix how much of a version's space is left for the payload.
+// Parity codewords per block and block counts, indexed by version, then by level in L, M, Q, H order.
 const PARITY_PER_BLOCK = [
   [7, 10, 13, 17],
   [10, 16, 22, 28],
@@ -175,9 +151,7 @@ const BLOCK_COUNT = [
   [25, 49, 68, 81],
 ]
 
-// Where the alignment patterns sit, as the coordinates their centres take on
-// both axes. Every pairing is used except the three that would land on a
-// finder pattern. Version 1 carries none.
+// Alignment centre coordinates; every pairing is used except the three on a finder pattern.
 const ALIGNMENT_CENTRES = [
   [],
   [6, 18],
@@ -221,9 +195,7 @@ const ALIGNMENT_CENTRES = [
   [6, 30, 58, 86, 114, 142, 170],
 ]
 
-// The correction levels, in the order the tables above index them, each with
-// the two bits it takes in the format information. The bit patterns are not in
-// level order, which is why they are carried here rather than derived.
+// Format bits per level are not in level order, so they are listed rather than derived.
 export const LEVELS = [
   { id: 'L', label: 'Low', recovers: 0.07, bits: 0b01 },
   { id: 'M', label: 'Medium', recovers: 0.15, bits: 0b00 },
@@ -239,11 +211,7 @@ function dataCodewords(version, level) {
   return TOTAL_CODEWORDS[index] - PARITY_PER_BLOCK[index][level] * BLOCK_COUNT[index][level]
 }
 
-/**
- * How many bits the character count takes. Byte mode spends one byte on it up
- * to version 9 and two above, which is why a payload can fit a version and not
- * the one below it by more than the module count suggests.
- */
+/** Bits for the character count: 8 up to version 9, 16 above. */
 const countBits = version => (version < 10 ? 8 : 16)
 
 /** The smallest version holding these bytes at this level, or null. */
@@ -273,8 +241,7 @@ function bitWriter() {
         }
       }
     },
-    // The remainder of a part-filled codeword is zero, which is also the
-    // terminator's own padding, so both are settled by the same flush.
+    // Zero-filling the last codeword also pads the terminator.
     finish() {
       if (filled > 0) bytes.push(pending << (8 - filled))
       return bytes
@@ -282,10 +249,7 @@ function bitWriter() {
   }
 }
 
-/**
- * The payload as codewords: the mode, the length, the bytes, a terminator, and
- * the alternating pad the specification names for whatever room is left.
- */
+/** The payload as codewords: mode, length, bytes, terminator, then the spec's alternating pad. */
 function payloadCodewords(bytes, version, level) {
   const capacity = dataCodewords(version, level)
   const writer = bitWriter()
@@ -297,22 +261,14 @@ function payloadCodewords(bytes, version, level) {
   const used = 4 + countBits(version) + bytes.length * 8
   writer.push(0, Math.min(4, capacity * 8 - used))
 
-  // The pad alternates from its own first byte rather than from the payload's
-  // length, so a payload ending on an odd codeword still pads 0xEC first.
+  // The pad always starts at 0xEC, whatever the payload length.
   const codewords = writer.finish()
   const PAD = [0xec, 0x11]
   for (let index = 0; codewords.length < capacity; index += 1) codewords.push(PAD[index % 2])
   return codewords
 }
 
-/**
- * The codewords in the order they are laid into the grid: data blocks read a
- * column at a time, then parity blocks the same way. Interleaving is what
- * spreads a scratch across every block rather than destroying one of them.
- *
- * Blocks come in two sizes at most, and the longer ones go last, so a column
- * read that runs past the short blocks simply skips them.
- */
+// Interleaved so a scratch spreads across blocks; longer blocks go last so short ones are skipped at the end.
 function interleave(codewords, version, level) {
   const index = version - 1
   const blocks = BLOCK_COUNT[index][level]
@@ -341,8 +297,7 @@ function interleave(codewords, version, level) {
   return ordered
 }
 
-// A module is 0 or 1, and `reserved` marks the ones the function patterns own
-// so the data placement walks past them.
+// `reserved` marks modules owned by fixed patterns so data placement skips them.
 function blankGrid(size) {
   return {
     size,
@@ -403,8 +358,7 @@ function placeFunctionPatterns(grid, version) {
 
   setModule(grid, last - 7, 8, true)
 
-  // The format bands are reserved before the data is laid and written after a
-  // mask has been chosen, since which mask won is part of what they carry.
+  // Format bands are written after masking, because they record which mask won.
   for (let offset = 0; offset <= 8; offset += 1) {
     if (offset !== 6) {
       grid.reserved[8][offset] = 1
@@ -445,14 +399,9 @@ function writeFormatInformation(grid, level, mask) {
   const bits = ((seed << 10) | bchRemainder(seed << 10, FORMAT_GENERATOR, 10)) ^ FORMAT_MASK
   const last = grid.size - 1
 
-  // The band is written twice so a code damaged at one corner is still
-  // readable. The copies split at different bits: the one around the top-left
-  // finder turns after eight, and the one spread across the other two turns
-  // after seven, because the dark module already holds the place the eighth
-  // would have taken.
+  // Written twice for damage tolerance; the second copy splits after bit seven because the dark module takes the eighth spot.
   for (let bit = 0; bit < 15; bit += 1) {
-    // The band runs most significant bit first, so the walk below counts up
-    // through the positions while the value is read down from its top bit.
+    // Most significant bit first.
     const dark = ((bits >> (14 - bit)) & 1) === 1
 
     const near = bit < 6 ? bit : bit < 8 ? bit + 1 : bit === 8 ? 7 : 14 - bit
@@ -478,12 +427,7 @@ function writeVersionInformation(grid, version) {
   }
 }
 
-/**
- * The codewords laid into whatever the function patterns left, two columns at
- * a time from the bottom right, each pair read in the opposite direction to
- * the one before it. Column six is the vertical timing line and is stepped
- * over rather than counted.
- */
+// Column six is the timing line and is skipped, not counted.
 function placeData(grid, codewords) {
   let bit = 0
   let upward = true
@@ -503,9 +447,7 @@ function placeData(grid, codewords) {
   }
 }
 
-// The eight masks, as the predicate deciding whether a module at a position is
-// inverted. Masking exists to break up the large blocks of one colour that a
-// scanner cannot lock onto.
+// The spec's eight masks: true means the module at that position is flipped.
 const MASKS = [
   (row, column) => (row + column) % 2 === 0,
   row => row % 2 === 0,
@@ -531,12 +473,7 @@ function applyMask(grid, mask) {
 // The finder-like sequence rule three looks for, in both directions.
 const FINDER_RUN = [1, 0, 1, 1, 1, 0, 1]
 
-/**
- * How poorly a masked grid would scan, by the specification's four rules: long
- * runs of one colour, solid two-by-two blocks, sequences a scanner could take
- * for a finder pattern, and an imbalance between dark and light. The mask with
- * the lowest score is the one the code is published with.
- */
+// Penalty score by the spec's four rules; the lowest-scoring mask is used.
 function penalty(grid) {
   const { size, modules } = grid
   let score = 0
@@ -557,8 +494,7 @@ function penalty(grid) {
           run = 1
         }
       }
-      // Rule three counts the sequence with four light modules on either side,
-      // and the grid's own edge stands in for that quiet run.
+      // The grid edge counts as the four light modules rule three needs.
       for (let index = 0; index + 6 < size; index += 1) {
         let matches = true
         for (let offset = 0; offset < 7; offset += 1) {
@@ -574,8 +510,7 @@ function penalty(grid) {
         }
         let after = 0
         for (let on = index + 7; on < size && on < index + 11 && read(on) === 0; on += 1) after += 1
-        // Light on both sides is two of the sequences the rule names, not one,
-        // so each side is counted in its own right.
+        // Light on both sides counts twice, per the spec.
         if (before === 4) score += 40
         if (after === 4) score += 40
       }
@@ -605,19 +540,14 @@ function penalty(grid) {
   return score
 }
 
-/** The payload as UTF-8 bytes, which is what byte mode carries. */
 const utf8 = text => Array.from(new TextEncoder().encode(text))
 
-/** The index into the level tables for a level id, defaulting to medium. */
 const levelIndex = id => {
   const found = LEVELS.findIndex(level => level.id === id)
   return found === -1 ? 1 : found
 }
 
-/**
- * The largest payload a level takes, in bytes, at the largest version. Reported
- * to a caller so a field can say what is too long before it is submitted.
- */
+/** Largest payload in bytes a level can hold at version 40. */
 export function maximumBytes(levelId) {
   const level = levelIndex(levelId)
   return Math.floor((dataCodewords(40, level) * 8 - 4 - countBits(40)) / 8)
@@ -625,7 +555,6 @@ export function maximumBytes(levelId) {
 
 /**
  * Encode text as a QR grid.
- *
  * @param {string} text - The payload.
  * @param {object} [options]
  * @param {'L'|'M'|'Q'|'H'} [options.level] - Correction level, medium by default.

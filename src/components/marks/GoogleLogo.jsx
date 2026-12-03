@@ -1,15 +1,6 @@
 /**
- * Google's "G", in the four colours Google issues it in.
- *
- * The single-ink glyph in `./brandMarks` is right for a column of network marks
- * that all answer in one colour. Beside a review it is the wrong one: the four
- * colours are what a reader recognises as Google before they have read a word,
- * and a blue G alone reads as somebody else's. So where a review names Google
- * as the place it was left, this is the mark drawn, the way `./TrustpilotLogo`
- * keeps Trustpilot's greens.
- *
- * An empty title draws it as decoration, for a mark that stands inside a link
- * or beside a word that already says "Google".
+ * Google's "G" in its four colours: beside a review, a one-colour G reads as another brand.
+ * An empty title marks it as decoration.
  *
  * @param {{ className?: string, title?: string }} props Sizing and label.
  */

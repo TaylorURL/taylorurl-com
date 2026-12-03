@@ -22,31 +22,17 @@ import {
   TH_TIGHT,
 } from '../../../../../constants/console/ConsoleTokenConstants'
 
-/**
- * How the preview sites are doing, on the Call List: whether the businesses
- * sent one open it, come to look at their site, and write back.
- *
- * Three lines beside the day's calls say it in words - the whole of it, this
- * week against last, and the new layouts against the old - and See Preview
- * Results opens the panel with the figures by layout and by the week each
- * preview was sent, and what the people who looked did there.
- *
- * The counts are the funnel's (lib/utils/outreach/FunnelUtility.js), read the way the list
- * beside it reads a business: an open in the first ten minutes and a visit in
- * the first two after a letter are machines, and an auto-responder is not a
- * reply.
- */
+// Counts follow the funnel (lib/utils/outreach/FunnelUtility.js): opens in the first ten minutes and visits in the
+// first two after a letter are machines, and an auto-responder is not a reply.
 
 /** The columns each table draws, so the placeholder rows match the real ones. */
 const COLS = ['px-3', 'pl-1 pr-3', 'pl-1 pr-3', 'pl-1 pr-3', 'pl-1 pr-3']
 
-/** A group's visitors, with what share of the openers they were. */
 function looked(group) {
   if (!group.visited) return String(group.visited)
   return `${group.visited} (${percent(group.visitedPerOpened)})`
 }
 
-/** One table of groups: a row of figures each, and what the visitors did under it. */
 function Groups({ head, first, groups, loading, empty }) {
   return (
     <section className="grid gap-2">
@@ -99,7 +85,6 @@ function GroupRows({ group }) {
   )
 }
 
-/** The words under the tables: what each column counts, and what it leaves out. */
 function HowCounted({ data }) {
   const all = data?.overall
   return (
@@ -125,7 +110,6 @@ function HowCounted({ data }) {
   )
 }
 
-/** The lines beside the day's calls, and the panel they open. */
 export function PreviewResults({ token }) {
   const { data, error, loading } = usePreviewFunnel({ token })
   const [open, setOpen] = useState(false)

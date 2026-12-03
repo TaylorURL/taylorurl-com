@@ -10,8 +10,7 @@ import Seo from '@components/seo/SEO'
 import { PROCESS_TIMELINE } from '@constants/pages/HomeConstants'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 
-// What happens in each step, in the order of the shared timeline, which holds
-// each step's name and how long it takes.
+// Same order as the shared timeline, which holds each step's name and length.
 const DETAIL = [
   'You tell me what the business does and which customers you want more of. I tell you straight whether I am the right fit.',
   'I put the plan in writing: what gets built, what it costs, and the date it goes live. Nothing starts until the price and the plan both sit right with you.',
@@ -34,11 +33,6 @@ const WHAT_YOU_BRING = [
   'Your web address, or help picking one',
 ]
 
-/**
- * How a build runs: six steps from the first call to the site going live, and
- * what to send. Each step is a card with its name, how long it takes, and what
- * happens in it.
- */
 export default function Process() {
   return (
     <>

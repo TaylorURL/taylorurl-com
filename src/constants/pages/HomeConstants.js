@@ -25,31 +25,12 @@ const STUDIO_HOW_IT_WORKS_STEPS = [
   },
 ]
 
-/**
- * The three steps the home page draws, for whichever site is building.
- *
- * `@views/home/parts/HowItWorksSection` renders one layout off this list, so the
- * second site is three records rather than a second section. The studio's are
- * transcribed from where they were already written, because this selection
- * existing must not move a page that has been indexed for a year.
- *
- * Compared against the substituted literal rather than looked up, so the site
- * that lost is dropped from the bundle instead of shipping the other offer's
- * copy inside this one.
- */
+/* Branches on the build-time literal so the other site's copy is dropped from the bundle. */
 export const HOW_IT_WORKS_STEPS = IS_SECOND_SITE
   ? TAYLORWEBSITE_HOME.steps
   : STUDIO_HOW_IT_WORKS_STEPS
 
-/**
- * The six steps of the build, as the home page's process card draws them and
- * as `@views/Process` labels its rows.
- *
- * Both read from here, so the short form and the long one name the same steps
- * and the same durations. The card draws them as real markup rather than as a
- * captured image: text a search engine can read, and type that follows the
- * reader's light or dark setting instead of standing on a white ground in both.
- */
+/** Shared by the home process card and `@views/Process` so both name the same steps and durations. */
 export const PROCESS_TIMELINE = [
   { step: '01', title: 'First call', duration: 'Day 1' },
   { step: '02', title: 'Plan and price', duration: 'Day 2-3' },

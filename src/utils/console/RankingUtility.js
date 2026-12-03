@@ -1,29 +1,14 @@
 import { sourceLabel } from '../analytics/SourceUtility.js'
 
-/**
- * The two rankings under the traffic chart, counted in people.
- *
- * Both used to count something other than the figure above them: the pages in
- * every load, so one reader going back to the front page five times put it
- * past the site's whole visitor count, and the sources in visits, so a person
- * who came twice was two arrivals. Counted in people, a page can never show
- * more than the Visitors figure above it, and the sources add up to it, since
- * the collector files each person under where their first visit came from.
- *
- * A row from a collector older than the `visitors` field falls back to what it
- * did carry, so the lists still draw while the two are out of step.
- */
+// Rankings count people, so no page exceeds the Visitors figure. Rows from collectors
+// without `visitors` fall back to pageviews/sessions.
 
-// A ranking holds the head of the list. The tail is a run of single visits that
-// says nothing the first eight have not.
 export const LISTED = 8
 
-/** A page row's count of the people who opened it. */
 export function pageVisitors(page) {
   return page?.visitors ?? page?.pageviews ?? 0
 }
 
-/** The pages most people opened, most first. */
 export function topPages(pages, listed = LISTED) {
   return [...(pages || [])]
     .sort(
@@ -35,14 +20,7 @@ export function topPages(pages, listed = LISTED) {
     .slice(0, listed)
 }
 
-/**
- * Arrivals by where they came from, named the way a reader says them.
- *
- * Two spellings of one host - `www.google.com` and `google.com` - are one
- * source to the person reading the list, so they are added together under the
- * name it shows rather than listed twice. Each person is filed under one host,
- * so adding the spellings together never counts anybody twice.
- */
+// Spellings of one host merge under the shown name; each person is filed under one host, so none is counted twice.
 export function bySource(referrers, listed = LISTED) {
   const merged = new Map()
   for (const row of referrers || []) {

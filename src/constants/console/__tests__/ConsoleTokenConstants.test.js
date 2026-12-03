@@ -1,27 +1,7 @@
 /**
- * Proves that the console reads in both palettes, on every one of its tabs.
- *
- * The console carries its own light and dark palettes on the `console` scope,
- * and everything drawn inside that scope is meant to take its colour through
- * them. A section that names a colour of its own is drawn once and then stops
- * answering the reader's setting: it is correct in the palette it was written
- * against and wrong in the other, and nothing else in the app will say so. That
- * is what this scan catches - a hex, an rgb(), or one of the framework's own
- * palette classes anywhere in the console's own files.
- *
- * The second half is the part CSS cannot reach at all. A tick box, a dropped
- * select list, the spinners on a number, the calendar a datetime-local opens
- * and every scrollbar in here are drawn by the browser, and a variable never
- * touches them: they follow the scheme the element declares, and an element
- * that declares none is drawn light on a near-black card. So both palettes
- * have to name one, and the three portals the console opens on the body - the
- * search, the shortcut sheet and the modals - have to carry the scope with
- * them, or what they open lands outside the palette it belongs to.
- *
- * Two colours are fixed on purpose and named here rather than found. A letter
- * preview and a two-factor code are not console furniture: one is mail written
- * for an inbox and the other is read by a camera, and both stay on white paper
- * whatever the reader has chosen.
+ * Checks the console uses only palette tokens, so it works in light and dark mode.
+ * Browser-drawn controls follow `color-scheme`, so both palettes and the three body portals must set it.
+ * Letter previews and two-factor codes stay on white on purpose.
  */
 
 import { readFileSync } from 'node:fs'
@@ -32,17 +12,13 @@ import { filesUnder } from '../../../../scripts/harness/files.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 
-// Everything drawn inside the console scope. The status board and the charts
-// are outside the console's own directory but only ever render within it, so
-// a colour named in either lands on the console's ground.
+// The status board and charts live elsewhere but only render inside the console.
 const SCANNED = ['src/views/console', 'src/components/charts']
 
-// Where the console's two palettes are written, and where its own layer is.
 const PALETTES = 'src/styles/index.css'
 const LAYER = 'src/styles/console.css'
 
-// The rules that fix a colour on purpose, each with what is being served by
-// fixing it. A rule outside this list may not name a colour at all.
+// A rule outside this list may not name a colour at all.
 const FIXED = {
   '.console-letter': 'mail written for an inbox, previewed as it will arrive',
   '.console-qr': 'a code read by a camera rather than by the reader',
@@ -56,15 +32,10 @@ function sources(dir) {
 
 const FILES = SCANNED.flatMap(sources)
 
-// A colour written down rather than read from the palette. Hexes and the
-// functional notations are the direct form; the framework's palette classes are
-// the same statement spelled as a utility, and `white` and `black` are the two
-// that read as neutral and are neither.
 const LITERAL =
   /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\b(?:bg|text|border|fill|stroke|ring|divide|decoration|outline|from|via|to|accent|caret|placeholder)-(?:white|black|slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)\b/
 
-// A line inside one of the fixed rules, which is allowed its colour. The rules
-// are short, so the block each opens is followed to its closing brace.
+// The fixed rules are short, so each block is followed to its closing brace.
 function fixedLines(css) {
   const inside = new Set()
   for (const selector of Object.keys(FIXED)) {
@@ -110,29 +81,8 @@ check('both palettes tell the browser which scheme it is drawing into', () => {
   same(/^[^}]*color-scheme:\s*dark/s.test(dark), true, 'the dark palette declares color-scheme')
 })
 
-/*
- * The palettes themselves, measured rather than looked at.
- *
- * This is the half that was missed the first time. Every colour in the console
- * is a token and every token has two values, so a scan for a hex finds nothing
- * wrong and the console still reads in one setting and not the other: the two
- * values were picked to look right on their own ground, and only one of them
- * was ever held against a contrast floor.
- *
- * That is exactly what happened to the greys. The dark ramp was cut against
- * its ground - the palette's own note records the faint step at 4.49 on the
- * rail - and so were the status hues and the chart series on the light ground.
- * The light greys were not, and faint landed at 3.15 on a white card against
- * 4.65 for the same step on the dark one. It is baked into the table head, the
- * quiet button and every field's placeholder, so the same column heading was
- * legible on one setting and not on the other, on all sixteen tabs.
- *
- * So the floors are asserted on both settings at once. A step that clears one
- * and not the other is not a palette with a dark mode, it is two palettes of
- * which one was checked.
- */
+/* Contrast floors are checked on both palettes: a scan for hexes cannot catch a token that only passes in one. */
 
-// The colour a channel is drawn at, once alpha over its ground is worked out.
 function paint(value, ground) {
   const parse = text => {
     const solid = /^#([0-9a-f]{6})$/i.exec(text)
@@ -170,9 +120,7 @@ function contrast(value, ground) {
   return (high + 0.05) / (low + 0.05)
 }
 
-// The declaration bodies of the four blocks the console resolves through, and
-// the two readings they compose into. The light block carries no theme of its
-// own, so it applies on both settings and the dark block layers over it.
+// The light block has no theme, so it applies on both settings and the dark block layers over it.
 function palettes() {
   const text = readFileSync(join(ROOT, PALETTES), 'utf8')
   const body = selector => {
@@ -217,9 +165,7 @@ function value(map, name) {
   return (held || '').trim()
 }
 
-// What each channel owes, and on which of the console's grounds. Text takes
-// 4.5; a dot, a segment and anything else read as a shape rather than as words
-// takes 3.
+// Text needs 4.5:1; dots, segments and other shapes need 3:1.
 const GROUNDS = ['--console-card-bg', '--console-rail-bg', '--paper-field']
 const FLOORS = [
   ['--paper-ink', 4.5, 'body copy'],

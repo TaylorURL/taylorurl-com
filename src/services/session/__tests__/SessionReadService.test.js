@@ -1,21 +1,3 @@
-/**
- * The session read is asked for more than once, and a read that failed is not
- * reported as a sign-out.
- *
- * `AuthRetryableFetchError: Load failed` arrived from /console/calls in Safari.
- * The name is supabase-js saying the request never landed and asking to be
- * asked again; nothing asked. `useSession` took the `data` half of
- * `getSession()` and dropped the `error`, so a dropped packet reached the guard
- * as `session: null` - the same shape a signed-out visitor has - and the console
- * sent a signed-in reader to the sign-in form while their session sat in
- * storage and the nav bar went on saying they were signed in.
- *
- * Two things are asserted here, because either alone leaves the fault. The
- * ladder, so a request that did not land is asked again; and the third state, so
- * a read that never succeeded says "unknown" rather than "signed out". The
- * bounds are imported by name rather than written as literals, so moving a rung
- * moves this with it.
- */
 import { cases, check, finish, ok, same } from '../../../../scripts/harness/checks.js'
 import {
   SESSION_RETRIES,
@@ -30,21 +12,18 @@ import { NO_ANSWER, sessionGate } from '../../../utils/session/SessionGateUtilit
 const ACCOUNT = '00000000-0000-4000-8000-000000000001'
 const SESSION = { access_token: 'token', user: { id: ACCOUNT, email: 'owner@example.com' } }
 
-/** The failure Safari renders as a bare sentence, as supabase-js hands it over. */
 function dropped() {
   const cause = new Error('Load failed')
   cause.name = 'AuthRetryableFetchError'
   return { data: { session: null }, error: cause }
 }
 
-/** A session that has genuinely gone, which is a real answer. */
 function missing() {
   const cause = new Error('Auth session missing!')
   cause.name = 'AuthSessionMissingError'
   return { data: { session: null }, error: cause }
 }
 
-/** Runs the read against a scripted series of answers, recording every pause. */
 async function run(answers) {
   const asked = []
   const waits = []
@@ -74,8 +53,6 @@ check('the quick attempts back off rather than firing in a moment', () => {
 const spent = await run([dropped(), dropped(), dropped(), dropped()])
 
 check('the ladder has a rung left after the first second', () => {
-  // An outage that lasts two or three seconds is the one that happens. A ladder
-  // spent inside one second is a ladder spent entirely inside the outage.
   same(spent.asked.length, SESSION_RETRIES + 2, 'attempts in a ladder fully spent')
   same(spent.waits[spent.waits.length - 1], SESSION_WAIT_MS, 'the last pause')
   ok(
@@ -95,8 +72,6 @@ const rejected = await run([
 ])
 
 check('a rejection and an error field are the same failure, and both are retried', () => {
-  // Which shape arrives depends on the version of auth-js, and a ladder that
-  // only catches one of them is a ladder that is not there half the time.
   same(rejected.asked.length, 2, 'attempts when the first one threw')
   same(rejected.session, SESSION, 'the session after a thrown first attempt')
 })
@@ -104,9 +79,6 @@ check('a rejection and an error field are the same failure, and both are retried
 const gone = await run([missing(), { data: { session: SESSION } }])
 
 check('a session that has genuinely gone is not asked about again', () => {
-  // Every visitor who is not signed in takes this path, and holding them on a
-  // placeholder for five seconds on the way to the sign-in form is its own
-  // fault. Only a request that did not complete is worth repeating.
   same(gone.asked.length, 1, 'attempts at a session that is genuinely missing')
   same(gone.unreachable, false, 'unreachable for a definite answer')
 })
@@ -120,9 +92,6 @@ check('only a network failure is worth another ask', () => {
 })
 
 check('the guard is told the account is unknown, not signed out', () => {
-  // This is the half that decides what the reader sees. `checking` false and
-  // `unreachable` true is the third state: nothing is outstanding, and nothing
-  // is decided either.
   const gate = sessionGate({ reading: false, userId: null, unreachable: true, mfa: NO_ANSWER })
   same(gate.unreachable, true, 'unreachable on the gate after a failed read')
   same(gate.checking, false, 'checking after a ladder that is spent')
@@ -156,9 +125,6 @@ const refresh = await askWithLadder(
 )
 
 check('the refresh behind a refused read gets the ladder too', () => {
-  // The console refreshes the session when a read is refused, and signs the
-  // reader out if that refresh fails. On one attempt, a dropped request ended a
-  // session that was fine.
   same(refreshed.length, 3, 'attempts at a refresh that failed twice')
   same(refresh.unreachable, false, 'unreachable after a refresh that landed')
   same(refresh.answer?.data?.session, SESSION, 'the session the refresh answered with')

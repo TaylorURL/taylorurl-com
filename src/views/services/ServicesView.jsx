@@ -24,19 +24,7 @@ import {
 import { CoverList, NameList } from './parts/ServiceLanding'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-/**
- * The page around the lists, for whichever site is building.
- *
- * Everything here is a claim about the offer rather than about the layout: what
- * the page is called in a search result, what the service node publishes, what
- * holds on every job, and what each way to buy is in a line. The studio sells
- * websites to the towns around Baytown and quotes each one; the subsidiary sells
- * three services to companies anywhere and states each price on the service's
- * own page.
- *
- * `IS_SECOND_SITE` folds to a literal at build time, so the record that loses
- * is dropped from the bundle rather than shipped inside the other site.
- */
+// `IS_SECOND_SITE` is a build-time literal, so the other site's record is dropped from the bundle.
 const STUDIO = {
   seoTitle: 'Small Business Websites in Baytown, TX',
   seoDescription:
@@ -52,18 +40,13 @@ const STUDIO = {
     { label: 'Before any work starts', value: 'A plan and a price, in writing' },
   ],
   linesTitle: 'Two ways to buy a site',
-  // What each way to buy is, in a line, keyed by the slug the line carries in
-  // `@constants/pages/ServiceConstants`. The name and the link come from the line itself, so a
-  // card cannot name a service the menu and the pages do not.
+  // Name and link come from the line itself, so a card cannot name a service the menu lacks.
   lines: {
     'new-website':
       'Designed from scratch around your business and the customers you want walking in.',
     redesign:
       'A dated site that isn’t bringing in business, rebuilt from the ground up so you look as good online as you do in person.',
   },
-  // The two groups under the lines, each a list the menu also draws as a
-  // column. The first says what every site comes with, because five pages
-  // under a plain heading read as five more bills.
   groups: [
     { title: 'Included with every site', pages: INCLUDED_SERVICE_PAGES },
     {
@@ -129,10 +112,6 @@ const SECOND_SITE = {
 
 const DOC = IS_SECOND_SITE ? SECOND_SITE : STUDIO
 
-/**
- * Everything on offer: the ways to buy, what comes with them, what is quoted
- * on its own, what holds on every job, and where the work reaches.
- */
 export default function Services() {
   return (
     <div>
@@ -176,8 +155,7 @@ export default function Services() {
         media={<FactList items={DOC.facts} className="lg:ml-auto lg:max-w-[420px]" />}
       />
 
-      {/* Each card carries the line's slug as its id, so `/services#<slug>`
-          still lands on the service it names. */}
+      {/* The id is the slug so `/services#<slug>` still lands on its card. */}
       <Section label={DOC.linesTitle} className="!pt-4 sm:!pt-6">
         <SectionHead title={DOC.linesTitle} />
         <Grid cols={SERVICE_LINES.length === 2 ? 2 : 3}>
@@ -207,14 +185,8 @@ export default function Services() {
         <CoverList items={DOC.holds.items} />
       </Section>
 
-      {/*
-        Where the work reaches, which is a claim only the studio makes: the
-        subsidiary sells to companies anywhere and `SERVICE_AREAS` is empty for
-        it. The gate is a comparison against the site key rather than against
-        that list's length, because only the first folds at build time - a
-        length check is opaque to the bundler, and the section's town copy would
-        ship inside the other site's chunk having never been rendered.
-      */}
+      {/* Compares the site key, not the list length: only the key folds at build time,
+          so the town copy stays out of the second site's bundle. */}
       {IS_SECOND_SITE ? null : (
         <Section label="Where I work">
           <SectionHead title="Local businesses across the Houston area" />

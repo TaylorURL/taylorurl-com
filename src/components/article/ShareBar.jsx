@@ -6,12 +6,8 @@ import { useToast } from '@hooks/chrome/useToast'
 import { SITE_URL } from '@constants/seo/SEOConstants'
 
 /**
- * The share row under an article.
- *
- * Every target is a plain link to a published share endpoint, so nothing here
- * loads a script from Facebook, X or LinkedIn and nothing tracks a reader who
- * only scrolled past. The copy button and the phone's own share sheet are the
- * two that need JavaScript, and both fall back to the links beside them.
+ * Share links under an article. Plain links to share endpoints, so no social scripts load and
+ * nothing tracks readers. Copy and the phone share sheet fall back to the links beside them.
  */
 
 const TARGETS = [
@@ -41,9 +37,7 @@ const TARGETS = [
   },
 ]
 
-// A share target is a small pale pill, filled rather than outlined. On a phone
-// the words beside the marks are dropped, so the pill is held square there
-// rather than collapsing to the width of a glyph.
+// On a phone the labels are hidden, so the pill is kept square instead of shrinking to the icon.
 const BUTTON =
   'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full bg-white/[0.06] px-3.5 text-[14px] font-medium text-ink-soft transition-colors duration-150 hover:bg-white/[0.11] hover:text-ink'
 
@@ -54,10 +48,7 @@ const BUTTON =
 export default function ShareBar({ title, path }) {
   const toast = useToast()
   const [copied, setCopied] = useState(false)
-  // The phone's own share sheet reaches the apps a person actually uses, so it
-  // is offered where it exists and simply absent where it does not. The check
-  // waits for the browser: the prerendered HTML has no navigator, and a button
-  // that appears during render would not match the markup it hydrates over.
+  // Checked after mount: the prerendered HTML has no navigator, and a button added in render would break hydration.
   const [canShareNatively, setCanShareNatively] = useState(false)
 
   useEffect(() => {

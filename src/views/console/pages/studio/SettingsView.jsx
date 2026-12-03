@@ -30,57 +30,22 @@ import {
 } from '../../../../constants/console/ConsoleTokenConstants'
 import { ZONE } from '@lib/utils/time/ZoneUtility.js'
 
-/**
- * The account itself, rather than the figures inside it.
- *
- * Every other section answers a question about a site. This one answers
- * questions about the person reading them: what they are called, what they sign
- * in with, what stands between a stolen password and their figures, and how to
- * leave.
- *
- * Each view lays its cards out across the room rather than down it, and the
- * account's own facts stand level with the forms that change them rather than
- * under them, so a fact is still on screen while the field beside it is being
- * filled in.
- *
- * Each panel owns one change and says so in its own heading, because a settings
- * page that saves everything at once makes a reader who came to change one
- * thing responsible for six. The change a panel owns closes it, so a reader
- * who has filled the fields in finds the control where the card ends rather
- * than somewhere in the middle of the page.
- *
- * Nothing that cannot be undone happens on a single press: removing a factor,
- * ending every session, and closing the account each ask again, and the last of
- * the three asks for the address typed out.
- */
-
-// Supabase refuses anything shorter, and finding that out from the server after
-// filling the form in is a worse way to learn it.
+// Supabase's minimum, checked here so the form fails before the server does.
 const MIN_PASSWORD = 6
 
 const DANGER = `${MONO_LABEL} ${CONTROL_H} inline-flex cursor-pointer touch-manipulation items-center justify-center rounded-[var(--console-radius-sm)] border border-[color:var(--danger-hairline)] px-3.5 text-[color:var(--danger-on-paper)] transition-colors duration-150 hover:bg-[color:var(--danger-wash)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40`
-// A line of prose and a single value each have a width past which they stop
-// being easy to read: the eye loses the start of the next line, and a label
-// ends up a hand's width from the box it names. The card fills the column the
-// way every other section's does, and these hold their own measure inside it.
+// Long lines and wide labels are hard to read, so text and fields cap their width inside the card.
 const HINT = 'max-w-[34rem] text-[13px] leading-relaxed text-paper-soft'
 const BODY = 'flex flex-col gap-4 px-5 py-4'
 
-// A form is the height its fields make it and no taller. A row stretched to
-// the room stands a card's control a hand's width under the field it acts on,
-// so every row here is the height its cards ask for and the room left over
-// stays under them. The floor of nought is what lets a card give height back
-// when the screen has less than the form wants: its body scrolls inside it
-// rather than the page cutting it off.
+// Rows are as tall as their cards and no taller, so a button stays near its field. The 0 floor
+// lets a card scroll inside itself on a short screen instead of being cut off.
 const ROW = 'minmax(0,max-content)'
 const HALVES = 'minmax(0,1fr) minmax(0,1fr)'
-// The two-factor card stands a code to scan beside the secret it carries,
-// which is wider than a field, so it takes the larger share of its row: at a
-// laptop's width an equal share drops the secret and the six-digit field
-// under the code, and the card past the room it has.
+// The two-factor card holds a QR code beside its secret, so it gets the wider share; equal shares
+// push the secret under the code at laptop width.
 const SIGNIN_COLS = 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)'
 
-/** One labelled control, at the measure a single value is read and typed at. */
 function TextField({
   id,
   label,
@@ -90,13 +55,9 @@ function TextField({
   autoComplete,
   placeholder,
   invalid,
-  // A field is as wide as what goes in it. An address takes the full measure;
-  // six digits from an authenticator app would leave most of one empty.
   measure = 'w-full max-w-[30rem]',
 }) {
-  // A field that is only wrong in red is a field a colour-blind reader and every
-  // screen reader is told nothing about, so the state is on the element as well
-  // as in the ink, and the message it names is read out with it.
+  // Red alone tells color-blind and screen-reader users nothing, so the error is also set on the input.
   const noteId = invalid ? `${id}-note` : undefined
   return (
     <div className={measure}>
@@ -123,14 +84,6 @@ function TextField({
   )
 }
 
-/**
- * A change that cannot be taken back, holding still until it is asked for twice.
- *
- * It takes the geometry of the block a card closes on rather than sitting inside
- * the body as a box of its own, because it stands in the place the panel's own
- * control was a moment ago and a reader should find the answer where they left
- * the question.
- */
 function Confirm({ prompt, label, onConfirm, onCancel, busy, held }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-[color:var(--danger-hairline)] bg-[color:var(--danger-wash)] px-5 py-3">
@@ -149,14 +102,12 @@ function Confirm({ prompt, label, onConfirm, onCancel, busy, held }) {
   )
 }
 
-/** A stamp as a date, or nothing when there is no stamp or it does not parse. */
 function at(stamp) {
   if (!stamp) return null
   const when = typeof stamp === 'number' ? new Date(stamp * 1000) : new Date(stamp)
   return Number.isNaN(when.getTime()) ? null : when
 }
 
-/** A moment as the studio reads it, which is the zone the studio keeps. */
 function moment(stamp) {
   const when = at(stamp)
   if (!when) return '—'
@@ -167,20 +118,17 @@ function moment(stamp) {
   })
 }
 
-/** A day alone, for a fact that is a date rather than a moment. */
 function day(stamp) {
   const when = at(stamp)
   if (!when) return '—'
   return when.toLocaleDateString(undefined, { timeZone: ZONE, dateStyle: 'medium' })
 }
 
-/** The browser this page is open in, named the way its own string names it. */
 function thisDevice() {
   if (typeof navigator === 'undefined') return '—'
   return navigator.userAgent
 }
 
-/** The account in four views: who it is, how it signs in, where it is signed in, and closing it. */
 const SETTINGS_VIEWS = [
   { key: 'profile', label: 'Profile' },
   { key: 'signin', label: 'Sign-In' },
@@ -188,23 +136,18 @@ const SETTINGS_VIEWS = [
   { key: 'close', label: 'Close Account' },
 ]
 
-// The studio's own view, ahead of closing the account.
 const ADMIN_VIEWS = [
   ...SETTINGS_VIEWS.slice(0, 3),
   { key: 'sending', label: 'Email Sending' },
   SETTINGS_VIEWS[3],
 ]
 
-/** The two cold email pipelines, each with its own switch. */
 const SENDING = [
   { key: 'cold', label: 'Cold Emails' },
   { key: 'newBusiness', label: 'New Business Emails' },
 ]
 
-/**
- * Whether cold email goes out at all. Each switch is read by its send job
- * before every run, so turning one off stops the next run.
- */
+// Each send job reads its switch before every run, so turning one off stops the next run.
 function SendingPanel({ token }) {
   const toast = useToast()
   const [state, setState] = useState(null)
@@ -309,17 +252,11 @@ export default function SettingsPage() {
     }
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ data: { full_name: trimmed } })
-    // The rules above are this page's own and are already written for a reader.
-    // What comes back from the account service is not: it answers a short
-    // password by counting characters and a taken address by calling it
-    // registered, both addressed to whoever is reading a log. So the refusal is
-    // read before it is shown, and the fallback names the change that did not
-    // happen, because four panels on this page all fail with a toast and the
-    // sentence has to say which of them it came from.
+    // The account service's errors are written for logs, so faultMessage rewrites them; the fallback
+    // names which change failed, since several panels fail with the same kind of toast.
     if (error) toast(faultMessage(error, 'Your name was not saved. Try again shortly.'), 'error')
     else {
-      // The profile row is what the console's own reads join against, so the
-      // two carry the same name rather than one of them carrying the old one.
+      // The console's own reads join on the profiles row, so it must carry the new name too.
       if (userId) await supabase.from('profiles').update({ full_name: trimmed }).eq('id', userId)
       toast('Your name is saved.')
     }
@@ -422,8 +359,6 @@ export default function SettingsPage() {
       </Area>
 
       {view === 'profile' ? (
-        /* The name and the account's facts, side by side, so a fact is still
-           on screen while the field beside it is being filled in. */
         <Board area="board" areas={['profile account']} cols={HALVES} rows={ROW}>
           <Panel title="Profile" aside="The name shown on this account" area="profile">
             <PanelBody className={BODY}>
@@ -486,10 +421,6 @@ export default function SettingsPage() {
           </Panel>
 
           <Panel title="Password" aside="What this account signs in with" area="password">
-            {/* The two fields are one answer typed twice, so they sit level with
-            each other wherever there is room for two at a typing width, rather
-            than one under the other, where the second reads as a second
-            question. */}
             <PanelBody className={BODY}>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-4">
                 <TextField
@@ -555,10 +486,6 @@ export default function SettingsPage() {
                     Scan this with an authenticator app, then type the six-digit code it shows to
                     finish turning two-factor authentication on.
                   </p>
-                  {/* The secret and the code it is answered with stand beside
-                      the picture of it, where there is room for them; where
-                      there is not, they drop under it rather than squeezing
-                      the six digits into a sliver. */}
                   <div className="flex max-w-[34rem] flex-wrap items-start gap-5">
                     <img
                       src={mfa.enrolment.qr}
@@ -612,9 +539,6 @@ export default function SettingsPage() {
               )}
             </PanelBody>
 
-            {/* The codes are the one thing on the card while they are up, so
-                the controls that act on them take the foot, and the factor's
-                own come back once the codes are put away. */}
             {mfa.loading ? null : mfa.codes ? (
               <PanelFoot>
                 <div className="flex flex-wrap gap-2">

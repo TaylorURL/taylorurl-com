@@ -16,10 +16,8 @@ import { reviewFor } from '@constants/reputation/ReviewConstants'
 import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
 import { placeOf } from '../../utils/portfolio/WorkUtility'
 
-// The review's heading, at the size the prose headings above it are set at.
 const STUDY_HEADING = 'text-[24px] font-medium leading-[1.3] tracking-[-0.02em] text-ink'
 
-/** The study's `{ title, body }` entries as headed paragraphs. */
 function Entries({ items }) {
   return items.map(item => (
     <div key={item.title}>
@@ -29,14 +27,7 @@ function Entries({ items }) {
   ))
 }
 
-/**
- * One case study, in the reading layout: the site on a laptop and a phone
- * beside what it is, the facts in one row, then the study itself as short
- * sections of prose, the client's own words where there are any, and the ask.
- *
- * A studio product is labelled one in the facts, so it is never presented as
- * a client engagement.
- */
+// A studio product is labelled as one, so it never passes as a client job.
 function Study({ project }) {
   const { study, pagespeed, slug } = project
 
@@ -143,9 +134,7 @@ export default function CaseStudy() {
   const { slug } = useParams()
   const project = portfolioStudyBySlug(slug)
 
-  // A slug no entry carries renders the not-found state. The prerender only
-  // builds the slugs the data holds, so this is what a mistyped or retired URL
-  // reaches in the browser.
+  // Only known slugs are prerendered, so a mistyped or retired URL lands here in the browser.
   if (!project) return <NotFound />
 
   return <Study project={project} />

@@ -8,12 +8,7 @@ import { PORTFOLIO_STUDIES } from '../../../src/constants/portfolio/PortfolioStu
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 import * as taylorwebsite from '../../../lib/constants/site/TaylorwebsiteRouteConstants.js'
 
-// The origin every generated file states: sitemap entries, feed links, llms.txt
-// and the canonical each prerendered page carries. It used to be declared here,
-// in src/constants/seo/SEOConstants.js and in src/components/seo/SEO.jsx independently,
-// three strings that happened to agree. One site could survive that; two cannot,
-// because the failure is a second domain publishing the first one's canonical
-// and nothing in the output looking wrong.
+// The one origin every generated file uses, so the second site never publishes the first site's canonical.
 export const SITE_URL = SITE.origin
 
 const MONTHS = [
@@ -32,15 +27,7 @@ const MONTHS = [
 ]
 
 /**
- * An article's date, read as midnight UTC.
- *
- * The dates are written the way a person writes one, and `new Date` reads that
- * as midnight wherever the build happens to run, so a laptop in Texas and a
- * build server on UTC stamp the same article six hours apart. A sitemap states
- * a day and survives that; a feed states an instant and does not, so the parts
- * are read and the date rebuilt against UTC. A date the pattern cannot read
- * stops the build, because a feed carrying `Invalid Date` is one no reader
- * will take.
+ * An article's date as midnight UTC, so builds in different time zones agree. Throws on a date it cannot read.
  *
  * @param {string} date - An article's `date`, e.g. `August 29, 2026`.
  * @returns {Date} Midnight UTC on that day.
@@ -52,20 +39,9 @@ export function publishedAt(date) {
   return new Date(Date.UTC(Number(parts[3]), month, Number(parts[2])))
 }
 
-/**
- * The series each article belongs to, by slug. A route names the series a
- * reader is following and points at the page collecting it, and neither is
- * knowable from the slug the article itself carries.
- */
 const SERIES_BY_SLUG = new Map(BLOG_SERIES_INDEX.map(series => [series.slug, series]))
 
-/**
- * One entry per service, read from the same lists the menu and the pages
- * render, so a service added or renamed there is built and published without a
- * second edit here. The name and the one-line summary come from those lists
- * too, so the words a menu row shows and the words llms.txt carries are the
- * same words.
- */
+// Read from the same lists the menu renders, so a new service needs no edit here.
 const SERVICE_ROUTES = ALL_SERVICES.map(line => ({
   path: line.path,
   name: line.name,
@@ -75,17 +51,7 @@ const SERVICE_ROUTES = ALL_SERVICES.map(line => ({
   priority: '0.8',
 }))
 
-/**
- * The routes that are not derived from a data module, in the order the
- * generated sitemap preserves - most important first.
- *
- * `name` and `summary` are what llms.txt lists the page as. Every other family
- * below takes both from the data its pages render, and these have no such data
- * to read, so they carry it here rather than in a second list that could name a
- * page this one no longer routes. `group` is the section of llms.txt the page
- * belongs to; the build refuses a route carrying none of the three, which is
- * what stops a page being added to the site and left out of the guide.
- */
+// Routes with no data module, most important first. `group` is the llms.txt section; the build refuses a route without one.
 const STUDIO_STATIC_ROUTES = [
   {
     path: '/',
@@ -95,8 +61,6 @@ const STUDIO_STATIC_ROUTES = [
     changefreq: 'weekly',
     priority: '1.0',
   },
-  // The assistant that answers in the corner of every page, and the page that
-  // introduces it.
   {
     path: '/live',
     name: 'Live',
@@ -106,8 +70,6 @@ const STUDIO_STATIC_ROUTES = [
     changefreq: 'monthly',
     priority: '0.7',
   },
-  // Where every Start a Project button on the site lands: the form that starts
-  // a project.
   {
     path: '/start',
     name: 'Start a Project',
@@ -158,8 +120,6 @@ const STUDIO_STATIC_ROUTES = [
     changefreq: 'monthly',
     priority: '0.8',
   },
-  // The two landing families' index pages. Their detail routes follow below,
-  // derived from the same data the pages render.
   {
     path: '/industries',
     name: 'Industries',
@@ -176,8 +136,6 @@ const STUDIO_STATIC_ROUTES = [
     changefreq: 'monthly',
     priority: '0.8',
   },
-  // The free tools index. The tools themselves follow below, derived from the
-  // same registry the pages render from.
   {
     path: '/tools',
     name: 'Free Tools',
@@ -210,7 +168,6 @@ const STUDIO_STATIC_ROUTES = [
     changefreq: 'monthly',
     priority: '0.7',
   },
-  // The public half of the console: uptime anyone can read.
   {
     path: '/console/status',
     name: 'System Status',
@@ -237,11 +194,7 @@ const STUDIO_STATIC_ROUTES = [
   },
 ]
 
-/**
- * One entry per portfolio case study, derived from the same data the pages
- * render from. No `lastmod`: a study changes when the work it describes does,
- * and nothing in the data records that date.
- */
+// No `lastmod`: the data does not record when a study changes.
 export const CASE_STUDY_ROUTES = PORTFOLIO_STUDIES.map(project => ({
   path: `/portfolio/${project.slug}`,
   name: project.name,
@@ -251,16 +204,7 @@ export const CASE_STUDY_ROUTES = PORTFOLIO_STUDIES.map(project => ({
   priority: '0.7',
 }))
 
-/**
- * One entry per blog article, derived from the same data source the blog
- * routes render.
- *
- * `published` is the instant, `lastmod` the day it falls on, and the two are
- * read once rather than twice so a sitemap line and a feed entry can never
- * date the same article differently. `topic` and `series` are the two axes an
- * article is filed under: what it is about, and which running body of work it
- * belongs to.
- */
+// `published` and `lastmod` come from one read, so the sitemap and feed never disagree on a date.
 export const BLOG_ROUTES = BLOG_POSTS.map(post => {
   const published = publishedAt(post.date)
   return {
@@ -277,11 +221,7 @@ export const BLOG_ROUTES = BLOG_POSTS.map(post => {
   }
 })
 
-/**
- * One entry per running series, taken from the published index rather than the
- * register, so a series that has been named but not yet written to has no route
- * and no sitemap line. `lastmod` is the newest article in it.
- */
+// From the published index, so a named series with no articles yet gets no route. `lastmod` is its newest article.
 export const BLOG_SERIES_ROUTES = BLOG_SERIES_INDEX.map(series => ({
   path: `/blog/series/${series.slug}`,
   name: series.name,
@@ -292,16 +232,8 @@ export const BLOG_SERIES_ROUTES = BLOG_SERIES_INDEX.map(series => ({
   priority: '0.7',
 }))
 
-/**
- * How a trade slug is spelled when it is written out as a name.
- *
- * The trade names live in `@constants/towns-and-trades/TradeConstants` beside the icon components, which the
- * route list cannot import: it is read under plain Node, where a React
- * component does not resolve. Title-casing the slug recovers every name but the
- * initialisms, and those are spelled here. This is spelling rather than data -
- * a slug absent from the map is written out word by word, and a label that no
- * longer folds back to its own slug fails `npm run check:llms`.
- */
+// Trade names live beside React icons, which plain Node cannot import, so slugs are title-cased here.
+// Initialisms are spelled out below; `npm run check:llms` fails if a label no longer matches its slug.
 const TRADE_SPELLINGS = { hvac: 'HVAC', seo: 'SEO' }
 
 function tradeName(slug) {
@@ -314,12 +246,7 @@ function tradeName(slug) {
   )
 }
 
-/**
- * One entry per industry page, taken from the register of groups rather than
- * from the trade data, so a trade with no group named for it has no route and
- * no sitemap line. The summary is the page's own headline, so the guide says
- * what the page says rather than a second description of it.
- */
+// From the register of groups, so a trade with no group gets no route.
 export const INDUSTRY_ROUTES = INDUSTRY_SLUGS.map(slug => ({
   path: `/industries/${slug}`,
   name: tradeName(slug),
@@ -329,10 +256,7 @@ export const INDUSTRY_ROUTES = INDUSTRY_SLUGS.map(slug => ({
   priority: '0.7',
 }))
 
-/**
- * One entry per town, in the order `/areas` lays the towns out. A town on the
- * shared copy has no line of its own to publish, and is listed by name.
- */
+// In the order `/areas` lists the towns.
 export const AREA_ROUTES = AREAS.map(area => ({
   path: `/areas/${area.slug}`,
   name: area.name,
@@ -342,10 +266,6 @@ export const AREA_ROUTES = AREAS.map(area => ({
   priority: '0.7',
 }))
 
-/**
- * One entry per free tool, read from the registry the pages render from, so a
- * tool added there is routed, published and prerendered without a second edit.
- */
 export const TOOL_ROUTES = TOOLS_INDEX.map(tool => ({
   path: tool.path,
   name: tool.name,
@@ -365,27 +285,12 @@ const STUDIO_SITEMAP_ROUTES = [
   ...BLOG_ROUTES,
 ]
 
-/**
- * Every route to prerender to static HTML, which is a longer list than the
- * sitemap: nothing rewrites an unknown path to the shell, so any route that is
- * not built answers 404 on a direct load or a refresh. The sitemap's routes
- * come first, and the ones below them are the pages that have to answer
- * without being pages to rank. Each group says why it is here.
- *
- * `/404` is the exception in shape rather than in reason: it is written to the
- * top-level `404.html` Vercel serves for an unknown URL, which is what gets a
- * real 404 status instead of a soft-200 shell.
- */
+// Longer than the sitemap: nothing rewrites unknown paths to the shell, so any route not built is a 404 on reload.
+// `/404` becomes the top-level 404.html Vercel serves, which gives a real 404 status.
 const STUDIO_PRERENDER_ROUTES = [
   ...STUDIO_STATIC_ROUTES.map(route => route.path),
   '/license',
-  // The console and every section behind an account. Each is rendered to a file
-  // for the same reason as the rest: nothing here rewrites an unknown path to
-  // the shell, so a route that is not built answers 404 on a direct load or a
-  // refresh. They stay out of STATIC_ROUTES because they are noindex and
-  // disallowed in robots.txt, which is also why `/console/status` is not among
-  // them - it is the public one, and it is in the sitemap above. What gets
-  // built is the shell; the figures arrive in the browser.
+  // Console pages: noindex and blocked in robots.txt, so not in the sitemap (`/console/status` is public and is).
   '/console',
   '/console/vitals',
   '/console/inbox',
@@ -394,19 +299,11 @@ const STUDIO_PRERENDER_ROUTES = [
   '/console/admin',
   '/console/server',
   '/console/settings',
-  // Sign-in, the screen a paid checkout returns to, and the two halves of a
-  // password reset, prerendered for the same reason and kept out of the sitemap
-  // for the same one: reachable, noindex, and not pages to rank.
+  // Noindex and not in the sitemap, but must load directly.
   '/login',
   '/welcome',
-  // The page a mailed unsubscribe link lands on. Built for the same reason as
-  // the rest and kept out of the sitemap for the same one: a link arrives from
-  // an inbox, so the URL has to answer on a direct load, and it is not a page
-  // to rank.
   '/unsubscribe',
-  // Where a proposal's QR code and link land. The key rides in the query
-  // string, so one built shell answers every proposal; noindex and out of the
-  // sitemap, since each one is a single client's prices.
+  // One shell serves every proposal (the key is in the query string); noindex because each holds one client's prices.
   '/pay',
   '/forgot-password',
   '/reset-password',
@@ -419,18 +316,8 @@ const STUDIO_PRERENDER_ROUTES = [
   ...BLOG_ROUTES.map(route => route.path),
 ]
 
-/**
- * The routes for whichever site is building.
- *
- * The second site's pages are a written list rather than a filter over the
- * studio's. A filter fails quietly: a route family added to the studio later
- * would pass through it unnoticed, and the first anyone would know is a Baytown
- * area page answering on a domain that has no locality. A list only contains
- * what somebody put in it.
- *
- * Every export name above and below is the name it has always had, because five
- * Vite plugins and six check scripts import them.
- */
+// The second site uses a written list, not a filter, so a new studio route family never leaks onto it.
+// Export names are imported by five Vite plugins and six check scripts.
 const SECOND_SITE = SITE.key === 'taylorwebsite'
 
 export const STATIC_ROUTES = SECOND_SITE ? taylorwebsite.STATIC_ROUTES : STUDIO_STATIC_ROUTES

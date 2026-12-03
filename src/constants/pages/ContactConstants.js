@@ -4,23 +4,8 @@ import { CONTACT_PAGE as TAYLORWEBSITE_CONTACT } from '../taylorwebsite/Taylorwe
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
- * What the contact page says, for whichever site is building.
- *
- * `@views/Contact` renders one form and takes every sentence from here, so a
- * field reworded or a step renamed happens once. The field labels themselves
- * are not here: they are the questions the notice reads back, and those live in
- * `lib/constants/enquiry/QuestionConstants.js` so the page and the inbox cannot drift.
- *
- * The studio's values are transcribed from where they were written into the
- * view, down to the wording and the punctuation, because this file existing
- * must not move a page that has been indexed for a year.
- *
- * - `place` is the third row of the contact card: a mark, the label over it,
- *   and the line under it.
- * - `form.placeholders` are the three boxes whose hint names the offer. The
- *   name box asks for a name on both sites, so it is left in the markup.
- * - `projectTypes` are the options under "What you need", and the `value` is
- *   what the enquiry is filed under.
+ * The studio copy keeps its exact wording: the page has been indexed for a year.
+ * Field labels live in QuestionConstants so the page and the inbox read the same questions.
  */
 const STUDIO_CONTACT = {
   seo: {
@@ -108,11 +93,5 @@ const STUDIO_CONTACT = {
   ],
 }
 
-/**
- * The page for whichever site is building.
- *
- * Compared against the substituted literal rather than looked up, so the site
- * that lost is dropped from the bundle instead of shipping the other offer's
- * copy inside this one.
- */
+/* Branches on the build-time literal so the other site's copy is dropped from the bundle. */
 export const CONTACT = IS_SECOND_SITE ? TAYLORWEBSITE_CONTACT : STUDIO_CONTACT

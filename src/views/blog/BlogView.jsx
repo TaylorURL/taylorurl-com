@@ -4,13 +4,6 @@ import { BLOG_POSTS, BLOG_SERIES_INDEX } from '@constants/blog/BlogPostConstants
 import { breadcrumbSchema, BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
 import { postMeta } from '../../utils/blog/PostMetaUtility'
 
-/**
- * The blog's front page.
- *
- * The running series first, because a series is the axis a reader follows -
- * the one that matches their problem - and then every article, newest first,
- * each under the series it belongs to and the day it was published.
- */
 export default function Blog() {
   return (
     <>

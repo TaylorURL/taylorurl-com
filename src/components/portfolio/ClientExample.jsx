@@ -2,16 +2,7 @@ import { DeviceShowcase, Grid, Section, TextLink, WorkCard } from '@components/k
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import { detailOf, studyHref } from '../../utils/portfolio/WorkUtility'
 
-/**
- * One client site shown as the example a trade or a town page leans on: what
- * it is in a sentence or two beside the site itself on a laptop and a phone,
- * the way in to its case study and to the live site, and any further sites
- * for the same trade or town as cards under it.
- *
- * Nothing sits over the heading. The heading or the sentence under it names
- * the client, which is the caller's to write, and the address bar on the
- * laptop names the site.
- */
+/** One client site as a trade or town page's example: summary, laptop and phone shots, links, and more sites as cards. */
 export default function ClientExample({ project, title, body, more = [], moreTitle, label }) {
   return (
     <Section label={label}>

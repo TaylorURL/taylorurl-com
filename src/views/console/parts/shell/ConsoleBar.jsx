@@ -5,28 +5,6 @@ import { useDismiss } from '@hooks/chrome/useDismiss'
 import { ConsoleScope } from './ConsoleScope'
 import { GROUP_LABELS } from '../../../../constants/console/ConsoleSectionConstants'
 
-/**
- * The console's top rail.
- *
- * It answers one question and offers one way out, and both are in one place
- * rather than spread across the window.
- *
- * On the left, what is being read: the section's name, the site the figures
- * belong to, and the window they cover. The last two are one question asked
- * twice - whose figures, over what period - so they stand together immediately
- * after the name, in the order a reader asks them, and both are drawn as
- * controls. The scope is the most consequential thing on the page, since every
- * figure below is scoped by it, and a control drawn as a subtitle is a control
- * a reader has to hover to find.
- *
- * On the right, the way to anywhere else: one field that reaches every section
- * and every site from wherever the reader is standing.
- *
- * Both groups anchor to an edge and the slack falls between them. A control
- * floated in the middle of a wide monitor is a long trip from wherever the
- * cursor is, and the middle is the one part of a bar nobody reaches into.
- */
-
 const WINDOWS = [
   { days: 1, label: '24h', spoken: 'Last 24 hours' },
   { days: 7, label: '7d', spoken: 'Last 7 days' },
@@ -34,19 +12,8 @@ const WINDOWS = [
   { days: 90, label: '90d', spoken: 'Last 90 days' },
 ]
 
-/**
- * The period the figures cover.
- *
- * Four windows, all four visible, one press to any of them, which is what a
- * segmented control is for and why this is not a menu. Below the width that
- * fits four buttons the same four sit behind one, because the period is not an
- * optional control: a bar that drops it at a breakpoint leaves a phone reading
- * one window forever.
- *
- * Both shapes are always in the document and CSS chooses between them, so the
- * bar draws the same on the server as in the browser and nothing has to measure
- * the window to decide which is right.
- */
+// Below the width for four buttons the same choices sit behind one, so a phone can still change the period.
+// Both shapes render and CSS picks one, so server and browser output match.
 function WindowPicker({ days, onPick }) {
   const [open, setOpen] = useState(false)
   const holder = useRef(null)
@@ -140,16 +107,13 @@ export function ConsoleBar({
   reading,
   signInTo,
 }) {
-  // A section whose group repeats its own name gets no crumb. "Traffic / Traffic"
-  // is a breadcrumb that has told the reader nothing twice.
+  // No crumb when the group repeats the section name ("Traffic / Traffic").
   const named = GROUP_LABELS[group] || group
   const crumb = named && named !== title ? named : null
 
   return (
     <header className="console-topbar" data-reading={reading ? 'true' : 'false'}>
       <div className="console-topbar-inner">
-        {/* What is being read: the name of it, then the two controls that say
-            whose figures and over what period. One group, in reading order. */}
         <div className="console-context">
           <button
             type="button"
@@ -166,10 +130,7 @@ export function ConsoleBar({
             )}
           </button>
 
-          {/* The crumb is the only structural cue on screen once the column is
-              narrowed, and that setting survives a reload, so a reader who
-              collapsed the rail a week ago still knows which part of the
-              console they are standing in. */}
+          {/* The crumb is the only location cue once the rail is collapsed, which persists across reloads. */}
           <div className="console-title">
             {crumb && (
               <span className="console-crumb" aria-hidden="true">
@@ -182,10 +143,7 @@ export function ConsoleBar({
 
           <span className="console-bar-sep" aria-hidden="true" />
 
-          {/* The two together, so a phone can drop them onto a line of their
-              own without splitting a pair that answers one question. Wider
-              than that the wrapper is `display: contents` and they are the
-              context row's own children. */}
+          {/* Wrapped so a phone moves the pair to its own line together; wider, the wrapper is display: contents. */}
           <div className="console-narrowers">
             {chooseScope ? (
               <ConsoleScope
@@ -203,7 +161,6 @@ export function ConsoleBar({
           </div>
         </div>
 
-        {/* The way in, for a reader who is not signed in yet. */}
         {publicOnly && (
           <div className="console-tools">
             <Link to="/login" state={{ from: signInTo }} className="console-signin">

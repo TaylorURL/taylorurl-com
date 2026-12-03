@@ -6,29 +6,15 @@ import { usePulse } from './usePulse'
 
 const PAYMENTS_PATH = '/api/payments-admin'
 
-/** How often the account is read again. The record moves without the page
- * doing anything - a card is charged, an invoice is paid - and the read
- * behind it walks Stripe, so the beat is the console's slower one. */
+/** Re-read on a timer, since charges happen outside the page. Slow, because each read walks Stripe. */
 const PULSE_MS = 60_000
 
 /** What a reader is told when the one read behind the section does not land. */
 const NO_READ = 'The payments could not be read. Try again in a moment.'
 
 /**
- * Every client's billing, as Stripe holds it right now.
- *
- * One read covers the whole section. The clients, their payments and the
- * totals over both are three readings of one account, and asking for them
- * apart would mean a page whose figures at the top could disagree with the
- * rows under them for as long as the second request took.
- *
- * Nothing here writes, because the endpoint behind it cannot. This is the one
- * console feed with no `act`, and the absence is the point: money is changed in
- * Stripe, by a person, on purpose.
- *
- * The record moves without the page doing anything - a card is charged, an
- * invoice is paid - so it is read again on a beat, and a reader who has just
- * taken a payment sees it land rather than reloading the console.
+ * Every client's billing from Stripe, in one read so totals and rows can't disagree. Read-only on
+ * purpose: money is changed in Stripe by a person.
  *
  * @param {{token: string|null, enabled: boolean}} options
  * @returns {{data: object|null, error: string|null, loading: boolean}}
@@ -62,8 +48,6 @@ export function usePaymentsFeed({ token, enabled }) {
 
   usePulse(load, { enabled: Boolean(token) && enabled, intervalMs: PULSE_MS })
 
-  // The first read is the only one that leaves the page with nothing to draw.
-  // A beat after that redraws figures the reader is already looking at, and
-  // blanking them to placeholders would be the page forgetting what it knows.
+  // Only the first read blanks to placeholders; later reads redraw over the figures on screen.
   return { data, error, loading: !data && !error }
 }

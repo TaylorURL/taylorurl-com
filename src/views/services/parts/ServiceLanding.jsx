@@ -45,9 +45,7 @@ export function FactCards({ items }) {
 }
 
 /**
- * A list of names - towns, products - set in columns inside one card. A name
- * can carry the vendor's own mark before it, and one that names a kind of
- * thing rather than a company is set quieter.
+ * Names in columns inside one card. A quiet item names a kind of thing, not a company.
  *
  * @param {{ items: (string | { name: string, mark?: Function, quiet?: boolean })[] }} props
  */
@@ -90,14 +88,7 @@ export function ItemAnswer({ lede, items }) {
   )
 }
 
-/**
- * One client site that shows the work, on a laptop and a phone, with a line on
- * what it shows and the way to its case study.
- *
- * The site is looked up by the hostname the portfolio files it under, so a
- * client renamed there is renamed here. The subsidiary has no portfolio, and
- * the comparison folds at build time so the list never reaches its bundle.
- */
+/** The subsidiary has no portfolio; IS_SECOND_SITE folds at build time so the list never reaches its bundle. */
 function Example({ example }) {
   const project = IS_SECOND_SITE
     ? null
@@ -125,11 +116,6 @@ function Example({ example }) {
 
 /**
  * The page every service is drawn on.
- *
- * The point first: what it is, in a line, beside how long it takes and what it
- * costs. Then what the work covers, the one or two things the service needs
- * said beyond that, a client site that shows it, the questions that hold the
- * longer answers, three services next to it, and the ask.
  *
  * @param {object} props
  * @param {string} props.title - The headline, a short sentence.

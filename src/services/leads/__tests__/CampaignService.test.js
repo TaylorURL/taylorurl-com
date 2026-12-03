@@ -1,22 +1,3 @@
-/**
- * Proves that an enquiry can be traced back to the message that produced it,
- * at every step where the trail can be dropped without anything failing.
- *
- * Every failure this guards against is silent. A campaign that stops being
- * held still lets the form send. A conversion fired on the submit rather than
- * on the answer still shows a number in the property, just a wrong one. A tag
- * dropped on the way to the database leaves a lead filed as having come from
- * nowhere, which reads exactly like a lead that did. None of it surfaces until
- * somebody decides where to spend the next four hundred sends on figures that
- * were never right.
- *
- * The reconcile is driven through `work` with an empty mailbox rather than by
- * reaching for the pass directly. A quiet pass is where the site readings are
- * easiest to lose, because nothing else in one touches them.
- *
- *   npm run check:lead-attribution
- */
-
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
@@ -60,8 +41,7 @@ import { cases, check, finish, same } from '../../../../scripts/harness/checks.j
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 
-// Nothing here may reach the network. An unstubbed path would otherwise sit on
-// a real request until it timed out and pass for the wrong reason.
+// No network: an unstubbed call would wait for a timeout and pass falsely.
 const OFFLINE = () => {
   throw new Error('a check reached the network')
 }
@@ -73,11 +53,9 @@ const UNSUB = '11111111-1111-4111-8111-111111111111'
 
 const OUTREACH_SEARCH = `?utm_source=outreach&utm_medium=email&utm_campaign=cold&utm_content=${TOKEN}`
 
-// The arrival the tags cannot describe: Google's search partner network, which
-// is where the enquiry that read as Direct had actually come from.
+// An untagged arrival from Google's search partners, known only by referrer.
 const REFERRER = 'https://syndicatedsearch.goog/'
 
-/** A store that answers like `localStorage` and can be made to refuse. */
 function store({ refuse = false } = {}) {
   const held = new Map()
   return {
@@ -89,10 +67,6 @@ function store({ refuse = false } = {}) {
   }
 }
 
-/**
- * A query builder shaped like the driver's, answering whatever the case says
- * and keeping every write that passed through it.
- */
 function fakeDb(answer) {
   const writes = []
   const from = table => {
@@ -129,8 +103,6 @@ function fakeDb(answer) {
   return { db: { from }, writes }
 }
 
-// -- What the page holds on to -----------------------------------------------
-
 check('a tagged arrival is remembered', () => {
   const held = store()
   rememberCampaign(OUTREACH_SEARCH, { store: held, now: 1000 })
@@ -144,8 +116,6 @@ check('a tagged arrival is remembered', () => {
 check('an untagged page leaves the campaign where it is', () => {
   const held = store()
   rememberCampaign(OUTREACH_SEARCH, { store: held, now: 1000 })
-  // Every page after the first is untagged, so clearing on one would lose the
-  // campaign one navigation after it arrived.
   rememberCampaign('', { store: held, now: 2000 })
   rememberCampaign('?page=2', { store: held, now: 3000 })
   same(campaignHeld({ store: held, now: 4000 })?.utm_content, TOKEN, 'content')
@@ -155,8 +125,7 @@ check('the newest tagged arrival replaces the one before it', () => {
   const held = store()
   rememberCampaign(OUTREACH_SEARCH, { store: held, now: 1000 })
   rememberCampaign(`?utm_source=outreach&utm_content=${OTHER_TOKEN}`, { store: held, now: 2000 })
-  // A prospect sent two messages who clicked the second is answering the
-  // second; crediting the first would put the count on the wrong opener.
+  // The newest tagged arrival wins.
   same(campaignHeld({ store: held, now: 3000 })?.utm_content, OTHER_TOKEN, 'content')
 })
 
@@ -201,8 +170,6 @@ check('a stored value that is not a campaign is not read as one', () => {
   same(campaignHeld({ store: held, now: 1 }), null, 'with no stamp')
 })
 
-// -- What the tags are told ---------------------------------------------------
-
 check('the lead event carries the held campaign', () => {
   const fired = []
   const params = recordLead('start', {
@@ -235,8 +202,7 @@ check('the lead is reported to the pixel as one of its standard events', () => {
   same(fired[0][0], 'track', 'call kind')
   same(fired[0][1], PIXEL_LEAD_EVENT, 'event name')
   same(fired[0][2].content_name, 'start', 'form')
-  // Meta credits the conversion through the click identifier its own ads leave
-  // on the visitor, so the held campaign stays with Google's event.
+  // Meta matches by its own click ID, so the campaign goes only to Google.
   same(Object.keys(fired[0][2]).join(', '), 'content_name', 'parameters')
 })
 
@@ -253,16 +219,13 @@ check('a navigation after the first is reported to the pixel', () => {
   same(recordPageView({ pixel: undefined }), false, 'with no pixel on the page')
 })
 
-// -- What the ad account is told ----------------------------------------------
-
 check('the ad account is told beside the property, naming one action', () => {
   const fired = []
   recordLead('contact', { held: null, tag: (...args) => fired.push(args) })
   const ads = fired.filter(call => call[1] === ADS_EVENT)
   same(ads.length, 1, 'conversions')
   same(ads[0][2].send_to, SITE.adsLeadSendTo, 'action')
-  // The property's event goes first, so an account that refuses the second
-  // call cannot cost the property the first.
+  // Analytics first, so a refused Ads call cannot lose it.
   same(fired[0][1], LEAD_EVENT, 'first event')
   // The account reads `send_to` and has no column for the campaign fields.
   same(Object.keys(ads[0][2]).join(', '), 'send_to', 'parameters')
@@ -336,9 +299,7 @@ check('who converted is set before the conversion, and only where a form holds i
 })
 
 check('an identity carries only the fields a form actually holds', () => {
-  // The checkout knows an email and a business, not a person, so the address
-  // Google would match a name against is left off rather than filled with the
-  // business. A field that cannot be filled honestly is not sent.
+  // The checkout has a business name, not a person's, so no name is sent.
   same(identityOf({ email: 'a@b.com' }).address, undefined, 'address')
   same(identityOf({ email: 'a@b.com' }).phone_number, undefined, 'phone')
   same(identityOf({ name: 'Ada', email: 'a@b.com' }).address, undefined, 'a single name')
@@ -353,8 +314,6 @@ check('a number Google could not read is left out rather than guessed at', () =>
     same(e164(wrong), null, `from ${JSON.stringify(wrong)}`)
   }
 })
-
-// -- What the endpoint is sent ------------------------------------------------
 
 check('a delivered enquiry reports one conversion and carries its campaign', async () => {
   const sent = []
@@ -386,18 +345,14 @@ check('a delivered enquiry reports one conversion and carries its campaign', asy
 })
 
 check('the enquiry hands over who wrote in', async () => {
-  // The identity is assembled inside recordLead, so a call site that stops
-  // passing `person` costs enhanced conversions everything and breaks nothing:
-  // the conversion still fires, still counts, and simply stops matching. This
-  // is the only place that would notice.
+  // Missing `person` breaks nothing visible, only Ads matching; only this catches it.
   for (const [form, sent, expected] of [
     [
       'contact',
       { name: 'Ada Lovelace', email: 'ada@example.com', phone: '936-391-1956' },
       { email: 'ada@example.com', phone_number: '+19363911956', last_name: 'Lovelace' },
     ],
-    // No phone on this one: the field is optional on three of the four forms,
-    // and an identity that invented one would match the wrong person.
+    // Phone is optional on most forms; none is made up.
     [
       'start',
       { name: 'Ada Lovelace', email: 'ada@example.com' },
@@ -439,8 +394,7 @@ check('an untagged enquiry carries the page it came in from', async () => {
     same(sent[0].campaign, null, 'campaign')
     same(sent[0].referrer, REFERRER, 'referrer')
 
-    // One page of a visit pointing at the next says nothing about where the
-    // visit came from, so it is not reported as a source.
+    // A same-site referrer is not a source.
     globalThis.document = { referrer: 'https://www.taylorurl.com/portfolio' }
     await submitEnquiry({ form: 'contact', name: 'Ada', email: 'a@b.com', message: 'hello there' })
     same(sent[1].referrer, '', 'from this site')
@@ -469,8 +423,7 @@ check('a refused enquiry reports no conversion', async () => {
       raised = cause
     }
     same(Boolean(raised), true, 'the caller was told')
-    // A form refused for a missing field is not a lead, and counting the
-    // attempt would put a conversion against every mistyped address.
+    // A refused form is not a lead.
     same(fired.length, 0, 'conversions')
     same(pixeled.length, 0, 'pixel conversions')
   } finally {
@@ -480,11 +433,8 @@ check('a refused enquiry reports no conversion', async () => {
   }
 })
 
-// -- What the endpoint keeps --------------------------------------------------
-
 check('an outreach tag that is not a message token is dropped', () => {
-  // The column is joined against outreach_messages and read in a log, so it
-  // takes the shape a message token has and nothing else.
+  // Joined against outreach_messages, so it must look like a message token.
   const found = campaignFrom({ utm_source: 'outreach', utm_content: 'owner@example.com' })
   same(found.utm_source, 'outreach', 'source')
   same(found.utm_content, '', 'content')
@@ -521,13 +471,10 @@ check('the inbox line names where a lead came from', () => {
 })
 
 check('an untagged lead names the page it came in from', () => {
-  // Most arrivals carry no tags, and reading the tags alone reported every one
-  // of them as Direct. A real source that reports as no source is a source
-  // nobody spends against.
+  // Most arrivals have no tags; the referrer keeps them from reading as Direct.
   same(describeArrival({ referrer: REFERRER }), REFERRER, 'with a referrer')
   same(describeArrival({ referrer: '' }), 'Direct', 'with neither')
-  // A tagged arrival says which message brought them, which is the stronger
-  // answer of the two, so the referrer does not displace it.
+  // Tags beat the referrer.
   const campaign = campaignFrom({ utm_source: 'newsletter' })
   same(describeArrival({ campaign, referrer: REFERRER }), 'newsletter', 'with both')
 })
@@ -558,8 +505,7 @@ check('a delivered enquiry is filed with its campaign and nothing about the send
   same(writes[0].table, 'enquiry_attribution', 'table')
   same(writes[0].values.utm_content, TOKEN, 'content')
   same(writes[0].values.form, 'contact', 'form')
-  // The row answers which message produced an enquiry and cannot answer who
-  // sent it, so a leak of the table names nobody.
+  // The row names no sender, so a leak exposes no one.
   const allowed = new Set(['form', 'path', ...CAMPAIGN_FIELDS])
   same(
     Object.keys(writes[0].values)
@@ -571,8 +517,7 @@ check('a delivered enquiry is filed with its campaign and nothing about the send
 })
 
 check('the page a visit came in from reaches the notice and not the table', async () => {
-  // The referrer answers a question about the person rather than about the
-  // campaign, and the table has no column for it. It rides as far as the inbox.
+  // The table has no referrer column; it goes only to the inbox.
   const { db, writes } = fakeDb(() => ({ error: null }))
   await recordAttribution(
     { form: 'contact', path: '/contact', campaign: null, referrer: REFERRER },
@@ -596,8 +541,7 @@ check('a refused write is read rather than ignored', async () => {
   console.error = (...args) => said.push(args.join(' '))
   try {
     const { db } = fakeDb(() => ({ error: { message: 'permission denied' } }))
-    // The enquiry is already in the inbox by this point, so a refusal costs a
-    // figure rather than a lead and is logged rather than raised.
+    // The enquiry is already delivered, so this failure is logged, not thrown.
     same(await recordAttribution({ form: 'contact', campaign: null }, db), false, 'filed')
     same(said.length, 1, 'lines logged')
     same(said[0].includes('permission denied'), true, `the reason survives: ${said[0]}`)
@@ -606,9 +550,6 @@ check('a refused write is read rather than ignored', async () => {
   }
 })
 
-// -- What the notice says ------------------------------------------------------
-
-/** One delivered enquiry, as the endpoint hands it to the two renderers. */
 function enquiry(fields = {}) {
   return {
     name: 'Dana Whitfield',
@@ -627,9 +568,7 @@ function enquiry(fields = {}) {
 }
 
 check('every answer in the notice carries the question that produced it', () => {
-  // A label that is not the question is a label that has to be checked against
-  // the live form before it can be trusted, and the written answer arrived
-  // under no label at all.
+  // Labels must match the form's actual question.
   const text = textBody(enquiry())
   const html = htmlBody(enquiry())
   const lines = text.split('\n')
@@ -641,7 +580,6 @@ check('every answer in the notice carries the question that produced it', () => 
     )
     same(html.includes(`>${question}</td>`), true, `the laid-out half asks ${question}`)
   }
-  // A question already ending in a question mark takes no colon after it.
   same(text.includes('How should I get back to you? Phone call'), true, 'how to answer')
   same(text.includes('What the site has to do:'), true, 'the written answer has its question')
   same(text.includes('Message:'), false, 'the label that named no question is gone')
@@ -650,8 +588,7 @@ check('every answer in the notice carries the question that produced it', () => 
 check('the notice reads the form its enquiry came off', () => {
   const off = enquiry({ form: 'tools', company: '', projectType: 'Google Presence Check' })
   const text = textBody(off)
-  // A tool asks what you need and never asks for a business name, so a row
-  // saying one was not given would report a question nobody was put.
+  // Tools never ask for a business name, so no empty row is shown.
   same(text.includes('What you need:'), true, 'the question the tool asked')
   same(text.includes('Business name:'), false, 'a question it never asked')
   same(text.includes('Which tool: Google Presence Check'), true, 'what the tool named itself')
@@ -661,14 +598,12 @@ check('the notice reads the form its enquiry came off', () => {
 check('the notice names an untagged arrival', () => {
   same(textBody(enquiry({ referrer: REFERRER })).includes(`Came from: ${REFERRER}`), true, 'source')
   same(textBody(enquiry()).includes('Came from: Direct'), true, 'with nothing to name')
-  // The address is a stranger's and it is read by a person, so it is reported
-  // as text rather than as something to press.
+  // A stranger's address is shown as plain text, not a link.
   same(htmlBody(enquiry({ referrer: REFERRER })).includes(`href="${REFERRER}`), false, 'as a link')
 })
 
 check('the written answer reaches the inbox exactly as it was typed', () => {
-  // A duplicated word and a typo are what the sender wrote, and either one may
-  // be the thing worth reading.
+  // The sender's text is kept as written.
   const typed = 'we we need a a site\n\n  that that books partys  '
   const carried = enquiry({ message: typed })
   same(textBody(carried).endsWith(typed), true, `the text half:\n${textBody(carried)}`)
@@ -676,10 +611,7 @@ check('the written answer reaches the inbox exactly as it was typed', () => {
 })
 
 check('a form renders its labels from the questions the notice reports', () => {
-  // Written twice, the two drift, which is how the notice came to describe a
-  // form that had been reworded underneath it. Every label and legend on an
-  // enquiry form reads from the shared set, so a question typed straight into
-  // the markup is a question the inbox will not have heard about.
+  // Form labels and the notice read from one shared set so they cannot drift.
   const views = [
     'src/views/company/ContactView.jsx',
     'src/views/tools/parts/ToolEnquiry.jsx',
@@ -691,15 +623,11 @@ check('a form renders its labels from the questions the notice reports', () => {
     const source = readFileSync(join(ROOT, path), 'utf8')
     for (const [, , inner] of source.matchAll(/<(label|legend)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
       const said = inner.trim()
-      // The choice tiles wrap their own radio rather than naming a field, so
-      // the ones with markup inside them are not labels over an answer.
+      // Choice tiles wrap their own radio, so they are not field labels.
       if (said.includes('<')) continue
       found += 1
       const shared = /^\{(ASKED|REPLY_QUESTIONS)\.\w+\}$/.test(said)
-      // One question sits outside the shared set. The Start page asks for a
-      // website that has no field of its own and rides into the message, so the
-      // label and the line it is written under have to be one constant: that is
-      // what keeps the inbox reading the question that was actually put.
+      // The Start page's website question has no field, so its label is one shared constant.
       const alone = said.match(/^\{([A-Z][A-Z_]*)\}$/)
       const rides = alone ? source.includes(`\${${alone[1]}}:`) : false
       same(shared || rides, true, `${path}: ${said}`)
@@ -709,9 +637,6 @@ check('a form renders its labels from the questions the notice reports', () => {
   same(questionsFor('contact').message, 'What the site has to do', 'the contact page still asks it')
 })
 
-// -- What the console can answer ----------------------------------------------
-
-/** One watch pass over a mailbox with nothing in it. */
 async function reconcile(rows, message = {}) {
   const held = { id: 'm1', track_token: TOKEN, clicked_at: null, enquired_at: null, ...message }
   const { db, writes } = fakeDb(state => {
@@ -765,9 +690,7 @@ check('an enquiry against another message is not credited to this one', async ()
 })
 
 check('a quiet mailbox still reads what the site saw', async () => {
-  // The site readings do not depend on the mailbox, so a pass that finds no
-  // mail still takes them. Without that, a message clicked on a day nobody
-  // replied stays unread until somebody happens to write in.
+  // Site readings run even when the mailbox is empty.
   const { result, counts } = await reconcile([
     { utm_content: TOKEN, created_at: '2026-08-29T10:00:00.000Z' },
   ])
@@ -775,8 +698,6 @@ check('a quiet mailbox still reads what the site saw', async () => {
   same(result.enquiries, 1, 'enquiries')
   same(counts.changed, 1, 'changed')
 })
-
-// -- What must not have moved -------------------------------------------------
 
 check('the outreach link still carries all four tags', async () => {
   process.env.OUTREACH_POSTAL_ADDRESS = '1 Example St, Baytown TX 77520'
@@ -793,24 +714,16 @@ check('the outreach link still carries all four tags', async () => {
     unsub_token: UNSUB,
   }
   const { text, html } = compose(prospect, null, TOKEN)
-  // The one door the letter carries: the studio's address under the sign-off.
-  // The tags ride in the laid-out half's href, where a mail client keeps them
-  // and a reader never sees them, because a cold introduction printing a
-  // hundred characters of tracking mid-signature stops reading as something a
-  // person typed. What has to survive is the tagging itself, since that is
-  // what tells a lead from a stranger.
+  // Tags live in the HTML link's href so the signature reads as typed by hand.
   const link = html.match(/https?:\/\/\S*?[?&]utm_[^"'\s]*/)?.[0] ?? ''
   same(Boolean(link), true, `no tagged link in the laid-out half:\n${html}`)
   for (const tag of ['utm_source=outreach', 'utm_medium=email', 'utm_campaign=cold']) {
     same(link.includes(tag), true, `the laid-out half carries ${tag}`)
   }
   same(html.includes(`utm_content=${TOKEN}`), true, 'the laid-out half carries the message token')
-  // The plain half shows the address as a person would type it. A reader who
-  // types it in arrives untagged, which is the same thing that happens to
-  // anybody who reads the address off a van.
+  // The plain-text version shows the bare address.
   same(text.includes('www.taylorurl.com'), true, `no studio address in the text half:\n${text}`)
-  // The unsubscribe link acts on a row and the attribution tag lands in a log
-  // and an analytics property, so the two are never the same value.
+  // The unsubscribe token and the attribution tag must differ: one acts on a row, one is logged.
   same(html.includes(`utm_content=${UNSUB}`), false, 'the tag is not the unsubscribe credential')
 })
 
@@ -826,8 +739,7 @@ check('a newsletter link is still tagged, and one already tagged is left alone',
 })
 
 check('every enquiry form names itself', () => {
-  // A third form added without a name would be counted as the contact page,
-  // which is worse than not being counted at all.
+  // An unnamed form would be counted as the contact page.
   const views = [
     'src/views/company/ContactView.jsx',
     'src/views/tools/parts/ToolEnquiry.jsx',
@@ -846,9 +758,7 @@ check('every enquiry form names itself', () => {
 })
 
 check('one visitor sending the same form twice is one lead', () => {
-  // A send that failed and was tried again is one person deciding once.
-  // Counted per call, they would arrive as two conversions and every
-  // cost-per-lead figure would read half of what it is.
+  // A retried send is one conversion.
   const held = store()
   const seen = new Set()
   const claims = []
@@ -859,8 +769,7 @@ check('one visitor sending the same form twice is one lead', () => {
 })
 
 check('a different form under the same address still counts', () => {
-  // Somebody who writes in from the Start page and later from the contact page
-  // has done two separate things, and the second is the one worth replying to.
+  // Two different forms are two conversions.
   const held = store()
   const seen = new Set()
   same(claimLead('start', 'owner@example.com', { store: held, here: seen }), true, 'the start page')
@@ -875,8 +784,7 @@ check('an address is claimed case-insensitively and without its padding', () => 
 })
 
 check('a browser refusing its session store still reports once', () => {
-  // Safari with cookies blocked throws on the write rather than answering
-  // empty. The page's own memory carries the rest of the visit.
+  // Safari with cookies blocked throws on write; memory covers the visit.
   const refusing = store({ refuse: true })
   const seen = new Set()
   same(claimLead('start', 'owner@example.com', { store: refusing, here: seen }), true, 'first')
@@ -890,13 +798,8 @@ check('an empty address claims nothing', () => {
   same(claimLead('start', '   ', { store: held, here: seen }), false, 'spaces')
 })
 
-// -- What the lead keeps --------------------------------------------------------
-
-// A link off one of the studio's own posts, tagged the way the social plan tags
-// every one of them.
 const POST = { utm_source: 'fb', utm_medium: 'social', utm_campaign: 'speed-check-week-42' }
 
-/** A client that answers the lead function and keeps what it was asked. */
 function leadDb() {
   const calls = []
   const db = {
@@ -909,8 +812,7 @@ function leadDb() {
 }
 
 check('a referrer is kept as its host and nothing after it', () => {
-  // The path of somebody else's page can carry what a person searched for, and
-  // the site's name already says where the arrival came from.
+  // Only the referrer's site is kept: its path can hold a search query.
   same(
     referrerHost('https://m.facebook.com/story.php?story_fbid=1&id=2'),
     'm.facebook.com',
@@ -932,8 +834,7 @@ check('a referrer is kept as its host and nothing after it', () => {
 })
 
 check('a tagged arrival files its tags and no referrer', () => {
-  // The tags name the post, which is the stronger answer, so the page the link
-  // was tapped on is not filed beside them.
+  // Tags beat the referrer page.
   const arrival = arrivalFrom({ campaign: POST, referrer: 'https://m.facebook.com/' })
   same(JSON.stringify(arrival.campaign), JSON.stringify(POST), 'campaign')
   same(arrival.referrer, null, 'referrer')
@@ -972,8 +873,6 @@ check('an untagged lead is filed with the host it came in from', async () => {
 })
 
 check('the enquiry door hands the lead the page the visit came in from', () => {
-  // The tools post through this door, so the Google Presence Check's enquiry
-  // files its arrival the same way the speed check files its own.
   const text = readFileSync(join(ROOT, 'api/contact.js'), 'utf8')
   const call = text.slice(text.indexOf('const lead = await keepLead({'))
   same(call.slice(0, call.indexOf('})')).includes('referrer: enquiry.referrer'), true, 'referrer')

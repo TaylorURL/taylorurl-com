@@ -12,27 +12,12 @@ import {
   verifyCode,
 } from '@hooks/session/useMfa'
 
-/** Context carrying the session state provided by <SessionProvider>. */
 export const SessionContext = createContext(null)
 
 /**
- * The signed-in account, worked out once for the whole page.
- *
- * Nothing here decides what anyone may read. The collector verifies the token
- * and resolves the role on every request; this decides what the page shows —
- * which nav links, which screen, whose name.
- *
- * `checking` is true until the account is fully known, which means both halves
- * of it: the stored session read back, and the question of whether that session
- * still owes a second factor answered. Both are needed before anything may be
- * decided, because a guard cannot tell an account that owes no factor from one
- * whose answer has not arrived yet - and reading the second as the first is
- * what lets a sign-in past the code prompt.
- *
- * `mfaPending` is the second half of a sign-in for an account carrying a
- * verified factor: a password gets the account to aal1, and the code from the
- * authenticator is what carries it to aal2. It means nothing while `checking`
- * is true.
+ * The signed-in account for the page. Display only: the collector checks the token and role on every request.
+ * checking stays true until both the session and the second-factor answer are in; a guard that ran
+ * earlier could let a sign-in skip the code prompt. mfaPending means nothing while checking is true.
  */
 export function useSessionState() {
   const [session, setSession] = useState(null)
@@ -40,8 +25,7 @@ export function useSessionState() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const [mfa, setMfa] = useState(NO_ANSWER)
-  // A session read that failed rather than answered, and the count that lets
-  // the reader ask again. Not the same as having no session: see `readSession`.
+  // A failed session read, which is not the same as having no session.
   const [unreachable, setUnreachable] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
@@ -49,9 +33,6 @@ export function useSessionState() {
     let cancelled = false
 
     setReading(true)
-    // The error half used to be dropped here, so a request that never landed
-    // arrived at the guard as `session: null` and signed the reader out. The
-    // ladder asks again, and what it cannot answer it reports as unanswered.
     readSession({ ask: () => supabase.auth.getSession() }).then(
       ({ session: found, unreachable: lost }) => {
         if (cancelled) return
@@ -61,17 +42,12 @@ export function useSessionState() {
       }
     )
 
-    // Covers the refresh that happens on its own an hour in, and a sign-in or
-    // sign-out in another tab, both of which have to reach this page without a
-    // reload.
+    // Catches the hourly token refresh and sign-ins or sign-outs in other tabs.
     const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
       if (cancelled) return
       setSession(next)
-      // A session arriving by any route answers the question the failed read
-      // could not, so the unanswered state does not outlive it.
       if (next) setUnreachable(false)
-      // The navigation reads the stored session without loading this client, and
-      // a storage event does not fire in the tab that wrote it.
+      // The nav reads storage without this client, and storage events skip the tab that wrote them.
       window.dispatchEvent(new Event(AUTH_EVENT))
     })
 
@@ -105,9 +81,6 @@ export function useSessionState() {
     setBusy(true)
     setError(null)
     const { error: cause } = await supabase.auth.signInWithPassword({ email, password })
-    // Supabase answers a wrong address and a wrong password identically, which
-    // is the point, and the sentence written for that cause keeps the property:
-    // it says the pair does not match, never which half of it.
     if (cause) setError(faultMessage(cause, 'That sign-in could not be completed. Try again.'))
     setBusy(false)
     return !cause
@@ -120,7 +93,6 @@ export function useSessionState() {
     setMfa({ pending: false, factorId: null, forUser: null })
   }, [])
 
-  /** End every session the account holds, on every device, including this one. */
   const signOutEverywhere = useCallback(async () => {
     const { error: cause } = await supabase.auth.signOut({ scope: 'global' })
     if (cause)
@@ -142,10 +114,7 @@ export function useSessionState() {
         setBusy(false)
         return false
       }
-      // Verifying issues a token at aal2, and the listener above sets it; this
-      // opens the page in the same tick rather than a round trip later. It
-      // stays the settled answer for this account, so the token arriving a
-      // moment later does not put the question back.
+      // Opens the page now instead of waiting for the aal2 token to arrive through the listener.
       setMfa({ pending: false, factorId: null, forUser: userId })
       setBusy(false)
       return true
@@ -153,15 +122,8 @@ export function useSessionState() {
     [mfa.factorId, userId]
   )
 
-  /**
-   * Spend a recovery code in place of the authenticator.
-   *
-   * The account is already signed in at aal1 by the time a code is offered, so
-   * a match opens the console for this visit. It does not reach aal2, which
-   * only the factor itself can issue, so the visit is what carries it: the
-   * redemption is written down where every page reads it, and without that the
-   * next page to read the token would send the account straight back here.
-   */
+  // A recovery code never reaches aal2, so the redemption is remembered for the tab;
+  // without that the next token read would send the account back to the prompt.
   const redeemRecovery = useCallback(
     async code => {
       if (!userId) return false
@@ -183,13 +145,7 @@ export function useSessionState() {
 
   const clearError = useCallback(() => setError(null), [])
 
-  /**
-   * Read the session again, for a reader looking at the screen that says it
-   * could not be read. The ladder is already spent by the time that screen is
-   * drawn, so the asking has to come from somewhere, and an outage lasting
-   * longer than five seconds leaves this as the only way back in that does not
-   * go through the sign-in form for a session that never ended.
-   */
+  // The only way back from the cannot-read screen without signing in again.
   const retryRead = useCallback(() => {
     setUnreachable(false)
     setAttempt(count => count + 1)
@@ -216,8 +172,7 @@ export function useSessionState() {
 }
 
 /**
- * The signed-in account. Must be called within a <SessionProvider>.
- *
+ * The signed-in account. Throws outside a <SessionProvider>.
  * @returns {{session: object|null, email: string|null, userId: string|null,
  *   checking: boolean, unreachable: boolean, busy: boolean, error: string|null,
  *   mfaPending: boolean, mfaFactorId: string|null,

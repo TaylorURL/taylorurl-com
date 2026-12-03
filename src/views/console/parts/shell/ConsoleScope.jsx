@@ -3,31 +3,11 @@ import { Check, ChevronDown, Search } from 'lucide-react'
 import { useDismiss } from '@hooks/chrome/useDismiss'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
 
-// Below this a filter field is furniture: the whole list is on screen and
-// typing into it is slower than looking.
+// Below this many sites the whole list fits on screen, so no filter field.
 const FILTER_FROM = 12
 
-/**
- * The scope chooser: which site the section underneath is answering about.
- *
- * It sits where the scope was already stated, under the section's name, so the
- * line that says "tiretracker.app" is the control that changes it rather than a
- * label with the control somewhere else. A console that names its scope in one
- * place and moves it in another makes a reader hunt for the second.
- *
- * Every site the account can see is here, and so is the account itself. A
- * reader picks one site, or several, or all of them, and that is the only thing
- * deciding what each section draws.
- *
- * Picking a row replaces the scope with that one site, which is the common
- * move; holding the row's own checkbox adds it to the scope instead, so
- * building a comparison of two out of three is two clicks rather than a mode to
- * enter first. The panel stays open while boxes are ticked, because a
- * comparison is assembled rather than chosen, and closes on a plain pick.
- *
- * An account with one site gets no chooser: the shell has already scoped to it,
- * and a menu with a single entry is a step rather than a choice.
- */
+// A row click replaces the scope; its checkbox adds to it and keeps the panel open for comparing.
+// An account with one site gets no chooser.
 export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }) {
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('')
@@ -49,8 +29,7 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
     if (!open) setFilter('')
   }, [open])
 
-  // The arrows walk the rows the eye is already walking. Without them the list
-  // is reachable only by tabbing through every site above the one wanted.
+  // Arrow keys move between rows, or the list is reachable only by tabbing through every site.
   const walk = event => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
     const rows = Array.from(holder.current?.querySelectorAll('.console-scope-row') || [])
@@ -66,8 +45,7 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
     setOpen(false)
   }
 
-  // Ticking a box builds the scope up rather than replacing it, so the panel
-  // stays where it is and the reader sees the count change as they go.
+  // Ticking adds to the scope, so the panel stays open.
   const toggle = (event, id) => {
     event.stopPropagation()
     onToggleSite(id)
@@ -138,10 +116,7 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
                   className="console-scope-row"
                   onClick={() => pick(site.site_id)}
                 >
-                  {/* The box adds this site to the scope and leaves the rest of
-                      it standing; the row around it replaces the scope with
-                      this site alone. Two answers to two different questions,
-                      in the order a reader asks them. */}
+                  {/* The box adds this site to the scope; the row replaces the scope with it. */}
                   <span
                     role="checkbox"
                     tabIndex={-1}

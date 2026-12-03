@@ -77,12 +77,7 @@ const FAQ_CATEGORIES = [
   },
 ]
 
-/**
- * The questions owners ask before they hire, in three groups, each answer
- * opening on a tap. The answers are native disclosures, so every one of them
- * is in the prerendered page and in the FAQPage schema whether or not a reader
- * opens it.
- */
+// Native disclosures, so every answer is in the prerendered page and the FAQPage schema even when closed.
 export default function Faq() {
   return (
     <>
@@ -104,8 +99,6 @@ export default function Faq() {
         lead="Timelines, what it costs, who owns the site, and what happens after launch."
       />
 
-      {/* Each group's name stands to the left of its questions on a wide
-          screen and over them on a phone. */}
       {FAQ_CATEGORIES.map((category, index) => (
         <Section
           key={category.title}

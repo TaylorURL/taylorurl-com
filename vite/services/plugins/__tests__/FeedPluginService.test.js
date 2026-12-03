@@ -1,13 +1,5 @@
 /**
- * The feed, held to RSS 2.0 and to the route table it is written from.
- *
- * A feed fails in a way nothing on the site shows: readers stop updating, the
- * document still returns 200, and the pages it describes look fine. So the
- * document is parsed here rather than eyeballed, and every entry is put back
- * through the router that has to serve it. An article the site does not mount
- * reaching the feed is the failure worth catching, because a subscriber
- * follows the link months after the deploy that broke it.
- *
+ * Parses the RSS 2.0 feed and routes every entry through the site's router: a broken feed still returns 200.
  *   npm run check:feed
  */
 import { readFile } from 'node:fs/promises'
@@ -24,14 +16,7 @@ const { matchViewKeys } = await import('../../../../src/constants/routes/RouteCo
 
 const document = renderFeed()
 
-/**
- * Every tag and text run in order, or the offset where the scan stopped.
- *
- * A hand-written generator produces malformed XML by leaving a character
- * unescaped, which no test of the strings that went in can see. Walking the
- * output and refusing to skip anything is what turns that into a failure:
- * a byte the grammar does not cover leaves the cursor behind the match.
- */
+/** Every tag and text run in order, or the offset where the scan stopped; unescaped characters stop the scan. */
 function scan(text) {
   const token =
     /<\?[^>]*\?>|<!--[\s\S]*?-->|<\/([A-Za-z][\w:.-]*)>|<([A-Za-z][\w:.-]*)((?:\s+[\w:.-]+="[^"<>]*")*)\s*(\/?)>|([^<]+)/g
@@ -70,9 +55,7 @@ for (const token of tokens) {
   check(!/[<>]/.test(token.text), `an unescaped angle bracket in <${token.path.at(-1)}>`)
 }
 
-// Elements and the text inside them are counted apart: the whitespace laying
-// the document out is a text run at the same path as the element it sits in,
-// so one lookup over both reads every indent as an entry.
+// Elements and text runs are counted apart: layout whitespace sits at the same path as its element.
 const at = path => tokens.filter(token => token.tag && token.path.join('/') === path)
 const textIn = path =>
   tokens
@@ -89,17 +72,12 @@ check(
 )
 check(at('rss/channel').length === 1, 'the feed does not carry exactly one channel')
 
-// RSS 2.0 requires all three of these on a channel, and a reader shows the
-// first two wherever it lists a subscription.
+// RSS 2.0 requires all three on a channel.
 for (const element of ['title', 'link', 'description']) {
   check(Boolean(first(`rss/channel/${element}`)), `the channel carries no <${element}>`)
 }
 
-// The three places the feed's address is written, held against each other
-// rather than each against itself. A feed nothing links to is a feed nothing
-// finds, and moving the address in one place alone is how that happens: the
-// document would still be valid, the page would still link somewhere, and the
-// two would be different files.
+// The feed's address is written in three places; they must all agree or the linked feed is a different file.
 const shell = await readFile(new URL('../../../../index.html', import.meta.url), 'utf8')
 const served = JSON.parse(
   await readFile(new URL('../../../../vercel.json', import.meta.url), 'utf8')
@@ -176,9 +154,7 @@ check(
   'an entry carries an empty summary'
 )
 
-// The route table is the only thing that decides what the feed carries: every
-// address in it resolves through the router the site mounts, and the set is
-// the set the sitemap publishes.
+// Every route-table address resolves through the router, and the set matches the sitemap.
 const blogRoutes = SITEMAP_ROUTES.filter(route => /^\/blog\/(?!series\/)/.test(route.path)).map(
   route => `${SITE_URL}${route.path}`
 )
@@ -195,8 +171,7 @@ for (const url of links) {
   )
 }
 
-// RFC 822, which is what an RSS date is, and newest first, which is the order
-// a reader's unread list is built in.
+// RFC 822 dates, newest first.
 const RFC_822 = /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/
 for (const date of dates) {
   check(RFC_822.test(date), `"${date}" is not a date an RSS reader parses`)
@@ -215,10 +190,7 @@ check(
   'the channel dates itself to something other than its newest article'
 )
 
-// A dated document that changes on its own moves a reader's whole unread list
-// every deploy. Two renders have to agree, and so do two timezones: the dates
-// are written from parts against UTC, and reading them anywhere else would say
-// otherwise.
+// Output must be stable across renders and timezones, or every deploy reshuffles readers' unread lists.
 check(document === renderFeed(), 'two renders of the feed disagree')
 {
   const zone = process.env.TZ
@@ -229,8 +201,6 @@ check(document === renderFeed(), 'two renders of the feed disagree')
   check(here === away, `an article dates itself ${here} in one timezone and ${away} in another`)
 }
 
-// Nothing the studio publishes carries one, and every string here is composed
-// rather than written.
 check(!/\p{Extended_Pictographic}/u.test(document), 'the feed carries an emoji')
 
 await finish()

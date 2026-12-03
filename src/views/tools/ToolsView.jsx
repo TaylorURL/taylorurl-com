@@ -7,27 +7,17 @@ import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConst
 const DESCRIPTION =
   'Free tools for running a business online: check what Google sees on your site, clear the background off a logo, and make a QR code. No account, no fee.'
 
-// The speed check, as the navigation already names it. It is not in the tools
-// registry because the registry decides which `/tools/` routes exist and this
-// one lives at its own address, so its name and its line are read from the
-// menu row rather than written a second time here.
+// Read from the menu row: the speed check lives outside /tools/, so it is not in the tools registry.
 const SPEED_CHECK = NAV_GROUPS.find(group => group.key === 'tools')?.columns[0].items.find(
   item => item.to === '/speed-check'
 )
 
-// The four cards, the speed check first: it is the one most people arrive for,
-// and the one every other reading on the site is measured the same way as.
+// Speed check first: it is the tool most visitors come for.
 const CARDS = [
   SPEED_CHECK && { to: SPEED_CHECK.to, title: SPEED_CHECK.label, body: SPEED_CHECK.summary },
   ...TOOLS_INDEX.map(tool => ({ to: tool.path, title: tool.name, body: tool.summary })),
 ].filter(Boolean)
 
-/**
- * The free tools.
- *
- * The point first - they are free, and nothing has to be signed up for - then
- * the four as cards, the one built to order as a link under them, and the ask.
- */
 export default function Tools() {
   return (
     <div>

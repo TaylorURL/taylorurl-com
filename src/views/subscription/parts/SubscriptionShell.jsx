@@ -3,11 +3,7 @@ import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { useAnnounceGround } from '@hooks/theme/useOnDarkBackground'
 
 /**
- * The frame both list pages report into.
- *
- * A page reached from a link in an email carries one fact and two ways onward,
- * so it is one card at a reading measure on the page's glow: the heading, a
- * line of detail, anything the reader still has to do, and the two pills.
+ * The card both list pages report into.
  *
  * @param {object} props
  * @param {string} props.heading

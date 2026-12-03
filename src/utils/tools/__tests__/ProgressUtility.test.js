@@ -1,21 +1,7 @@
-/**
- * The pacing of the presence check's wait.
- *
- * A reader waits most of a minute on a reading that reports no progress, and
- * decides somewhere in there whether the page has died. So what the wait claims
- * has to hold: the bar only ever moves forward, it never fills before the report
- * exists, the clock is exact, and every stage is reached rather than jumped
- * over.
- *
- * That last one is not hypothetical. Keying the stages to how full the bar was
- * rather than to the time on the clock skipped the two short ones outright,
- * because the bar eases and time does not.
- */
 import { STAGES, TYPICAL_MS, clock, creep, stageAt } from '../ProgressUtility.js'
 import { expect as check, finish } from '../../../../scripts/harness/checks.js'
 
-// A run sampled every quarter second out to five minutes, which is past
-// anything the endpoint will still be waiting on.
+// Five minutes is longer than the endpoint ever waits.
 const SAMPLES = []
 for (let ms = 0; ms <= 300_000; ms += 250) SAMPLES.push(ms)
 
@@ -37,7 +23,8 @@ check(
 check(creep(TYPICAL_MS) > 0.7, 'a typical run looked barely started when it was nearly done')
 check(creep(300_000) > 0.95, 'a five-minute run did not look nearly done')
 
-// Every stage is reached, in order, and none is skipped.
+// Stages keyed to bar fill would skip the short ones.
+
 const walked = []
 for (const ms of SAMPLES) {
   const index = stageAt(ms)

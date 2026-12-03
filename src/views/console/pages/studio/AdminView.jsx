@@ -27,29 +27,8 @@ import {
 } from '../../../../constants/console/ConsoleTokenConstants'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
 
-/**
- * Who holds an account, what each of them can open, and which site belongs to
- * whom.
- *
- * People and sites are two views of one set of facts, so they are read in one
- * request and drawn beside each other. The view names which of the two is the
- * work: that roll takes the wider card with every control on its rows, and the
- * other stands beside it as a reading - a site with its owner and how many can
- * open it, a person with their role and how many sites they hold. A grant made
- * on one side lands on the other without a second look, because both are
- * redrawn from the read that follows every change and both are in view while
- * it happens.
- *
- * Neither table is wide data. An account is a name, a role and a handful of
- * sites; a site is a domain, an owner and a handful of readers. Given the whole
- * width each spends most of it on gaps between three columns, so the work takes
- * the larger share and the reading the rest, and the facts that belong to one
- * row sit close enough to read as one.
- *
- * Nothing here is what enforces any of it. The endpoint refuses any account
- * that is not an admin and each change is a database function holding its own
- * rules; this is the surface those rules are worked through.
- */
+// This page enforces nothing: the endpoint refuses non-admins and each change is a database
+// function with its own rules.
 
 const ACCOUNT_ROLES = [
   { value: 'client', label: 'Client' },
@@ -57,27 +36,18 @@ const ACCOUNT_ROLES = [
   { value: 'admin', label: 'Admin' },
 ]
 
-// A role is read far more often than it is changed, and the three of them are
-// three different amounts of reach rather than three names, so each carries its
-// own tone.
 const ROLE_TONE = { admin: 'accent', staff: 'warn', client: 'plain' }
 
-// A roll of this many is one its card has to scroll, and the point at which a
-// row is found faster typed than looked for. Under it a field would be chrome
-// over a list read at a glance.
+// From this many rows the card scrolls, so a search field earns its place.
 const SEARCHED = 10
 
-// The one rule a reader of either roll has to know to read the chips: where a
-// membership came from, and which of the two sources wins.
 const DOMAIN_NOTE =
   "A signup whose email domain matches a site's own domain joins that site as a viewer on the way in, and a subdomain of that domain counts too. Anything granted here outranks that match and is never taken back by it."
 
-/** What a role is called, falling back to whatever the row actually holds. */
 function roleLabel(role) {
   return ACCOUNT_ROLES.find(known => known.value === role)?.label || role
 }
 
-/** Whether a person answers to what was typed, by name or by address. */
 function personMatches(person, query) {
   const needle = query.toLowerCase()
   return (
@@ -86,7 +56,6 @@ function personMatches(person, query) {
   )
 }
 
-/** Whether a site answers to what was typed, by its domain or by who owns it. */
 function siteMatches(site, query) {
   const needle = query.toLowerCase()
   return (
@@ -96,7 +65,6 @@ function siteMatches(site, query) {
   )
 }
 
-/** A site a person can open, with the way to take it back off them. */
 function MemberChip({ label, source, onRemove, busy }) {
   return (
     <span
@@ -117,20 +85,11 @@ function MemberChip({ label, source, onRemove, busy }) {
   )
 }
 
-/**
- * The role a person holds, and the picker that changes it one click in.
- *
- * A column of dropdowns is a column of chrome standing in for three words, and
- * a role is read many times for every time it is changed. Closed, the role is a
- * badge like every other state the console reports; open, it is the same select
- * it always was.
- */
 function RoleControl({ role, name, locked, busy, onPick }) {
   const [open, setOpen] = useState(false)
   const tone = ROLE_TONE[role] || 'plain'
 
-  // An admin cannot take their own role off themselves, so their own row states
-  // the role and offers nothing to press.
+  // An admin cannot remove their own role, so their own row offers nothing to press.
   if (locked) {
     return (
       <Badge tone={tone} title="An admin cannot change their own role.">
@@ -175,7 +134,6 @@ function RoleControl({ role, name, locked, busy, onPick }) {
   )
 }
 
-/** The picker that adds a site to a person, closed until it is asked for. */
 function GrantControl({ options, onGrant, busy }) {
   const [open, setOpen] = useState(false)
 
@@ -210,13 +168,7 @@ function GrantControl({ options, onGrant, busy }) {
   )
 }
 
-/**
- * The field that narrows a roll, between the card's head and its rows.
- *
- * It is drawn only over a roll long enough to scroll, and it holds what was
- * typed for as long as the section is open, so a roll narrowed in one view is
- * still narrowed when it stands as the reading beside the other.
- */
+// The typed text lives in the page, so a search survives switching views.
 function SearchBar({ label, placeholder, value, onChange }) {
   return (
     <div className="border-hair-paper border-b px-5 py-3">
@@ -234,7 +186,6 @@ function SearchBar({ label, placeholder, value, onChange }) {
   )
 }
 
-/** The name a person goes by here, and the address under it where there is one. */
 function PersonName({ person }) {
   const name = person.full_name || person.email
   return (
@@ -251,7 +202,6 @@ function PersonName({ person }) {
   )
 }
 
-/** A site's mark and domain, on one line. */
 function SiteName({ site }) {
   return (
     <span className="flex items-center gap-2.5">
@@ -266,17 +216,14 @@ function SiteName({ site }) {
   )
 }
 
-/** What a roll's rows say when there are none to draw. */
 function nothing(whole, kind) {
   return whole.length ? 'Nothing matches.' : `No ${kind} yet.`
 }
 
-/** What a staff or admin account can open, which no grant on a site decides. */
 function EverySite() {
   return <Badge title="Granted by the role, not by a grant on a site">Every Site</Badge>
 }
 
-/** The People card, as the work or as the reading: its count, and its search. */
 function PeopleCard({ area, people, shown, query, onQuery, loading, children }) {
   return (
     <Panel
@@ -298,7 +245,6 @@ function PeopleCard({ area, people, shown, query, onQuery, loading, children }) 
   )
 }
 
-/** The Sites card, as the work or as the reading: its count, and its search. */
 function SitesCard({ area, sites, shown, query, onQuery, loading, children }) {
   return (
     <Panel
@@ -320,19 +266,11 @@ function SitesCard({ area, sites, shown, query, onQuery, loading, children }) {
   )
 }
 
-/**
- * Every account: its role and the sites it can open, with the role changed
- * and a site granted or taken back on the row.
- */
 function PeopleTable({ sites, me, acting, act, ...roll }) {
   const { people, shown, loading } = roll
   return (
     <PeopleCard {...roll}>
       <PanelBody>
-        {/* Fixed columns rather than shared-out ones: a name takes its share
-            of the card, a role is the width of its own picker whatever the
-            card is, and the sites a person can open take everything left,
-            because that is the cell that grows. */}
         <table className="console-table text-[13px]" aria-busy={loading}>
           <thead>
             <tr>
@@ -427,11 +365,6 @@ function PeopleTable({ sites, me, acting, act, ...roll }) {
   )
 }
 
-/**
- * The people as the reading beside the sites: each with their role and how
- * many sites they hold, which is what a reader handing out a site wants to
- * know about the person they are handing it to.
- */
 function PeopleRoll(roll) {
   const { people, shown, loading } = roll
   return (
@@ -486,10 +419,6 @@ function PeopleRoll(roll) {
   )
 }
 
-/**
- * Every site: whose it is and who can open it, with the owner picked and a
- * reader taken back on the row.
- */
 function SitesTable({ people, acting, act, ...roll }) {
   const { sites, shown, loading } = roll
   return (
@@ -522,9 +451,6 @@ function SitesTable({ people, acting, act, ...roll }) {
                       <span className={`${MONO_LABEL} text-paper-faint block`}>
                         {(site.origins || []).length} origins
                       </span>
-                      {/* The key belongs to the site rather than to a column
-                          of its own: it is copied out once when a site is
-                          wired up and read almost never after that. */}
                       <span className="block break-all font-mono text-[12px] text-paper-soft">
                         {site.site_key}
                       </span>
@@ -596,11 +522,6 @@ function SitesTable({ people, acting, act, ...roll }) {
   )
 }
 
-/**
- * The sites as the reading beside the people: each with its owner and how
- * many can open it, so a site nobody owns or nobody reads is found without
- * leaving the roll a grant is made on.
- */
 function SitesRoll(roll) {
   const { sites, shown, loading } = roll
   return (
@@ -655,7 +576,6 @@ function SitesRoll(roll) {
   )
 }
 
-/** The two rolls the section keeps, one view each. */
 const ADMIN_VIEWS = [
   { key: 'people', label: 'People' },
   { key: 'sites', label: 'Sites' },
@@ -679,8 +599,6 @@ export default function AdminPage() {
     : people
   const shownSites = sitesQuery ? byName.filter(site => siteMatches(site, sitesQuery)) : byName
 
-  // A refusal with nothing behind it is the whole answer, so it is shown in
-  // place of the tables rather than above two empty ones.
   if (error && !data) return <SectionNotice>{error}</SectionNotice>
 
   const peopleRoll = {

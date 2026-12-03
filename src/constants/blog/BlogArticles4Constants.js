@@ -1,10 +1,6 @@
 /**
- * The current article file.
- *
- * Articles are split across numbered files so no single one grows past reading
- * size. This is the one the daily post is appended to; when it reaches roughly
- * forty articles a new file starts and `index.js` picks it up alongside the
- * others. Order inside a file does not matter - `index.js` sorts on the date.
+ * The file the daily post is added to. Start a new numbered file at about forty articles.
+ * Order does not matter: index.js sorts by date.
  */
 export const BLOG_ARTICLES_4 = [
   {

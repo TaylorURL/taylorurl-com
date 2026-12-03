@@ -1,11 +1,6 @@
 /**
- * The Trustpilot wordmark, drawn from the mark Trustpilot publishes.
- *
- * The star keeps the two greens it is issued with, because those are the part
- * of the mark that identifies it and recolouring them makes it somebody
- * else's. The lettering takes `currentColor`, which is the one substitution
- * Trustpilot allows for it: black on a light ground, white on a dark one, and
- * whatever the surrounding text already resolved to in either theme.
+ * Trustpilot's wordmark. The star keeps its two greens; only the lettering may take
+ * `currentColor`, which is the one change Trustpilot allows.
  *
  * @param {{ className?: string, title?: string }} props Sizing and label.
  */

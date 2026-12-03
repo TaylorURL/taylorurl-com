@@ -17,15 +17,9 @@ import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConst
 const DESCRIPTION =
   'Towns around Baytown and Houston where I build and look after small business websites, with a page for each one showing the work already live there.'
 
-// How many trades a town names before its card on the index stops reading as a
-// summary. The rest are on the town's own page.
+// More trades than this and the card stops reading as a summary.
 const TRADES_ON_CARD = 3
 
-/**
- * The towns index, in the list layout: the point and the stretch of Southeast
- * Texas the work runs across, every town as a card naming the trades it most
- * often calls for, the client sites live in those towns, and the ask.
- */
 export default function Areas() {
   const towns = AREAS.map(area => ({
     ...area,

@@ -25,39 +25,16 @@ import {
 } from '../../../../constants/console/ConsoleTokenConstants'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
 
-/**
- * The one traffic screen a client has, answering "is my site getting
- * visitors": who is on it right now, by the page they have open and where
- * they came from, the shape
- * of the window, the pages carrying it, and where the visitors came from. With
- * more than one site in scope, a short list puts the sites side by side.
- *
- * The totals - online now, visitors, pageviews and the rest - are the strip the
- * frame draws above every traffic section, so this page draws the shape and
- * the rankings under them rather than the same figures twice.
- *
- * Everything is read from the feeds the frame already holds. The live feed is
- * its own read and answers long before the windowed one, so the "now" card
- * fills first and keeps answering when the windowed figures do not.
- */
+// The totals strip is drawn by the frame above every traffic section, so this page leaves it out.
 
-// The columns of the per-site list, so the placeholder rows hold the cells the
-// head above them holds.
+// Must match the table head's columns so placeholder rows line up.
 const SITE_CELLS = [CELL_TIGHT, CELL_END, CELL_END]
 
-/**
- * Who is on right now, put together by the page they have open and where they
- * came from - the site they found the link on, the tag a link carried where it
- * had no referrer, or Direct for an address typed in or a bookmark - with how
- * many are on each. A tagged link's campaign rides beside its source, since it
- * is the rest of the same answer.
- */
 function OnNow({ area }) {
   const { bulk, live, liveLoading, liveNow, liveSites, siteIds } = useConsole()
   const rows = visitorGroups(liveSites, siteIds)
   const peak = Math.max(1, ...rows.map(row => row.n))
-  // A read that failed has not said nobody is here, so it says that it failed
-  // and puts no count in the head.
+  // A failed read is not "nobody here", so it says it failed and shows no count.
   const failed = Boolean(live.error) && !live.data
   const empty = failed
     ? 'The live count is not answering. Trying again every few seconds.'
@@ -76,9 +53,7 @@ function OnNow({ area }) {
         ) : rows.length ? (
           <ul className="flex flex-col gap-px p-2" aria-label="Visitors on now">
             {rows.map(row => {
-              // Two sites' front pages are two rows carrying one path, so
-              // across more than one site the row names the site and the path
-              // together.
+              // Two sites can share a path like "/", so with several sites the row adds the site name.
               const page = bulk ? `${row.site}${row.path}` : row.path
               const from = row.campaign ? `${row.source} · ${row.campaign}` : row.source
               return (
@@ -114,7 +89,6 @@ function OnNow({ area }) {
   )
 }
 
-/** The sites in scope side by side: who came over the window, and who is on now. */
 function YourSites({ area }) {
   const { inScope, loading, windowLabel } = useConsole()
   const rows = [...inScope].sort(
@@ -175,13 +149,10 @@ function YourSites({ area }) {
 export default function OverviewPage() {
   const { bulk, detail, knownSites, loading, overview, role, unreachable } = useConsole()
 
-  // A client with no site linked yet is told so by the frame, in the place the
-  // figures would stand. A page of empty cards under it would say it four more
-  // times.
+  // The frame already tells a client with no linked site; empty cards would repeat it.
   if (role === 'client' && overview.data && !knownSites.length) return null
 
-  // The live feed keeps answering while the windowed one does not, so who is on
-  // right now stays on screen beside the notice.
+  // The live feed works on its own, so the "now" card stays beside the notice.
   if (unreachable) {
     return (
       <ConsolePage

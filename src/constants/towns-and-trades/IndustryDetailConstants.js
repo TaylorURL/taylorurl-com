@@ -1,32 +1,6 @@
 /**
- * What each industry page says, keyed by the trade slug `@constants/towns-and-trades/IndustryConstants`
- * already names it with. The name, the icon, the four things the site has to
- * do, and the software the trade runs stay in `@constants/towns-and-trades/TradeConstants`, so a trade
- * renamed there is renamed here and on every page that links to it.
- *
- * Fields, in the order the page reads them:
- *
- * - `metaDescription` What a search result says under the title, inside the
- *                     155 characters a result shows.
- * - `heroTitle`       The headline on the page itself.
- * - `heroDescription` The paragraph under it: the problem this trade has with
- *                     its web presence, rather than a description of a website.
- * - `needsTitle`,     The band framing the four jobs held in
- *   `needsDescription`   `@constants/towns-and-trades/TradeConstants`.
- * - `buildTitle`,     The band naming the pages, forms, and flows this trade
- *   `buildDescription`, needs. `build` entries are `{ title, body }` cells,
- *   `build`              three to a trade.
- * - `toolsTitle`,     The band around the software panel, saying how the site
- *   `toolsDescription`   hands work to what the office already runs.
- * - `workTitle`,      The band around the live client sites. A trade with a
- *   `workDescription`    client of its own names it; the rest describe the
- *                        work generally, because the panel below falls back to
- *                        sites built for other trades.
- * - `townsDescription` Why this trade's market is a local one here.
- * - `ctaDescription`  What to send over to get a plan and a price.
- *
- * Nothing here may claim a client, a certification, or a result that
- * `@constants/portfolio/PortfolioConstants` does not carry.
+ * Page copy keyed by industry slug; names, icons, needs and tools live in TradeConstants.
+ * `metaDescription` must fit in 155 characters. Claim no client or result PortfolioConstants doesn't carry.
  */
 const DETAIL = {
   plumbing: {

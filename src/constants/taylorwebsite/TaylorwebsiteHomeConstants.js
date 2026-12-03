@@ -1,33 +1,7 @@
-/**
- * What taylor.website's home page says.
- *
- * The studio's home page is a proof wall: a client's site as it draws on a
- * phone, a PageSpeed score taken off Google's own report, the board that
- * watches those sites after they launch, and the reviews the owners left. This
- * site has none of those, and it must not borrow them - a second domain
- * publishing the first one's client work and the first one's ratings is
- * claiming a record nobody built under that name.
- *
- * So what stands in their place is the offer stated exactly. Each of the three
- * lines carries its price and how long it takes, which is a harder thing to
- * publish than a testimonial and the only proof a site with no history has to
- * give. Every figure here is the one its own service page states; nothing is a
- * number written for this page.
- *
- * `terms` is keyed by the slug `./servicesTaylorwebsite.js` already carries, so
- * the name and the one-line summary a card shows are the ones the menu and
- * llms.txt show, and a line renamed there is renamed here.
- */
+/** Must not borrow the studio's client work or ratings. `terms` is keyed by the service slugs. */
 import { Clock, FileWarning, ReceiptText } from 'lucide-react'
 import { SERVICE_LINES } from './TaylorwebsiteServiceConstants.js'
 
-/**
- * What each line costs and how long it runs.
- *
- * The two rows are the same two questions for every line, so the cards read as
- * one schedule rather than as three write-ups, and a reader comparing them is
- * comparing like with like.
- */
 const TERMS = {
   'software-engineering': {
     blurb:

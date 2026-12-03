@@ -13,17 +13,8 @@ import {
 } from '@components/marks/Marks'
 
 /**
- * The mark each service carries, keyed on the slug its route ends in.
- *
- * One map, read by the menu, the cards and the page, so a service is drawn the
- * same way everywhere it is named. It is its own module rather than a field on
- * the page content because the menu is in the shell every visitor downloads
- * and the page content is not: the bar reads eleven marks from here and never
- * touches the copy in `@constants/pages/ServiceDetailConstants`.
- *
- * Keyed on the slug rather than written into the lists in `@constants/pages/ServiceConstants`,
- * because that file is read by the build's route table under plain node, where
- * the `@components` alias does not resolve.
+ * Separate so the menu in the shell loads marks without the page copy, and keyed by slug because
+ * ServiceConstants is read under plain node, where the `@components` alias does not resolve.
  */
 export const SERVICE_MARKS = {
   'new-website': MarkFrame,

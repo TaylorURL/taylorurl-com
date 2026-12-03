@@ -13,22 +13,13 @@ import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 
 const EMPTY = { name: '', email: '', contactMethod: 'either', phone: '', message: '' }
 
-// What a message that did not leave says. It names the message rather than what
-// carried it, and it says the thing worth knowing: the words are still in the
-// box, so trying again costs nothing but the press.
 const NOT_SENT = 'That message did not send. Try it again in a moment.'
 
-// What a tool's form asks, in the words the notice reports back.
+// Worded the same as the inbox notice, read from one shared set.
 const ASKED = QUESTIONS.tools
 
 /**
- * The inquiry a tool finishes on, in a card of its own the way the Start
- * page's form is.
- *
- * What the tool worked out rides on the message rather than being asked for
- * again, so the reply is written by somebody who can already see the findings.
- * The summary above the button is what the message will say, so nothing leaves
- * the page that the sender has not read.
+ * The inquiry form a tool ends on. The tool's findings ride along in the message and are shown above the button.
  *
  * @param {object} props
  * @param {Array<{ label: string, value: string }>} props.summary - What the
@@ -43,8 +34,7 @@ export default function ToolEnquiry({ summary, projectType, idPrefix, placeholde
   const { fields, setFields, errors, setErrors, change } = useFormFields(EMPTY)
   const [status, setStatus] = useState('idle')
 
-  // The same rules the endpoint applies, so a fault is named here rather than
-  // arriving as a refusal after the round trip.
+  // Same rules the endpoint applies, so faults show before the round trip.
   const faultIn = held => {
     if (!hasMinLength(held.name, 2)) return { field: 'name', fault: 'Add your name.' }
     if (!isValidEmail(held.email)) {
@@ -89,10 +79,7 @@ export default function ToolEnquiry({ summary, projectType, idPrefix, placeholde
       setStatus('sent')
       setFields(EMPTY)
     } catch (cause) {
-      // A send that failed is a notice rather than a line in the form. The
-      // three faults this form raises itself are each about one field and each
-      // sit under it; a line in the same tone at the foot of the form, about
-      // none of them, reads as a fourth field having gone wrong.
+      // A toast, not a line in the form, so it does not read as a fourth field gone wrong.
       setStatus('idle')
       toast(faultMessage(cause, NOT_SENT), 'error')
     }

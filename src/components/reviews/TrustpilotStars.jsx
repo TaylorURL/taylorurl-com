@@ -1,12 +1,7 @@
 import { Star } from 'lucide-react'
 
-// The two grounds Trustpilot fills a rating tile with: green for a star the
-// rating reached, and the page's own quietest step for one it did not. The
-// green is theirs and is only held back as far as the ground it lands on asks,
-// so the tile is still the shape a reader recognises. The empty tile is not
-// theirs to keep: it carries no part of the rating, and the #dcdce6 they
-// publish is a near-white square that outshines every filled tile beside it
-// once the page goes dark.
+// The green is Trustpilot's. The empty tile uses the page's own step,
+// because their #dcdce6 glares in dark mode.
 const FILLED = 'var(--tp-tile)'
 const EMPTY = 'var(--tp-tile-empty)'
 
@@ -26,11 +21,7 @@ function tileGround(reach) {
 }
 
 /**
- * A Trustpilot rating: white stars on filled tiles, five across.
- *
- * Loose stars in the site's own accent read as a score the site awarded
- * itself. The boxed form is the part of Trustpilot a reader recognises before
- * reading a word, which is the reason to draw it rather than approximate it.
+ * A Trustpilot rating: white stars on green tiles, the form readers recognise.
  *
  * @param {{ rating?: number, size?: number, className?: string }} props
  *   `rating` out of five, drawn to the half tile; omit for a full five.

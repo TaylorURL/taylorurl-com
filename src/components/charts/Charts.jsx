@@ -22,18 +22,12 @@ import {
 } from '../../constants/charts/ChartKitConstants'
 
 /**
- * The console's traffic chart.
- *
- * It reads its colours from the page's CSS custom properties rather than
- * from a palette of its own, so it follows the console's palette without a
- * second set of colours to keep in step. Recharts renders SVG, and
- * `var(--token)` resolves in a fill or stroke the same as it would in CSS.
+ * The console traffic chart. Colors come from CSS custom properties, which work in SVG fills.
  */
 
 /**
- * Pageviews and sessions over the selected window. Pageviews are the filled
- * area and sessions the line on top: sessions are always the smaller number, so
- * drawing both as areas would bury one behind the other.
+ * Pageviews as the filled area and sessions as the line: sessions are always smaller, so two areas
+ * would hide one.
  */
 export function TrafficChart({ series, grain, fill }) {
   return (

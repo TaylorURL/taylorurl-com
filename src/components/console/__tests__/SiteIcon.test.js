@@ -1,30 +1,5 @@
-/**
- * Holds the two halves of the site-icon fallback together.
- *
- * The console draws a client's own mark from `public/site-icons` where one has
- * been captured, and where none has it guesses the site's favicon at three
- * conventional paths before giving up and drawing a lettered tile. A site that
- * answers at one of the three 404s at the other two by definition, and a site
- * that declares its icon anywhere else - `/favicon-32.png`, say - 404s at all
- * three. None of that is a broken image. The visitor gets the tile the fallback
- * was written to draw.
- *
- * The page's error collector cannot see that on its own. It reports every
- * element load failure on the page, so those guesses reached the collector as
- * defects on the client's site and were filed as such: three tickets for one
- * host with its icon at an unconventional path, and three more for the next
- * host added to the board.
- *
- * So a guess carries `data-probe` and the collector holds it rather than filing
- * it. That contract lives in two files that know nothing about each other, and
- * dropping either half restores the old behaviour silently - the console still
- * draws, the collector still collects, and the only symptom is tickets arriving
- * again some days later. This is what says so at the time.
- *
- * The second half is the icon set itself: a capture writes a PNG and registers
- * its host in two separate steps, and either one alone leaves a mark that is
- * committed but never drawn, or named but missing.
- */
+// Guards two contracts split across files: SiteIcon marks favicon guesses with `data-probe` and
+// index.html's error collector holds them instead of filing them; every registered icon host has a PNG.
 
 import { readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -39,7 +14,6 @@ const COLLECTOR = 'index.html'
 const REGISTRY = 'src/utils/console/SiteIconUtility.js'
 const ICONS = 'public/site-icons'
 
-// The component marks its guesses.
 const component = read(ICON)
 check(
   /data-probe=\{/.test(component),
@@ -50,7 +24,6 @@ check(
   `${ICON} decides what a probe is some other way; a captured or remembered mark must not carry data-probe`
 )
 
-// The collector honours the mark, and only for the load failures it names.
 const collector = read(COLLECTOR)
 check(
   /hasAttribute\('data-probe'\)/.test(collector),
@@ -60,15 +33,12 @@ check(
   /hold\('probe'/.test(collector),
   `${COLLECTOR} drops a probe instead of holding it; a probe that stops answering has to stay visible in the live console`
 )
-// The exemption is worth exactly one element attribute. A collector that
-// stopped reporting resource failures altogether would pass the two checks
-// above and report nothing at all.
+// Without this, a collector that stopped reporting resource failures entirely would pass.
 check(
   /report\(\s*'resource',/.test(collector),
   `${COLLECTOR} no longer reports resource failures at all, which is more than the probe exemption asks for`
 )
 
-// The icon set: every registered host has a file, every file has a host.
 const registry = read(REGISTRY)
 const listed = new Set(
   (registry.match(/const CAPTURED = new Set\(\[([\s\S]*?)\]\)/)?.[1] ?? '')

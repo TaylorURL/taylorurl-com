@@ -2,55 +2,32 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@services/supabase/SupabaseService'
 import { faultMessage } from '@utils/errors/FaultUtility'
 
-/**
- * Two-factor authentication over a time-based code, and the recovery codes
- * that stand behind it.
- *
- * The factor itself belongs to Supabase: enrolling returns the QR code and the
- * secret, a six-digit code proves the authenticator was set up before the
- * factor is switched on, and a sign-in with a password afterwards lands at aal1
- * and has to answer a challenge to reach aal2.
- *
- * Recovery codes are this project's own, because the factor has none. They are
- * shown once at enrolment and stored as digests in public.mfa_recovery_codes,
- * so what the table holds cannot be typed into a sign-in form. Each is good for
- * one use.
- */
+// Supabase owns the TOTP factor. Recovery codes are this project's own, stored only as SHA-256 digests, one use each.
 
-/** How many recovery codes an enrolment hands over. */
 const RECOVERY_CODE_COUNT = 10
 
-/** The name the factor carries in the account, and in an authenticator's list. */
+// Shown in the account and in the authenticator app's list.
 const FACTOR_NAME = 'Authenticator App'
 
-// No 0, O, 1, or I: a recovery code is read off a screen and typed by hand, and
-// those four are the pairs that get read as each other. Thirty-two characters
-// divide 256 exactly, so a byte maps to one without favouring any of them.
+// Leaves out 0, O, 1 and the letter that looks like 1, which get misread when typed by hand. 32 characters divide 256, so byte % 32 is unbiased.
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 const CODE_LENGTH = 10
 const GROUP = 5
 
 const TABLE = 'mfa_recovery_codes'
 
-// A recovery code stands in for the authenticator for the visit that spends it.
-// It cannot reach aal2 - only the factor itself issues that - so the token goes
-// on reporting a gap for as long as the session lasts, and every page that
-// reads the token would send the account back to the prompt it just answered.
-// This is what those reads consult instead. Per-tab, and gone when the tab
-// closes, which is the length of the visit a code buys.
+// A recovery code cannot reach aal2, so this per-tab flag stands in for it until the tab closes.
 const RECOVERY_KEY = 'taylorurl:mfa-recovered'
 
-/** Record that this account has answered for its factor with a recovery code. */
 export function rememberRecovery(userId) {
   try {
     window.sessionStorage.setItem(RECOVERY_KEY, userId)
   } catch {
-    // Private browsing refuses the write. The code was still spent, so this
-    // visit ends at the prompt rather than in the console.
+    // Private browsing can refuse the write; the visit then ends at the prompt.
   }
 }
 
-/** Drop that record. Signing out ends the visit it belonged to. */
+// Called on sign-out.
 export function forgetRecovery() {
   try {
     window.sessionStorage.removeItem(RECOVERY_KEY)
@@ -59,7 +36,6 @@ export function forgetRecovery() {
   }
 }
 
-/** Whether this account spent a recovery code in this visit. */
 function recovered(userId) {
   try {
     return Boolean(userId) && window.sessionStorage.getItem(RECOVERY_KEY) === userId
@@ -68,18 +44,13 @@ function recovered(userId) {
   }
 }
 
-/** A code as the table knows it: no separator, one case, nothing else. */
 function normalise(code) {
   return String(code || '')
     .replace(/[^0-9a-z]/gi, '')
     .toUpperCase()
 }
 
-/**
- * The digest a row is matched by. The account id goes in with the code, so one
- * account's rows can never be matched by another's code even if both drew the
- * same characters.
- */
+// The account id is hashed in, so one account's code never matches another account's row.
 async function digest(userId, code) {
   const bytes = new TextEncoder().encode(`${userId}:${normalise(code)}`)
   const hash = await crypto.subtle.digest('SHA-256', bytes)
@@ -88,7 +59,6 @@ async function digest(userId, code) {
     .join('')
 }
 
-/** A fresh set, drawn from the browser's cryptographic generator. */
 function drawCodes() {
   return Array.from({ length: RECOVERY_CODE_COUNT }, () => {
     const bytes = crypto.getRandomValues(new Uint8Array(CODE_LENGTH))
@@ -97,7 +67,6 @@ function drawCodes() {
   })
 }
 
-/** Replace the account's recovery codes with these, and keep none of the plain text. */
 async function storeCodes(userId, codes) {
   const hashes = await Promise.all(codes.map(code => digest(userId, code)))
   await supabase.from(TABLE).delete().eq('user_id', userId)
@@ -108,20 +77,8 @@ async function storeCodes(userId, codes) {
 }
 
 /**
- * Whether a signed-in account still owes a second factor, and which factor it
- * owes it to.
- *
- * Supabase answers with the assurance level held and the level reachable: a gap
- * between them means a verified factor that has not been answered for. An
- * account with no factor reports no gap, which is what keeps this out of the
- * way of everybody who has not enrolled.
- *
- * A recovery code spent in this visit closes the gap for the visit without
- * closing it in the token, so it is read here rather than left to each caller:
- * every page works the question out from the same answer, and one that decides
- * differently is what sends an account round between the console and the
- * prompt.
- *
+ * Whether the account still owes a second factor. A recovery code spent this visit counts as answered.
+ * Accounts with no factor never owe one.
  * @param {string|null} userId - The account the answer is for.
  * @returns {Promise<{pending: boolean, factorId: string|null}>}
  */
@@ -138,8 +95,6 @@ export async function assurance(userId) {
 }
 
 /**
- * Answer a factor's challenge with a code from the authenticator.
- *
  * @param {string} factorId
  * @param {string} code
  * @returns {Promise<string|null>} what went wrong, or null once aal2 is held.
@@ -153,11 +108,7 @@ export async function verifyCode(factorId, code) {
 }
 
 /**
- * Spend one recovery code.
- *
- * The row is matched on its digest and marked used in the same breath, so a
- * code read out over a phone call cannot be spent twice.
- *
+ * Spends one recovery code. Matching and marking used happen in one update, so a code works only once.
  * @param {string} userId
  * @param {string} code
  * @returns {Promise<boolean>} whether a live code matched
@@ -175,14 +126,8 @@ export async function redeemRecoveryCode(userId, code) {
 }
 
 /**
- * The account's factor, as the settings page works it.
- *
- * Enrolment is two steps and stays two steps: the first returns a secret and
- * the QR code carrying it, and the factor is switched on only once a code
- * generated from that secret has come back correct. A secret nobody has
- * successfully used is a lock with no key, so an enrolment left half-finished
- * is taken away rather than left in the account's list.
- *
+ * The settings page's two-factor controls. Enrolment is two steps (secret, then a correct code);
+ * a half-finished enrolment is removed rather than left in the account.
  * @param {{userId: string|null}} options
  * @returns {{factors: Array<object>, loading: boolean, busy: boolean,
  *   error: string|null, enrolment: object|null, codes: string[]|null,
@@ -216,7 +161,6 @@ export function useMfa({ userId }) {
     refresh()
   }, [refresh])
 
-  /** Take away every factor that was started and never proved. */
   const dropUnverified = useCallback(async () => {
     const { data } = await supabase.auth.mfa.listFactors()
     const stale = (data?.all ?? []).filter(factor => factor.status !== 'verified')
@@ -293,7 +237,7 @@ export function useMfa({ userId }) {
         setBusy(false)
         return false
       }
-      // The codes stand behind the factor and mean nothing without it.
+      // Recovery codes are useless without the factor.
       if (userId) await supabase.from(TABLE).delete().eq('user_id', userId)
       forgetRecovery()
       setCodes(null)

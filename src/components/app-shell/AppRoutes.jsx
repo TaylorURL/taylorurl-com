@@ -25,11 +25,7 @@ function renderRoute({ key, index, path, children }, views) {
  */
 export default function AppRoutes({ views }) {
   const SessionScope = views.SessionScope
-  // The routes that need to know who is signed in sit under one holder of that
-  // answer, so the login form and the console cannot reach two different
-  // readings of it and send a visitor between them. Everything else is read by
-  // people who are not signed in, and the auth client never reaches those
-  // pages.
+  // Signed-in routes share one account holder so the login form and console cannot disagree.
   const account = ROUTE_DEFINITIONS.filter(route => route.session)
   const open = ROUTE_DEFINITIONS.filter(route => !route.session)
 
@@ -37,9 +33,6 @@ export default function AppRoutes({ views }) {
     <Routes>
       <Route path="/" element={<Layout />}>
         {open.map(route => renderRoute(route, views))}
-        {/* A site with no accounts has no routes under this holder, and a
-            layout route standing over nothing is a component mounted to answer
-            a question nothing asks. */}
         {account.length > 0 && (
           <Route element={<SessionScope />}>
             {account.map(route => renderRoute(route, views))}

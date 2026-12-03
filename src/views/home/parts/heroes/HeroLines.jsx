@@ -4,21 +4,7 @@ import { AccentGradient } from '@components/reactbits/ReactbitsKit'
 import { HOME } from '@constants/taylorwebsite/TaylorwebsiteHomeConstants'
 import HeroActions from './HeroActions'
 
-/**
- * The hero for the site that sells three things.
- *
- * It carries no figure, and that is the decision rather than an omission. The
- * studio's four presentations each set a picture beside the words - a client's
- * listing, a work order, a ruled artboard - because the studio has an artefact
- * to hold up. The three services here produce software somebody logs into, a
- * measurement that reports the truth, and mail nobody outside the client's
- * inbox ever sees, and a drawing of any of those would be a picture invented
- * for the page. So the offer is set as type and the section below it carries
- * the terms.
- *
- * One presentation rather than a rotation, for the same reason: four readings
- * of one offer is a thing a site with one offer can do.
- */
+// No picture on purpose: these services have nothing real to show, so the offer is set as text.
 export default function HeroLines() {
   return (
     <section className="relative isolate flex min-h-[100svh] items-center overflow-hidden pt-24 text-ink">
@@ -39,9 +25,7 @@ export default function HeroLines() {
           </m.span>
         </h1>
 
-        {/* The datum under the three lines. It draws from the left once they
-            have all arrived, so the eye finishes the offer and is handed down
-            to the terms it is on. */}
+        {/* The line draws in after all three lines have arrived. */}
         <m.div
           initial={{ transform: 'scaleX(0)' }}
           animate={{ transform: 'scaleX(1)' }}

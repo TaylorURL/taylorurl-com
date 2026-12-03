@@ -113,18 +113,7 @@ export default defineConfig({
     // prerender hands every one of them the same low priority the entry gets,
     // so none of them shares a phone's first second with the sheet or the two
     // faces behind it.
-    //
-    // The motion library used to be filtered out of this list, on the reading
-    // that a static import of the entry is fetched either way and the tag only
-    // decides when. It is not: the boot in `vite/services/plugins/PrerenderPluginService.js` holds the
-    // entry's `import()` until the document has finished parsing and two frames
-    // have gone by, and nothing asks for a dependency that carries no tag until
-    // that import instantiates the graph. Measured on the built site from a
-    // phone, the entry was in hand at 574ms and the motion chunk was not asked
-    // for until 2,468ms - a round trip the entry could not execute through, with
-    // the landed route's own chunk queued behind it and the page hydrating at
-    // 2,782ms. The tag is what lets it arrive in the same breath as the entry
-    // and sit in the cache until the boot wants it.
+    // The motion chunk keeps its tag because the boot delays the entry import, so an untagged chunk is fetched a round trip late.
     modulePreload: true,
     rollupOptions: {
       output: {

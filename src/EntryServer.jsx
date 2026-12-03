@@ -8,17 +8,8 @@ import { matchViewKeys } from './constants/routes/RouteConstants'
 // A view's key is its file name without the trailing `View`: HomeView is Home.
 const nameOf = filePath => filePath.match(/\/([^/]+)\.jsx$/)[1].replace(/View$/, '')
 
-// Eager, not lazy: renderToString cannot await, so a lazy() view would
-// render as an empty shell here.
-//
-// Every route view is views/<section>/<Thing>View.jsx and is keyed by its file
-// name without `View`. The console's pages sit a folder down, in
-// views/console/pages/<section>/, and take `Console` in front of that name -
-// OverviewView becomes ConsoleOverview - the way the routes name them, so the
-// two lists cannot drift apart by a rename.
-//
-// A view's parts sit a folder deeper, in views/<section>/parts/, and Vite's
-// single `*` does not cross a `/`, so the glob below never picks them up.
+// Eager, not lazy: renderToString cannot await, so a lazy() view would render empty.
+// Console pages are prefixed `Console` to match the route names; parts/ folders are skipped because `*` does not cross `/`.
 const viewEntries = [
   ...Object.entries(import.meta.glob('./views/*/*.jsx', { eager: true })).map(
     ([filePath, module]) => [nameOf(filePath), filePath, module.default]
@@ -41,9 +32,7 @@ const viewSources = Object.fromEntries(
 
 /**
  * @param {string} url - Route path to render.
- * @returns {string[]} Project-relative source paths of the views the route
- *   mounts. Everything else on the page comes in through the browser entry, so
- *   its CSS is already in the built template's <head>.
+ * @returns {string[]} Project-relative source paths of the views the route mounts.
  */
 export function viewSourcesFor(url) {
   return matchViewKeys(url)
@@ -54,18 +43,8 @@ export function viewSourcesFor(url) {
 const ROOT_OPEN_TAG = '<div id="root">'
 
 /**
- * The page as one document. The built template's <head> goes in verbatim so
- * hashed asset tags survive, and the route's own head tags - title,
- * description, canonical, share cards - go in after it, which is what gets
- * crawlers real per-route SEO instead of the shell's.
- *
- * Only the root is rendered through React. The browser adopts the served page
- * from the root down, and React numbers the ids behind `useId` by position in
- * the tree: an <html> with a <head> and a <body> under it is a branch the
- * browser never sees, and every generated id below it comes out different in
- * the markup than in the browser. With no <head> in the tree, React writes the
- * route's hoisted tags ahead of the root, and they are moved into the document
- * head here.
+ * Renders the page as one HTML document: the built template head verbatim, then the route's own head tags.
+ * Only the root goes through React, so `useId` ids match the browser; hoisted tags are moved into the head here.
  *
  * @param {string} url - Route path to render (e.g. `/blog/some-slug`).
  * @param {string} headInner - Inner HTML of the built template's <head>.

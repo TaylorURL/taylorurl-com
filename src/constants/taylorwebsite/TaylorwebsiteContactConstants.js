@@ -1,19 +1,6 @@
 /**
- * What taylor.website's contact page says.
- *
- * Same shape as the studio's half of `@constants/pages/ContactConstants`, because one view renders
- * both forms. What differs is what is being asked about: a job to build, a
- * measurement to repair, or a list to write to, rather than a website for a
- * shop in a named town.
- *
- * `place` replaces the studio's town with the reach. The registry carries no
- * location for this site — deliberately, because there is no address to claim —
- * so drawing a pin over it would be a label standing on nothing.
- *
- * `projectTypes` carry values of their own rather than the studio's. The value
- * is what the enquiry is filed under, and two sites filing different offers
- * under one set of names would leave the inbox unable to tell a tracking job
- * from a redesign.
+ * `projectTypes` have their own values so the inbox can tell this site's enquiries from the studio's.
+ * `place` shows the reach, not a town, because this site has no address.
  */
 import { Globe } from 'lucide-react'
 

@@ -7,11 +7,7 @@ import { ToastContext } from '@hooks/chrome/useToast'
 
 const DEFAULT_TOAST_DURATION = 4000
 
-// A failure is a sentence rather than a confirmation — what went wrong and
-// what to do about it — and it arrives while the reader is looking at the
-// control they just used rather than at this corner. Four seconds is enough to
-// register "Saved" and not enough to read, decide and act, so a notice that
-// asks something of the reader is given the time to be read twice.
+// Errors need reading and acting on, so they stay up longer than the four seconds a "Saved" gets.
 const FAULT_TOAST_DURATION = 8000
 
 export function ToastProvider({ children }) {
@@ -52,18 +48,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={addToast}>
       {children}
-      {/* The notices stand in the bottom-right corner, which is where the eye
-          goes for something the page is telling you rather than asking of you,
-          and which is out of the way of the form the reader is still working
-          in — a notice across the middle of the bottom edge sits over the
-          submit button on a short page.
-
-          The corner is shared with the assistant's launcher, so the rail
-          starts one launcher-height up on every screen rather than only on a
-          phone: the launcher is 3.5rem tall on a 1.5rem offset, and 6rem
-          clears it with room to spare. A handheld keeps the page's own gutter
-          on both sides, because a 22rem card on a 20rem screen is a card with
-          its words broken in half. */}
+      {/* Bottom-right, away from submit buttons; starts 6rem up to clear the assistant launcher (3.5rem on a 1.5rem offset). */}
       <div
         className="fixed bottom-24 left-6 right-6 z-[var(--z-toast)] flex flex-col items-stretch gap-2 sm:left-auto sm:right-6 sm:w-[22rem]"
         role="region"
@@ -77,9 +62,7 @@ export function ToastProvider({ children }) {
               <m.div
                 key={toast.id}
                 role={isError ? 'alert' : 'status'}
-                // It comes up out of the corner it lives in and goes back down
-                // the same way. Leaving upward reads as the notice escaping
-                // past the reader rather than being finished with.
+                // Leaves downward: exiting upward reads as the notice escaping, not finishing.
                 initial={{ opacity: 0, transform: 'translateY(18px)' }}
                 animate={{ opacity: 1, transform: 'translateY(0px)' }}
                 exit={{ opacity: 0, transform: 'translateY(12px)' }}
@@ -97,9 +80,7 @@ export function ToastProvider({ children }) {
                 ) : (
                   <Check className="mt-px h-4 w-4 flex-shrink-0 text-accent" strokeWidth={2} />
                 )}
-                {/* A failure is a sentence and wraps to two or three lines, so
-                    the row is aligned to its top and the text takes the width
-                    left over rather than pushing the dismiss out of the card. */}
+                {/* Errors wrap to several lines, so align to the top and keep the dismiss button in the card. */}
                 <span className="min-w-0 flex-1 text-[14px] font-medium leading-snug tracking-tight">
                   {toast.message}
                 </span>

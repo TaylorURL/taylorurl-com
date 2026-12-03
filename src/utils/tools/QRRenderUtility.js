@@ -1,24 +1,9 @@
-/**
- * Drawing an encoded QR grid, as vector and as raster.
- *
- * The grid is a square of modules and nothing more, so both drawings are the
- * same decision made twice: how wide a module is, how much quiet margin runs
- * around it, and which two colours it is set in. The quiet zone is not
- * decoration - a code printed flush to a dark background is a code a scanner
- * cannot find an edge on, and four modules is the width the specification
- * names.
- */
-
-/** Modules of clear ground the specification asks for on every side. */
+/** Quiet margin in modules the spec requires on every side; without it scanners miss the edge. */
 const QUIET_MODULES = 4
 
 /**
- * The SVG source for a grid.
- *
- * Every dark module is one rectangle in a single path rather than its own
- * element, because a version 40 code is 31,329 modules and a file with an
- * element for each is one no design tool will open.
- *
+ * The SVG source for a grid. One path, not one element per module: a version 40 code
+ * has 31,329 modules and design tools choke on that many elements.
  * @param {{ size: number, modules: Uint8Array[] }} grid - From `encodeQr`.
  * @param {object} [options]
  * @param {number} [options.scale] - Pixels per module.
@@ -55,12 +40,8 @@ export function qrSvg(
 }
 
 /**
- * The grid painted onto a canvas at a given pixel width.
- *
- * The module size is floored to a whole pixel and the drawing is centred in
- * what that leaves, because a fractional module puts a seam of half-covered
- * pixels down the code and a scanner reads those as neither colour.
- *
+ * The grid painted onto a canvas. Modules are whole pixels, since half-covered seams
+ * confuse scanners.
  * @param {{ size: number, modules: Uint8Array[] }} grid - From `encodeQr`.
  * @param {object} [options]
  * @param {number} [options.width] - Requested width in pixels.
@@ -98,12 +79,13 @@ function qrCanvas(
   return canvas
 }
 
-/** The canvas as a PNG blob, which is what a download is handed. */
+/** The canvas as a PNG blob. */
 export function qrPngBlob(grid, options) {
   return new Promise(resolve => qrCanvas(grid, options).toBlob(resolve, 'image/png'))
 }
 
-/** An SVG string as a blob, so both downloads are handed the same kind of thing. */
+/** An SVG string as a blob. */
+
 export function qrSvgBlob(grid, options) {
   return new Blob([qrSvg(grid, options)], { type: 'image/svg+xml' })
 }

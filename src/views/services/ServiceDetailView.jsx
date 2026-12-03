@@ -8,15 +8,6 @@ import { relatedServices, servicePage } from '@constants/pages/ServiceDetailCons
 import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
 import { IS_SECOND_SITE, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-/**
- * The page around one service's content, for whichever site is building.
- *
- * The studio's build is a one-off fee and a monthly that keeps the site
- * published, both quoted for the project, so its cost question asks what the
- * thing runs and its timeline sends a reader on to the six steps a build
- * takes. The subsidiary quotes each service on its own page, has no process
- * page to send anyone to, and ends at the enquiry form.
- */
 const STUDIO = {
   ask: { timeline: 'How long does it take?', running: 'What does it cost to run?' },
   process: { to: '/process', label: 'How a Build Runs' },
@@ -31,14 +22,9 @@ const SECOND_SITE = {
 
 const DOC = IS_SECOND_SITE ? SECOND_SITE : STUDIO
 
-// A link written by hand still has to be a page this site serves, so `serves`
-// reads the route table rather than leaving the answer to whoever edits it.
+// Checked against the route table so a hand-typed link must be a real page.
 const PROCESS = DOC.process && serves(DOC.process.to) ? DOC.process : null
 
-/**
- * The page's questions: how long, what it costs, and any section the content
- * asks as a question rather than shows as cards.
- */
 function questionsFor(page) {
   const ask = { ...DOC.ask, ...page.ask }
   const timeline = PROCESS ? (
@@ -63,16 +49,7 @@ function questionsFor(page) {
   ]
 }
 
-/**
- * One service's own page. The services share a shape - what the work covers,
- * what it is for, how long it takes, what it runs - so they share a view and
- * differ only in the content `@constants/pages/ServiceDetailConstants` holds against their slug.
- *
- * A slug no service carries reaches the 404 page, and so does a slug whose page
- * is bespoke: those are routed to their own views ahead of this one, so this
- * only sees them from a hand-typed address on a site that never built them.
- * Only the services this site sells are prerendered.
- */
+// Bespoke slugs have their own routes first, so they reach here only on a site that never built them, and get the 404.
 export default function ServiceDetail() {
   const { service } = useParams()
   const page = servicePage(service)

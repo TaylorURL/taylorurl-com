@@ -1,27 +1,6 @@
-/**
- * Proves the navbar search returns the page a reader named, and nothing else.
- *
- * The expensive failure here is not the search that finds nothing -- that one
- * announces itself the first time anybody uses it. It is the search that always
- * finds eight things. A ranking mistake that lets a page into the list without
- * matching produces a box that looks like it works: the top row is usually
- * right, the seven under it are whatever the site thinks is important, and the
- * reader learns to distrust the whole thing without ever filing a fault. That
- * is exactly what a standing per-kind weight does when it is added before the
- * did-this-match test rather than after it, which is how this was first
- * written.
- *
- * The other silent one is staleness. The index is built from the data the pages
- * are built from, so a field renamed in `@data` does not break the search -- it
- * quietly indexes `undefined` and the pages stop being findable. The second
- * half of this run reads those modules and asks whether the fields the index
- * takes are still there. The trades are outside its reach: that module carries
- * the drawings its panel column uses, so it cannot be loaded without a JSX
- * transform, and the search's own use of it is covered by the fixtures above
- * rather than by the data.
- *
- * npm run check:site-search
- */
+// Guards ranking (a weighted page must not appear unless it matches) and the data fields the index reads,
+// since a renamed field silently indexes `undefined`. Trades are not loaded here: that module needs JSX.
+// Run with: npm run check:site-search
 
 import path from 'node:path'
 import { registerHooks } from 'node:module'
@@ -31,10 +10,7 @@ import { expect as check, finish } from '../../../../scripts/harness/checks.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 
-// The data modules import each other the way the bundler resolves them, by
-// alias and without an extension, neither of which Node does on its own. Only
-// the modules that are already free of React are reachable this way, which is
-// deliberate on their side rather than lucky on ours.
+// Node resolves neither the bundler's aliases nor extensionless imports; only React-free modules load this way.
 const ALIASES = {
   '@data': 'src/data',
   '@utils': 'src/utils',
@@ -61,9 +37,7 @@ registerHooks({
 const top = (entries, query) => rankEntries(entries, query)[0]?.label
 const labels = (entries, query) => rankEntries(entries, query).map(row => row.label)
 
-/* The site's own pages, in the shape the index builds them in. The wording is
-   the real wording, because the orderings worth protecting are the ones the
-   real names produce. */
+// Real page wording, because the orderings worth guarding come from the real names.
 const PAGES = [
   {
     label: 'Keeping It Running',
@@ -113,8 +87,7 @@ const PAGES = [
   },
 ]
 
-/* A weight is a tie-break, never an entry ticket. This is the one that looked
-   like it worked. */
+// A weight breaks ties; it never lets a non-matching page in.
 check(labels(PAGES, 'zzzznothing').length === 0, 'a query matching nothing still returned pages')
 check(
   !labels(PAGES, 'roofing').includes('Pricing'),
@@ -125,29 +98,24 @@ check(
   'roofing returned more than the one page that carries the word'
 )
 
-/* Two words are a narrowing. */
 check(top(PAGES, 'new website') === 'A Brand-New Website', 'a two-word name was not found whole')
 check(
   labels(PAGES, 'new website').length === 1,
   'a two-word query returned pages matching only one of the words'
 )
 
-/* The word the address uses is a name, even when the page never says it. */
 check(top(PAGES, 'care') === 'Keeping It Running', 'the care page was not found by its own slug')
 check(top(PAGES, 'seo') === 'Getting Found on Google', 'the SEO page was not found by its own slug')
 check(top(PAGES, 'redesign') === 'Rebuilding Your Current Site', 'a slug-named page was not first')
 
-/* A name outranks a description, and a leading word outranks a buried one. */
 check(top(PAGES, 'google') === 'Getting Found on Google', 'a summary match outranked a name match')
 check(top(PAGES, 'cost') === 'Pricing', 'a page findable only by its summary was not found')
 check(top(PAGES, 'qr') === 'QR Code Generator', 'a leading name match was not first')
 
-/* Nothing is a real answer, and an empty box is not a query. */
 check(rankEntries(PAGES, '').length === 0, 'an empty query returned pages')
 check(rankEntries(PAGES, '   ').length === 0, 'a whitespace query returned pages')
 check(scoreEntry(PAGES[0], 'zzzz') === 0, 'a page scored for a word it does not carry')
 
-/* The cap holds. */
 const many = Array.from({ length: 40 }, (unused, at) => ({
   label: `Website Number ${at}`,
   slug: `website-${at}`,
@@ -156,16 +124,11 @@ const many = Array.from({ length: 40 }, (unused, at) => ({
 check(rankEntries(many, 'website').length === 8, 'the result cap was not honoured')
 check(rankEntries(many, 'website', 3).length === 3, 'a caller-set cap was not honoured')
 
-/* Two identical calls must agree. A regex carrying `lastIndex` between calls
-   answers differently on alternating rows, and the list it produces is wrong in
-   a way no single run can show. */
+// A global regex keeps `lastIndex` between calls, so repeated calls could alternate.
 const once = labels(PAGES, 'google')
 const twice = labels(PAGES, 'google')
 check(JSON.stringify(once) === JSON.stringify(twice), 'the same query ranked two ways')
-// The branch that asks the question is the one where the term starts a later
-// word: only there does the scorer look at the character in front of the hit.
-// Six passes rather than two, because a regex holding its place between calls
-// alternates, and two calls can agree by landing on the same parity.
+// Six passes, not two: an alternating regex can agree on two calls by parity.
 const laterWord = { label: 'A Brand-New Website', slug: 'new-website', section: 'Services' }
 const passes = Array.from({ length: 6 }, () => scoreEntry(laterWord, 'website'))
 check(new Set(passes).size === 1, `scoring one page drifted across passes: ${passes.join(', ')}`)
@@ -175,12 +138,9 @@ check(
   'a word buried mid-word scored as high as one starting a word'
 )
 
-/* A row has to be able to say what it matched on. The whole phrase wins where
-   it landed, even when it straddles the label's own punctuation. */
 const phrase = splitMatch('A Brand-New Website', 'new website')
 check(phrase.hit === 'New Website', `the typed phrase was not marked whole: ${phrase.hit}`)
-// The label holds both words but not the phrase, so the longest single term
-// that landed is what gets marked.
+// Both words appear but not the phrase, so the longest term is marked.
 const split = splitMatch('Getting Found on Google', 'found google')
 check(split.hit === 'Google', `a split phrase marked the wrong span: ${split.hit}`)
 const single = splitMatch('Getting Found on Google', 'google')
@@ -190,8 +150,7 @@ check(longest.hit === 'Google', 'the shortest term was marked instead of the lon
 const missing = splitMatch('Pricing', 'roofing')
 check(missing.hit === '' && missing.before === 'Pricing', 'a label with no match was cut anyway')
 
-/* The fields the index reads. A rename here does not break the search loudly;
-   it indexes `undefined` and the pages stop being findable. */
+// A renamed field does not fail loudly; it indexes `undefined`.
 const has = (row, field) => row && typeof row[field] === 'string' && row[field].length > 0
 
 const { AREAS } = await import('../../../constants/towns-and-trades/AreaConstants.js')
@@ -232,9 +191,7 @@ check(
   'a case study lost its slug or name'
 )
 
-/* Every town, article and case study is a page the panels never list, which is
-   the half of the search that is not a shortcut to something already reachable.
-   If these ever reach zero the search still works and quietly covers less. */
+// Floors so the search cannot quietly cover fewer pages.
 check(AREAS.length >= 8, `only ${AREAS.length} towns reachable by search`)
 check(BLOG_POSTS.length >= 20, `only ${BLOG_POSTS.length} articles reachable by search`)
 

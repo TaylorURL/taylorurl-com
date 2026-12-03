@@ -19,14 +19,7 @@ function clampDescription(text) {
   return `${cut.slice(0, cut.lastIndexOf(' ')).trimEnd()}…`
 }
 
-/**
- * One article, read as a document: the headline with its answer in a sentence,
- * then the date, the read time and the series it belongs to over the text in
- * one narrow column, then where to share it and what to read next.
- *
- * The page carries no rail, gauge or pinned contents. The headings keep their
- * addresses, so a link into a section still lands on it.
- */
+// Headings keep their ids so links into a section still land on it.
 function Article({ post }) {
   const frame = useMemo(() => articleFrame(post), [post])
   const series = findSeries(post.series)
@@ -92,8 +85,6 @@ function Article({ post }) {
 
       <PageIntro title={post.title} lead={post.excerpt} actions={false} />
 
-      {/* The reading column is the narrow measure, centred under the centred
-          headline above it, as whatsapp.com sets an article. */}
       <Section className="!pt-2" label="Article">
         <article className="mx-auto max-w-[720px]">
           <p className={TYPE.small}>
@@ -146,7 +137,7 @@ export default function BlogPost() {
 
   if (!post) return <NotFound />
 
-  // Keyed on the slug so that moving between two articles rebuilds the page
-  // rather than carrying one article's state into the next.
+  // Keyed on slug so one article's state doesn't carry into the next.
+
   return <Article key={post.slug} post={post} />
 }

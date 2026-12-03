@@ -10,11 +10,7 @@ import {
 import { TERMS as SECOND_SITE } from '@constants/taylorwebsite/TaylorwebsiteLegalConstants'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-// How long a site stays up after a payment fails before anything is switched
-// off. It is written here rather than left to a judgement call, because a
-// shop whose site can disappear on an unstated timetable cannot plan around
-// it, and because a term that protects a client only when somebody remembers
-// to apply it is not a term.
+// A fixed grace period after a failed payment, so a client can plan and the term never depends on someone remembering.
 const GRACE_DAYS = 10
 
 const SECTIONS = [
@@ -170,13 +166,7 @@ These terms, together with your project agreement, the Privacy page and the Lice
   },
 ]
 
-/**
- * The studio's own answers, in the shape the second site's record already takes.
- *
- * Gathered here rather than left inline so one page renders both sites. The
- * words are untouched and stay in this file; see the note on the same object in
- * Privacy.jsx for why they do not move.
- */
+// Kept in this file for the same reason as the matching object in PrivacyView.jsx.
 const STUDIO = {
   seoTitle: 'Terms of Service',
   seoDescription:

@@ -1,18 +1,5 @@
 /**
- * Checks that llms.txt covers the site the router serves, and nothing else.
- *
- * The file is written at build time from the route table the sitemap is built
- * from, so a new page reaches it without an edit. What that does not settle is
- * whether a page reaches it at all: a route family carrying a group no section
- * claims, a page routed under no name, or a spelling that names one trade and
- * links to another each drop pages out of the guide while the sitemap holds
- * every one of them.
- *
- * So the cover is checked both ways. Every published route is in the file
- * exactly once, and every route the site prerenders without publishing - the
- * console, the sign-in pages, the soft-launched ones - is absent, because
- * robots.txt disallows them and a guide listing them undoes that.
- *
+ * Checks that llms.txt lists every published route exactly once and no unpublished one (robots.txt disallows those).
  *   npm run check:llms
  */
 import { llmsText } from '../LLMSPluginService.js'
@@ -31,8 +18,7 @@ import { expect as check, fail, finish } from '../../../../scripts/harness/check
 
 const ROUTES = SITEMAP_ROUTES
 
-// The refusals the builder raises stop a build, so they are reported here the
-// way every other failure is rather than as a stack trace.
+// Builder errors stop a build; reported here as normal failures instead of stack traces.
 let FILE
 try {
   FILE = llmsText(ROUTES)
@@ -52,8 +38,7 @@ const linked = [...FILE.matchAll(/^- \[([^\]]+)]\(([^)]+)\)(?::\s*(.+))?$/gm)].m
 
 const under = prefix => linked.filter(entry => entry.url.startsWith(`${SITE_URL}${prefix}`))
 
-// Every published page is listed, once. A second line for one page is as much a
-// defect as none: it means two route families claim the same address.
+// A page listed twice means two route families claim the same address.
 {
   const counts = new Map()
   for (const entry of linked) counts.set(entry.url, (counts.get(entry.url) ?? 0) + 1)
@@ -70,8 +55,7 @@ const under = prefix => linked.filter(entry => entry.url.startsWith(`${SITE_URL}
   }
 }
 
-// The pages built so a direct load answers, and held out of the sitemap on
-// purpose. Listing one publishes what robots.txt disallows.
+// Prerendered but kept out of the sitemap; listing one publishes what robots.txt disallows.
 {
   const published = new Set(SITEMAP_ROUTES.map(route => route.path))
   const withheld = PRERENDER_ROUTES.filter(path => !published.has(path))
@@ -81,8 +65,7 @@ const under = prefix => linked.filter(entry => entry.url.startsWith(`${SITE_URL}
   }
 }
 
-// Each family reaches the file whole. The count comes from the data rather than
-// from a number written here, which is the half that cannot go stale on its own.
+// The expected count comes from the data so it cannot go stale.
 {
   const families = [
     ['industries', INDUSTRY_ROUTES, under('/industries/')],
@@ -104,24 +87,18 @@ const under = prefix => linked.filter(entry => entry.url.startsWith(`${SITE_URL}
   }
 }
 
-// A name that no longer folds back to the address under it points a reader at
-// the wrong page, and reads as correct from either side alone.
 for (const route of INDUSTRY_ROUTES) {
   const slug = route.path.slice('/industries/'.length)
   const folded = route.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
   check(folded === slug, `/industries/${slug} is named "${route.name}", which folds to "${folded}"`)
 }
 
-// Every line says what its page is. A bare link is a page a reader has to open
-// to find out whether it is worth opening.
 for (const entry of linked) {
   check(Boolean(entry.name.trim()), `${entry.url} is listed under an empty name`)
   check(Boolean(entry.summary?.trim()), `${entry.url} is listed with nothing said about it`)
   check(entry.url.startsWith(`${SITE_URL}/`), `${entry.url} is not an address on this site`)
 }
 
-// Every section is headed, introduced, and carries pages. A heading with no
-// line under it is a group a reader has to infer.
 {
   const headings = [...FILE.matchAll(/^## (.+)$/gm)].map(match => match[1])
   check(headings.length > 0, 'the file carries no sections')
@@ -141,8 +118,7 @@ for (const entry of linked) {
 check(!EMOJI.test(FILE), 'the file carries an emoji')
 check(FILE.endsWith('\n'), 'the file does not end in a newline')
 
-// The build stops on each of the three ways a page drops out of the guide in
-// silence, rather than writing a file that is quietly short.
+// The build must throw on each way a page can drop out silently.
 {
   const refuses = (routes, what) => {
     try {

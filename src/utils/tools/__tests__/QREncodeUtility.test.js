@@ -1,17 +1,4 @@
-/**
- * The QR encoder, held to grids that are known to be right.
- *
- * The expected values below were taken from this encoder only after its output
- * had been compared module for module against qrencode across every version
- * and every correction level, so they record a verified state rather than
- * whatever the code happened to do the day they were written. A change that
- * moves any of them has changed what a printed code says, which is a thing
- * nobody finds out about until the flyers are back from the printer.
- *
- * The sizes matter as much as the digests: version, mask and byte count moving
- * says which of the four stages drifted, where a digest alone says only that
- * something did.
- */
+// Expected values were verified module for module against qrencode; a change here changes what printed codes say.
 import { encodeQr, maximumBytes } from '../QREncodeUtility.js'
 import { qrSvg } from '../QRRenderUtility.js'
 import { expect as check, finish } from '../../../../scripts/harness/checks.js'
@@ -56,8 +43,7 @@ const EXPECTED = [
   },
 ]
 
-// The published byte capacities at version 40, which every capacity figure in
-// the encoder is derived from.
+// Published byte capacities at version 40.
 const CAPACITY = { L: 2953, M: 2331, Q: 1663, H: 1273 }
 
 function digestOf(grid) {
@@ -90,7 +76,6 @@ for (const [level, capacity] of Object.entries(CAPACITY)) {
   )
 }
 
-// A payload past the largest version is refused rather than silently truncated.
 let refused = false
 try {
   encodeQr('x'.repeat(3000), { level: 'H' })
@@ -99,7 +84,6 @@ try {
 }
 check(refused, 'an oversized payload was encoded rather than refused')
 
-// The drawing carries a module per dark square and the quiet zone around them.
 const drawn = encodeQr('https://www.taylorurl.com', { level: 'M' })
 const svg = qrSvg(drawn, { scale: 4 })
 check(svg.startsWith('<svg') && svg.endsWith('</svg>'), 'the SVG is not a standalone document')

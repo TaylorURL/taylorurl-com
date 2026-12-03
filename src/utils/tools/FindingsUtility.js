@@ -1,26 +1,11 @@
-/**
- * Turning a site reading into what an owner is told.
- *
- * `api/site-audit` returns measurements and facts and no sentences at all, so
- * every judgement lives here: what counts as too slow, what a missing tag
- * actually costs, and which of the three service pages repairs it. Keeping the
- * wording on this side means the copy can be rewritten without redeploying a
- * function, and the same reading can be shown more than one way.
- *
- * Two rules hold the tone honest. A check that passes is reported passing,
- * because a report that manufactures bad news for a site that is fine is worth
- * less than no report and is the kind of page an owner forwards to whoever
- * built the site. And a check that could not be taken is reported as not taken
- * rather than as a failure, because an unread thing and a broken thing are
- * different, and only one of them is the owner's problem.
- */
+// `api/site-audit` returns only numbers, so all wording lives here and changes without a redeploy.
+// A check that could not run is reported as unknown, never as a failure.
 
 const SEO = '/services/seo'
 const REDESIGN = '/services/redesign'
 const CARE = '/services/care'
 
-// Google's own threshold for largest contentful paint, at the point where a
-// reading stops being good.
+// Google's "good" limit for largest contentful paint.
 const LCP_GOOD_MS = 2500
 
 // What a search result actually shows before it truncates.
@@ -31,7 +16,6 @@ const DESCRIPTION_MIN = 70
 
 const RANK = { fail: 0, warn: 1, pass: 2, unknown: 3 }
 
-// What each check that reads the page answers when the page did not come back.
 const PAGE_NOT_READ = {
   state: 'unknown',
   detail: 'The page did not come back. Run the check again in a minute.',
@@ -39,8 +23,7 @@ const PAGE_NOT_READ = {
 
 const seconds = ms => `${(ms / 1000).toFixed(1)} seconds`
 
-/** The reading a finding should speak from: real visitors where Google holds
- *  enough of them, and the lab measurement otherwise. */
+/** Real-visitor data when Google has enough of it, otherwise the lab measurement. */
 function loadingReading(reading) {
   const field = reading?.mobile?.field
   if (field && typeof field.lcpMs === 'number') {
@@ -50,11 +33,7 @@ function loadingReading(reading) {
   return typeof lab === 'number' ? { ms: lab, fromVisitors: false } : null
 }
 
-/**
- * Every check, in the order they are defined, each answering with the state it
- * found and the words for it. `damage` orders the failures against each other,
- * lowest first, so the report opens on what is costing the most.
- */
+// `damage` ranks failures against each other so the report opens on the costliest.
 const CHECKS = [
   {
     id: 'loading',
@@ -93,10 +72,7 @@ const CHECKS = [
       if (!reading.page) return PAGE_NOT_READ
       const carries = reading.page.schemaCarries || {}
 
-      // What decides this is whether the business is described, not which word
-      // it picked for itself. schema.org carries about a hundred LocalBusiness
-      // subtypes, so a barber shop calling itself a HairSalon is correct, and a
-      // check against a list of type names would call it missing.
+      // schema.org has about a hundred LocalBusiness subtypes, so matching type names would miss valid ones.
       if (carries.address || carries.telephone) {
         const held = [
           carries.address && 'address',
@@ -263,9 +239,7 @@ const CHECKS = [
           detail: 'With and without the www, visitors and Google end up on one site.',
         }
       }
-      // A canonical tag is not a redirect, but it does name which address
-      // counts, so the standing is not actually split and the finding is worth
-      // less than a site with neither.
+      // A canonical tag names the main address, so ranking is not split; it is less serious than having neither.
       if (reading.page?.canonical) {
         return {
           state: 'warn',
@@ -444,12 +418,7 @@ const CHECKS = [
 ]
 
 /**
- * The reading as an ordered report.
- *
- * Failures come first in damage order, then warnings, then what passed, then
- * what could not be read. An owner scrolling only the top of the page should
- * find the thing costing them the most.
- *
+ * The reading as an ordered report: failures by damage, then warnings, passes, unknowns.
  * @param {object} reading - The body `api/site-audit` returned.
  * @returns {{ findings: Array<object>, counts: { fail: number, warn: number,
  *   pass: number, unknown: number } }}
@@ -474,10 +443,8 @@ export function reportFor(reading) {
   return { findings, counts }
 }
 
-/**
- * The report as the lines an inquiry carries, so the message names what the
- * check found rather than asking the reader to describe it again.
- */
+/** The report as plain lines to attach to an inquiry message. */
+
 export function enquiryLines(report) {
   const wording = { fail: 'Failing', warn: 'Needs work', pass: 'Passing', unknown: 'Not read' }
   return report.findings

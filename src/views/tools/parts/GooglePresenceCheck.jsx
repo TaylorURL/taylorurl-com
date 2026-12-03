@@ -15,16 +15,12 @@ import { RUN_FAULT, toneOf } from '../../../utils/tools/BandUtility'
 import { useElapsed } from '../../../hooks/tools/useElapsed'
 import { ScoreRing, ToolHero } from './ToolParts'
 
-// What a reading that did not land says when nothing better came back with it.
-// It names the address rather than whatever failed behind it, because the
-// address is the half of this the reader can do something about.
+// Names the address, not the inner failure, because the address is what the visitor can fix.
 const NOT_READ = 'That address could not be read. Check the spelling and run it again.'
 
 const STAGE_LABELS = STAGES.map(stage => stage.label)
 
-// What each state looks like in the report. A pass is drawn as plainly as a
-// failure, because a report that shouts about what is wrong and whispers what
-// is right is one nobody trusts the second time.
+// A pass is shown as plainly as a failure, so the report reads as fair.
 const STATES = {
   fail: {
     mark: AlertTriangle,
@@ -52,9 +48,7 @@ const STATES = {
   },
 }
 
-// What each service page is called, read from the navigation because it names
-// all six: the four sold as lines and the two that only have a page. A finding
-// points at any of them, so the four alone would leave one link unnamed.
+// Read from the navigation, which names all six service pages a finding can link to.
 const SERVICE_NAMES = Object.fromEntries(
   (NAV_GROUPS.find(group => group.key === 'services')?.columns || [])
     .flatMap(column => column.items)
@@ -63,19 +57,8 @@ const SERVICE_NAMES = Object.fromEntries(
 
 const serviceName = path => SERVICE_NAMES[path] || 'What This Covers'
 
-/**
- * The Google Presence Check.
- *
- * The address in a card at the top, the wait and then the report under it,
- * and the way to have it put right under that. The reading itself is
- * `api/site-audit`, which returns measurements and no wording at all; every
- * sentence on the report is composed here from those figures.
- *
- * The report says what is true. A check that passes is shown passing and a
- * check that could not be taken is shown as not taken, because this is a page
- * an owner forwards to whoever built the site, and one manufactured failure in
- * it costs the whole reading its standing.
- */
+// api/site-audit returns figures only; every sentence on the report is written here.
+// A check that could not run shows as not read, never as a failure, since owners forward this report.
 export default function GooglePresenceCheck({ tool }) {
   const toast = useToast()
   const [address, setAddress] = useState('')
@@ -88,12 +71,7 @@ export default function GooglePresenceCheck({ tool }) {
 
   const { elapsed, restart } = useElapsed(running)
 
-  // A failure here ends a wait of most of a minute, so it is said in two places
-  // rather than one. The notice is what reaches somebody still watching the
-  // button; the line under the form is what is left for somebody who looked
-  // away during the wait and came back to a page that has quietly put itself
-  // back the way it was before they pressed anything. Only the notice announces
-  // itself, so the two do not read the same sentence out twice.
+  // Shown twice: the toast for whoever is watching, the line under the form for whoever looked away during the long wait.
   const failed = said => {
     setFault(said)
     toast(said, 'error')
@@ -153,10 +131,7 @@ export default function GooglePresenceCheck({ tool }) {
                 {running ? 'Checking…' : 'Run the Check'}
               </button>
             </div>
-            {/* The address itself is not marked wrong by any of this. What
-                stands here is a run that did not finish, which is as often the
-                measurement as the address, and telling a screen reader the
-                field is invalid would name the wrong one. */}
+            {/* Not tied to the field with aria-invalid: a failed run is as often the measurement as the address. */}
             {fault && <p className={`${RUN_FAULT} mt-3`}>{fault}</p>}
           </form>
         </div>
@@ -230,15 +205,8 @@ const SCORE_ROWS = [
   { key: 'seo', label: 'Findable' },
 ]
 
-/**
- * Google's own four scores, on both the phone and the desktop reading, each as
- * a ring in the band Google files it under.
- *
- * They sit above the findings rather than among them because a score out of a
- * hundred is a summary, not something an owner can act on: the findings below
- * are what actually names the work. The desktop row is dropped rather than
- * drawn empty when Google did not answer for it in time.
- */
+// Scores sit above the findings because they summarize; the findings name the work.
+// The desktop row is dropped, not drawn empty, when Google did not answer in time.
 function Scores({ reading }) {
   const rows = [
     { id: 'mobile', label: 'On a phone', scores: reading.mobile?.scores },

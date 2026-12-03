@@ -1,13 +1,8 @@
 import { useState } from 'react'
 
 /**
- * What a short enquiry form holds: the value of each field, the fault each one
- * is showing, and the `onChange` every field shares.
- *
- * A fault goes the moment its field is edited rather than once the edit has put
- * it right. The form's rules are asked again on the next send, so nothing is
- * judged while it is still being typed.
- *
+ * Field values, field errors and a shared onChange for a short form.
+ * Editing a field clears its error; rules run again on the next send.
  * @param {object|(() => object)} initial - The form as it opens, keyed by each
  *   field's `name`.
  * @returns {{ fields: object, setFields: Function, errors: object, setErrors: Function,

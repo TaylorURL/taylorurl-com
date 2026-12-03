@@ -1,7 +1,6 @@
 import { FIELD_LABEL } from '@constants/themes/GroundConstants'
 
-// Written out in full, because the stylesheet is built by reading this file and
-// a class put together at runtime is one it never sees.
+// Written out in full: the stylesheet is built by scanning this file and never sees classes built at runtime.
 const COLUMNS = {
   1: '',
   2: 'sm:grid-cols-2',
@@ -9,11 +8,7 @@ const COLUMNS = {
 }
 
 /**
- * One setting out of a few, drawn as the choice tiles the Start page asks with.
- *
- * Each is a real radio: the input keeps the state, the focus and the arrow
- * keys, and the tile beside it is painted from that state, so a picked tile
- * takes the one blue ring the site allows and nothing else wears one.
+ * One setting out of a few, as choice tiles over real radios, so focus and arrow keys work.
  *
  * @param {object} props
  * @param {string} props.name - The group's name, and the legend over it.

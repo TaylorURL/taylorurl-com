@@ -1,33 +1,7 @@
 #!/usr/bin/env node
 /**
- * Measures how much of an article is already on the blog, and refuses the ones
- * that are.
- *
- * A search engine that meets two pages saying the same thing indexes one and
- * drops the other, so an article rebuilt from a published one costs a slot
- * rather than filling one. The daily routine writes from a file of standing
- * instructions and the articles beside it, which is exactly the setup that
- * drifts into rewriting yesterday's piece with different nouns, and nothing
- * downstream of it reads two articles side by side.
- *
- * The measure is word-shingle containment. Every article becomes the set of
- * its overlapping five-word phrases, and a pair scores as the share of the
- * smaller set the two hold in common. Containment rather than Jaccard because
- * the denominator has to be the smaller article: a 1,300-word draft that
- * reproduces a third of a 300-word post is republishing that post, and Jaccard
- * divides that away to nothing against the union. Five words rather than
- * eight because a skeleton reused with the nouns changed loses only the
- * shingles the changed word sits in, so the shorter phrase leaves more of the
- * reuse visible, and five is still a phrase rather than a collocation - across
- * the 630 pairs of the corpus this bar was set from, 617 score below 0.01.
- *
- * The bar is three times the highest score any pair of genuinely distinct
- * published articles reaches. Measured over 36 articles: median 0, 99th
- * percentile 0.0119, highest 0.0328. Measured the other way, against reuse
- * introduced on purpose, 0.10 is about two paragraphs of a fifteen-block
- * article carried over word for word, and a whole section lifted with the rest
- * newly written scores 0.21. So nothing now published trips it and the
- * smallest amount of recycling worth the name does.
+ * Refuses drafts that repeat published articles. Score: shared five-word phrases over the
+ * smaller article's count. The 0.10 bar is about 3x the highest score between distinct articles.
  *
  *   node src/constants/blog/__tests__/BlogPostConstants.test.js                     every published article against every other
  *   node src/constants/blog/__tests__/BlogPostConstants.test.js --distribution      the pairwise spread the bar is read from
@@ -55,13 +29,8 @@ const QUOTED_WORDS = 22
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 const CORPUS = path.join(ROOT, 'src/constants/blog/BlogPostConstants.js')
 
-// A candidate is read from wherever it was written rather than from the place
-// it belongs, so a relative import it makes that finds nothing beside it is
-// resolved against the directory it belongs to. Asking whether the file is
-// there rather than matching the importer's own path is what survives the
-// temporary directory being reached under two names. The extension is supplied
-// because the article files import each other the way the bundler resolves
-// them, which Node on its own does not.
+// Imports missing beside the candidate resolve against its --as folder. The extension is added
+// because Node does not infer it the way the bundler does.
 let candidateHome = null
 
 registerHooks({
@@ -109,13 +78,7 @@ async function load(file, belongsAt) {
   }
 }
 
-/**
- * An article as the words a reader would hear.
- *
- * The title and excerpt are in because a recycled article usually carries a
- * recycled excerpt, and the markup is out because `<strong>` moving one clause
- * to the left is not a rewrite.
- */
+/** An article as spoken text: title and excerpt in, markup out. */
 function wordsOf(post) {
   return [post.title, post.excerpt, ...post.content.map(block => block.text)]
     .join(' ')
@@ -143,13 +106,7 @@ function overlap(a, b) {
   return shared / Math.min(a.size, b.size)
 }
 
-/**
- * The longest stretches of the draft that are already published.
- *
- * Shingles overlap, so a lifted sentence shows up as a run of consecutive
- * shared phrases. Merging the run back into one quotation is what turns a
- * score into something the writer can act on.
- */
+/** The longest runs of the draft already published, merged into quotes. */
 function liftedRuns(words, published, limit = 2) {
   const runs = []
   let start = -1
@@ -177,15 +134,7 @@ function measured(posts) {
   })
 }
 
-/**
- * Every collision a batch of drafts carries.
- *
- * A draft is held against everything published and against the rest of its own
- * batch, because a run that emits three articles can repeat itself inside one
- * firing and nothing published would show it. An article being edited is not
- * held against the copy of itself already on the blog, which is what the slug
- * match takes out.
- */
+/** Collisions per draft, against published articles and the rest of its batch. An edited article skips its own copy. */
 function collisionsIn(drafts, published) {
   const found = []
   for (let i = 0; i < drafts.length; i++) {

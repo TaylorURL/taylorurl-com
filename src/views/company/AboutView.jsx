@@ -14,29 +14,16 @@ import { ABOUT } from '@constants/pages/AboutConstants'
 import { BIO_NAME, BIO_TEXT, BIO_TITLE } from '@lib/utils/mail/BioUtility.js'
 import { retryable } from '@utils/loading/RetryImageUtility'
 
-/** The widths the photograph is saved at in `public/images`. */
+/** Must match the widths saved in `public/images`. */
 const PHOTO_WIDTHS = [360, 720, 1440]
 
-/** A heading written as a first line and the rest of it, read as one sentence. */
 const sentence = (...parts) => `${parts.join(' ').trim().replace(/\.$/, '')}.`
 
-/** The values split across two columns, the longer half first. */
 const VALUES = ABOUT.values.map(item => ({ title: item.title, body: item.description }))
 const HALF = Math.ceil(VALUES.length / 2)
 
-/**
- * The one face on the site, beside the page's headline, with who is in it
- * underneath.
- *
- * The photograph is of Trenton and his wife, Whitney, and the line under it
- * says so, so the frame shows the pair rather than being cut down to him: a
- * caption naming somebody the crop leaves out reads as a mistake. It is cut to
- * three by two about the middle, which keeps both faces and trims only the car
- * windows at either edge. It is above the fold, so it is fetched with the
- * document, and it is on the retry ladder because an `<img>` that fails never
- * asks again: an about page introducing a founder beside an empty box is worse
- * than one with no photograph at all.
- */
+// The caption names both people, so the crop must keep both faces (3:2 about the middle).
+// Uses the retry ladder because a failed `<img>` never tries again.
 function Photo() {
   const { alt, caption } = ABOUT.photo ?? {}
   return (
@@ -61,15 +48,8 @@ function Photo() {
   )
 }
 
-/**
- * The about page, for both sites.
- *
- * Who answers, in his own words and beside his photograph; then the story of
- * why the studio exists, who he is and where the work happens; the build as
- * four steps; and why owners stay, under the figures that back it up. Every
- * sentence is read from `@constants/pages/AboutConstants`, which holds one body of copy per
- * site, so the second site renders this same page with its own words.
- */
+// Shared by both sites; each site's copy comes from `@constants/pages/AboutConstants`.
+
 export default function About() {
   return (
     <>

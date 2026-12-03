@@ -1,21 +1,8 @@
 import { useEffect } from 'react'
 
 /**
- * What the page does at the cursor when it is clicked, anywhere.
- *
- * Press feedback answers for the control that was hit: a button scales under
- * the finger and the finger learns it landed. Nothing answers for the click
- * itself, which is why a site where every control presses correctly can still
- * feel like it is only accepting input rather than responding to it.
- *
- * One hairline ring opens from the point of the press and is gone inside half a
- * second. It draws on a fixed layer of its own rather than inside whatever was
- * clicked, so an ancestor with hidden overflow cannot clip it, and the layer
- * takes no pointer events, so it never stands between a reader and a control.
- *
- * Left button only: a right-click is opening a menu and does not want a
- * flourish underneath it. Nothing at all under reduced motion, which is a
- * setting about exactly this.
+ * Draws a ring at the click point on its own fixed layer with no pointer events, so overflow can't clip it.
+ * Left button only, and nothing under reduced motion.
  */
 export function useClickEffect() {
   useEffect(() => {

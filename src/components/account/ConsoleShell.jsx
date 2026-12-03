@@ -1,16 +1,8 @@
 import '@app/styles/console.css'
 
 /**
- * The ground the console and the auth screens sit on.
- *
- * A surface somebody reads figures off for twenty minutes gets one dark field
- * and one faint wash separating the chrome from the work, and nothing that
- * moves: an aurora, a pointer glow and a blueprint grid behind a table are
- * texture competing with the numbers.
- *
- * Children read the standard paper tokens; the console theme scope on the outer
- * element redirects them to dark values through CSS-variable inheritance, so a
- * panel written once is right here as well as on paper.
+ * The plain dark background behind the console and auth screens. The console theme scope remaps
+ * the paper tokens to dark values, so a panel written once works on both.
  */
 export default function ConsoleShell({ children }) {
   return (

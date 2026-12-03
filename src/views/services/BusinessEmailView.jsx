@@ -3,14 +3,7 @@ import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
 import ServiceLanding from './parts/ServiceLanding'
 
-// The name and the path come from the same data the menu and the cards read,
-// so this page cannot be called one thing in the bar and another in its own
-// breadcrumb.
-//
-// Read as optional because the subsidiary compiles this view too, and its
-// prerender evaluates the module even though its route table never mounts it.
-// There the service does not exist, the record is null, and a bare `.path` at
-// the top level stopped that site's build.
+// Optional chaining: the second site's prerender loads this module, where the service record is null.
 const SLUG = 'business-email'
 const PAGE = servicePage(SLUG)
 const PAGE_PATH = PAGE?.path
@@ -22,8 +15,6 @@ const FACTS = [
   { label: 'The switch', value: 'On a date you pick' },
 ]
 
-// What the work is, in the order it happens: the address, the mailboxes behind
-// it, the routing on top of it, and the move onto it.
 const COVERS = [
   {
     title: 'Your own address',
@@ -51,9 +42,6 @@ const COVERS = [
   },
 ]
 
-// Where the mail lives now, and what each answer means for the move. The two
-// named providers are set up and migrated directly; everything else is handled
-// the same way.
 const PROVIDERS = [
   {
     title: 'Google Workspace',
@@ -88,11 +76,6 @@ const QUESTIONS = [
 
 const RELATED = ['new-website', 'care', 'online-tools']
 
-/**
- * Business email on its own page. It is real work with its own decisions, and
- * the pages that mention it elsewhere name it in a list rather than explain
- * it.
- */
 export default function BusinessEmail() {
   return (
     <div>

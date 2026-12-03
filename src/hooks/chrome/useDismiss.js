@@ -1,16 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 /**
- * Closes an open menu when the reader presses anywhere outside it, or presses
- * Escape.
- *
- * A menu left open behind a press elsewhere is one the reader dismisses twice.
- * Escape closes it too, and hands focus back to the control that opened it
- * rather than dropping the reader at the top of the document.
- *
- * Bound only while the menu is open, and reading the close through a ref, so a
- * parent that re-renders while it is open does not tear the listeners down and
- * put identical ones back on each pass.
+ * Closes an open menu on a press outside it or on Escape, which returns focus to `trigger`.
  *
  * @param {boolean} open - whether the menu is showing
  * @param {{current: HTMLElement|null}} holder - the element holding the menu and its control

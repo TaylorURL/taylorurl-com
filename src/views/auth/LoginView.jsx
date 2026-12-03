@@ -29,62 +29,39 @@ export default function Login() {
   const [recovery, setRecovery] = useState(false)
   const toast = useToast()
   const location = useLocation()
-  // Whether a form has been on screen yet, which is what decides between
-  // holding the one already there and drawing a placeholder in place of one
-  // that never was.
   const drawn = useRef(false)
 
-  // A refused sign-in is not about one field. Supabase answers a wrong address
-  // and a wrong password with one message on purpose, and a code the
-  // authenticator app disagrees with is about that app rather than about the
-  // box the six digits were typed into - so none of the three belong under an
-  // input. They are read off the session as they arrive rather than at each of
-  // the three calls that can raise one, because a call site added later is a
-  // call site that forgets. Clearing it is what stops the same refusal being
-  // announced a second time when the screen changes underneath it.
+  // Sign-in errors aren't tied to one field, so they're read from the session in one place, not at each call.
+  // Clearing stops the same error showing twice when the screen changes.
   useEffect(() => {
     if (!error) return
     toast(error, 'error')
     clearError()
   }, [error, toast, clearError])
 
-  // Where the visitor was headed before being asked to sign in, so arriving at
-  // a page and being sent back to it is one step rather than a fresh search.
   const next = location.state?.from || '/console'
 
-  // A session in hand that owes nothing is a sign-in that is over.
   const leaving = !checking && session && !mfaPending
-  // The account is still being worked out, and `mfaPending` is the answer from
-  // before it changed hands.
+  // `mfaPending` still holds the answer from before the account changed.
   const settling = checking && Boolean(session)
   const wait = useDeferredWait(settling && !drawn.current)
 
-  // Which of the three screens is up, and it stops moving once the sign-in is
-  // over: what is left then is a page being left, and the transition above
-  // fades away whatever this last drew. Choosing again on the way out swaps the
-  // screen for another one nobody asked for, and that is what gets faded.
+  // Frozen once sign-in is done, or the fade-out shows a different screen.
   const screen = useRef('password')
   screen.current = nextScreen(screen.current, {
     leaving,
     waiting: wait.blocked,
     pending: mfaPending,
   })
-  // A form on screen stays on screen while the account settles: swapping it for
-  // a placeholder empties the page between two steps that read as one, and the
-  // submit already says the work is in hand.
+  // Keep the form up while the account settles; a placeholder would blank the page between steps.
   if (screen.current !== 'wait') drawn.current = true
   const working = busy || settling
 
-  // Leaving is declared in the render that finds the sign-in finished rather
-  // than run from an effect afterwards. An effect lets this screen paint once
-  // more first, and the transition carries that paint across as the page being
-  // left - which is how the sign-in form comes back for a moment on the way to
-  // the console.
+  // Redirect during render, not in an effect: an effect paints once more and the form flashes on the way out.
   const exit = leaving ? <Navigate to={next} replace /> : null
 
-  // An account read back from storage has chosen no screen yet, and a form is
-  // the wrong guess for somebody already signed in. Nothing is drawn to keep,
-  // so this waits for the answer rather than showing a form to take away.
+  // A stored session hasn't picked a screen yet; wait instead of flashing a form at someone already signed in.
+
   if (screen.current === 'wait') {
     return (
       <>

@@ -2,24 +2,8 @@ import { HOME } from '@constants/taylorwebsite/TaylorwebsiteHomeConstants'
 import Reveal from '@components/page-bands/Reveal'
 import { Card, Plane } from './CapabilityCard'
 
-/**
- * What this site sells, with the terms of each line on the card.
- *
- * The studio fills this band with proof it has: a client's site as it draws, a
- * score off Google's own report, the board that watches those sites. None of
- * that is true here, and the answer is not a weaker version of it - a card
- * describing a capability is a claim, and three claims are worth less than one
- * artefact.
- *
- * So each card carries the thing a company actually has to know before it can
- * decide: what the line costs and how long it runs. Both are on the card rather
- * than three pages in.
- *
- * Every row is read off the service line's own record, so a price agreed on the
- * service page cannot be quoted differently here.
- */
+// Each row is read from the service line's record, so prices match the service page.
 
-/** The two terms, set as a schedule on the card's lit plane. */
 function Terms({ line }) {
   return (
     <Plane className="p-8 sm:p-10">

@@ -1,15 +1,8 @@
 import { useEffect } from 'react'
 
 /**
- * whatsapp.com's arrival motion: each band rises into place the first time it
- * is scrolled to.
- *
- * Nothing is hidden until this has run. It marks every `[data-reveal]` band
- * that is already on screen as shown, then puts `wa-motion` on the root, so a
- * reader never sees the first screen blink out and back; only what is below
- * the fold waits for the scroll. Bands a later route renders are picked up by
- * watching the page for new ones. A reader who has asked for less motion gets
- * none of it.
+ * Bands marked [data-reveal] rise in the first time they scroll into view.
+ * Bands already on screen are marked shown before wa-motion is added, so the first screen never blinks.
  */
 export function useScrollReveal(key) {
   useEffect(() => {

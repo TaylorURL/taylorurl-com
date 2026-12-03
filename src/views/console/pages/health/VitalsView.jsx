@@ -26,35 +26,11 @@ import {
 import { recalledRows, rememberRows } from '../../../../utils/console/RowMemoryUtility'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
 
-/**
- * What a page costs the person opening it, measured by Google's PageSpeed
- * Insights on both of the devices it reports for.
- *
- * A reading is stored and shown with the time it was taken rather than
- * measured on arrival, because the measurement is two real page loads on
- * Google's hardware and takes the better part of a minute. Measuring is
- * therefore something asked for, one site at a time.
- *
- * The table is the whole of the page. Across the account it is a row per site
- * carrying the four scores of one device, with the other device a switch
- * away. With one site in scope it is that site's whole reading: the four
- * scores, and then the timings they were built from, with the two devices as
- * its columns.
- *
- * The bands are Lighthouse's own: 90 and over is good, 50 to 89 needs work,
- * under 50 is poor. A score is drawn in its band rather than described in a
- * paragraph, and the three bands stand as a key at the foot of the table,
- * because a reader who needs the key needs it beside the figures.
- */
-
 const STRATEGIES = [
   {
     key: 'mobile',
     label: 'Mobile',
     Icon: Smartphone,
-    // Why the same page scores lower on one device than the other belongs
-    // beside the scores it explains: the context line of the table across the
-    // account, and the column head over the figures for one site.
     conditions: 'A phone on a slow connection',
   },
   {
@@ -65,10 +41,7 @@ const STRATEGIES = [
   },
 ]
 
-// The width is the column's in the account table, where the four stand
-// beside a site name and a measured time. Every column but the name is
-// declared, so the name takes whatever the card has over the width the rest of
-// them need - which is what a hostname does with room, and a button does not.
+// Every column but the site name has a width, so the name takes the leftover room.
 const CATEGORIES = [
   { key: 'performance', label: 'Performance', width: 'w-[6.5rem]' },
   { key: 'accessibility', label: 'Accessibility', width: 'w-[6.75rem]' },
@@ -84,8 +57,7 @@ const METRICS = [
   { key: 'cls', label: 'Cumulative Layout Shift', unit: 'raw' },
 ]
 
-// Lighthouse's own three bands, named the way Google names them, so a reader
-// who has seen a PageSpeed report reads the same words here.
+// Lighthouse's own bands and names, so they match a PageSpeed report.
 const BANDS = [
   { range: '90 to 100', tone: 'good', label: 'Good' },
   { range: '50 to 89', tone: 'warn', label: 'Needs Improvement' },
@@ -95,8 +67,7 @@ const BANDS = [
 const ROWS_KEY = 'taylorurl_console_vitals_rows'
 const READING_KEY = 'taylorurl_console_vitals_reading_rows'
 
-// The cells of each table in the order its head declares them, so the
-// placeholder rows share the columns the readings land in.
+// Must match each table head's column order so placeholder rows line up.
 const ESTATE_CELLS = [CELL_TIGHT, CELL_TIGHT, CELL_TIGHT, CELL_TIGHT, CELL_TIGHT, 'px-3', 'px-3']
 const READING_CELLS = [CELL_TIGHT, CELL_TIGHT, CELL_TIGHT]
 
@@ -107,7 +78,6 @@ function band(value) {
   return 'bad'
 }
 
-/** One score in its band, or the mark for a reading that has not been taken. */
 function Score({ value }) {
   if (value === null || value === undefined) {
     return <span className="text-paper-faint inline-block w-7 text-center">—</span>
@@ -122,7 +92,6 @@ function metric(value, unit) {
   return Number(value).toFixed(3)
 }
 
-/** How long ago, in the coarsest unit that still says something. */
 function since(stamp) {
   if (!stamp) return 'not measured yet'
   const minutes = Math.round((Date.now() - new Date(stamp).getTime()) / 60000)
@@ -133,16 +102,13 @@ function since(stamp) {
   return `${Math.round(hours / 24)}d ago`
 }
 
-/** The newer of a site's two readings, which is when it was last measured. */
 function latestOf(readings) {
   const stamps = STRATEGIES.map(strategy => readings?.[strategy.key]?.fetched_at).filter(Boolean)
   if (!stamps.length) return null
   return stamps.reduce((held, stamp) => (new Date(stamp) > new Date(held) ? stamp : held))
 }
 
-// The console's quiet control, held to a finger's height on a phone, where
-// the row beside it is the only other thing to hit. At the desk a pointer
-// needs less, and a table of sites shows a third more rows for it.
+// Finger height on a phone; shorter at the desk so more rows fit.
 function MeasureButton({ onClick, busy, label }) {
   return (
     <button
@@ -157,7 +123,6 @@ function MeasureButton({ onClick, busy, label }) {
   )
 }
 
-/** The two devices, as a switch between the readings of one at a time. */
 function DeviceSwitch({ device, onPick }) {
   return (
     <span className="console-segmented" role="group" aria-label="Device">
@@ -177,7 +142,6 @@ function DeviceSwitch({ device, onPick }) {
   )
 }
 
-/** Lighthouse's three bands, as the key to every score on the page. */
 function BandKey() {
   return (
     <ul className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -191,14 +155,7 @@ function BandKey() {
   )
 }
 
-/**
- * Every site in scope, a row each, with the four scores of one device.
- *
- * One device at a time rather than both, because eight scores beside a name
- * and a time is a table wider than the card it sits in, and a reader comparing
- * sites compares them on one device at a time anyway. The switch stands at
- * the foot beside the sentence saying what that device is.
- */
+// One device at a time: eight scores beside a name and a time is wider than the card.
 function EstateTable({ title, sites, loading, measuring, measure, device, onDevice, placeholder }) {
   const chosen = STRATEGIES.find(strategy => strategy.key === device)
   const body = useRef(null)
@@ -210,11 +167,8 @@ function EstateTable({ title, sites, loading, measuring, measure, device, onDevi
   return (
     <Panel title={title} aside={chosen.conditions} busy={loading} area="reading">
       <PanelBody className="overflow-x-auto">
-        {/* Five columns of Lighthouse scores against a site's name is wider
-            than a phone whatever is done to the headings, so the table keeps
-            its width and moves inside its own card. The site stays put while
-            it does: dragged out to the last column, a row with no name on it
-            is four numbers belonging to nobody. */}
+        {/* Too wide for a phone, so the table scrolls inside its card and the site column
+            stays pinned: without it, a scrolled row is numbers with no name. */}
         <table
           className="console-table console-table-stick min-w-[47rem] text-[13px]"
           aria-busy={loading}
@@ -266,8 +220,6 @@ function EstateTable({ title, sites, loading, measuring, measure, device, onDevi
                       <Score value={reading?.[category.key]} />
                     </td>
                   ))}
-                  {/* A site never measured shows the mark its scores show,
-                      rather than a sentence wider than the column. */}
                   <td className={`${MONO_LABEL} text-paper-faint whitespace-nowrap px-3 py-3`}>
                     {reading?.fetched_at ? since(reading.fetched_at) : '—'}
                   </td>
@@ -295,22 +247,12 @@ function EstateTable({ title, sites, loading, measuring, measure, device, onDevi
   )
 }
 
-/**
- * One site's whole reading, the two devices side by side.
- *
- * The scores and the timings are two different kinds of answer, so a heavier
- * rule separates them rather than a heading repeating what each label already
- * says. The head of each device column carries what that device is, since
- * why the same page scores lower in one column than the other is the first
- * thing a reader asks of the pair.
- */
 function SiteReading({ name, site, siteId, loading, measuring, measure }) {
   const readings = site?.readings
   const latest = latestOf(readings)
   const busy = measuring === siteId
   const body = useRef(null)
-  // The row count is fixed, so what is remembered is the height, which is a
-  // badge's row rather than a line of text's.
+  // The row count is fixed, so only the row height is remembered.
   const placeholder = recalledRows(
     READING_KEY,
     CATEGORIES.length + METRICS.length,
@@ -330,10 +272,6 @@ function SiteReading({ name, site, siteId, loading, measuring, measure }) {
       area="reading"
     >
       <PanelBody className="overflow-x-auto">
-        {/* Three columns fit a phone once they stop being held to the measure
-            a desk gives them: the reading's name wraps onto a second line and
-            the two devices keep their figures side by side, which is the whole
-            point of the pair. */}
         <table className="console-table text-[13px] sm:min-w-[30rem]" aria-busy={loading}>
           <thead>
             <tr>
@@ -416,34 +354,24 @@ export default function VitalsPage() {
     token,
     enabled: Boolean(token),
   })
-  // The console's own site picker is the scope here too, so Speed answers to
-  // the same control as every other section rather than carrying a second one.
   const { siteIds, siteId, scopeLabel, scopeName } = useConsole()
-  // The readings come from their own feed over every site the account holds,
-  // so the scope is applied here: a chosen pair is two rows in the table
-  // rather than the whole estate with two of them meant. It is read from the
-  // set itself rather than from the window's rows, which empty for the length
-  // of every window change and would take the table with them.
+  // Filtered by the chosen site IDs, not the window's rows: those empty during every
+  // window change and would blank the table.
   const sites = useMemo(() => {
     if (!siteIds.length) return measured
     const held = new Set(siteIds)
     return measured.filter(site => held.has(site.site_id))
   }, [measured, siteIds])
-  // Branching on the id rather than on the row it finds. `sites` is empty until
-  // the readings land, so a scoped visit that waited for the row drew the
-  // account-wide table first and replaced it with the reading a moment later.
+  // Branch on the ID, not the found row: rows are empty until readings land, which
+  // would flash the account-wide table first.
   const site = siteId ? sites.find(row => row.site_id === siteId) : null
   const [device, setDevice] = useState('mobile')
-  // The shape of the table the reader last saw, so the placeholder rows stand
-  // where the readings are about to land.
   const remembered = recalledRows(ROWS_KEY, 5, ROW_HEIGHT.plain)
 
   if (error && !measured.length) return <SectionNotice>{error}</SectionNotice>
 
   return (
     <ConsolePage
-      // The notice takes a row of its own only while there is one to show, so
-      // the table has the whole of the room the rest of the time.
       areas={error ? ['note', 'reading'] : ['reading']}
       rows={error ? 'auto minmax(0,1fr)' : 'minmax(0,1fr)'}
     >

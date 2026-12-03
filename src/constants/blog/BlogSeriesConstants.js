@@ -1,20 +1,4 @@
-/**
- * The running series.
- *
- * A category says what an article is about. A series says which running body of
- * work it belongs to, and that is the axis a reader follows: finish one piece
- * on the map pack and the next three on the map pack are named underneath it.
- * The two cross rather than nest, so a Design article and a Business article
- * can sit in the same series when they answer the same standing question.
- *
- * Membership lives here, keyed on the article's slug, rather than on the
- * article objects. One file to read to see the shape of the whole blog, one
- * line to add when an article is published, and the article files stay as they
- * are - long, and edited only when their own words change.
- *
- * `mark` names a drawing rather than importing one, because this file is read
- * by the sitemap build in plain Node, where a component cannot be.
- */
+/** Series membership, keyed on article slug. `mark` is a name, not an import, because the sitemap build reads this in plain Node. */
 
 export const BLOG_SERIES = [
   {
@@ -67,11 +51,7 @@ export const BLOG_SERIES = [
   },
 ]
 
-/**
- * Which series each article belongs to, keyed on its slug. An article names one
- * series and only one: a piece filed under two is a piece that has not decided
- * what it is for, and a reader following a series would meet it twice.
- */
+/** One series per article, so a reader following a series never meets one twice. */
 export const POST_SERIES = {
   'local-seo-the-free-marketing-youre-ignoring': 'getting-found',
   'google-business-profile-the-most-important-free-tool': 'getting-found',

@@ -11,11 +11,6 @@ import { reviewSource } from '@constants/reputation/ReviewConstants'
 import { useMediaQuery } from '@hooks/chrome/useMediaQuery'
 import { leadOf } from '../../../../constants/home/BoardConstants'
 
-/**
- * A change asked for by text and done the same morning, drawn as the thread
- * it happened in. It is the shortest way to say what working with a one-person
- * studio is like.
- */
 export function TextThread() {
   return (
     <figure className={`${CARD} flex h-full flex-col gap-3 p-6 sm:p-8`}>
@@ -30,7 +25,6 @@ export function TextThread() {
   )
 }
 
-/** What one monthly price covers, as a short list in a card. */
 export function Monthly({ items }) {
   return (
     <div className={`${CARD} h-full p-6 sm:p-8`}>
@@ -40,17 +34,8 @@ export function Monthly({ items }) {
   )
 }
 
-/**
- * Where a review was left, in that network's own logo and its own rating.
- *
- * The logo is the network's published mark rather than its name in this site's
- * type - Trustpilot's wordmark, Google's four-colour G - because that shape is
- * what tells a reader at a glance that somebody other than this site holds the
- * words. It links to the profile they can be read on. The stars beside it are
- * the review's own count drawn the way that network draws stars; a network that
- * only asks whether somebody recommends a business gets its thumb, never five
- * stars nobody left.
- */
+// Uses each network's own logo and star style so the review visibly comes from them.
+// A recommend-only network gets a thumb, never five stars nobody left.
 export function ReviewNetwork({ review }) {
   const network = reviewSource(review.source)
   if (!network) return null
@@ -96,11 +81,7 @@ export function ReviewNetwork({ review }) {
   )
 }
 
-/**
- * A review, quoted as its first sentences, with who wrote it and where. A
- * network that rates out of five gets its score; one that only recommends says
- * so. The score is always the review's own.
- */
+// The score is always the review's own; recommend-only networks say so instead.
 export function Quote({ review, sentences = 1, className = '' }) {
   const lead = leadOf(review.quote, sentences)
   return (
@@ -119,16 +100,7 @@ export function Quote({ review, sentences = 1, className = '' }) {
   )
 }
 
-/**
- * The BBB accreditation, as a way to the profile that carries it.
- *
- * BBB holds no review to quote, so it cannot take a turn among the quotes; it
- * stands beside them instead, as the thing a buyer checks to find out whether
- * the company behind them is real. It is drawn the way `@constants/reputation/BBBConstants`
- * says every surface draws it - BBB's torch in BBB's own blue with the claim in
- * words - and it is drawn only while the seal is held, so the words cannot
- * outlast the accreditation.
- */
+// Drawn only while the seal is held, so the claim cannot outlast the accreditation.
 export function BbbAccredited({ className = '' }) {
   const network = reviewSource('bbb')
   const Mark = reviewSourceMark('bbb')
@@ -158,33 +130,13 @@ export function BbbAccredited({ className = '' }) {
   )
 }
 
-/** How far a swipe has to travel before it counts as asking for the next review. */
+// Pixels a swipe must travel to count.
 const SWIPE = 40
 
-/**
- * Every client review, one at a time, moving on by itself.
- *
- * The quotes share one cell of a grid, so the band is as tall as the longest of
- * them from the first frame and the page under it never jumps as they change.
- * One fades up into place as the last fades up and out of it. The bar under
- * the quotes fills while one is held and the next arrives when it is full: the
- * bar's own animation is the clock (`review-hold` in the Tailwind config), so
- * what a reader sees filling and what moves the quotes on cannot drift apart.
- *
- * It holds still whenever a reader might be reading or reaching for it: while a
- * mouse is over it, while a key has put focus inside it, while it is off the
- * screen, and when they press pause. A dot shows any review straight away, and
- * a swipe on a phone moves one either way. Where the reader has asked for less
- * motion it never moves by itself at all, and the dots are the way through.
- *
- * `aside` stands at the far end of the row the dots are on, for what belongs
- * with the reviews without being one of them.
- *
- * Nothing moves until the browser has said it may. Both answers start false,
- * so the prerendered page and the first render agree, and a page whose reader
- * asked for less motion is never handed a clock the stylesheet has cut to
- * nothing - which would end the moment it began and spin through every review.
- */
+// Quotes share one grid cell so the band never changes height. The bar's CSS animation
+// (`review-hold`) is the clock, so the fill and the change cannot drift apart.
+// Pauses on hover, focus, off-screen and pause. Motion starts false so prerender and first render
+// agree, and reduced motion never gets a clock the stylesheet cut to zero.
 export function QuoteCycle({ reviews, sentences = 1, aside = null }) {
   const [active, setActive] = useState(0)
   const [leaving, setLeaving] = useState(null)

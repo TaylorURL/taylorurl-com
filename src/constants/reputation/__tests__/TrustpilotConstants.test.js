@@ -1,23 +1,7 @@
 /**
- * The rating endpoint, driven through every answer it can give.
- *
- * A badge that hides itself is indistinguishable from a business with no
- * reviews, so the failure that matters here is silent by construction: the
- * endpoint answers, the page renders, and the only thing missing is the one
- * signal a buyer was looking for. Trustpilot puts its profile pages behind a
- * WAF that refuses a program, which makes a 403 the live shape of that failure
- * and the branch most worth holding.
- *
- * So every branch is driven from a fake Trustpilot rather than the real one:
- * a reading, a profile Trustpilot itself reports as empty, a refusal, a
- * request that never lands, a body that is not JSON, and JSON whose shape no
- * longer carries a rating. Each is checked for the status, the source and the
- * failure it should name, and all of them are checked against the one rule the
- * endpoint exists to keep — that it never answers with nothing.
- *
- * Nothing here touches the network, so this runs anywhere.
- *
- *   npm run check:trustpilot
+ * Drives /api/trustpilot through every answer a fake Trustpilot can give. A hidden
+ * badge looks like zero reviews, so the endpoint must never answer empty.
+ * Offline. Run: npm run check:trustpilot
  */
 import { readFileSync } from 'node:fs'
 import { readingFrom, standing, standingWithin } from '../../../../api/trustpilot.js'
@@ -62,8 +46,7 @@ const stalls = () => async () => {
   throw error
 }
 
-// Every way the endpoint can be asked, and what it owes in return. `reason` is
-// the failure it should name, or null where the answer is a real reading.
+// `reason` is the failure the endpoint should name, or null for a real reading.
 const CASES = [
   {
     where: 'a live reading',
@@ -136,22 +119,17 @@ for (const expected of CASES) {
   is(`${expected.where}: source`, answer.body.source, expected.source)
   is(`${expected.where}: failure`, answer.failure?.reason ?? null, expected.reason)
 
-  // The rule the whole endpoint exists to keep. A 204, or a body with nothing
-  // in it, is read by the badge as a business nobody has reviewed.
+  // The badge reads a 204 or an empty body as zero reviews.
   if (answer.status === 204) fail(`${expected.where}: answered 204`)
   if (Object.keys(answer.body).length === 0) fail(`${expected.where}: answered an empty body`)
   if (!answer.cache) fail(`${expected.where}: named no cache policy`)
   is(`${expected.where}: profile link`, answer.body.profileUrl, TRUSTPILOT_PROFILE_URL)
 
-  // A failure that is served rather than raised has to carry a detail, or the
-  // report it produces names a problem without naming what happened.
   if (expected.reason && !answer.failure?.detail) {
     fail(`${expected.where}: named a failure with no detail`)
   }
 }
 
-// A failure the committed standing can no longer cover is a 503 saying so,
-// rather than a rating nobody has checked in a month.
 const stale = await standing({ fetchImpl: answers(403), now: AGED_OUT })
 is('an aged-out standing', stale.status, 503)
 is('an aged-out standing: source', stale.body.source, 'none')
@@ -159,8 +137,6 @@ if (!stale.body.error) fail('an aged-out standing: answered 503 without naming t
 if (standingWithin(AGED_OUT)) fail('standingWithin: served a standing past its age cap')
 if (!standingWithin(NOW)) fail('standingWithin: withheld a standing inside its age cap')
 
-// The live case is the one a visitor sees, so its numbers are read back rather
-// than assumed from the status.
 const live = await standing({ fetchImpl: serves(trustbox(SEVEN)), now: NOW })
 is('a live reading: rating', live.body.rating, 4.3)
 is('a live reading: stars', live.body.stars, 4.5)
@@ -170,8 +146,6 @@ is('a live reading: label', live.body.label, 'Excellent')
 const empty = await standing({ fetchImpl: serves(trustbox(NONE, { trustScore: 0 })), now: NOW })
 is('a profile with no reviews: count', empty.body.reviewCount, 0)
 
-// The readings that must be turned away, because each would put a number on
-// the badge that the profile does not support.
 const NOT_A_READING = [
   ['a rating above five', trustbox(SEVEN, { trustScore: 7.2 })],
   ['a rating of nothing', trustbox(SEVEN, { trustScore: null })],
@@ -187,13 +161,9 @@ for (const [where, payload] of NOT_A_READING) {
   if (readingFrom(payload) !== null) fail(`readingFrom: took ${where}`)
 }
 
-// A star count Trustpilot did not send falls back to the score, which draws
-// fewer tiles rather than more.
 const noStars = readingFrom(trustbox(SEVEN, { stars: undefined }))
 is('a reading with no star count', noStars.stars, 4.3)
 
-// The committed standing is what a visitor sees while Trustpilot is down, so
-// it is held to the same shape a live reading has to satisfy.
 const held = TRUSTPILOT_STANDING
 if (!(held.rating > 0 && held.rating <= 5)) fail(`the committed standing: rating ${held.rating}`)
 if (!(held.stars > 0 && held.stars <= 5)) fail(`the committed standing: stars ${held.stars}`)
@@ -205,9 +175,7 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(held.capturedAt)) {
   fail(`the committed standing: capturedAt ${held.capturedAt}`)
 }
 
-// The source Trustpilot actually answers. A business unit or TrustBox edited
-// by hand into something else returns `BusinessUnit does not have access to
-// that trustbox`, which arrives as a 400 and reads as an outage.
+// A wrong business unit or TrustBox id returns a 400 that reads as an outage.
 if (!TRUSTPILOT_DATA_URL.startsWith('https://widget.trustpilot.com/trustbox-data/')) {
   fail(`the data URL is not a TrustBox route: ${TRUSTPILOT_DATA_URL}`)
 }
@@ -216,12 +184,8 @@ for (const id of [TRUSTPILOT_BUSINESS_UNIT_ID, TRUSTPILOT_TRUSTBOX_ID]) {
   if (!TRUSTPILOT_DATA_URL.includes(id)) fail(`the data URL does not carry ${id}`)
 }
 
-// The endpoint and the browser reporter have to post to the same collector, or
-// half the site's failures land somewhere nobody is watching. Each URL is read
-// by the name its own file gives it rather than by the path inside it. Matching
-// on a path is how this check went on passing while both files named a Supabase
-// function that had been deleted — the path was the one thing about a dead
-// collector that still looked exactly right.
+// Match each URL by its variable name, not its path: a path match kept passing
+// after the collector it named was deleted.
 const handlerSource = readFileSync(
   new URL('../../../../api/trustpilot.js', import.meta.url),
   'utf8'
@@ -235,14 +199,7 @@ if (collector && reporter && collector !== reporter) {
   fail(`the endpoint reports to ${collector}, the browser reporter to ${reporter}`)
 }
 
-// Agreeing on the wrong URL is the failure that got through, so agreement is not
-// the only thing held here. Liveness is not what is asserted and cannot be:
-// nothing in this file touches the network, and a check that failed the build
-// whenever a collector was briefly unreachable would be failing commits for
-// something no commit caused. What is held is the shape a collector needs before
-// it could answer at all — an absolute https URL, a real host, and a path to
-// POST to. A bare origin, a relative path or a leftover placeholder fails, where
-// before any string the regex happened to match was accepted.
+// Checks shape only, not liveness: this runs offline.
 if (collector) {
   let parsed = null
   try {

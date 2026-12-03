@@ -11,44 +11,18 @@ import { BUTTONS } from '@constants/kit/KitStyleConstants'
 import AuthShell from './parts/AuthShell'
 import { welcomeScreen } from '../../utils/auth/AuthScreenUtility'
 
-/*
- * Where a buyer lands the moment Stripe is done with them.
- *
- * Nothing is asked for here. The account was made when the payment landed, the
- * project is already on it, and the whole of this screen's job is to spend the
- * key the return address carries and put the buyer in their console. Done
- * quickly enough, nobody reads a word of it: the wait is deferred, so a claim
- * that settles in a few hundred milliseconds draws nothing at all and Stripe
- * appears to hand straight over to the tracker.
- *
- * The key comes out of the address bar as soon as it has been read. It is a
- * credential for one sign-in and the address bar is the one place on this site
- * that gets screenshotted, pasted into a support thread and kept in history, so
- * it is replaced rather than left standing. The session id stays, because a
- * refresh after that has to be able to name the address the build is under.
- *
- * What is left when the key does not work is the second screen. That is not an
- * error to report - the build is paid for and open either way, and every reason
- * a key fails is a reason the buyer had no part in - so it says the one thing
- * they need, which is that the account is theirs and a password is how they
- * open it.
- */
+// The session id stays in the address so a refresh can still find the buyer's address.
+// A failed key is not shown as an error: the build is paid for either way, so the screen points to setting a password.
 
 export default function Welcome() {
   const { session, email: signedInAs, checking } = useSession()
   const [query] = useSearchParams()
   const navigate = useNavigate()
-  // Who paid, as the endpoint reads it back off the session. Nothing is drawn
-  // in its place while the lookup is out, so a buyer never watches a heading
-  // rewrite itself.
+  // Nothing is drawn until this loads, so the heading never rewrites itself.
   const [buyer, setBuyer] = useState(null)
-  // Whether the key has been spent, whichever way it went.
   const [settled, setSettled] = useState(false)
-  // Whether it was spent for a session on this browser, which is the only
-  // outcome that ends with a console rather than a screen.
   const [signedIn, setSignedIn] = useState(false)
-  // One claim per arrival. The key works once, and a second call spends nothing
-  // and answers with the screen that says so.
+  // The key works only once, so claim it once per visit.
   const claimed = useRef(false)
 
   useEffect(() => {
@@ -60,8 +34,7 @@ export default function Welcome() {
 
     claimCheckout(id, key).then(async found => {
       if (found) setBuyer(found)
-      // The key is spent by the answer above, so it has no further use and no
-      // business staying in the address bar.
+      // Remove the used key from the address bar so it isn't kept in history or screenshots.
       if (key) {
         navigate(id ? `/welcome?session_id=${encodeURIComponent(id)}` : '/welcome', {
           replace: true,
@@ -78,9 +51,7 @@ export default function Welcome() {
     })
   }, [navigate, query])
 
-  // An account already in hand under the address that paid is the repeat buyer,
-  // and sending them anywhere but their own console would be wrong however the
-  // key went.
+  // A repeat buyer already signed in goes to the console, whatever happened with the key.
   const alreadyTheirs = Boolean(
     buyer?.email && signedInAs && buyer.email.toLowerCase() === signedInAs.toLowerCase()
   )
@@ -89,9 +60,8 @@ export default function Welcome() {
   const screen = welcomeScreen({ settled, signedIn: signedIn || alreadyTheirs, leaving })
   const wait = useDeferredWait(screen === 'wait' && !leaving)
 
-  // Declared in the render that finds the account in hand rather than run from
-  // an effect afterwards. An effect lets this screen paint once more first, and
-  // the transition carries that paint across as a page being left.
+  // Redirect during render, not in an effect: an effect paints this screen once more during the fade.
+
   const exit = leaving ? <Navigate to="/console" replace /> : null
 
   if (screen === 'wait') {

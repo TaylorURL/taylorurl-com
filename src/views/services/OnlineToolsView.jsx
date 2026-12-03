@@ -7,19 +7,8 @@ import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
 import ServiceLanding, { ItemAnswer, NameList } from './parts/ServiceLanding'
 
-/**
- * Booking and ordering on its own page.
- *
- * The other website lines answer what the work covers, how long it takes and
- * what it runs, and `ServiceDetail` renders all three from the content held
- * against their slug. This one also has to name the accounts the money and the
- * bookings run through, so it takes a view of its own the way company email
- * and the apps do.
- *
- * `@constants/pages/ServiceDetailConstants` still holds the line's name, summary and path, because
- * a card, a menu row and the sitemap all read them there and none of them
- * should have to know which service pages are bespoke.
- */
+// Has its own view because it must name the payment and booking accounts.
+// ServiceDetailConstants still holds its name, summary and path, so cards, menus and the sitemap need not know.
 const SLUG = 'online-tools'
 const PAGE = servicePage(SLUG)
 
@@ -29,9 +18,6 @@ const FACTS = [
   { label: 'Card fees', value: 'Billed by the processor, not through me' },
 ]
 
-// What the work is, in the order a customer meets it: the booking, the order,
-// the payment, the questions before a quote, the account afterwards, and the
-// screens on your side of it.
 const COVERS = [
   {
     title: 'Booking from a phone',
@@ -59,10 +45,6 @@ const COVERS = [
   },
 ]
 
-/**
- * The accounts the bookings and the money run through: a mark where the
- * vendor publishes one, the name alone everywhere else.
- */
 const PLATFORMS = [
   { name: 'Stripe', mark: ToolStripe },
   { name: 'Square', mark: ToolSquare },
@@ -75,11 +57,9 @@ const PLATFORMS = [
   { name: 'Anything else with an API', quiet: true },
 ]
 
-// What naming this many companies on one page means, and what it does not.
 const PLATFORM_NOTE =
   'Product names and marks belong to their owners. Naming one here is not a partnership, an endorsement, or an official integration, and what each of them charges is billed by them.'
 
-/** The platforms in one card, with the note on what naming them means. */
 function Platforms() {
   return (
     <>
@@ -103,9 +83,6 @@ const EXAMPLE = {
   line: 'Kart heats, bounce houses, and a party room in Baytown. Ticket bundles and party rentals go into a cart and out through Stripe Checkout, so a parent planning Saturday can book without calling.',
 }
 
-// The honest question, answered before the quote: a link to somebody else's
-// booking page does the job for plenty of businesses, and the page says so
-// rather than selling the built-in one to everybody who lands.
 const FIT = [
   {
     title: 'A booking link is enough when',
@@ -117,8 +94,7 @@ const FIT = [
   },
 ]
 
-// A link written into this page by hand still has to be a page this site
-// serves, so the route table answers for it rather than whoever edits the list.
+// Checked against the route table so a hand-typed link must be a real page.
 const PROCESS = serves('/process') ? { to: '/process', label: 'How a Build Runs' } : null
 
 const QUESTIONS = [

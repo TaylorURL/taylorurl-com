@@ -4,27 +4,14 @@ import { domAnimation, LazyMotion, MotionConfig } from 'framer-motion'
 import { ToastProvider } from '@components/app-shell/Toast'
 
 /**
- * Everything wrapped around the router, for the build and for the browser both.
- *
- * The two entries render the same page and have to render it through the same
- * stack. React numbers the ids behind `useId` by where a component sits in the
- * tree, so a provider one side carries and the other does not renumbers every
- * generated id below it: the served markup points a control at a panel id the
- * browser will never give anything, and the pairing is silently broken for
- * anyone reading the page through it. Held in one file, the two cannot drift.
+ * Everything wrapped around the router. Both entries use this one stack because React numbers
+ * `useId` ids by tree position, and a provider on only one side would break them.
  */
 export default function Providers({ children }) {
   return (
     <StrictMode>
       <HelmetProvider>
-        {/* The chrome every page carries - the bar, the footer, the page
-            transition - animates, so the animation library is a dependency of
-            the first bundle and a phone pays for it before the hero has
-            painted. `m` is the same component with the whole feature set left
-            off it, and the features are named once here instead of dragged in
-            by all 58 files that animate. `strict` is what holds it: it refuses
-            the full component, so one later import cannot quietly put the
-            difference back. */}
+        {/* `m` plus `domAnimation` keeps the full animation library out of the first bundle; `strict` blocks the full component. */}
         <LazyMotion features={domAnimation} strict>
           <MotionConfig reducedMotion="user">
             <ToastProvider>{children}</ToastProvider>

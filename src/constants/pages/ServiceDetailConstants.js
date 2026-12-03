@@ -7,42 +7,9 @@ import { SERVICE_PAGES as TAYLORWEBSITE_PAGES } from '../taylorwebsite/Taylorweb
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
- * What each service's own page says, keyed by the slug the service already
- * carries. The name, the summary, and the path stay in `@constants/pages/ServiceConstants`, so a
- * service renamed there is renamed on its page, in the menu, and in the sitemap
- * at the same time.
- *
- * - `title`    The page's headline. Left out, the page is headed by the
- *              service's name.
- * - `description` What a search result says under the title, inside the 155
- *              characters a result shows.
- * - `lede`     The sentence under the title on the page itself.
- * - `facts`    Three short label/value pairs beside the headline: how long,
- *              what it costs, what comes after. The full answers are
- *              `timeline` and `running`, which the page's questions carry.
- * - `covers`   What the work includes.
- * - `coversHeading` Optional title and lede for the covers section, for a
- *              service whose list is examples rather than a scope.
- * - `sections` Anything the page says beyond what it covers: what the work is
- *              for, when it earns its place. `as` says how it is drawn - a row
- *              of `cards`, numbered `steps`, or a `question` among the page's
- *              questions, asked as `question`.
- * - `timeline` How long it takes.
- * - `running`  What it takes to keep running, and how the figure is arrived at.
- * - `ask`      Optional wording for the two questions `timeline` and
- *              `running` answer, where the usual wording does not fit.
- * - `example`  Optional client site that shows the work, by the hostname the
- *              portfolio files it under, with one line on what it shows.
- * - `related`  The slugs of the three services the page points on to.
- * - `cta`      Optional title for the closing panel, in place of the site's
- *              own.
- *
- * Four pages carry none of this. Company email, the search work, the apps and
- * the booking page each make an argument the shared view has no shape for, so
- * each has a view of its own under `@views/services` and holds its words there
- * beside the layout they were written for. What every surface still reads from
- * here is the name, the summary and the path, so a card and a menu row never
- * have to know which pages are bespoke.
+ * Page copy per service slug. Name, summary and path stay in ServiceConstants so a rename reaches every surface.
+ * `description` must fit the 155 characters a search result shows. `sections[].as` is `cards`, `steps` or `question`.
+ * Email, SEO, apps and booking have their own views under `@views/services` and hold their copy there.
  */
 const DETAIL = {
   'new-website': {
@@ -540,26 +507,13 @@ const DETAIL = {
 const attach = service => ({ ...service, ...DETAIL[service.slug] })
 
 /**
- * Every service with its page content attached, for whichever site is
- * building.
- *
- * The studio's pages publish no offer node, because the studio quotes each
- * project rather than listing a figure a crawler could read back. The
- * subsidiary's pages each carry their own, because there the three are priced
- * separately and stated on the page.
- *
- * The studio's pages are built inside the branch rather than in a const above
- * it. A `const` holding a `.map()` call reads as possibly side-effecting, so the
- * bundler keeps it even where nothing references it, and `DETAIL` with it -
- * which is how the whole of the studio's service copy was still in the
- * subsidiary's chunk after the selection had already picked the other pages.
+ * The studio quotes each project, so its pages publish no offer; the subsidiary prices on the page.
+ * The studio pages are built inside the branch: a top-level const with `.map()` is kept by the bundler even when unused.
  */
 export const SERVICE_PAGES = IS_SECOND_SITE ? TAYLORWEBSITE_PAGES : ALL_SERVICES.map(attach)
 
-/** What comes with every site, as cards. */
 export const INCLUDED_SERVICE_PAGES = IS_SECOND_SITE ? [] : INCLUDED_SERVICES.map(attach)
 
-/** The software quoted as its own project, as cards. */
 export const SOFTWARE_SERVICE_PAGES = IS_SECOND_SITE ? [] : SOFTWARE_SERVICES.map(attach)
 
 /**
@@ -572,12 +526,10 @@ export function servicePage(slug) {
 }
 
 /**
- * The services a page points on to: the ones it names in `related`, in that
- * order, or every other service where it names none. Three at most.
- *
- * @param {string} slug - The current page's slug, which is never among them.
- * @param {string[]} [named] - The slugs the page picked.
- * @returns {object[]} Service pages, as cards linking to their own pages.
+ * The `related` slugs in order, or every other service when none are named. Three at most.
+ * @param {string} slug - The current page, never returned.
+ * @param {string[]} [named]
+ * @returns {object[]} Service cards.
  */
 export function relatedServices(slug, named) {
   const picked = named

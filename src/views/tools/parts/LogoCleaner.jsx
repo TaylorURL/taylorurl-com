@@ -17,27 +17,15 @@ import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import TilePicker from './TilePicker'
 import { ToolHero, ToolNotes, ToolStep } from './ToolParts'
 
-// What a file that would not open says. It is what `readImage` refuses with and
-// what anything else thrown on the way in falls back to, because from the
-// reader's side those are one event: the logo they chose did not appear.
 const NOT_AN_IMAGE =
   'That file could not be opened as an image. Try a PNG, JPG or WebP export of the logo.'
 
-// What a download that did not build says. The work happens on this machine, so
-// the two things worth suggesting are the two that are actually theirs to
-// change: press it again, or hand it something smaller.
 const NOT_BUILT =
   'The logo files could not be built. Try the download again, or a smaller export of the logo.'
 
-// The longest edge the preview is worked at. A logo arrives at whatever size it
-// was exported and the settings are dragged rather than typed, so the picture
-// under the hand has to redraw between one movement and the next. The download
-// is taken from the file as supplied.
+// Pixels. The preview is worked small so sliders redraw smoothly; the download uses the full-size file.
 const PREVIEW_EDGE = 460
 
-// What the archive holds, and what each one is for. `build` takes the cut image
-// and returns the one to write, so a variant is a row here rather than a branch
-// further down.
 const VARIANTS = [
   {
     id: 'transparent',
@@ -91,9 +79,6 @@ Open logo-on-black.png first. If the edges look clean there, they will look
 clean anywhere.
 `
 
-// What is worth knowing about getting a clean cut: the note that stood beside
-// the download, the two that stood under the sliders, and the one that stood
-// under the file.
 const NOTES = [
   {
     title: 'Check it on black.',
@@ -109,16 +94,8 @@ const NOTES = [
   },
 ]
 
-// What the cut is shown against.
-//
-// The chequer is the one everybody already reads as nothing rather than as
-// white, and its greys are fixed rather than taken from the theme: drawn in the
-// site's own greys it comes out dark on dark, which hides exactly the artwork a
-// reader is checking and makes a working cutout look broken.
-//
-// No single ground answers, either. White artwork disappears on the chequer and
-// black artwork disappears on black, so the ground is a choice, and the two
-// solid ones are what a logo is actually going to be placed on.
+// The checker greys are fixed, not theme colours: in the site's dark greys a working cutout looks broken.
+// White art vanishes on the checker and black art on black, so the ground is a choice.
 const BACKDROPS = [
   {
     id: 'checks',
@@ -173,19 +150,8 @@ function toPng({ data, width, height }) {
 
 const hex = ([r, g, b]) => `#${[r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')}`
 
-/**
- * The logo cleaner.
- *
- * One card: the file, the settings and the download down the left, and the
- * cut as it stands on the right. It is arranged so that dropping a file and
- * pressing the download still gets a correct result: the background is read
- * off the border of the artwork and the defaults suit a logo on a white page,
- * which is most of what arrives.
- *
- * Everything runs in the browser. Artwork is the one thing a business has only
- * one copy of, and a tool that uploaded it somewhere to hand it back would be
- * asking for more trust than it needs.
- */
+// Runs entirely in the browser: the artwork is never uploaded.
+// The background is read off the art's border, so dropping a file and downloading works with the defaults.
 export default function LogoCleaner({ tool }) {
   const toast = useToast()
   const [image, setImage] = useState(null)
@@ -204,12 +170,9 @@ export default function LogoCleaner({ tool }) {
   })
   const fileRef = useRef(null)
 
-  // The source at preview size, taken once per file rather than per keystroke.
   const source = useMemo(() => (image ? pixelsOf(image, PREVIEW_EDGE) : null), [image])
 
-  // Held rather than derived on the way past: it is an array, so a fresh one
-  // each render would make the cut below look changed every time and redo the
-  // whole image while a slider is still moving.
+  // Memoized because a new array each render would redo the whole cut while a slider moves.
   const background = useMemo(
     () => settings.background || (source ? backgroundOf(source) : [255, 255, 255]),
     [settings.background, source]
@@ -223,9 +186,7 @@ export default function LogoCleaner({ tool }) {
 
   const kept = preview ? coverage(preview) : 0
 
-  // The file that would not open is named under the drop zone rather than in
-  // the corner, because it is a fault in what was chosen and it has to still be
-  // there while the reader goes and finds a different export.
+  // Shown under the drop zone, not in a toast, so it stays while the visitor finds another file.
   const take = useCallback(async file => {
     if (!file) return
     setFault(null)
@@ -248,8 +209,7 @@ export default function LogoCleaner({ tool }) {
       return next
     })
 
-  // Picking the ground off the artwork itself, for a logo whose border is not
-  // the colour behind it.
+  // For a logo whose border is not the colour behind it.
   const pickAt = event => {
     if (!picking || !source) return
     const box = event.currentTarget.getBoundingClientRect()
@@ -264,8 +224,6 @@ export default function LogoCleaner({ tool }) {
     if (!image) return
     setBusy(true)
     try {
-      // Taken again from the file as supplied, so the download is the artwork's
-      // own resolution rather than the size the preview was worked at.
       const full = pixelsOf(image, 0)
       const lifted = cutout(full, { ...settings, background })
       const cut = settings.trim ? trim(lifted) : lifted
@@ -288,11 +246,7 @@ export default function LogoCleaner({ tool }) {
       link.remove()
       URL.revokeObjectURL(href)
     } catch (cause) {
-      // Nothing was uploaded, so a download that fails fails here: a canvas the
-      // browser would not read back, or artwork large enough that building five
-      // versions of it at full size runs the tab out of memory. The button goes
-      // back to reading Download and leaves nothing on the page to say why, so
-      // the corner is where this is said.
+      // The button just resets with nothing on the page, so a toast says why (unreadable canvas or out of memory).
       toast(faultMessage(cause, NOT_BUILT), 'error')
     } finally {
       setBusy(false)
@@ -470,11 +424,6 @@ export default function LogoCleaner({ tool }) {
   )
 }
 
-/**
- * The cut as it stands, on a chequerboard so transparency reads as nothing
- * rather than as white, or on either of the two grounds a logo is actually
- * placed on.
- */
 function Cutout({ preview, image, background, kept, picking, onPick, backdrop, onBackdrop }) {
   const ground = BACKDROPS.find(entry => entry.id === backdrop) || BACKDROPS[0]
   const canvasRef = useRef(null)

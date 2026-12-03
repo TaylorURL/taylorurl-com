@@ -1,31 +1,6 @@
 #!/usr/bin/env node
-/**
- * That no machine ever gets to speak to a reader in its own words.
- *
- *   npm run check:faults
- *
- * A failure on this site is written by whoever it happened to: Supabase, or
- * Postgres, or a fetch that never landed, or an upstream service handing back
- * its own JSON. Every one of those is addressed to a programmer, and the
- * person who meets it is not one — the presence check used to put a 500 and
- * half a Lighthouse error body under the address field of a page written for a
- * tradesman, which tells them nothing except that they broke something.
- *
- * `src/utils/errors/FaultUtility.js` is the one door between the two, and this holds it
- * shut from both sides.
- *
- * The first half is the door itself: real machine text in, a written sentence
- * out, every time, including for causes the table has never seen. The cases
- * below are the actual strings these services send, not invented ones.
- *
- * The second half is the part that rots. A door only works while everything
- * goes through it, and the cheap thing to write at a call site — `toast(
- * error.message)` — is exactly the thing that bypasses it, reads fine in
- * review, and is wrong only on the day it fires. So the views and components
- * are swept for a caught value being handed straight to a surface a reader
- * looks at. There is no allowlist: a message worth showing is worth naming as
- * a fallback, which is an argument to `faultMessage` and passes.
- */
+// Checks that FaultUtility turns real machine errors into plain sentences, and that no view or
+// component shows a caught error's text directly.  npm run check:faults
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -36,11 +11,7 @@ import { filesUnder } from '../../../../scripts/harness/files.js'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 const FAULTS = path.join(ROOT, 'src/utils/errors/FaultUtility.js')
 
-/* ----------------------------------------------------------------------- *
- * The door: what a service says, and what a reader is told instead.
- * ----------------------------------------------------------------------- */
-
-// Every one of these is a real message, copied from the service that sends it.
+// Real messages, copied from the services that send them.
 const MACHINE_SAID = [
   'The measurement service answered 500. { "error": { "code": 500, "message": "Lighthouse returned error: Something went wrong.", "errors": [',
   'TypeError: Failed to fetch',
@@ -56,12 +27,7 @@ const MACHINE_SAID = [
   'at Object.<anonymous> (/var/task/api/checkout.js:42:11)',
   'ERR_CONNECTION_REFUSED',
   'over_email_send_rate_limit',
-  // Every one below reached a reader through the first version of this gate,
-  // and each got past it a different way. They are kept because a rule removed
-  // by somebody tidying is a rule nobody misses until it is on screen again.
-  // `Auth session missing!` is the sharpest of them: twenty characters, a
-  // capital, a terminal stop and no machine word in it, so only the ban on
-  // exclamation marks stands between it and the account settings screen.
+  // Each of these once reached a reader. `Auth session missing!` is caught only by the ban on '!'.
   'Auth session missing!',
   'A DOMException: The operation is insecure.',
   'The canvas has been tainted by cross-origin data.',
@@ -76,8 +42,6 @@ for (const said of MACHINE_SAID) {
   check(`what replaces it reads as written: ${said.slice(0, 32)}`, readsAsWritten(shown))
 }
 
-// An Error carries its text on `.message`, a Supabase failure on `.message`
-// beside a `.code`, a parsed body on `.error`. All three go in the same door.
 check('a thrown Error is read', faultMessage(new TypeError('Failed to fetch')).includes('online'))
 check(
   'a Supabase error object is read',
@@ -93,11 +57,6 @@ check(
   'nothing at all with a fallback takes it',
   faultMessage(undefined, 'The build did not save.') === 'The build did not save.'
 )
-
-/* ----------------------------------------------------------------------- *
- * The causes a person actually meets get the sentence written for them,
- * rather than the general one.
- * ----------------------------------------------------------------------- */
 
 const NAMED = [
   ['Invalid login credentials', /do not match an account/],
@@ -119,41 +78,22 @@ for (const [said, wanted] of NAMED) {
   check(`and that sentence is not the general one: ${said.slice(0, 28)}`, shown !== FALLBACK_FAULT)
 }
 
-/* ----------------------------------------------------------------------- *
- * A status with nothing readable beside it still says something true.
- * ----------------------------------------------------------------------- */
-
 for (const status of [400, 401, 403, 404, 409, 413, 429, 500, 502, 503, 504]) {
   const shown = faultMessage(status)
   check(`${status} has a sentence`, readsAsWritten(shown) && shown !== FALLBACK_FAULT)
   check(`${status} never shows its own number`, !shown.includes(String(status)))
 }
 
-/*
- * Two ways of saying the same refusal have to come out as one sentence.
- *
- * A sign-in door that distinguishes "no account on that address" from "wrong
- * password" answers, to anybody with a script, the question of which addresses
- * hold accounts. Supabase declines to make that distinction and this must not
- * reintroduce it by giving the two causes different sentences — which is a
- * thing a table of friendly messages makes very easy to do by accident.
- */
+// Must stay identical: different sentences would reveal which addresses have accounts.
 check(
   'a missing account and a wrong password are indistinguishable',
   faultMessage('User not found') === faultMessage('Invalid login credentials')
 )
 
-// A status on the object beats an unreadable message beside it, because the
-// status is at least true about what happened.
 check(
   'a status outranks machine text',
   faultMessage({ message: '{"code":429}', status: 429 }) === faultMessage(429)
 )
-
-/* ----------------------------------------------------------------------- *
- * A sentence a person wrote is better than one chosen from a table, so it is
- * let through — and only it.
- * ----------------------------------------------------------------------- */
 
 const WRITTEN = [
   'Google could not load that address. Check it opens in a browser.',
@@ -163,16 +103,7 @@ const WRITTEN = [
 for (const said of WRITTEN)
   check(`a written sentence is kept: ${said.slice(0, 32)}`, faultMessage(said) === said)
 
-/*
- * The other direction, which is the one that goes wrong quietly.
- *
- * The gate is deliberately eager, and an eager gate eats good sentences. These
- * are the endpoint's own words with somebody's real trading name in them, and
- * an earlier rule read HVAC as an error code and replaced the whole sentence
- * with a general one naming no business and no stage. A false positive here
- * costs a reader the only sentence that could have told them what happened, so
- * the names below are held as firmly as the machine text above.
- */
+// Real business names (like HVAC) must not be mistaken for error codes.
 const TRADING_NAMES = [
   'Smith HVAC is already on file at the found stage.',
   'ACME Plumbing is already on file at the found stage.',
@@ -187,12 +118,6 @@ const FRAGMENTS = ['Bad Request', 'error', 'FAILED', 'not ok', 'Unauthorized']
 for (const said of FRAGMENTS) {
   check(`a fragment is not mistaken for a sentence: ${said}`, !readsAsWritten(said))
 }
-
-/* ----------------------------------------------------------------------- *
- * Every sentence this module can hand back has to survive its own test. A
- * message written here and never read back is how one of them ends up a
- * fragment, or ends up naming a service the reader has never heard of.
- * ----------------------------------------------------------------------- */
 
 const source = readFileSync(FAULTS, 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -210,16 +135,7 @@ for (const said of written) {
   check(`this module's own words read as written: ${said.slice(0, 40)}`, readsAsWritten(said))
 }
 
-/* ----------------------------------------------------------------------- *
- * A notice nobody can see is the same as no notice.
- *
- * The writes that fail are raised from inside the things at --z-modal: the
- * console's side panels, its shortcut sheet, the search. Each of those draws a
- * scrim across the whole viewport, so a toast layered under them is painted
- * behind it and the reader is told nothing — silent in the one case where they
- * are certainly watching for an answer. The ordering is the only thing holding
- * that open, and it is four characters in a token block.
- * ----------------------------------------------------------------------- */
+// Toasts must sit above --z-modal, or the scrim of a side panel or search hides them.
 
 const tokens = readFileSync(path.join(ROOT, 'src/styles/index.css'), 'utf8')
 const layer = name => {
@@ -238,12 +154,7 @@ check(
 check(`the toast layer (${toast}) is above the modal layer (${modal})`, toast > modal)
 check(`the skip link (${skip}) stays above the toast (${toast})`, skip > toast)
 
-/* ----------------------------------------------------------------------- *
- * The sweep: nothing goes round the door.
- * ----------------------------------------------------------------------- */
-
-// The calls a reader is on the other side of. A caught value reaching any of
-// these unread is the whole fault this file exists to prevent.
+// Calls whose output a reader sees.
 const SINKS = [
   'toast',
   'setError',
@@ -255,23 +166,10 @@ const SINKS = [
   'setStatus',
 ]
 
-// The text a service puts its complaint in, under any of the names it uses.
 const SAID = String.raw`[A-Za-z_$][\w$]*\??\.(?:message|error|error_description|statusText)\b`
 
-/**
- * A caught value on its way to a reader, in the two shapes it actually takes.
- *
- * The first is the obvious one: `toast(cause.message)`, the value handed
- * straight to the surface. The second is the one that got past the first
- * version of this sweep and is far commoner in the console — the value put on
- * a property of an object the surface then reads, `setFailed({ key: source,
- * value: payload.error || NOT_SAVED })`, usually wrapped across three lines so
- * the sink and the value are not even on the same one. Both are the same
- * mistake and neither is visible in review.
- *
- * `console.error` is not a surface. Sending the real detail there is exactly
- * what a fixed call site should do, so a line that logs is left alone.
- */
+// Catches a caught value passed to a reader-facing call directly or through an object property,
+// even across lines. `console.error` is not reader-facing and is left alone.
 const TO_SINK = new RegExp(
   String.raw`\b(?:${SINKS.join('|')})\(\s*(?!faultMessage|faultFromResponse)${SAID}`
 )
@@ -281,14 +179,7 @@ const TO_PROPERTY = new RegExp(
 const READ = /faultMessage|faultFromResponse/
 const LOGGED = /console\.(?:error|warn|log|debug|info)\s*\(/
 
-/**
- * The other way a machine sentence gets out, and the subtler one: a normalizer
- * that gates on LENGTH rather than on content. `error.message.length < 200`
- * reads like a guard and is not one — every string this file exists to stop is
- * comfortably under two hundred characters, so a Lighthouse body, a Postgres
- * constraint and a stack frame all pass it. Three separate copies of this idiom
- * were written across the app, each believing itself safe.
- */
+// A length check like `error.message.length < 200` is not a guard: machine text is usually shorter.
 const LENGTH_GATE = /\.(?:message|error)\??\.?length\s*(?:&&|<|<=)/
 
 const swept = filesUnder(path.join(ROOT, 'src'), /\.jsx?$/).filter(

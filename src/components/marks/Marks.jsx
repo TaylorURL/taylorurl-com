@@ -1,24 +1,4 @@
-/**
- * The marks.
- *
- * Every one is drawn on the same twenty-four unit grid the blueprint rule
- * behind the pages is set on, in one stroke weight, with square caps and
- * mitred joins. That is what makes them read as drafting rather than as an
- * icon set: a drawing made with a straightedge, not a picture of a thing.
- *
- * They take their colour from the text around them and their size from a
- * class, so a mark sits in a menu row at fourteen pixels and on a card at
- * forty without a second copy existing at either size.
- *
- * Each names one thing this business actually does. A mark that could sit
- * beside any of the entries is a mark that says nothing, so no two share a
- * silhouette: a page, a page replacing a page, a form that submits, something
- * kept safe, a catalogue, a stack of work, a run of steps, a square,
- * a written page, a question, a heartbeat, a tag, an address, a search,
- * a sign on a post, a place on the map, a run of issues, a conversation, a
- * phone in the hand, a reticle, a screen on a desk, a job running round
- * again, a chip.
- */
+/** Marks on one 24-unit grid and stroke weight; colour comes from the text, size from a class. */
 
 const BASE = {
   viewBox: '0 0 24 24',
@@ -31,7 +11,6 @@ const BASE = {
   focusable: 'false',
 }
 
-/** A brand-new website: one page, ruled and set. */
 export function MarkFrame(props) {
   return (
     <svg {...BASE} {...props}>
@@ -42,7 +21,6 @@ export function MarkFrame(props) {
   )
 }
 
-/** A redesign: the page that is there, and the page taking its place. */
 export function MarkRefit(props) {
   return (
     <svg {...BASE} {...props}>
@@ -53,7 +31,6 @@ export function MarkRefit(props) {
   )
 }
 
-/** Booking, ordering, and tools: a field, and the thing it goes through. */
 export function MarkPanel(props) {
   return (
     <svg {...BASE} {...props}>
@@ -64,7 +41,6 @@ export function MarkPanel(props) {
   )
 }
 
-/** Looking after it after launch: the page, and what is kept over it. */
 export function MarkGuard(props) {
   return (
     <svg {...BASE} {...props}>
@@ -75,7 +51,6 @@ export function MarkGuard(props) {
   )
 }
 
-/** Every service side by side: the catalogue itself. */
 export function MarkIndex(props) {
   return (
     <svg {...BASE} {...props}>
@@ -87,7 +62,6 @@ export function MarkIndex(props) {
   )
 }
 
-/** Client sites: work behind work. */
 export function MarkStack(props) {
   return (
     <svg {...BASE} {...props}>
@@ -98,7 +72,6 @@ export function MarkStack(props) {
   )
 }
 
-/** The process: six steps, each one landing before the next begins. */
 export function MarkSteps(props) {
   return (
     <svg {...BASE} {...props}>
@@ -108,7 +81,6 @@ export function MarkSteps(props) {
   )
 }
 
-/** Who builds it: the square every line on the site is drawn against. */
 export function MarkSquare(props) {
   return (
     <svg {...BASE} {...props}>
@@ -119,7 +91,6 @@ export function MarkSquare(props) {
   )
 }
 
-/** Notes for owners: a written page, corner turned. */
 export function MarkPage(props) {
   return (
     <svg {...BASE} {...props}>
@@ -130,7 +101,6 @@ export function MarkPage(props) {
   )
 }
 
-/** Questions and answers: what is asked, and what comes back. */
 export function MarkQuery(props) {
   return (
     <svg {...BASE} {...props}>
@@ -142,7 +112,6 @@ export function MarkQuery(props) {
   )
 }
 
-/** System status: the sites answering, minute by minute. */
 export function MarkPulse(props) {
   return (
     <svg {...BASE} {...props}>
@@ -151,7 +120,6 @@ export function MarkPulse(props) {
   )
 }
 
-/** Business email: mail at the business's own name. */
 export function MarkAt(props) {
   return (
     <svg {...BASE} {...props}>
@@ -161,7 +129,6 @@ export function MarkAt(props) {
   )
 }
 
-/** iOS and Android apps: the phone itself, and the app open on it. */
 export function MarkDevice(props) {
   return (
     <svg {...BASE} {...props}>
@@ -172,7 +139,6 @@ export function MarkDevice(props) {
   )
 }
 
-/** Getting found on Google: a list, and the search that turns it up. */
 export function MarkFind(props) {
   return (
     <svg {...BASE} {...props}>
@@ -183,7 +149,6 @@ export function MarkFind(props) {
   )
 }
 
-/** Leads: the many at the top narrowing to the few who come out of it. */
 export function MarkFunnel(props) {
   return (
     <svg {...BASE} {...props}>
@@ -193,7 +158,6 @@ export function MarkFunnel(props) {
   )
 }
 
-/** Every trade: the sign a business puts out front. */
 export function MarkTrade(props) {
   return (
     <svg {...BASE} {...props}>
@@ -205,7 +169,6 @@ export function MarkTrade(props) {
   )
 }
 
-/** Service areas: one place, standing on the ground it covers. */
 export function MarkArea(props) {
   return (
     <svg {...BASE} {...props}>
@@ -216,7 +179,6 @@ export function MarkArea(props) {
   )
 }
 
-/** Get in touch: a note sent, and the one that comes back. */
 export function MarkTalk(props) {
   return (
     <svg {...BASE} {...props}>
@@ -226,12 +188,6 @@ export function MarkTalk(props) {
   )
 }
 
-/*
- * The console's own set. Same grid, same weight; each names a question a
- * section answers rather than a feature it has.
- */
-
-/** Live: who is on the sites right now. */
 export function MarkNow(props) {
   return (
     <svg {...BASE} {...props}>
@@ -241,7 +197,6 @@ export function MarkNow(props) {
   )
 }
 
-/** Traffic: the shape of the window. */
 export function MarkCurve(props) {
   return (
     <svg {...BASE} {...props}>
@@ -252,7 +207,6 @@ export function MarkCurve(props) {
   )
 }
 
-/** Sources: where the visitors came in from. */
 export function MarkInflow(props) {
   return (
     <svg {...BASE} {...props}>
@@ -263,7 +217,6 @@ export function MarkInflow(props) {
   )
 }
 
-/** Places: the countries a site is opened from. */
 export function MarkTerritory(props) {
   return (
     <svg {...BASE} {...props}>
@@ -273,7 +226,6 @@ export function MarkTerritory(props) {
   )
 }
 
-/** Vitals: what a page costs to open. */
 export function MarkGauge(props) {
   return (
     <svg {...BASE} {...props}>
@@ -285,7 +237,6 @@ export function MarkGauge(props) {
   )
 }
 
-/** Audience: the people who agreed to hear from this business. */
 export function MarkReach(props) {
   return (
     <svg {...BASE} {...props}>
@@ -295,7 +246,6 @@ export function MarkReach(props) {
   )
 }
 
-/** Outreach: one sender, and the businesses being reached from it. */
 export function MarkCanvass(props) {
   return (
     <svg {...BASE} {...props}>
@@ -307,7 +257,6 @@ export function MarkCanvass(props) {
   )
 }
 
-/** Admin: who may open what. */
 export function MarkAccess(props) {
   return (
     <svg {...BASE} {...props}>
@@ -318,7 +267,6 @@ export function MarkAccess(props) {
   )
 }
 
-/** Settings: the account's own controls, each set where its owner put it. */
 export function MarkDials(props) {
   return (
     <svg {...BASE} {...props}>
@@ -330,7 +278,6 @@ export function MarkDials(props) {
   )
 }
 
-/** Layout and colour: the set square the page is drawn against. */
 export function MarkRule(props) {
   return (
     <svg {...BASE} {...props}>
@@ -340,7 +287,6 @@ export function MarkRule(props) {
   )
 }
 
-/** Money: what the work costs, and what it returns. */
 export function MarkLedger(props) {
   return (
     <svg {...BASE} {...props}>
@@ -352,7 +298,6 @@ export function MarkLedger(props) {
   )
 }
 
-/** A running series: the issues in it, one behind the next. */
 export function MarkSeries(props) {
   return (
     <svg {...BASE} {...props}>
@@ -363,7 +308,6 @@ export function MarkSeries(props) {
   )
 }
 
-/** Passing it on: one page, and the two it reaches. */
 export function MarkShare(props) {
   return (
     <svg {...BASE} {...props}>
@@ -375,7 +319,6 @@ export function MarkShare(props) {
   )
 }
 
-/** The address itself: two links of it, taken to be copied. */
 export function MarkLink(props) {
   return (
     <svg {...BASE} {...props}>
@@ -385,7 +328,6 @@ export function MarkLink(props) {
   )
 }
 
-/** A code to be scanned: the three corners a reader locks onto, and the field. */
 export function MarkScan(props) {
   return (
     <svg {...BASE} {...props}>
@@ -396,7 +338,6 @@ export function MarkScan(props) {
   )
 }
 
-/** What is paid: a stack of coins, counted from the side. */
 export function MarkTender(props) {
   return (
     <svg {...BASE} {...props}>
@@ -407,7 +348,6 @@ export function MarkTender(props) {
   )
 }
 
-/** The machine everything else runs on: two bays, each with its lamp lit. */
 export function MarkRack(props) {
   return (
     <svg {...BASE} {...props}>
@@ -419,7 +359,6 @@ export function MarkRack(props) {
   )
 }
 
-/** The call list: a handset off its rest, and the line it is placed down. */
 export function MarkDial(props) {
   return (
     <svg {...BASE} {...props}>
@@ -430,7 +369,6 @@ export function MarkDial(props) {
   )
 }
 
-/** Ad tracking: the reticle, and the visitor the ad found standing in it. */
 export function MarkTarget(props) {
   return (
     <svg {...BASE} {...props}>
@@ -441,7 +379,6 @@ export function MarkTarget(props) {
   )
 }
 
-/** Desktop apps: the screen on the desk, and the program open on it. */
 export function MarkScreen(props) {
   return (
     <svg {...BASE} {...props}>
@@ -452,7 +389,6 @@ export function MarkScreen(props) {
   )
 }
 
-/** Automation: the job that runs itself round again. */
 export function MarkCycle(props) {
   return (
     <svg {...BASE} {...props}>
@@ -464,7 +400,6 @@ export function MarkCycle(props) {
   )
 }
 
-/** AI integration: the chip, with every leg wired to something of yours. */
 export function MarkChip(props) {
   return (
     <svg {...BASE} {...props}>

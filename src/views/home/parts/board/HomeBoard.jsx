@@ -47,11 +47,6 @@ const STEPS = [
   },
 ]
 
-/**
- * The speech bubbles drifting round the statement under the first screen, the
- * way whatsapp.com floats "Hello!" and "Bonjour" round its own: the kind of
- * texts that go back and forth once a site is live.
- */
 const BUBBLES = [
   'Closing at 3 Friday. Can you put that on the site?',
   'Done. Your Google hours match too.',
@@ -61,11 +56,7 @@ const BUBBLES = [
   'New photos are up.',
 ]
 
-/**
- * The figures under the first screen. Each is read from the record that holds
- * it - the speed average from the portfolio, the rating from the standings -
- * and a figure whose record is empty is left out rather than shown as a zero.
- */
+// A figure with an empty record is left out instead of shown as zero.
 function figures() {
   const google = PUBLISHES_REVIEWS ? committedStanding('google') : null
   return [
@@ -76,17 +67,6 @@ function figures() {
   ].filter(Boolean)
 }
 
-/**
- * The studio's home page, laid out after whatsapp.com's.
- *
- * One big rounded first screen with the offer, the way in and a client's live
- * site on a laptop and a phone; a centred statement with texts drifting round
- * it; the four figures; then wide alternating feature rows - fast, found on
- * Google, changed the same day - each beside a client site on a phone or the
- * thread it happened in, one of them on the darker slab; the recent work, the
- * three steps and what the monthly covers; the clients in their own words; the
- * newest articles sliding sideways on a tinted band; and the ask again.
- */
 export default function HomeBoard() {
   const featured = clientSite(FEATURED)
   const fast = clientSite(FAST)

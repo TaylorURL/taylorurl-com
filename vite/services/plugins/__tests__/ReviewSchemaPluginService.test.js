@@ -1,19 +1,6 @@
 /**
- * The business node, read back the way a crawler reads it.
- *
- * The rating is the one part of this node nobody types: it is merged in at
- * build time from the committed Trustpilot standing, so the failure worth
- * catching is a page that still validates while carrying a score, a count or a
- * quote the profile does not support. Each is checked against the file it is
- * supposed to have come from rather than against a number written here.
- *
- * The identity half of the node is held to the opposite rule. Address, area
- * served and the profiles the business vouches for are settled facts, and the
- * transform has no business touching any of them, so they are compared before
- * and after and any difference is a failure.
- *
- * Nothing here touches the network, so this runs anywhere.
- *
+ * Checks the business JSON-LD node: the rating matches the committed Trustpilot standing, and the
+ * identity fields (address, area served, sameAs) are unchanged by the transform. No network access.
  *   npm run check:review-schema
  */
 import { readFileSync } from 'node:fs'
@@ -34,12 +21,7 @@ function nodesIn(html) {
   return [...html.matchAll(LD_JSON)].map(([, body]) => JSON.parse(body))
 }
 
-// index.html is a template, not a document: it carries %SITE_X% tokens and
-// <!--site:flag--> regions that the head plugin resolves before Vite ever parses
-// it, and one of those fences sits inside a JSON-LD object, so the raw file is
-// not valid JSON by design. What ships is the transform's output, so that is
-// what gets checked - the same reason this file already asserts against
-// withBusinessRating rather than against the source.
+// index.html holds site tokens and fences (one inside JSON-LD), so the transform output is checked, not the raw file.
 const page = withSiteHead(readFileSync(new URL('../../../../index.html', import.meta.url), 'utf8'))
 const before = nodesIn(page).find(node => node['@id'] === BUSINESS_ID)
 if (!before) {
@@ -52,17 +34,12 @@ const business = served.filter(node => node['@id'] === BUSINESS_ID)
 is('the built page', business.length, 1)
 const node = business[0]
 
-// The identity the node published before the rating was merged in, unchanged.
-// A transform that reworded a city or dropped a profile would be a claim the
-// business did not make, and it would pass every check about the rating.
 for (const [key, value] of Object.entries(before)) {
   const after = JSON.stringify(node[key])
   if (after !== JSON.stringify(value)) fail(`the transform changed ${key}: now ${after}`)
 }
 
-// The Yelp listing is unclaimed and filed under a city the business does not
-// trade in, so it is left out on purpose rather than by oversight. `sameAs` is
-// the list the business vouches for.
+// The Yelp listing is left out of sameAs on purpose: unclaimed and filed under the wrong city.
 const vouchedFor = JSON.stringify(node.sameAs ?? [])
 if (vouchedFor.includes('yelp.com')) {
   fail('sameAs names the Yelp listing, which is unclaimed')
@@ -78,8 +55,7 @@ if (!rating) {
   is('aggregateRating: bestRating', rating.bestRating, 5)
   is('aggregateRating: worstRating', rating.worstRating, 1)
 
-  // Google takes either count, and takes neither as a reason to ignore the
-  // node, so the one that is published has to be a whole number above zero.
+  // Google ignores the node unless the count is a whole number above zero.
   if (!Number.isInteger(rating.ratingCount) || rating.ratingCount < 1) {
     fail(`aggregateRating: ratingCount ${rating.ratingCount} is not a count`)
   }
@@ -88,19 +64,13 @@ if (!rating) {
   }
 }
 
-// The network the committed standing was read from, which is the network the
-// aggregateRating on the node belongs to.
 const AGGREGATE_SOURCE = 'trustpilot'
 
 const held = Object.values(CLIENT_REVIEWS)
 const reviews = node.review ?? []
 is('the review nodes', reviews.length, held.length)
 
-// The aggregate is one network's score, and only that network's reviews are
-// drawn from it. Quoting fewer of them than it counts is honest, because it
-// keeps counting the ones that are not here. Counting reviews left somewhere
-// else against it is not, and it is the failure this turns into once the page
-// quotes more than one network.
+// The aggregate is one network's score, so only that network's reviews may be quoted against it.
 const inAggregate = held.filter(review => review.source === AGGREGATE_SOURCE).length
 if (rating && inAggregate > rating.ratingCount) {
   fail(
@@ -115,12 +85,9 @@ reviews.forEach((review, index) => {
   is(`${where}: author`, review.author?.name, source?.name)
   is(`${where}: author type`, review.author?.['@type'], 'Person')
 
-  // Word for word, or it is a quote attributed to somebody who did not write it.
   is(`${where}: reviewBody`, review.reviewBody, source?.quote)
 
-  // A network that collects no score publishes no rating. Facebook asks for a
-  // recommendation rather than a number, and a node carrying five stars for one
-  // would be a rating the reviewer never left.
+  // Networks without scores (Facebook recommendations) must publish no rating.
   const stars = review.reviewRating
   if (typeof source?.rating === 'number') {
     is(`${where}: reviewRating type`, stars?.['@type'], 'Rating')
@@ -134,26 +101,19 @@ reviews.forEach((review, index) => {
     fail(`${where}: publishes a rating for a review that was left without one`)
   }
 
-  // Where the review was written, read off the same registry the card draws
-  // its mark from. Without it the node reads as a review left on this site,
-  // which is not where any of these were published, and hardcoding one network
-  // here is how a Google review ends up published as a Trustpilot one.
+  // Publisher comes from the source registry; without it the review reads as left on this site.
   const network = reviewSource(source?.source)
   if (!network) fail(`${where}: names a network no registry entry holds`)
   is(`${where}: publisher`, review.publisher?.name, network?.publisher.name)
   is(`${where}: publisher url`, review.publisher?.url, network?.publisher.url)
 
-  // The item is the node this sits inside. Naming it again points the review
-  // back at its own parent.
+  // Naming the parent again points the review back at itself.
   if (review.itemReviewed) fail(`${where}: names an itemReviewed inside the item it reviews`)
 })
 
-// Every held review needs a star count, or the node it produces carries a
-// rating of nothing and Google drops the review rather than the field.
+// Without a star count Google drops the review.
 for (const [displayUrl, review] of Object.entries(CLIENT_REVIEWS)) {
-  // Either the reviewer left a score, or the network never asked for one and
-  // says so by naming the word it uses instead. A review with neither is an
-  // entry somebody started and did not finish.
+  // Either a score, or a network that names its own word instead (endorses).
   if (!Number.isFinite(review.rating) && !reviewSource(review.source)?.endorses) {
     fail(`${displayUrl}: the held review has no rating and its network collects one`)
   }
@@ -164,8 +124,6 @@ for (const [displayUrl, review] of Object.entries(CLIENT_REVIEWS)) {
   }
 }
 
-// The card draws the same star count the node publishes. Two sources for one
-// claim is how a page ends up showing five stars beside a node saying four.
 const card = readFileSync(
   new URL('../../../../src/components/reviews/ClientTestimonialCard.jsx', import.meta.url),
   'utf8'
@@ -173,18 +131,12 @@ const card = readFileSync(
 if (!/<ReviewStars\s+rating=\{review\.rating\}\s+source=\{review\.source\}/.test(card)) {
   fail('the testimonial card draws its stars from something other than the review it shows')
 }
-// A card that drew stars unconditionally would draw five of them for a
-// recommendation, since that is what the component falls back to with no rating
-// passed. The branch is the thing that stops it.
+// With no rating passed the card falls back to five stars, so the branch must exist.
 if (!/typeof review\.rating === 'number' \?/.test(card)) {
   fail('the testimonial card draws stars without first checking the review carries a rating')
 }
 
-// The home page quotes one held review on its board, and a quote written into
-// the page rather than read from the record is what puts the same words on the
-// site twice with two different star counts, which is the state the check above
-// cannot see. So the board takes the review from `CLIENT_REVIEW_LIST` and its
-// score from the review itself, never from a figure of its own.
+// The home board must take its quote and score from CLIENT_REVIEW_LIST, or the site shows two star counts.
 const homeData = readFileSync(
   new URL('../../../../src/constants/home/BoardConstants.js', import.meta.url),
   'utf8'
@@ -211,8 +163,7 @@ for (const page of ['views/portfolio/CaseStudyView.jsx']) {
   }
 }
 
-// A page with no business node in it is a build that must stop rather than one
-// that ships an unscored node nobody looks at again.
+// A page with no business node must stop the build.
 let refused = false
 try {
   withBusinessRating('<html><head></head><body></body></html>')

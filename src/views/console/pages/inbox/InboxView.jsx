@@ -26,29 +26,7 @@ import {
   SELECT,
 } from '../../../../constants/console/ConsoleTokenConstants'
 
-/**
- * The Inbox: everybody who wrote to the studio, newest first, and the
- * conversation with whichever of them is open.
- *
- * Two views. Replies is everybody who wrote back to a letter - a cold email, a
- * new-business email or a preview-site email - and it is the one the Inbox
- * opens on. Enquiries is everybody who came in through the site or the ads.
- * Automated replies are left out by the endpoint, so every row is somebody who
- * wrote, with what they wrote under their name.
- *
- * A lead is handled once the studio has answered it since the last thing they
- * wrote, whether by a reply sent from here, a call, or Mark Handled. Not
- * Interested takes somebody off the list, behind Show Not Interested; a new
- * reply to a letter puts them back on it by itself.
- */
-
-/**
- * The doors, in the words a person uses for them rather than the column's.
- *
- * Every source the spine can hold is named, each spelled as the database
- * spells it, so a door that has fallen quiet still reads as a door when one
- * of its old rows comes back up.
- */
+// Every source the database can hold is listed, spelled as the database spells it, so old rows still get a name.
 const DOORS = new Map([
   ['outreach-reply', 'Reply to a letter'],
   ['contact', 'Contact form'],
@@ -59,10 +37,8 @@ const DOORS = new Map([
   ['payment', 'Payment page'],
 ])
 
-/** A door's name, or its own spelling where it is one this page has never heard of. */
 const doorName = source => DOORS.get(source) || source
 
-/** The door every reply to a letter comes through; every other door is an enquiry. */
 const REPLY_DOOR = 'outreach-reply'
 
 const VIEWS = [
@@ -72,38 +48,28 @@ const VIEWS = [
 
 const time = value => (value ? new Date(value).getTime() : 0)
 
-/** Who they are, falling back through what the door managed to collect. */
 function who(lead) {
   return lead.business || lead.name || lead.email || lead.phone || 'Unnamed'
 }
 
-/** When they last wrote: the reply itself where there is one, or the row's last sighting. */
 function heardAt(lead) {
   return lead.said?.at || lead.last_seen || lead.first_seen
 }
 
-/** What they said: their latest reply, or what they wrote on the enquiry. */
 function words(lead) {
   if (lead.said?.text) return lead.said.text
   const note = typeof lead.note === 'string' ? lead.note.trim() : ''
   return note || null
 }
 
-/**
- * Whether the studio has answered them since they last wrote.
- *
- * `contacted_at` is stamped by every answer - a reply sent from here, a call,
- * Mark Handled - and `last_seen` by every time they write. A reply to a letter
- * also arrives with `contacted_at` and `replied_at` stamped together, which
- * says the letter went first; an answer after it has to be newer than both.
- */
+// `contacted_at` is stamped by every answer. A reply to a letter arrives with `contacted_at` and
+// `replied_at` stamped together, so a real answer must be newer than both.
 function handled(lead) {
   const answered = time(lead.contacted_at)
   if (!answered) return false
   return answered >= time(lead.last_seen) && answered > time(lead.replied_at)
 }
 
-/** Where a lead stands, in a word, or nothing while it waits on an answer. */
 function standing(lead) {
   if (lead.dismissed_at) return 'Not interested'
   if (lead.unsubscribed_at) return 'Unsubscribed'
@@ -111,7 +77,6 @@ function standing(lead) {
   return null
 }
 
-/** A day and time, in the studio's own zone. */
 function when(value) {
   return formatInstant(value, {
     month: 'short',
@@ -121,7 +86,6 @@ function when(value) {
   })
 }
 
-/** A row's time: the clock today, the date before that. */
 function rowWhen(value) {
   if (!value) return ''
   if (dayIn(new Date(value)) === dayIn())
@@ -129,19 +93,16 @@ function rowWhen(value) {
   return formatInstant(value, { month: 'short', day: 'numeric' })
 }
 
-/** The subject a reply starts from: an answer to the last letter in the conversation. */
 function replySubject(conversation) {
   const last = [...(conversation || [])].reverse().find(entry => entry.subject)
   if (!last) return ''
   return /^re:/i.test(last.subject) ? last.subject : `Re: ${last.subject}`
 }
 
-/** A website as an address a link can open. */
 function siteHref(value) {
   return /^https?:\/\//i.test(value) ? value : `https://${value}`
 }
 
-/** One person in the list: who, when, and what they said. */
 function InboxRow({ lead, open, door, onOpen }) {
   const state = standing(lead)
   const said = words(lead)
@@ -177,12 +138,9 @@ function InboxRow({ lead, open, door, onOpen }) {
   )
 }
 
-/** One message in the conversation, theirs on a filled ground and ours on the card's. */
 function Message({ entry, lead }) {
   const theirs = entry.from === 'them'
   const from = theirs ? who(lead) : entry.by || 'TaylorURL'
-  // An enquiry's words were written on the row by the door they came through,
-  // and a call's were written by the caller, so the door is named beside them.
   const door = entry.kind === 'note' ? doorName(lead.source) : null
   return (
     <article
@@ -205,16 +163,9 @@ function Message({ entry, lead }) {
   )
 }
 
-/**
- * The reply box: a saved reply to start from if one helps, the subject and the
- * message, and the one send. It goes through the same one-at-a-time send the
- * endpoint guards - the address, the unsubscribe and the suppression list are
- * all held there - and goes exactly as it reads here.
- */
 function ReplyBox({ lead, conversation, templates, sending, onSend }) {
   const [templateId, setTemplateId] = useState('')
-  // Null until somebody types or picks a saved reply, so the subject can
-  // follow the conversation as it loads without overwriting anything typed.
+  // Null until something is typed or picked, so the subject can follow the conversation as it loads.
   const [subject, setSubject] = useState(null)
   const [body, setBody] = useState('')
   const [fault, setFault] = useState(null)
@@ -325,7 +276,6 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
   )
 }
 
-/** One labelled fact about the business. */
 function Fact({ label, children }) {
   return (
     <div className="min-w-0">
@@ -335,7 +285,6 @@ function Fact({ label, children }) {
   )
 }
 
-/** The open lead: what they are, the two marks, the conversation and the reply box. */
 function Reading({
   lead,
   conversation,
@@ -352,8 +301,7 @@ function Reading({
   const bodyRef = useRef(null)
   const scrolledFor = useRef(null)
 
-  // The newest of the conversation is at the foot, beside the reply box, so a
-  // conversation opens there rather than on the first letter of the chain.
+  // The newest message is at the bottom, next to the reply box, so the conversation opens there.
   useEffect(() => {
     if (!conversation || scrolledFor.current === lead.id) return
     scrolledFor.current = lead.id
@@ -447,7 +395,6 @@ export default function InboxPage() {
 
   const templates = useMemo(() => data?.templates || [], [data])
 
-  // Everybody in this view, newest first.
   const inView = useMemo(
     () =>
       (data?.leads || [])
@@ -456,8 +403,7 @@ export default function InboxPage() {
     [data, view]
   )
 
-  // Not Interested takes somebody off the list. The open one stays where it
-  // is until another is opened, so Put Back is still in reach of a misclick.
+  // The open lead stays listed after Not Interested, so Put Back is still in reach after a misclick.
   const shown = useMemo(
     () => inView.filter(lead => showDismissed || !lead.dismissed_at || lead.id === openId),
     [inView, showDismissed, openId]
@@ -466,8 +412,6 @@ export default function InboxPage() {
 
   const open = useMemo(() => inView.find(lead => lead.id === openId) || null, [inView, openId])
 
-  // The Inbox opens on whoever is at the top, so arriving at it is arriving at
-  // the newest conversation rather than at an empty pane.
   useEffect(() => {
     if (loading || open) return
     if (shown.length) go(view, { lead: shown[0].id })

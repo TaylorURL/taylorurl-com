@@ -1,20 +1,10 @@
 import { faultFromResponse } from '@utils/errors/FaultUtility'
 
-/**
- * The requests every console feed makes, as the account that is signed in.
- *
- * Each answers with the response and its body side by side, because the body
- * is read whatever the status: a refusal carries the sentence that explains
- * it, and that sentence and the status are what `faultFromResponse` needs in
- * hand. A body that is not JSON - a relay's own error page, most often - reads
- * as an empty one, so the status is still what decides and nothing throws
- * past it.
- */
+// Each call returns the response and body together, since faultFromResponse needs both.
+// A non-JSON body, such as a relay's error page, reads as {} so the status still decides.
 
 /**
- * One read, never answered out of the browser's cache: every figure the
- * console draws is only worth drawing as it stands now.
- *
+ * A signed-in GET that skips the browser cache.
  * @param {string} token
  * @param {string} url
  * @returns {Promise<{response: Response, payload: object}>}
@@ -29,11 +19,7 @@ export async function readEndpoint(token, url) {
 }
 
 /**
- * One write, with its body sent as JSON.
- *
- * `init` is whatever else the request carries - another method, or
- * `keepalive` for a write made while the page is going away.
- *
+ * A signed-in JSON POST. init can change the method or add keepalive for writes while the page closes.
  * @param {string} token
  * @param {string} url
  * @param {object} body
@@ -52,14 +38,7 @@ export async function writeEndpoint(token, url, body, init = {}) {
 }
 
 /**
- * A file written straight into the private bucket, at the address an endpoint
- * signed for it, and what a reader is told if it did not go in.
- *
- * The bucket answers a refused upload with its own XML rather than anything a
- * reader could use, so the status is the whole of what is known here - and a
- * status on its own is a case the door already answers, which is why nothing
- * is read off this response.
- *
+ * PUTs a file to a signed bucket URL. Only the status is used: the bucket's XML error is no help to a reader.
  * @param {string} url
  * @param {File} file
  * @param {string} fallback

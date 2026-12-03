@@ -3,24 +3,9 @@ import { waitFade } from '@constants/animations/AnimationConstants'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
 
 /**
- * The one thing the site shows while it is still working.
- *
- * Every wait on the site draws this, so a session being read back and a page
- * still arriving look like the same site doing the same thing. The mark is the
- * pulsing hairline the console's tables already use for rows that have not
- * landed, rather than a spinner none of the rest of the interface carries.
- *
- * Nothing here decides when to appear. That belongs to `useDeferredWait`, which
- * keeps a wait short enough to skip from ever being drawn and one long enough to
- * notice from vanishing before it can be read.
- *
- * A wait holds the height of the screen rather than collapsing to the size of
- * the placeholder, so the page behind it does not jump when the content lands.
- *
- * The live region is mounted empty and takes its line only once the wait is
- * drawn. A screen reader is told about the waits a sighted reader is shown and
- * about no others: a page that arrives inside the delay would otherwise be
- * announced as loading on its way to being announced as arrived.
+ * The site's one loading placeholder: a pulsing hairline that fills the screen height so the page
+ * does not jump. `useDeferredWait` decides when it shows. The live region starts empty so screen
+ * readers only hear about waits that are actually drawn.
  *
  * @param {{visible: boolean, label?: string}} props - `visible` fades the
  *   placeholder in and out. `label` is the line under the mark; without one the
@@ -51,12 +36,7 @@ export default function Waiting({ visible, label }) {
 }
 
 /**
- * The same placeholder for a wait whose end nobody controls - a page still
- * downloading, where React puts the fallback up and takes it down on its own.
- *
- * A wait that turns out to be short is never drawn, but once the thing arrives
- * it goes on screen immediately, because holding it back would mean holding
- * back the page behind it.
+ * `Waiting` for a Suspense fallback, which React shows and hides itself. A short wait is never drawn.
  *
  * @param {{label?: string}} props - As `Waiting`, less `visible`, which this
  *   decides.

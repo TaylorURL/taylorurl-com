@@ -1,20 +1,8 @@
-/**
- * What each of taylor.website's three service pages says, in the shape
- * `@constants/pages/ServiceDetailConstants` sets out for the studio's.
- *
- * Split from the lines beside it because the lines are read by the build's
- * route table under plain node, and this is page copy nothing there needs. Same
- * division as `@constants/pages/ServiceConstants` and `@constants/pages/ServiceDetailConstants`.
- */
 import { SERVICE_LINES } from './TaylorwebsiteServiceConstants.js'
 
 /**
- * The two figures this site quotes, held once each.
- *
- * The copy below reads them and so does the offer node beside it, so a price
- * cannot move on the page and stay put in the markup a search engine reads.
- * Software engineering carries neither, because it is priced per project: an
- * offer node with a figure in it would be publishing a price nobody was quoted.
+ * Held once so the page price and the offer markup can't drift.
+ * Software engineering has no figure because it is priced per project.
  */
 const TRACKING_FEE = '$1,200'
 const OUTBOUND_MONTHLY = '$1,500'

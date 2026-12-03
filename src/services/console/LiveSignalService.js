@@ -1,44 +1,17 @@
-/**
- * The collector's word that somebody arrived, moved to another page or left.
- *
- * The database sends it on a private channel per site the moment a visitor's
- * presence changes, and it carries nothing but the fact: what changed is read
- * again through the collector, which answers for whoever is asking. A reader
- * joins only the channels of sites their account may read; the channel refuses
- * anybody else.
- *
- * Pure apart from the client it is handed, so the check can drive it with a
- * stand-in and prove the burst handling and the teardown without a socket.
- */
+// A private per-site channel signals only that a visitor arrived, moved or left; details are read again from the collector.
 
-/**
- * The page's own clock, reached through a call of its own.
- *
- * Safari's `setTimeout` and `clearTimeout` are methods of `window` and refuse a
- * call whose receiver is anything else, so holding the bare functions on an
- * object and calling them as `timers.set(...)` throws there: `Can only call
- * Window.setTimeout on instances of Window`. Calling them plainly inside a
- * wrapper leaves the receiver the global, which is what both engines want, and
- * keeps the option injectable for the check.
- */
+// Wrapped because Safari throws when setTimeout or clearTimeout is called as a method of another object.
 export const pageTimers = {
   set: (run, ms) => setTimeout(run, ms),
   clear: id => clearTimeout(id),
 }
 
-/** The topic a site's signal arrives on, as the database names it. */
 export function liveTopic(siteId) {
   return `analytics:live:${siteId}`
 }
 
 /**
- * Listens on every named site and calls `onSignal` once per burst.
- *
- * A page that loads a fresh document for every link sends a goodbye and an
- * arrival together, and five people landing from one post send five; reading
- * the live view once after the burst settles is the same answer for a fifth of
- * the requests. The wait is short enough that nobody watching sees it.
- *
+ * Listens on every site and calls onSignal once per burst, since one page change sends a leave and an arrival together.
  * @param {object} client - a Supabase client
  * @param {string[]} siteIds - the sites to listen on
  * @param {() => void} onSignal - called after each burst of signals settles
@@ -63,9 +36,7 @@ export function listenForLive(client, siteIds, onSignal, options = {}) {
     }, settleMs)
   }
 
-  // The socket has to present the session before a private channel will let
-  // it in. The client keeps the token current once it has one; asking for it
-  // here covers the first join, made before the client has had cause to.
+  // Private channels need the session first; the client keeps it fresh only after its first use.
   const ready = Promise.resolve(client.realtime?.setAuth?.()).catch(() => undefined)
 
   ready.then(() => {

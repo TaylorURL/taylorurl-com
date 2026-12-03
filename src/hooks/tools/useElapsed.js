@@ -2,12 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { TICK_MS } from '@utils/tools/ProgressUtility'
 
 /**
- * How long a reading has been running, counted while `running` holds.
- *
- * The elapsed count is what tells a reader the page has not died on them, so it
- * runs off a clock rather than off the stages: it keeps moving whatever Google
- * is doing, and it goes on being true once the stages have nothing new to say.
- *
+ * Milliseconds a reading has run. Counts off a clock, not the stages, so it keeps moving and shows the page is alive.
  * @param {boolean} running - Whether the reading is under way.
  * @returns {{ elapsed: number, restart: () => void }} `restart` sets the count
  *   back to nothing as a reading begins.

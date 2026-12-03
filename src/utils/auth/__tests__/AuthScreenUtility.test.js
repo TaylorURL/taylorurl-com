@@ -1,27 +1,9 @@
-/**
- * Proves that finishing a sign-in never changes what is on screen.
- *
- * The page transition fades away whatever the outgoing route last drew. A
- * screen chosen again in the render that finds the sign-in finished is
- * therefore the screen that gets faded, which is how the sign-in form appears
- * for a moment on the way to the console after a code has already been
- * accepted. Drawing nothing in its place fades an empty frame instead, which
- * looks like the page falling out rather than leaving.
- *
- * The walks below are the ones a real sign-in takes, in order, and the check
- * each time is the same: once leaving, the screen holds.
- *
- * The screen after a payment is the same fault seen from the other side. It
- * signs a buyer in without being asked to, which hands it an account a frame or
- * two before the page has finished reading that account back - and a rule that
- * reads that gap as an ending draws the screen offering a password to somebody
- * who is already signed in and on their way to the console.
- */
+// Once sign-in is finished, the screen must hold: the page transition fades whatever was last
+// drawn, so a change on the way out flashes the sign-in form.
 
 import { nextScreen, welcomeScreen } from '../AuthScreenUtility.js'
 import { cases, check, finish, same } from '../../../../scripts/harness/checks.js'
 
-/** Run a sequence of states through the rule, collecting what each draws. */
 function walk(states, start = 'password') {
   let screen = start
   return states.map(state => {
@@ -49,8 +31,7 @@ check('an account still being read back waits', () => {
 })
 
 check('a code accepted leaves on the code screen', () => {
-  // The whole two-factor sign-in. The last step is the one that matters: the
-  // screen that fades away has to be the code screen, not the form behind it.
+  // The screen that fades away must be the code screen, not the form behind it.
   const drawn = walk([SIGNED_OUT, SETTLING, OWES_CODE, DONE])
   same(drawn.join(' '), 'password password code code', 'the screens drawn')
 })
@@ -61,15 +42,12 @@ check('a sign-in with no factor leaves on the form', () => {
 })
 
 check('arriving already signed in leaves on the placeholder', () => {
-  // Nothing has been drawn to keep, so the wait is what leaves. Falling back to
-  // the form here would show a sign-in screen to somebody already signed in.
+  // Falling back to the form here would show sign-in to someone already signed in.
   const drawn = walk([READING, DONE])
   same(drawn.join(' '), 'wait wait', 'the screens drawn')
 })
 
 check('leaving holds every screen, whatever else changes under it', () => {
-  // Once leaving, the answers behind the screen are free to settle differently
-  // and none of them may move it.
   for (const start of ['wait', 'code', 'password']) {
     for (const waiting of [true, false]) {
       for (const pending of [true, false]) {
@@ -84,10 +62,6 @@ check('leaving never draws nothing', () => {
   same(Boolean(drawn[1]), true, 'a screen is drawn on the way out')
 })
 
-/* ----------------------------------------------------------------------- *
- * The screen after a payment.
- * ----------------------------------------------------------------------- */
-
 const CLAIMING = { settled: false, signedIn: false, leaving: false }
 const REDEEMED = { settled: false, signedIn: true, leaving: false }
 const READING_BACK = { settled: true, signedIn: true, leaving: false }
@@ -99,8 +73,7 @@ check('a buyer waits while the key is being spent', () => {
 })
 
 check('a buyer signed in waits rather than being offered a password', () => {
-  // The whole arrival, in the order it happens. The two middle steps are the
-  // gap: the sign-in has landed and the account has not been read back yet.
+  // The two middle steps are the gap: signed in, but the account is not read back yet.
   const drawn = [CLAIMING, REDEEMED, READING_BACK, IN_HAND].map(welcomeScreen)
   same(drawn.join(' '), 'wait wait wait wait', 'the screens drawn')
 })

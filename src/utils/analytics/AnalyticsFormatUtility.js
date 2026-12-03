@@ -1,11 +1,3 @@
-/**
- * Number and time formatting for the analytics console.
- *
- * Every figure here shares one axis label, one tooltip, and one table column
- * with figures of a very different size, so the rules are about keeping columns
- * the same width and keeping a reader from mistaking 1.2k for 1.2.
- */
-
 /** Thousands as `1.2k`, millions as `3.4m`. Anything under a thousand is exact. */
 export function compactCount(value) {
   const n = Number(value) || 0
@@ -14,15 +6,11 @@ export function compactCount(value) {
   return `${(n / 1_000_000).toFixed(1)}m`
 }
 
-/** Full number with separators, for the places that have room for it. */
 export function fullCount(value) {
   return (Number(value) || 0).toLocaleString('en-US')
 }
 
-/**
- * A span in milliseconds as the largest unit that still reads as a duration:
- * `0s` for nothing measured, `48s`, `3m 20s`, `1h 04m`.
- */
+/** Milliseconds as `0s`, `48s`, `3m 20s` or `1h 04m`. */
 export function duration(ms) {
   const total = Math.max(0, Math.round((Number(ms) || 0) / 1000))
   if (total < 60) return `${total}s`
@@ -38,10 +26,7 @@ export function percent(value, places = 1) {
   return `${Number(value).toFixed(places)}%`
 }
 
-/**
- * A bucket label for the traffic chart. Hourly buckets need the clock and daily
- * ones need the date, and the grain the database chose is what decides which.
- */
+/** Short chart label: the hour for hourly buckets, the date for daily ones. */
 export function bucketLabel(value, grain) {
   const date = new Date(value)
   if (grain === 'hour') {
@@ -51,7 +36,6 @@ export function bucketLabel(value, grain) {
   return date.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' })
 }
 
-/** The same bucket spelled out, for a tooltip that has room for it. */
 export function bucketTitle(value, grain) {
   const date = new Date(value)
   const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })

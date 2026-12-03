@@ -9,18 +9,11 @@ import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import TilePicker from './TilePicker'
 import { ToolHero, ToolNotes, ToolStep } from './ToolParts'
 
-// What a code that could not be drawn says, for the causes that are not about
-// what was typed. The reader has one thing they can do about any of them.
 const NOT_DRAWN = 'That could not be turned into a code. Change what it points at and try again.'
 
-// What a file that would not save says. Both formats are written here in the
-// browser, so the press is the whole of what there is to try again.
 const NOT_SAVED = 'That file could not be saved. Try the download again.'
 
-// What the code can point at. Each takes the fields it needs and writes the
-// string a scanner hands to the phone, which is the whole difference between
-// these: a scanner opens a link, offers to dial a number, or joins a network,
-// according to how the text is spelled.
+// Each kind writes the string a scanner reads: its prefix decides whether the phone opens, dials or joins.
 const KINDS = [
   {
     id: 'link',
@@ -67,8 +60,7 @@ const KINDS = [
     compose: values => {
       const name = values.ssid.trim()
       if (!name) return ''
-      // The separators carry meaning in this format, so a name or a password
-      // containing one is escaped rather than splitting the string.
+      // Separators carry meaning in this format, so escape them inside the name and password.
       const escape = text => text.replace(/([;,:"\\])/g, '\\$1')
       const password = values.password
       return password
@@ -96,8 +88,6 @@ const EMPTY_VALUES = {
   text: '',
 }
 
-// Sizes a printer and a screen actually ask for, rather than a free number
-// somebody has to guess at.
 const SIZES = [
   { id: 'small', label: 'Small', pixels: 512, note: 'Cards, table tents' },
   { id: 'medium', label: 'Medium', pixels: 1024, note: 'Flyers, menus' },
@@ -110,9 +100,6 @@ const PRESETS = [
   { id: 'ink', label: 'Ink on Paper', dark: '#1c1c1a', light: '#f7f5f0' },
 ]
 
-// What is worth knowing before the file goes anywhere: the three things that
-// used to stand as notes beside the download, and the one that stood under the
-// damage setting.
 const NOTES = [
   {
     title: 'Scan it off your own screen before you print a thousand.',
@@ -154,19 +141,7 @@ function filenameFor(kind, payload) {
   return `qr-${stem || kind.id}`
 }
 
-/**
- * The QR code generator.
- *
- * One card: what the code points at and how it looks on the left, the code and
- * its two downloads on the right. Everything past the first field is optional -
- * the defaults are a black code on white at a size that prints on a flyer,
- * which is what almost everybody wants - so typing an address and pressing the
- * download gets a correct file.
- *
- * The code is drawn from the payload on every keystroke because the preview is
- * the only thing that tells somebody they have typed the address wrong, and a
- * code that appears only at the end is one they find out about after printing.
- */
+// Redrawn on every keystroke: the preview is how the visitor spots a typo before printing.
 export default function QrCodeGenerator({ tool }) {
   const toast = useToast()
   const [kindId, setKindId] = useState('link')
@@ -186,15 +161,8 @@ export default function QrCodeGenerator({ tool }) {
     try {
       return { grid: encodeQr(payload, { level: levelId }) }
     } catch (cause) {
-      // The encoder refuses exactly one thing, and it refuses it in a sentence
-      // about what was typed: the payload is longer than any code holds. That
-      // sentence opens with the count, which is how it has to read, so it is
-      // kept as written rather than sent through the door, which reads a number
-      // in that position as machine output and would replace the most useful
-      // part of it. Anything else thrown in here is not about the field, and is
-      // answered in the page's words rather than the encoder's. Neither goes to
-      // a notice: this runs on every keystroke, and a notice per keystroke is a
-      // page nobody can type on.
+      // A RangeError is the encoder's own message about length and is shown as written.
+      // Shown under the field, never as a toast: this runs on every keystroke.
       const said = cause instanceof RangeError ? cause.message : faultMessage(cause, NOT_DRAWN)
       return { error: said }
     }
@@ -223,10 +191,7 @@ export default function QrCodeGenerator({ tool }) {
       }
       setSaving(true)
       const blob = await qrPngBlob(grid, { ...options, width: size.pixels })
-      // A browser that will not write the canvas out hands back nothing rather
-      // than throwing, so the press that produced no file is caught here too.
-      // Either way the button goes back to naming the format and the page shows
-      // nothing at all, which is why this one is said in the corner.
+      // Some browsers return null instead of throwing when the canvas will not export.
       if (!blob) throw new Error(NOT_SAVED)
       download(blob, `${stem}.png`)
     } catch (cause) {
@@ -340,13 +305,7 @@ export default function QrCodeGenerator({ tool }) {
   )
 }
 
-/**
- * The code as it stands, with what it holds under it.
- *
- * The SVG is written as markup rather than as an image so it stays crisp at
- * whatever the layout gives it, and it is set through a ref because it is
- * generated here rather than authored.
- */
+// The SVG is set as markup through a ref so it stays sharp at any size.
 function QrPreview({ svg, grid, payload }) {
   const liveRef = useRef(null)
 

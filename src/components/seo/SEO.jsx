@@ -11,18 +11,11 @@ const DEFAULT_HOME_TITLE = SITE.head.homeTitle
 const DEFAULT_DESCRIPTION = SITE.head.description
 const TITLE_SUFFIX = ` | ${BRAND_NAME}`
 
-// The company node, on every page rather than on the pages that happen to
-// reference it. The studio's equivalent is in `index.html` and therefore in the
-// head of all 139 of its pages; a site whose node is published by a view instead
-// has to put it in the same place, because the reference and the node it
-// resolves to have to reach a crawler in one document. Empty where the node is
-// already site-wide, so the studio's head is untouched.
+// On every page, so a reference and its node reach a crawler in one document.
+// Empty where index.html already carries it.
 const SITE_NODES = ORGANIZATION ? [ORGANIZATION] : []
 
-// 60 chars is where search results start truncating. The page's own title is
-// what a result is matched and clicked on, so the brand suffix is what comes
-// off when the pair will not fit, rather than the words the page was written
-// to be found for.
+// Results cut off at 60 characters; the brand suffix is dropped first.
 function composeTitle(title) {
   if (!title) return DEFAULT_HOME_TITLE
   const composed = `${title}${TITLE_SUFFIX}`
@@ -35,16 +28,8 @@ function toSchemaArray(schema) {
 }
 
 /**
- * Every page's head: title, description, canonical, share cards and JSON-LD.
- *
- * `path` is joined onto the canonical origin rather than read from the router,
- * so it has to be root-relative and has to match the route the page is mounted
- * at. A page that passes the wrong one publishes a canonical pointing
- * somewhere else, which is the one mistake here search acts on.
- *
- * `image` and `imageAlt` take absolute URLs because a share card is fetched by
- * a crawler with no page to resolve a relative path against. `schema` takes one
- * node or several; each is emitted as its own script tag.
+ * Page head. `path` must be root-relative and match the route, or the canonical points elsewhere.
+ * `image` URLs must be absolute, since crawlers fetch them without the page.
  */
 export default function Seo({
   title,

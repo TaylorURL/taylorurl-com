@@ -1,20 +1,8 @@
-/**
- * The two libraries behind the logo cleaner.
- *
- * The cutout is checked against the cases that separate a usable result from
- * the naive one: a wordmark on white, a badge with white lettering inside it
- * that must survive, an antialiased edge that must not leave a grey fringe, and
- * a logo already transparent that must come through untouched.
- *
- * The archive is checked by reading its own table of contents back and by
- * taking the checksums again, because a zip that is one byte wrong opens
- * nowhere and says nothing about why.
- */
+// The zip is read back and its checksums retaken: a zip one byte wrong opens nowhere and gives no reason.
 import { backgroundOf, coverage, cutout, flatten, monochrome, trim } from '../CutoutUtility.js'
 import { crc32, zip } from '../ZipUtility.js'
 import { expect as check, finish } from '../../../../scripts/harness/checks.js'
 
-/** A blank canvas of one colour. */
 function canvas(width, height, [r, g, b], a = 255) {
   const data = new Uint8ClampedArray(width * height * 4)
   for (let at = 0; at < data.length; at += 4) {
@@ -43,7 +31,6 @@ const WHITE = [255, 255, 255]
 const BLACK = [0, 0, 0]
 const NAVY = [16, 32, 96]
 
-// A wordmark: black marks on a white page.
 const wordmark = canvas(40, 20, WHITE)
 for (let x = 8; x < 32; x += 1) put(wordmark, x, 10, BLACK)
 
@@ -51,8 +38,7 @@ check(
   backgroundOf(wordmark).every(c => c > 240),
   `the ground under a wordmark read as ${backgroundOf(wordmark)}`
 )
-// Every channel has to survive as a byte. The bins are rounded, so white lands
-// in the last of them and came back as 256, which is not a colour.
+// Rounded bins can push white to 256, which is outside a byte.
 for (const ground of [WHITE, BLACK, NAVY, [254, 1, 128]]) {
   const read = backgroundOf(canvas(12, 12, ground))
   check(
@@ -65,8 +51,7 @@ const lifted = cutout(wordmark, { reach: 'everywhere' })
 check(alphaAt(lifted, 0, 0) === 0, 'the page around a wordmark was kept')
 check(alphaAt(lifted, 20, 10) === 255, 'the ink of a wordmark was removed')
 
-// A badge: a navy disc with a white letter inside it, on a white page. The
-// letter has to survive, which is the case a plain colour key cannot answer.
+// The white letter inside the disc must survive; a plain colour key would remove it.
 const badge = canvas(40, 40, WHITE)
 for (let y = 0; y < 40; y += 1) {
   for (let x = 0; x < 40; x += 1) {
@@ -87,8 +72,7 @@ check(
   'the wider reach kept the inside lettering, so the two reaches do the same thing'
 )
 
-// An antialiased edge: half ink, half paper. It has to come out half opaque
-// and its colour has to come back to the ink, not to the grey it looks.
+// A half-covered edge pixel must come out half opaque in the ink's colour, not grey.
 const edge = canvas(3, 1, WHITE)
 put(edge, 1, 0, [128, 128, 128])
 put(edge, 2, 0, BLACK)
@@ -106,13 +90,11 @@ check(
   'taking the ground back out made no difference to the edge'
 )
 
-// Artwork that is already transparent is not touched.
 const already = canvas(10, 10, NAVY, 0)
 for (let x = 3; x < 7; x += 1) put(already, x, 5, NAVY, 255)
 const untouched = cutout(already, { reach: 'outside' })
 check(alphaAt(untouched, 5, 5) === 255, 'a transparent file lost its artwork')
 
-// The variants keep the cover and change only what they are meant to.
 const mono = monochrome(outside, BLACK)
 check(alphaAt(mono, 20, 12) === alphaAt(outside, 20, 12), 'a mono variant lost the cover')
 check(
@@ -132,7 +114,6 @@ check(
   'a flattened background is not the colour asked for'
 )
 
-// Trimming takes the margin off and leaves the artwork whole.
 const margined = canvas(30, 30, WHITE, 0)
 for (let y = 12; y < 18; y += 1) for (let x = 10; x < 20; x += 1) put(margined, x, y, BLACK)
 const tight = trim(margined)
@@ -152,7 +133,6 @@ check(
   'a blank page kept something'
 )
 
-// The archive: read its own trailer back and check every stored entry.
 const files = [
   { name: 'logo.png', bytes: new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]) },
   { name: 'on-dark/logo-white.png', bytes: new Uint8Array(300).fill(7) },
@@ -178,7 +158,6 @@ check(
   'the table of contents is not the length the trailer claims'
 )
 
-// Every entry's name, length and checksum, read back out of its own record.
 let at = 0
 for (const file of files) {
   check(view.getUint32(at, true) === 0x04034b50, `no record where ${file.name} should start`)
@@ -202,7 +181,6 @@ for (const file of files) {
 }
 check(at === directoryAt, 'the file records do not end where the table of contents begins')
 
-// A checksum against a value the format is known by.
 check(
   crc32(new TextEncoder().encode('123456789')) === 0xcbf43926,
   'CRC-32 is wrong on the standard check value'

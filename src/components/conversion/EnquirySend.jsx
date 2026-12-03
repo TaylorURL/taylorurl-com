@@ -1,9 +1,7 @@
 import SendButton from './SendButton'
 
 /**
- * The button an enquiry form sends on, the width of the form, the way the
- * Start page's is.
- *
+ * A full-width SendButton for enquiry forms.
  * @param {{ sending: boolean, children: import('react').ReactNode }} props - `children`
  *   is the button's label.
  */

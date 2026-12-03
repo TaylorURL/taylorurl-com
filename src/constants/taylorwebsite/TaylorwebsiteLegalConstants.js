@@ -1,37 +1,12 @@
 /**
- * The Privacy and Terms text this site publishes.
- *
- * Held apart from the views because the two sites answer these questions
- * differently and the answers are facts about each deployment rather than
- * wording. The studio sells through a checkout, runs Google Analytics and the
- * Meta pixel, builds sites that hold other people's customers, and works from
- * a town it names. None of that is true here, and a
- * legal page is the one place on a site where saying otherwise is not a
- * cosmetic error.
- *
- * Every claim below was read off the code rather than assumed. What the enquiry
- * form files is `enquiry_attribution` in `api/contact.js`, which stores the form,
- * the path and the campaign tags and nothing that names a sender. The absence of
- * analytics and of advertising pixels is `analytics: false` and
- * `adTracking: false` on the record in `lib/constants/site/SiteRegistryConstants.js`, which cut both
- * regions out of the head at build time. The endpoints this site answers on are
- * its `apiAllowlist`, which is why there is no section about payments: there is
- * no checkout here to write one about.
- *
- * Relative import, not `@lib`. Same reason `@constants/seo/SEOConstants` takes one - this
- * module has to stay legal under bare node, where no alias resolves.
+ * Every claim here matches the code (api/contact.js, the site registry); update it when the code changes.
+ * Relative import, not `@lib`: this module must load under bare node.
  */
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 const EMAIL = SITE.supportEmail
 
-/**
- * The date the current wording took effect.
- *
- * A material change - what is collected, who it reaches, what you can ask for -
- * moves this and is mailed to clients and subscribers before it applies. A
- * correction that changes no substance takes effect where it is posted.
- */
+/** A material change moves this date and is mailed to clients and subscribers before it applies. */
 const EFFECTIVE = 'September 5, 2026'
 
 export const PRIVACY = {

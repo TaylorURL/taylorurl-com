@@ -1,26 +1,9 @@
-/**
- * The two things about the site audit that must never quietly change.
- *
- * The address guard is the one that matters. `api/site-audit` fetches whatever
- * a stranger types, so anything naming a machine inside the network the
- * function runs in has to be turned away before a request is built. A guard
- * that stops refusing looks exactly like a guard that is working, which is why
- * the list below is checked rather than trusted.
- *
- * The report is the other. Its whole value is that a site with nothing wrong
- * is told so, and a check that could not be taken is not dressed up as a
- * failure, so the fixtures cover a clean reading and an unreadable one as well
- * as a broken site.
- *
- * Neither half touches the network, so this runs anywhere.
- */
+// `api/site-audit` fetches whatever a stranger types, so the address guard is checked against a list, not trusted.
 import { target } from '../../../../api/site-audit.js'
 import { enquiryLines, reportFor } from '../FindingsUtility.js'
 import { expect as check, finish } from '../../../../scripts/harness/checks.js'
 
-// Addresses that must never reach a fetch: the loopback and metadata hosts, the
-// ranges that are not routed, the schemes that are not the web, and the
-// spellings that exist to slip past a check reading only the obvious form.
+// Includes spellings meant to slip past a check that reads only the obvious form.
 const MUST_REFUSE = [
   'localhost',
   'http://localhost:3000',
@@ -69,8 +52,7 @@ const MUST_ALLOW = [
   'https://1.1.1.1',
 ]
 
-// A reading with nothing wrong with it. The report over this must be all
-// passes: one invented failure here and the tool is worth less than nothing.
+// A clean site must get all passes; one invented failure makes the report worthless.
 const CLEAN = {
   site: { requested: 'https://example.com', host: 'example.com', https: true },
   mobile: {
@@ -97,7 +79,6 @@ const CLEAN = {
   hosts: { bare: 'example.com', www: 'example.com', agree: true, reachable: true },
 }
 
-// The same site with each of the headline problems the report exists to name.
 const BROKEN = {
   ...CLEAN,
   site: { requested: 'http://example.com', host: 'example.com', https: false },
@@ -160,7 +141,6 @@ check(
   'an unreadable page was reported as failing rather than unread'
 )
 
-// Every finding names a service page that exists.
 const PAGES = new Set(['/services/seo', '/services/redesign', '/services/care'])
 for (const finding of [...clean.findings, ...broken.findings]) {
   check(PAGES.has(finding.fixes), `${finding.id} points at ${finding.fixes}`)

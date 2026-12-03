@@ -34,19 +34,8 @@ import {
 } from '@components/marks/ToolMarks'
 
 /**
- * The software a local business already runs on, keyed by the id the trades
- * below name it with.
- *
- * - `name`     The product, as its vendor writes it.
- * - `mark`     The vendor's own brand mark, on the entries whose mark is
- *              published under a license that allows it. Everything else is
- *              identified by its name alone.
- * - `generic`  Set on the entries that name a capability rather than a
- *              company, which are set as running text instead of as a
- *              wordmark.
- *
- * A site works alongside these; none of them is a partnership, an endorsement,
- * or an official integration.
+ * `mark` is set only where the vendor's license allows it. `generic` entries name a capability, not a
+ * company, and show as plain text. None of these is a partnership or endorsement.
  */
 const TOOLS = {
   stripe: { name: 'Stripe', mark: ToolStripe },
@@ -106,27 +95,12 @@ const TOOLS = {
 // apart from any one trade's set and are appended to all of them.
 const PAYMENT_TOOL_IDS = ['stripe', 'square', 'paypal']
 
-// What the tool names and marks mean, stated wherever they are drawn. The
-// products are named because a shop already pays for them, and naming one
-// claims nothing beyond that.
 export const TOOL_NOTE =
   'Your site works alongside the software you already pay for. Product names and marks belong to their owners, and none of it is a partnership or an official integration.'
 
 /**
- * Every trade with a page of its own, in the order the index lays them out.
- *
- * - `id`     Slug the index, the trade page, and `PORTFOLIO_PROJECTS.trades`
- *            join on. A client site becomes this trade's proof by carrying the
- *            same slug in the portfolio data.
- * - `name`   The label on the card.
- * - `mark`   The icon drawn on the card.
- * - `needs`  What a site for this trade has to do, in this trade's own terms.
- * - `tools`  Keys into `TOOLS`, naming the software this trade runs on. The
- *            payment processors reach every set, so no trade lists one.
- *
- * `something-else` closes the list and carries the generic path. The trades
- * above it are the ones common enough around Baytown to be worth naming, and
- * every other business answers there.
+ * Every trade with a page, in index order. `id` is the slug the portfolio's `trades` joins on.
+ * `something-else` stays last: it is the catch-all for every other business.
  */
 export const TRADES = [
   {

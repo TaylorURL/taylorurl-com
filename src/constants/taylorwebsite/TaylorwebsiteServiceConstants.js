@@ -1,18 +1,6 @@
 /**
- * The three services taylor.website sells, and what each one's page says.
- *
- * Same shape as `@constants/pages/ServiceConstants`, because the same index and the same
- * navigation panel render both sites. What differs is the offer, not the design.
- *
- * Imports nothing, and must not. `vite/constants/routes/SiteRouteConstants.js` reads this to build the
- * route table, and it runs under plain node inside Vite's config load, where no
- * path alias resolves and no JSX compiles. The page content, which needs both,
- * lives in serviceDetailTaylorwebsite.js instead.
- *
- * The studio sells websites to businesses in the towns around Baytown. This
- * sells engineering, tracking repair and outbound to companies anywhere, so
- * nothing here names a town, a trade or a locality, and nothing quotes a rating
- * or a client, because this site has neither yet.
+ * Imports nothing, and must not: the route table reads this under plain node in Vite's config load,
+ * where no alias resolves and no JSX compiles.
  */
 const LINES = [
   {

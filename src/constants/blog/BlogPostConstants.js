@@ -279,22 +279,13 @@ const ALL_POSTS = [
   ...BLOG_ARTICLES_4,
 ]
 
-/**
- * Every article, newest first, each carrying the series it belongs to. The
- * membership is joined on here rather than written into the article files, so
- * an article's own file holds only its words.
- */
+/** Every article, newest first, with its series. */
 export const BLOG_POSTS = ALL_POSTS.map(post => ({
   ...post,
   series: POST_SERIES[post.slug] || null,
 })).sort((a, b) => new Date(b.date) - new Date(a.date))
 
-/**
- * The series that have something in them, newest article first inside each.
- * A series with no article yet is defined but not published: the register can
- * name where the writing is going before any of it has been written, and the
- * blog only ever shows a reader a shelf with something on it.
- */
+/** Series with at least one article, newest article first. Empty series stay hidden. */
 export const BLOG_SERIES_INDEX = BLOG_SERIES.map(series => ({
   ...series,
   posts: BLOG_POSTS.filter(post => post.series === series.slug),
@@ -304,12 +295,7 @@ export function findSeries(slug) {
   return BLOG_SERIES_INDEX.find(series => series.slug === slug) || null
 }
 
-/**
- * The articles to read after this one. The rest of its series comes first,
- * because that is the thread the reader is already following; the shelf is
- * topped up from the same category when the series is short, so a new series
- * still ends its articles with somewhere to go.
- */
+/** What to read next: the rest of the series first, then the same category. */
 export function relatedPosts(post, limit = 3) {
   if (!post) return []
   const sameSeries = BLOG_POSTS.filter(

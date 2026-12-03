@@ -30,19 +30,14 @@ import { AREAS } from '@constants/towns-and-trades/AreaConstants'
 import { LOCAL_PORTFOLIO, portfolioProofFor } from '@constants/portfolio/PortfolioConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 
-// How many client sites the work block holds before it stops reading as proof
-// and starts reading as a directory.
+// More client sites than this reads like a directory, not proof.
 const WORK_LIMIT = 3
 
 /**
- * The local work a trade with no client of its own shows instead.
- *
- * Taking the first three every time would print one identical block across most
- * of the register, so the window opens at the trade's own place in that
- * register and wraps around the end.
- *
+ * Local work shown for a trade with no client of its own. Starts at the trade's own spot
+ * in the list and wraps, so trades don't all show the same three sites.
  * @param {number} index Where the trade sits in `INDUSTRY_SLUGS`.
- * @returns {Array<object>} Portfolio entries, in the order they are drawn.
+ * @returns {Array<object>} Portfolio entries, in draw order.
  */
 function localProofAt(index) {
   const total = LOCAL_PORTFOLIO.length
@@ -61,26 +56,13 @@ function withArticle(word) {
   return `${/^(?:[aeiou]|HVAC)/i.test(word) ? 'an' : 'a'} ${word}`
 }
 
-/**
- * The towns a trade is most often called for in, as each town's own page names
- * them. A trade no town names, roofing for one, is built for in all of them.
- */
+// A trade that no town names gets all the towns.
 function townsFor(trade) {
   const named = AREAS.filter(area => area.trades.includes(trade.id))
   return named.length ? named : AREAS
 }
 
-/**
- * One trade's page, in the landing layout: what the site has to do for this
- * trade and the software it works beside, beside the two facts every page
- * opens on; then what it has to get right and what gets built, the client
- * site that stands as proof, the longer copy as questions, and the towns.
- *
- * The trade, its tools, and its portfolio proof are read from the shared data,
- * and everything written for this trade alone comes from
- * `@constants/towns-and-trades/IndustryDetailConstants` against the same slug. A slug no
- * group names renders the not-found state rather than a half-built page.
- */
+// A slug no group names renders the not-found state rather than a half-built page.
 export default function Industry() {
   const { slug } = useParams()
   const index = INDUSTRY_SLUGS.indexOf(slug)

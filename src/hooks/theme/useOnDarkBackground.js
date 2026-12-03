@@ -1,38 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useMotionValueEvent, useScroll } from 'framer-motion'
 
-/**
- * Fired by a section that has changed the ground beneath the fixed chrome
- * without the page moving. Anything sampling the background listens for it.
- */
+// Fired when a section swaps the background under the fixed chrome without the page moving.
 const GROUND_CHANGE = 'taylorurl:ground-change'
 
-/** Announce a ground change once the swap has finished painting. */
+// Call after the swap has finished painting.
 export function announceGroundChange() {
   window.dispatchEvent(new Event(GROUND_CHANGE))
 }
 
-/**
- * Announce the ground once, as the view drawing it mounts.
- *
- * The bar reads the ground by sampling the page, and a view that arrives in its
- * own chunk lands after that reading was taken. This says so.
- */
+// For views loaded in their own chunk, which land after the bar last sampled the page.
 export function useAnnounceGround() {
   useEffect(() => announceGroundChange(), [])
 }
 
 const DARK_LUMINANCE_THRESHOLD = 0.45
 
-/**
- * One background colour, as channels in 0-255 and an alpha in 0-1.
- *
- * Computed style answers in `rgb()` and `rgba()` for most colours and in
- * `color(<space> r g b / a)` for any that came through a wide-gamut path, and
- * the two carry their channels on different scales. Reading the second as
- * though it were the first turns white into black, so the space name is
- * dropped and the form decides the scale.
- */
+// color() values use 0-1 channels while rgb() uses 0-255; reading one as the other turns white into black.
 function parseColor(value) {
   if (!value || value === 'transparent') return null
   const wide = value.startsWith('color(')
@@ -43,23 +27,8 @@ function parseColor(value) {
   return { r, g, b, alpha: numbers.length > 3 ? Number(numbers[3]) : 1 }
 }
 
-/**
- * The colour actually painted at a point, composited from the layers over it.
- *
- * The topmost layer carrying a colour is rarely the ground. A scrim, a tint or
- * a wash sits over the thing that decides what the ground is, so taking the
- * first colour found reads a 45% black curtain as a black page - which is how
- * the bar came to hold light ink over a light page after a panel was open
- * during a page change. Every layer is laid over the one behind it instead,
- * front to back, until the accumulated colour is opaque.
- *
- * Only the colour's own alpha is read, never the element's opacity. A section
- * arriving on a page change spends that change at an opacity the ground it is
- * about to be does not have, and a reading that took it would answer for a
- * frame rather than for the page. A layer part way through fading can only
- * pull the answer toward the middle, since what is behind it is in the
- * composite too.
- */
+// Composites every layer front to back, since a top scrim alone would read as the page.
+// Reads only the colour's alpha, not element opacity, so a fading-in section does not skew the answer.
 function backgroundAtPoint(x, y, ignoreEls) {
   let r = 0
   let g = 0
@@ -76,23 +45,14 @@ function backgroundAtPoint(x, y, ignoreEls) {
     covered += share
     if (covered >= 0.995) break
   }
-  // Nothing opaque under the point. What is left shows the canvas, which is
-  // white until a page paints over it.
+  // Whatever is left uncovered shows the white canvas.
   const rest = 1 - covered
   return (0.299 * (r + rest * 255) + 0.587 * (g + rest * 255) + 0.114 * (b + rest * 255)) / 255
 }
 
 /**
- * Whether the section sitting behind a fixed overlay is dark, so the overlay
- * can pick its ink from what is actually under it.
- *
- * The centre of `probeRef` is the sampled point. `ignoreRefs` names the
- * subtrees to look through rather than at — the overlay's own chrome above
- * all, which would otherwise answer with its own background every time.
- *
- * A view arriving in its own chunk lands after the last reading was taken, so
- * it announces itself with `useAnnounceGround` and the reading is retaken.
- *
+ * Whether the background behind a fixed overlay is dark, so the overlay can pick its text colour.
+ * ignoreRefs are looked through, chiefly the overlay itself.
  * @param {{current: Element|null}} probeRef - The element whose centre is sampled.
  * @param {Array<{current: Element|null}>} [ignoreRefs] - Subtrees to look
  *   through rather than at.
@@ -113,14 +73,11 @@ export function useOnDarkBackground(probeRef, ignoreRefs = []) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [probeRef, ...ignoreRefs])
 
-  // Sampling reads layout and computed style, so it rides the batched scroll
-  // value rather than a listener that would force that read on every event.
+  // Rides the batched scroll value: sampling reads layout, too costly on every scroll event.
   const { scrollY } = useScroll()
   useMotionValueEvent(scrollY, 'change', check)
 
-  // GROUND_CHANGE is for a surface that swaps its own ground while the page
-  // sits still - the homepage hero rotating between a dark presentation and a
-  // paper one. Scroll and resize never fire for it, so it says so instead.
+  // GROUND_CHANGE covers backgrounds that change while the page sits still, such as the rotating homepage hero.
   useEffect(() => {
     check()
     window.addEventListener('resize', check, { passive: true })

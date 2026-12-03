@@ -1,20 +1,6 @@
 import { MarkBbb, MarkFacebook, MarkGoogle, MarkTrustpilot } from '@components/marks/BrandMarks'
 
-/**
- * How each review network is drawn, keyed the way `REVIEW_SOURCES` keys them.
- *
- * The registry itself is data and is read by the outreach mailer and by two
- * checks that run under plain node, so it holds no components and no colours.
- * This is the one place the two halves are joined, and every surface that draws
- * a network reaches it through here rather than keeping a map of its own.
- *
- * `ink` is the colour a network sets its own name in, `stars` is the colour it
- * fills a rating star with, and `fill` is the step of it that carries white
- * type on a filled button. They are three fields rather than one because for
- * two of these networks they genuinely differ: Google's mark is blue and its
- * review stars are gold, and the green Trustpilot fills a star tile with is a
- * shape rather than something type can sit on.
- */
+/** Marks and colours for each review network, keyed like `REVIEW_SOURCES`. The registry holds none because plain node reads it. */
 const REVIEW_SOURCE_DRAWING = {
   bbb: { mark: MarkBbb, ink: 'var(--bbb-blue)', fill: 'var(--bbb-fill)' },
   trustpilot: { mark: MarkTrustpilot, ink: 'var(--tp-ink)', fill: 'var(--tp-fill)' },
@@ -27,7 +13,6 @@ const REVIEW_SOURCE_DRAWING = {
   facebook: { mark: MarkFacebook, ink: 'var(--fb-blue)', fill: 'var(--fb-blue)' },
 }
 
-/** The marks alone, for the surfaces that only want the glyph. */
 export const REVIEW_SOURCE_MARKS = Object.fromEntries(
   Object.entries(REVIEW_SOURCE_DRAWING).map(([key, drawing]) => [key, drawing.mark])
 )
@@ -44,9 +29,7 @@ export function reviewSourceMark(key) {
 
 /**
  * The colour a network's own type and rating are set in.
- *
- * A network nobody has drawn yet falls back to the page's accent, which keeps
- * a card readable rather than leaving it to inherit whatever is around it.
+ * Falls back to the page accent for a network with no colour.
  *
  * @param {string} key A `REVIEW_SOURCES` key.
  * @returns {string} A CSS colour.

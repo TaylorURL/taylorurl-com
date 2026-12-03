@@ -1,14 +1,5 @@
-/**
- * Proves the overview's "On the site now" card answers for every visitor: one
- * row for each page and source with how many are on it, the busiest first,
- * held to the sites in scope.
- *
- * The feed is the live view's own shape, as `analytics_live()` answered it on
- * 2026-11-05 - a stack of direct visits on each front page - with a search
- * arrival under two spellings and a tagged link added beside them.
- *
- *   node src/utils/console/__tests__/OnNowUtility.test.js
- */
+// The feed below is the shape `analytics_live()` returns.
+//   node src/utils/console/__tests__/OnNowUtility.test.js
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 

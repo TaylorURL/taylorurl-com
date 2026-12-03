@@ -5,12 +5,6 @@ import { Band } from '@components/kit/Kit'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import { BLOG_POSTS } from '@constants/blog/BlogPostConstants'
 
-/**
- * The newest articles as a row of big white-on-dark cards that slide sideways,
- * after whatsapp.com's "Stay up to date": the heading and a line at the left,
- * two round arrows under them, the cards running off the right edge, and the
- * whole band tinted with its lower corners rounded over the footer.
- */
 export default function BlogCarousel({ count = 6, last = false }) {
   const track = useRef(null)
   const posts = BLOG_POSTS.slice(0, count)
@@ -24,10 +18,7 @@ export default function BlogCarousel({ count = 6, last = false }) {
   }
   return (
     <Band label="From the blog" last={last}>
-      {/* A fixed-width heading column rather than a share of a grid: the
-          column starts at the page's content edge, so its inset grows with the
-          window, and a grid track capped at 380px left a wide window (1700px
-          and up) with a column all inset and no room for the words. */}
+      {/* Fixed-width column, not a grid track: a capped track left no room for the words on wide windows. */}
       <div className="flex flex-col gap-12 lg:flex-row lg:gap-10">
         <div className="wa-blog-head">
           <h2 className={TYPE.h2}>Keep up to date</h2>
@@ -60,9 +51,7 @@ export default function BlogCarousel({ count = 6, last = false }) {
         >
           {posts.map(post => (
             <li key={post.slug} className="w-[76vw] max-w-[480px] shrink-0 snap-start sm:w-[480px]">
-              {/* As tall as the tallest card in the row (the row stretches them),
-                  never a fixed slab: a short excerpt cannot leave a card mostly
-                  empty space with "Read More" stranded at its foot. */}
+              {/* Stretches to the tallest card, so a short excerpt cannot strand Read More in empty space. */}
               <article className="wa-card flex h-full min-h-[360px] flex-col rounded-[15px] bg-[var(--paper)] px-6 py-8 sm:min-h-[420px] sm:rounded-[25px] sm:p-12 xl:p-[56px]">
                 <div className="flex items-center gap-3">
                   <span

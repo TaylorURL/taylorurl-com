@@ -4,47 +4,17 @@ import TrustpilotLogo from '@components/marks/TrustpilotLogo'
 import { reviewSourceFill, reviewSourceInk, reviewSourceMark } from '@components/marks/ReviewMarks'
 import { reviewSource } from '@constants/reputation/ReviewConstants'
 
-/** The wrapper geometry, shared by the placeholder and every badge, so none of
-    them can drift from the others. */
+/** Shared by the placeholder and every badge, so none drift. */
 const SHELL =
   'border-hair-paper-strong flex h-full w-full items-center justify-center gap-4 rounded-[var(--r-control)] border bg-paper px-5 py-3 text-ink-paper'
 
-/**
- * The focus ring, drawn inside the badge rather than around it.
- *
- * A badge fills its slot on a rail that scrolls, and anything that scrolls
- * clips what its children paint outside themselves - on every side, because a
- * box told to scroll one axis becomes a scroll container on both. The site's
- * ring stands three pixels clear of what it marks, so around a badge it would
- * be cut off at the top and cut off again down the left the moment the badge it
- * marks is the one at the near edge. Turned inward it lands on the badge's own
- * paper, inside the same border, and a reader tabbing along the rail sees the
- * whole of it wherever the rail happens to be standing.
- */
+/** The focus ring is drawn inside the badge, because the scrolling rail clips anything outside it. */
 const RING = 'focus-visible:outline-offset-[-4px]'
 
-/**
- * The box the standing's own drawing sits in.
- *
- * It takes the width of whatever it is handed rather than holding one width for
- * every network, because the networks genuinely differ by a lot: a seal comes to
- * ninety-five pixels, five stars to a hundred and two, and a recommendation mark
- * to thirty. Padding every badge out to the widest would put a hole in the
- * shortest and push the longest line on the rail - a count of recommendations
- * with the network named after it - off the end of a phone. The badge is centred
- * in its box instead, so what a network has to say sits in the middle of the
- * same container whatever length it runs to.
- */
+/** Sized to its content rather than the widest network, so long badges still fit a phone. */
 const GLYPH = 'flex shrink-0 items-center'
 
-/**
- * A standing before it has arrived.
- *
- * It holds the same wrapper, the same gap and the same two stacked lines as a
- * badge, so the rail is laid out at its final height from the first paint and
- * nothing moves when a rating lands. The bars stand in for the two lines of
- * text at the heights those lines actually take.
- */
+/** Placeholder at the badge's final height, so nothing shifts when a rating lands. */
 function StandingPlaceholder() {
   const bar = 'bg-[color:var(--wash-paper-strong)]'
   return (
@@ -59,21 +29,8 @@ function StandingPlaceholder() {
 }
 
 /**
- * The standing, drawn the way the network that holds it draws its own.
- *
- * Three networks score out of five and hand the drawing to `ReviewStars`, which
- * already knows that Trustpilot's five is filled tiles and everybody else's is
- * loose stars. The other two do not score out of five at all, and neither gets
- * five stars invented for it.
- *
- * BBB issues a seal instead of a score. The seal is held, and holding it is
- * what makes the claim beside it legal; what is drawn here is the network's
- * torch, at the size the stars are drawn and in the network's own ink, with
- * the claim in the words beside it. The lockup itself carries its own white
- * panel and its own black box, and on this page that is a sticker in a row of
- * marks. Facebook publishes no artwork and no score, only whether somebody
- * recommends a business, so it gets a chip in its own blue carrying the mark
- * that question is asked with.
+ * The standing drawn the network's way: stars for scored networks, BBB's torch, Facebook's
+ * recommend chip. Networks without a score never get invented stars.
  *
  * @param {{ standing: object }} props A standing carrying the network's key.
  */
@@ -104,12 +61,7 @@ function StandingRating({ standing }) {
 }
 
 /**
- * The network's own name, at the end of the line that counts its reviews.
- *
- * Trustpilot publishes a wordmark and a reader picks that shape out before they
- * have read a letter of it, so that is what is drawn for it. The rest get their
- * mark beside their name in their own colour, which is the form each of them
- * uses for itself.
+ * The network's name: Trustpilot as its wordmark, others as mark and name.
  *
  * @param {{ source: object }} props An entry from `REVIEW_SOURCES`.
  */
@@ -125,18 +77,7 @@ function StandingNetwork({ source }) {
 }
 
 /**
- * The standing itself, said in as few words as the network says it in.
- *
- * Two parts, either of which a network may not have. The score is the number it
- * counts in, which for the four networks that count is out of five. The verdict
- * is the words the network puts on that standing, and only two publish any:
- * Trustpilot bands a trust score and names the band, and BBB names what it has
- * accredited a business as. Where both exist the words lead and the number
- * follows, which is the order Trustpilot prints it in.
- *
- * A network with neither has still said something, or there would be no badge:
- * Facebook asks whether somebody recommends a business rather than for a score,
- * and the word it uses for yes is the one the registry already holds.
+ * The network's verdict and score, words first, as Trustpilot prints it.
  *
  * @param {object} standing A standing carrying the network's key.
  * @param {object} source The entry from `REVIEW_SOURCES` it belongs to.
@@ -148,25 +89,11 @@ function verdictOf(standing, source) {
   return standing.verdict ? `${standing.verdict} · ${score}` : score
 }
 
-/**
- * The grouping a review count is written with.
- *
- * Every page of this site is prerendered at build time and hydrated from that
- * markup, so a number has to come out the same in both renders or React throws
- * the subtree away and draws it again. A count formatted without a locale named
- * reads whichever one is running it - the build machine's on the server, the
- * reader's in the browser - and the two disagree for anybody whose numbers are
- * not Latin digits grouped the English way. The locale is named here instead,
- * and it is the one the sentence around the number is written in.
- */
+/** A fixed locale, so prerender and hydration format counts the same. */
 const COUNT = new Intl.NumberFormat('en-US')
 
 /**
- * How many people said it, and what the network calls what they left.
- *
- * A network that has accredited a business nobody has yet written about says
- * who did the rating rather than reading out a count of zero, which is the one
- * number on a badge like this that argues against the business showing it.
+ * The count line. With zero reviews it names who gave the rating instead.
  *
  * @param {object} standing A standing carrying the network's key.
  * @param {object} source The entry from `REVIEW_SOURCES` it belongs to.
@@ -181,9 +108,7 @@ function countOf(standing, source) {
 }
 
 /**
- * The whole claim in one sentence, for a reader who is listening rather than
- * looking. The badge itself is a link out to the profile, and its label has to
- * say what is on the other end of it.
+ * The link's label for screen readers.
  *
  * @param {object} standing A standing carrying the network's key.
  * @param {object} source The entry from `REVIEW_SOURCES` it belongs to.
@@ -202,12 +127,8 @@ function labelOf(standing, source) {
 }
 
 /**
- * One network's standing, in the box every network's standing is shown in.
- *
- * A rating is the cheapest thing a buyer checks and the easiest thing for a
- * site to make up, so every one of these is a link to the page it was read off
- * and is drawn in that network's own colours. Five badges in this site's accent
- * would read as five scores this site awarded itself.
+ * One network's standing, linked to its source and in its own colours,
+ * so it cannot read as a score the site gave itself.
  *
  * @param {object} props
  * @param {object} props.standing A showable standing, carrying the key of the

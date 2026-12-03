@@ -10,21 +10,9 @@ import { retryable } from '@utils/loading/RetryImageUtility'
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 import { BUTTONS, CARD, PROSE, TYPE } from '../../constants/kit/KitStyleConstants'
 
-/*
- * THE KIT - every piece a public page is built from, after whatsapp.com.
- *
- * A page opens on one big rounded hero card with the headline, a sentence and
- * the two pills, usually beside a live client site; then wide alternating
- * feature rows and 32px cards that rise into view as they are scrolled to; then
- * the ask again in a blue card. TaylorURL's dark ground and blue throughout.
- *
- * The frames this is built from are in the Figma file "TaylorURL — WhatsApp-
- * Style Redesign" (https://www.figma.com/design/g9K8x6H6nU12rqQvVNKOkO).
- */
-
 /** The column every section sits in, with the page's side gutters. */
 export function Container({ as: Tag = 'div', className = '', children, narrow = false }) {
-  // whatsapp.com's column: 1080px of content with 24px gutters.
+  // 1080px of content with 24px gutters.
   const width = narrow ? 'max-w-[948px]' : 'max-w-[1128px]'
   return <Tag className={`mx-auto w-full ${width} px-6 ${className}`.trim()}>{children}</Tag>
 }
@@ -111,11 +99,7 @@ export function PhoneButton({ className = '', place, label }) {
   )
 }
 
-/**
- * The pair every first screen and every last one ends on: ask for a price, or
- * call. Full width and stacked on a phone, where a thumb wants a target the
- * width of the screen.
- */
+/** The two calls to action: ask for a price, or call. Full width and stacked on a phone. */
 export function Actions({ label, className = '', place, primary = START_LINK }) {
   return (
     <div className={`flex flex-col gap-4 sm:flex-row sm:flex-wrap ${className}`.trim()}>
@@ -128,11 +112,8 @@ export function Actions({ label, className = '', place, primary = START_LINK }) 
 }
 
 /**
- * The top of a page, after whatsapp.com's first screen: one big rounded card
- * inset from the edges of the window, a deep blue wash across it, the headline
- * at the left with a sentence and the two pills, and `media` beside it on a
- * wide screen (under it on a phone) - a client site on a laptop and a phone, a
- * short list of facts, a photo. The copy settles in on load, a word at a time.
+ * The top of a page: one big rounded card with the headline, a sentence and the two pills,
+ * and `media` beside it on a wide screen (under it on a phone).
  */
 export function PageIntro({
   title,
@@ -153,9 +134,6 @@ export function PageIntro({
         <Container
           className={`relative py-12 sm:py-16 lg:py-24 ${media ? 'grid items-center gap-10 lg:grid-cols-[minmax(0,435px)_minmax(0,1fr)] lg:gap-[64px]' : ''}`}
         >
-          {/* With nothing beside it the copy is centred in the card, as
-              whatsapp.com sets a text-only first screen, rather than held to
-              the left with the right of the card empty. */}
           <div
             className={`wa-hero-copy min-w-0 ${media ? 'max-w-[640px]' : 'mx-auto max-w-[820px] text-center'}`}
           >
@@ -238,11 +216,7 @@ function ScoreRing({ score, size = 34 }) {
   )
 }
 
-/**
- * A client's live site on a laptop window and a phone, with the speed score
- * it was measured at. The way the studio's work is shown first: running, on
- * the screen most customers will see it on, and measured.
- */
+/** A client's live site on a laptop window and a phone, with its speed score. */
 export function DeviceShowcase({ project, eager = false, className = '' }) {
   const mobile = project.pagespeed?.mobile
   return (
@@ -276,11 +250,7 @@ export function DeviceShowcase({ project, eager = false, className = '' }) {
   )
 }
 
-/**
- * A client's live site on a phone, the way whatsapp.com stands a phone beside
- * each feature: a rounded handset with a soft shadow, and the speed it was
- * measured at on a chip beside it when there is one.
- */
+/** A client's live site on a phone, with its speed score on a chip beside it when given. */
 export function PhoneShot({ project, score = false, className = '' }) {
   const mobile = project.pagespeed?.mobile
   return (
@@ -324,10 +294,7 @@ export function StatPanel({ items, className = '' }) {
   )
 }
 
-/**
- * A section's heading, with a link across from it when there is one. No line
- * under it: the heading says what the section is and the section says the rest.
- */
+/** A section's heading, with a link across from it when there is one. */
 export function SectionHead({ title, link, className = '' }) {
   return (
     <div
@@ -341,10 +308,7 @@ export function SectionHead({ title, link, className = '' }) {
   )
 }
 
-/**
- * The whatsapp.com text link: the words over a 2px brand underline, and a
- * chevron that steps right when pointed at. "See all work", "Learn more".
- */
+/** A text link with a 2px brand underline and a chevron that moves right on hover. */
 export function TextLink({ to, href, label, className = '' }) {
   const style = `wa-textlink group ${className}`.trim()
   const inner = (
@@ -402,11 +366,7 @@ export function WorkCard({ project, to, detail, eager = false }) {
   )
 }
 
-/**
- * A card that is a link: an optional small line on top, a title, a sentence,
- * and an arrow in the corner. Services, tools, trades, towns and articles are
- * all drawn with it.
- */
+/** A link card: an optional small line on top, a title, a sentence, and a corner arrow. */
 export function LinkCard({ to, href, title, body, meta, className = '' }) {
   const inner = (
     <>
@@ -495,11 +455,7 @@ export function FactList({ items, className = '' }) {
   )
 }
 
-/**
- * Questions that open on a tap, each in its own card with space between them
- * rather than a rule. Native disclosure, so it works before any script has run
- * and a search engine reads every answer.
- */
+/** Questions that open on tap. Native `<details>`, so they work without scripts and search engines read every answer. */
 export function Questions({ items, className = '' }) {
   return (
     <div className={`space-y-2.5 ${className}`.trim()}>
@@ -522,11 +478,7 @@ export function Questions({ items, className = '' }) {
   )
 }
 
-/**
- * The ask at the foot of a page: one big blue rounded card, the line of what
- * to do set as large as a section heading, and the two pills - the filled one
- * inverted to ink so it holds its own against the blue.
- */
+/** The closing call to action in a blue card. The filled pill is inverted so it shows against the blue. */
 export function CallToAction({ title = 'Tell me about the business.', label, className = '' }) {
   return (
     <section
@@ -547,18 +499,15 @@ export function CallToAction({ title = 'Tell me about the business.', label, cla
 }
 
 /**
- * One wide two-column row after whatsapp.com's feature bands: a big headline,
- * a paragraph and a text link on one side, a picture on the other, swapping
- * sides when `flip` is set. `accent` colours one word of the headline blue,
- * the way "freely" is green on whatsapp.com. `deep` sets the row on the darker
- * slab, full width.
+ * A two-column feature row: headline, paragraph and link on one side, a picture on the other.
+ * `flip` swaps sides, `accent` colors one headline word blue, `deep` sets it on a full-width white slab.
  */
 export function FeatureRow({ title, accent, body, link, media, flip = false, deep = false, id }) {
   const words = accent && title.includes(accent) ? title.split(accent) : null
   return (
     <section
       id={id}
-      // whatsapp.com breaks its page with one slab in the opposite tone ("Speak
+      // On the dark site, a deep row is a white slab with dark ink.
       // freely", dark on the cream). On TaylorURL's dark ground the opposite is
       // the light sheet, so a deep row is a white slab with dark ink.
       data-ground={deep ? 'paper' : undefined}
@@ -595,11 +544,7 @@ export function FeatureRow({ title, accent, body, link, media, flip = false, dee
   )
 }
 
-/**
- * The centred statement under a first screen, set large, with small speech
- * bubbles drifting around it - whatsapp.com's "With private messaging..." band,
- * with the words of TaylorURL's own clients in the bubbles.
- */
+/** A large centered statement with client quotes in speech bubbles around it. */
 export function Statement({ children, bubbles = [] }) {
   return (
     <section
@@ -625,10 +570,7 @@ export function Statement({ children, bubbles = [] }) {
   )
 }
 
-/**
- * A full-width tinted band with its lower corners rounded, the way
- * whatsapp.com sets "Stay up to date" on pale green over the footer.
- */
+/** A full-width tinted band with rounded lower corners. */
 export function Band({ children, className = '', label, last = false }) {
   const band = (
     <section
@@ -641,9 +583,7 @@ export function Band({ children, className = '', label, last = false }) {
       {children}
     </section>
   )
-  // The last band on a page needs no corners of its own: the page's column is
-  // rounded where it meets the footer (`.wa-main`), and the band is clipped to
-  // that curve.
+  // The last band needs no corners: `.wa-main` clips it to its own rounded bottom.
   return band
 }
 
@@ -681,10 +621,7 @@ export function FactRow({ items, className = '' }) {
   )
 }
 
-/**
- * The wordmark. The file is a 384-unit square with the lettering across its
- * middle, so it is drawn through a window cut to the lettering.
- */
+// The image is a 384-unit square with the lettering across the middle, so it is cropped to the lettering.
 export function Logo({ className = '' }) {
   return (
     <span className={`relative block h-[28px] w-[100px] overflow-hidden ${className}`.trim()}>

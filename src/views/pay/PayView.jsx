@@ -15,7 +15,6 @@ import {
 } from '@models/checkout/Proposal'
 import { payProposal, readProposal } from '@services/checkout/ProposalPayService'
 
-/** A date the profile holds as `2026-12-02`, as a person reads it. */
 function longDate(iso) {
   const [year, month, day] = String(iso || '')
     .split('-')
@@ -29,11 +28,7 @@ function longDate(iso) {
   })
 }
 
-/**
- * One line of the sheet: its name, how it is billed, what other agencies charge
- * for it, and its price. The agency figure sits under the name in grey, worded
- * as theirs, so nobody reads it as the price they are paying.
- */
+// The agency price sits in grey under the name and is worded as theirs, so nobody mistakes it for this price.
 function Line({ line, control }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-4">
@@ -60,15 +55,11 @@ function Line({ line, control }) {
   )
 }
 
-/** A saving in cents, picked out the way the sheet picks it out. */
 function Amount({ cents }) {
   return <span className="tabular-nums text-[color:var(--accent)]">{money(cents)}</span>
 }
 
-/**
- * What going with TaylorURL saves against a typical agency, said as one
- * sentence, or nothing where there is no saving to say.
- */
+// Returns nothing when there is no saving.
 function Saving({ saved }) {
   const first = saved?.first > 0
   const after = saved?.after > 0
@@ -92,7 +83,6 @@ function Saving({ saved }) {
   )
 }
 
-/** The frame every state but the sheet itself reports into. */
 function Notice({ heading, body }) {
   return (
     <section data-ground="dark" className="glow">
@@ -112,22 +102,8 @@ function Notice({ heading, body }) {
   )
 }
 
-/**
- * The page a proposal's QR code opens.
- *
- * The sheet handed across the table carries a QR code and a link, and both
- * land here with the profile's private key in the query string. The page draws
- * the sheet as it stands now - the services and the Monthly Fee, always
- * included, then the add-ons as boxes to tick - and keeps the totals in step
- * with what is ticked: what is due today, then the sheet's own first-year and
- * each-year-after figures. Pay sends the ticked names and nothing else; the
- * prices are read off the profile at the other end.
- *
- * The key lives in the query string because nothing here rewrites an unknown
- * path to the app, so the page has to be one address that is built ahead of
- * time. The figures arrive in the browser, which is also why the page is
- * built showing that it is reading.
- */
+// Pay sends only the ticked names; the server reads prices from the profile.
+// The key is in the query string because unknown paths are not routed to the app, so the page is one prebuilt address.
 export default function Pay() {
   useAnnounceGround()
   const [params] = useSearchParams()

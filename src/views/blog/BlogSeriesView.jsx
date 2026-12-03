@@ -5,10 +5,6 @@ import NotFound from '@views/errors/NotFoundView'
 import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
 import { BLOG_SERIES_INDEX, findSeries } from '@constants/blog/BlogPostConstants'
 
-/**
- * One running series: what it is about, every article in it newest first, and
- * the other series beside it.
- */
 export default function BlogSeries() {
   const { slug } = useParams()
   const series = findSeries(slug)

@@ -1,56 +1,17 @@
 /**
- * The local-SEO constants the service pages publish.
- *
- * `SITE_URL` is the canonical origin, with no trailing slash, so a path can be
- * appended to it directly.
- *
- * `SERVICE_AREAS` is the short list of cities the service pages name as primary
- * markets, in the `areaServed` of their JSON-LD as well as on the page. It is a
- * different list from `SERVICE_TOWNS` in `@constants/towns-and-trades/AreaConstants`, which is the set of
- * towns the footer names and `/areas` builds a page for. A place belongs here
- * when the work reaches it, and there when it also carries enough of its own to
- * fill a page, so the two overlap without matching.
+ * `SITE_URL` has no trailing slash. `SERVICE_AREAS` is not `SERVICE_TOWNS`: it lists where the work
+ * reaches, while `SERVICE_TOWNS` lists towns with enough to fill their own page.
  */
 
-// Relative, not `@lib`. This module is reached three ways - by the browser
-// through Vite, by vite/services/plugins/ReviewSchemaPluginService.js from Vite's own config process,
-// and by vite/services/plugins/__tests__/ReviewSchemaPluginService.test.js under bare node with no resolver hooks -
-// and an aliased import would resolve for exactly one of them.
+// Relative, not `@lib`: also loaded from Vite's config and under bare node, where aliases don't resolve.
 import { HAS_LOCAL_SEO, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 export const SITE_URL = SITE.origin
 export const BUSINESS_ID = `${SITE_URL}/#business`
 
 /**
- * The company, for the site that publishes no local business node.
- *
- * Six views reference `BUSINESS_ID` - as the `provider` of a service, as what an
- * about or a contact page is about, and as the organisation the person on the
- * about page works for. On the studio those resolve to the `LocalBusiness` node
- * in `index.html`. That node sits inside a `site:localSeo` fence and is cut from
- * the site that names no town, so on the subsidiary the six references pointed
- * at an `@id` no document on the site declares: three services with a provider
- * that does not exist, and a person employed by nothing.
- *
- * The references are right and the node was missing, so this publishes the node
- * rather than taking them out. `TaylorURL LLC` is one company and this site is a
- * property of it, so what the references say is true. What is not true here is
- * the local half of the studio's claim - the locality, the geo circle, the
- * opening hours, the ten towns, and the directory and review profiles the studio
- * is listed on - so this is an `Organization` and carries only what holds on a
- * site with no address and no reviews of its own.
- *
- * Every value is read from the registry rather than written here, so the node,
- * the footer and the head cannot end up describing the same company differently.
- *
- * Null on the studio, which already publishes its own node site-wide from
- * `index.html`; a second one under the same `@id` would be two documents
- * describing one business. `Seo` puts this in the head of every page the
- * subsidiary builds, which is where the studio's equivalent already is.
- *
- * Asked as `HAS_LOCAL_SEO` for the reason `SERVICE_AREAS` below is: the constant
- * folds to a literal, so the node is dropped from the bundle of the site that
- * must not carry it, where a read of `SITE.localSeo` would ship both answers.
+ * Organization node so `BUSINESS_ID` references resolve on the site with no local business node.
+ * Null on the studio, whose `index.html` already publishes one under the same `@id`.
  */
 export const ORGANIZATION = HAS_LOCAL_SEO
   ? null
@@ -84,25 +45,8 @@ const STUDIO_SERVICE_AREAS = [
 ]
 
 /**
- * The markets a service page names, and the same list in the shape a JSON-LD
- * `areaServed` takes, built once here rather than in every page that publishes
- * a service.
- *
- * Empty for a site with no locality, and `areaServed` is undefined rather than
- * an empty array there, because `JSON.stringify` drops an undefined property and
- * keeps an empty one. A service node publishing `"areaServed": []` is making a
- * claim - that the work reaches nowhere - and six views emit this without
- * knowing which site they are rendering for.
- *
- * Asked as `HAS_LOCAL_SEO` rather than as `SITE.localSeo`, which is the same
- * question. The constant compares against the key Vite substitutes as a literal,
- * so the branch folds and the losing side is dropped from the bundle;
- * `SITE.localSeo` is a property read of an object the bundler cannot see
- * through, so both branches survive and the ten town names travelled to a domain
- * that names no town. They were not rendered there - they sat in the main chunk
- * every visitor downloads, which is a thing a crawler and a competitor can both
- * read. `check-site-key.js` asserts the constant against the record's own field
- * under both keys, so the two forms cannot drift apart.
+ * `areaServed` is undefined, not [], on a site with no locality: an empty array claims the work reaches nowhere.
+ * Uses `HAS_LOCAL_SEO`, not `SITE.localSeo`, so the bundler drops the town list from the other site.
  */
 export const SERVICE_AREAS = HAS_LOCAL_SEO ? STUDIO_SERVICE_AREAS : []
 

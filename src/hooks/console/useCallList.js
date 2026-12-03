@@ -19,12 +19,7 @@ const NO_READ = 'The call list could not be read. Try again in a moment.'
 /** And when a call does not get written down. */
 const NO_RECORD = 'That call could not be saved. Try it again.'
 
-/**
- * A business with the two lists the page reads always present, so a row from
- * an answer that left one off draws as having none rather than throwing. The
- * Facebook history is a null rather than a list, because no history is a
- * section the card does not draw at all.
- */
+/** Fills in missing lists so a partial row draws as empty instead of throwing. A null Facebook history hides that section. */
 function whole(row) {
   return {
     ...row,
@@ -47,21 +42,8 @@ function byOwnerDue(one, two) {
 }
 
 /**
- * The Call List: the businesses that answered the mail, the call backs due
- * today, then the businesses to ring, then the ones waiting on their owner,
- * and the day's calls against its goal.
- *
- * The never-called part is read a page at a time: `loadMore` adds the next
- * page of the ranking under what is already there.
- *
- * Recording a call settles the list where it stands rather than reading it
- * again. A call takes its business off the list; a call back due today puts
- * it in the due part, and a Front Desk call whose time is later puts it at the
- * foot with the owner's name and number on it. A call that ends it - Pipeline
- * among them - takes the business off and puts it nowhere. Nothing else on the list moves,
- * so the answer is known without a round trip, and the next business is
- * already on screen when the save lands. The day's count comes back with the
- * save.
+ * The Call List. Recording a call updates the list in place without re-reading, so the next business
+ * shows before the save lands. `loadMore` adds the next page of never-called businesses.
  *
  * @param {{token: string|null}} options
  */

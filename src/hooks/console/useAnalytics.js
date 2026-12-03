@@ -12,20 +12,8 @@ const NO_FIGURES = 'The traffic figures could not be read. Try again in a moment
 const REFUSED = 'This account cannot read the traffic figures.'
 
 /**
- * Polls one analytics view and keeps the last good payload through a failure,
- * so a blip never blanks a console that was already showing figures.
- *
- * What is held is filed under the query that produced it. A window, a site or
- * a path filter that changes asks a different question, and the answer to the
- * last one is not a partial answer to this one - so the feed reports itself as
- * loading again and hands back nothing until the new read lands. Without that
- * the console keeps the old figures on screen with `loading` false, and the
- * page draws last week's numbers as though they were this week's.
- *
- * Polling pauses while the tab is hidden and catches up the moment it comes
- * back: the live view is a five-minute window, and a background tab spending
- * requests on figures nobody is reading is the one case where "realtime" costs
- * something and returns nothing.
+ * Polls one analytics view and keeps the last good data through a failure; a changed query shows
+ * loading until its own answer lands. Pauses while the tab is hidden.
  *
  * @param {object} options
  * @param {string} options.token - the session's access token; no request without one
@@ -42,11 +30,8 @@ export function useAnalyticsFeed({ token, view, params, intervalMs, enabled = tr
   const [rejected, setRejected] = useState(false)
   const [fetchedAt, setFetchedAt] = useState(null)
   const failures = useRef(0)
-  // The newest read this feed has sent, and the means of calling it off. A read
-  // is filed only if it is still the newest when it lands, and a new one aborts
-  // the one before - so a slow answer to the last window, arriving after the
-  // answer to this one, can never put the feed back to waiting or file itself
-  // over the figures on screen.
+  // Only the newest read is filed, and a new one aborts the last,
+  // so a slow old answer can't overwrite the new one.
   const latest = useRef(0)
   const inFlight = useRef(null)
 
@@ -56,9 +41,7 @@ export function useAnalyticsFeed({ token, view, params, intervalMs, enabled = tr
     const search = new URLSearchParams({ view })
     for (const [key, value] of Object.entries(params || {})) {
       if (value === null || value === undefined || value === '') continue
-      // A list is joined deliberately rather than left to String(), which does
-      // the same thing by accident and would stop doing it the moment the
-      // shape changed. An empty list is no scope at all and is left off.
+      // An empty list means no scope and is left off.
       if (Array.isArray(value)) {
         if (value.length) search.set(key, value.join(','))
         continue
@@ -88,10 +71,7 @@ export function useAnalyticsFeed({ token, view, params, intervalMs, enabled = tr
         return false
       }
       if (!response.ok) {
-        // Thrown rather than returned so the one catch below files it, and
-        // written out here because this is the only point the response and its
-        // body are both in hand. What a poll catches after that is whatever
-        // the browser said, which goes through the same door again.
+        // Thrown so the single catch below handles it.
         const payload = await response.json().catch(() => ({}))
         throw new Error(faultFromResponse(response, payload, NO_FIGURES))
       }
@@ -113,7 +93,6 @@ export function useAnalyticsFeed({ token, view, params, intervalMs, enabled = tr
     }
   }, [token, query])
 
-  // Nothing is left reading, or filing what it read, for a page that has gone.
   useEffect(
     () => () => {
       latest.current += 1
@@ -124,14 +103,10 @@ export function useAnalyticsFeed({ token, view, params, intervalMs, enabled = tr
 
   usePoll(load, { enabled: Boolean(token) && enabled, intervalMs, failures })
 
-  // Both are read through the query they were filed under, so a payload or a
-  // failure belonging to the previous question is invisible to the page rather
-  // than mistaken for an answer to this one.
+  // Read through the query they were filed under, so a previous query's result never shows as this one's.
   const data = answerFor(held, query)
   const error = answerFor(failed, query)
-  // A feed with no session, or one held by its caller, has not been asked
-  // anything and is not waiting on an answer. Reporting it as loading leaves
-  // the signed-out status board waiting on reads that will never be made.
+  // Not loading when there is no session or the caller holds it, or the signed-out board waits forever.
   const asked = Boolean(token) && enabled
 
   return { data, error, fetchedAt, loading: asked && !data && !error, refresh: load, rejected }

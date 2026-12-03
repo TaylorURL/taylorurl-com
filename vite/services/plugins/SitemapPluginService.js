@@ -10,7 +10,6 @@ function toUrlEntry({ path, lastmod, changefreq, priority }) {
   return `  <url>\n${lines.join('\n')}\n  </url>`
 }
 
-// Generated from the shared route list so it can't drift out of sync.
 export default function sitemapPlugin() {
   let outDir = 'dist'
   return {

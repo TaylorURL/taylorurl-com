@@ -7,11 +7,7 @@ import { ago, useNow } from '@hooks/console/useNow'
 import { SiteIcon } from '../../../components/console/SiteIcon'
 import { clockIn, ZONE } from '@lib/utils/time/ZoneUtility.js'
 
-/*
- * The console's own type sizes. The board used to borrow the public site's
- * TYPE scale, so when that scale grew to whatsapp.com's big headlines the
- * console's Status page grew with it. The console keeps its compact sizes.
- */
+// Console type sizes, kept apart from the public site's larger TYPE scale.
 const TYPE = {
   h3: 'text-[18px] font-medium leading-[1.35] tracking-[-0.012em] text-ink sm:text-[19px]',
   body: 'text-[16px] leading-[1.65] text-ink-soft',
@@ -19,19 +15,8 @@ const TYPE = {
   figure: 'text-[24px] font-semibold leading-none tracking-[-0.02em] text-ink',
 }
 
-/*
- * The public status board, in the site's "Refined" look: a panel of four
- * figures, every site as a row in one card with a dot and a word saying whether
- * it answers, and the open issues beside it.
- *
- * It only ever renders inside the console, which carries a light palette and a
- * dark one, so every colour here is one of the console's own tokens rather
- * than the public site's: a card is `bg-paper`, a wash is `--wash-paper`, and
- * the three states are the console's good, warn and danger. Nothing is drawn
- * with an outline; a card is told apart from the ground by its fill.
- */
+// Renders only inside the console, so colours use console tokens to follow its light and dark palettes.
 
-/** A card: the console's own surface, soft corners, no outline. */
 const CARD = 'rounded-[16px] bg-paper'
 
 /** The host a site's mark is filed under: the first domain it answers on. */
@@ -39,10 +24,6 @@ function apexOf(site) {
   return bareDomain(site.domains?.length ? site.domains[0] : site.domain)
 }
 
-/**
- * The three states a site is in, as a word, the dot beside it and the ink of
- * the word. A site that answers is settled, so it takes the green.
- */
 const SITE_STATE = {
   operational: {
     label: 'Up',
@@ -61,7 +42,6 @@ const SITE_STATE = {
   },
 }
 
-/** The ink a figure takes when it is the thing wrong on the board. */
 const FIGURE_INK = {
   plain: '',
   good: 'text-[color:var(--good)]',
@@ -69,9 +49,7 @@ const FIGURE_INK = {
   danger: 'text-[color:var(--danger)]',
 }
 
-/** Where an issue has got to. A fault under investigation and one with a fix
- *  being written are the same condition to anyone reading the board, so they
- *  share a tone and are told apart by the word. */
+// Investigating and fixing share a tone on purpose; the word tells them apart.
 const INCIDENT_STATE = {
   investigating: { label: 'Investigating', tone: 'warn' },
   identified: { label: 'Fix in progress', tone: 'warn' },
@@ -85,16 +63,12 @@ const CHIP_TONE = {
 
 const OPEN_ISSUES_SHOWN = 5
 
-// Where each of this board's lists keeps the shape of its last render. The
-// mechanism is shared with the console's own tables; only the keys are local.
 const REMEMBERED = {
   sites: 'taylorurl_status_sites',
   open: 'taylorurl_status_open',
 }
 
-// The board is one company's account of its own sites, so the hour an outage
-// opened at is the hour it was in Texas. A visitor reading it from another zone
-// is being told when the studio saw it, not when their own evening was.
+// Times show in the studio's Texas zone, not the visitor's.
 function formatClock(date) {
   if (!date) return ''
   const at = clockIn(date)
@@ -121,7 +95,6 @@ function dayTone(day) {
   return 'bg-[color:var(--danger-fill)]'
 }
 
-/** Whether the history is as long as the window yet. */
 function measuredLabel(measuredSince, windowDays) {
   if (!measuredSince) return `${windowDays}-day history`
   const started = new Date(measuredSince)
@@ -129,35 +102,21 @@ function measuredLabel(measuredSince, windowDays) {
   return days >= windowDays ? `${windowDays}-day history` : `watched since ${formatDay(started)}`
 }
 
-/**
- * The window the counts and the percentage are taken over, from the feed, with
- * its unit, because it is read straight into a sentence - "fixed in 30 days".
- */
+// Carries its unit because it is dropped straight into a sentence: "fixed in 30 days".
 function windowSpan(windowDays) {
   const days = Math.max(1, windowDays)
   return `${days} ${days === 1 ? 'day' : 'days'}`
 }
 
-/**
- * How many days the strip draws at most, which is not the window the figures
- * cover.
- */
+// Most days the strip draws; not the same as the window the figures cover.
 const STRIP_DAYS = 90
 
-/**
- * The strip's days: only the ones the monitor measured, the most recent
- * `STRIP_DAYS` of them. A site watched for a month draws a month of marks, at
- * the same size and spacing, rather than a row of blanks before it.
- */
+// Only measured days, so a new site draws no leading blanks.
 function stripDays(days) {
   return (days || []).filter(day => day.measured !== false).slice(-STRIP_DAYS)
 }
 
-/**
- * A day per mark, at one height, told apart by colour alone. The strip is as
- * wide as its days make it and keeps its right edge when the row is too narrow,
- * so what survives a phone is the recent end: today is the day a reader wants.
- */
+// Pinned to the right edge so a narrow phone keeps the most recent days.
 function UptimeStrip({ days, className = '' }) {
   const shown = stripDays(days)
   if (!shown.length) return null
@@ -177,7 +136,6 @@ function UptimeStrip({ days, className = '' }) {
   )
 }
 
-/** A still placeholder bar, where a figure or a line will land. */
 function Placeholder({ className = '' }) {
   return (
     <span
@@ -187,10 +145,7 @@ function Placeholder({ className = '' }) {
   )
 }
 
-/**
- * Placeholder rows in the shape of the entries they stand in for, at the
- * height the last visit measured, so the card opens at the size it lands at.
- */
+// Sized from the last visit so the card does not jump when the rows land.
 function PlaceholderRows({ rows, height, lastHeight, lines = 2 }) {
   return Array.from({ length: rows }).map((_, row) => (
     <li
@@ -205,7 +160,6 @@ function PlaceholderRows({ rows, height, lastHeight, lines = 2 }) {
   ))
 }
 
-/** An issue's state as a small filled pill, kept on one line. */
 function StatusChip({ status }) {
   const cfg = INCIDENT_STATE[status] || INCIDENT_STATE.investigating
   return (
@@ -217,16 +171,11 @@ function StatusChip({ status }) {
   )
 }
 
-/** What a list says when it has nothing to show, centred in its card. */
 function Quiet({ children }) {
   return <li className={`${TYPE.small} px-3 py-10 text-center`}>{children}</li>
 }
 
-/**
- * One of the board's cards: a heading with a short line across from it, and a
- * body that scrolls inside the card at the desk width, where the page is the
- * height of the screen.
- */
+// At desk width the page is screen height, so the card body scrolls inside the card.
 function Card({ area, title, aside, className = '', children, foot }) {
   return (
     <section
@@ -244,7 +193,6 @@ function Card({ area, title, aside, className = '', children, foot }) {
   )
 }
 
-/** The four figures across one panel, each waiting for the feed before it says anything. */
 function FigurePanel({ figures, loading }) {
   return (
     <dl
@@ -273,20 +221,9 @@ function FigurePanel({ figures, loading }) {
 }
 
 /**
- * The status board itself: the four figures, every site the monitor watches,
- * and the open issues.
- *
- * It is the one section of the console anyone may read, signed in or not, and
- * the two audiences see the same board. The caller supplies the feed and the
- * chrome around it.
- *
- * @param {{data: object|null, error: Error|null, loading: boolean}} feed
- *   the result of useStatusFeed, read by the caller so one mount polls once
- * @param {string|null} [scope]
- *   the bare host of the site in scope, or nothing for every site at once. The
- *   monitor keeps its own ids and names a site in an incident by a string, so
- *   the row is found on the domain first and its incidents taken by every name
- *   that row goes by.
+ * The status board; public, same for signed-in and signed-out readers.
+ * @param {{data: object|null, error: Error|null, loading: boolean}} feed useStatusFeed result, read by the caller so one mount polls once
+ * @param {string|null} [scope] bare host of the site in scope, or null for every site
  */
 export function StatusBoard({ feed, scope }) {
   const { data, error, loading } = feed
@@ -294,9 +231,6 @@ export function StatusBoard({ feed, scope }) {
   const [showAllOpen, setShowAllOpen] = useState(false)
   const siteBody = useRef(null)
   const openBody = useRef(null)
-  // The count is what the monitor currently watches. It moves when a site is
-  // taken on rather than with anything a reader does, so a first visit reserves
-  // the list it is about to be shown instead of half of it.
   const siteSkeleton = recalledRows(REMEMBERED.sites, 15, ROW_HEIGHT.statusSite)
   const openSkeleton = recalledRows(REMEMBERED.open, 1, ROW_HEIGHT.statusIssue)
 
@@ -309,8 +243,7 @@ export function StatusBoard({ feed, scope }) {
         : null,
     [data, scope]
   )
-  // Every name the monitor might file an incident under for this site, in the
-  // one form both sides are compared in.
+  // The monitor names sites in incidents by free text, so match on every name, normalised.
   const aliases = useMemo(() => {
     if (!watched) return null
     const names = new Set()
@@ -343,8 +276,7 @@ export function StatusBoard({ feed, scope }) {
     ? openIncidents
     : openIncidents.slice(0, OPEN_ISSUES_SHOWN)
   const hiddenOpenCount = openIncidents.length - visibleOpenIncidents.length
-  // A site with an open issue is still answering; only one that stopped
-  // responding is missing from this count.
+  // Counts sites that answer, open issue or not.
   const upCount = sites.filter(s => s.status !== 'outage').length
   const averageUptime = sites.length
     ? sites.reduce((sum, s) => sum + (s.uptime_30d ?? 100), 0) / sites.length
@@ -354,15 +286,10 @@ export function StatusBoard({ feed, scope }) {
   const feedDown = error && !data
   const state = watched ? SITE_STATE[watched.status] || SITE_STATE.operational : null
   const measured = measuredLabel(data?.measured_since, windowDays)
-  // A site the console tracks and the monitor does not is not a site that is
-  // down. Drawing the empty board over it would say the opposite.
+  // A site the monitor does not watch is not down, so no empty board is drawn for it.
   const unwatched = Boolean(scope) && !watched && !loading && Boolean(data)
 
-  /**
-   * The board's four figures. The window each is taken over is named on its
-   * label, and a history shorter than the window says when it started rather
-   * than claiming a month of measurement that is not there.
-   */
+  // A history shorter than the window says when it started instead of claiming the full window.
   const boardFigures = useMemo(() => {
     const down = Math.max(0, sites.length - upCount)
     const outages = data?.outages_30d ?? 0
@@ -424,7 +351,6 @@ export function StatusBoard({ feed, scope }) {
     watched,
   ])
 
-  // Measured once the real rows are on screen, for the next visit's placeholder.
   useEffect(() => {
     if (loading) return
     rememberRows(REMEMBERED.sites, siteBody.current)
@@ -476,13 +402,8 @@ export function StatusBoard({ feed, scope }) {
                   className="rounded-[12px] px-3 py-3 transition-colors duration-150 hover:bg-[color:var(--wash-paper)]"
                 >
                   <div className="flex items-center gap-3 text-[15px]">
-                    {/* The board names a site the way its owner does, so the
-                        mark is looked up on the first domain it answers on,
-                        which is what the icon set is keyed by. */}
+                    {/* The icon set is keyed by domain, not by site name. */}
                     <SiteIcon host={apexOf(site)} name={site.name} className="!shadow-none" />
-                    {/* The host tells two sites of a similar name apart. On a
-                        phone it drops under the name, so the name keeps its
-                        room. */}
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5">
                       <span className="truncate font-medium text-ink">{site.name}</span>
                       <span className="truncate text-[13px] text-ink-mute" title={hosts.join(', ')}>
@@ -533,8 +454,6 @@ export function StatusBoard({ feed, scope }) {
           ) : null
         }
       >
-        {/* An issue is one entry: the site and its state on the first line,
-            what happened under it, and when. */}
         <ul ref={openBody}>
           {loading ? (
             <PlaceholderRows

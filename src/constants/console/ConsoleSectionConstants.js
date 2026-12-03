@@ -11,40 +11,10 @@ import {
 } from '@components/marks/Marks'
 
 /**
- * The console's sections, in menu order.
- *
- * This is the catalogue the sidebar, the mobile tab strip, and the router all
- * read, so a section exists in exactly one place rather than being listed once
- * per surface and drifting.
- *
- * A client reads three: Overview (who is on now and what the window brought),
- * Speed and Status, plus Settings from the account panel. The studio's side is
- * the two things the owner works from - the Inbox of people who wrote back and
- * the Call List - and the money, the accounts and the server.
- *
- * `mark` is the drawing the sidebar puts beside the label, and the only thing
- * left of a row once the column is collapsed - so no two may share a silhouette.
- *
- * `locked` is the one thing that varies within a visit. Status is the console's
- * public section, being the uptime monitor's feed; the rest are an account's
- * own and are locked for a signed-out reader, who still sees them in the menu
- * and is sent to sign in on clicking one.
- *
- * `admin` marks a section only an admin account may open. That mark takes the
- * row out of the menu and `ConsoleFrame` reads it a second time to shut the
- * address, sending anybody else back to the Overview.
- *
- * `menu: false` keeps a section out of the column while leaving it a section:
- * Settings is reached from the account panel.
- *
- * `figures: false` takes the account's traffic strip off the top of a section
- * that answers a different question. `account: true` marks a section that
- * answers for the account rather than for anything happening on a site, and
- * `scope: false` one with no site to choose.
- *
- * `description` is the tooltip the menu shows; `meta` is the same section
- * written for a search result. `title` overrides the head title where the
- * section is known by a name other than its menu label.
+ * The one list the sidebar, the mobile tabs and the router read, so sections cannot drift.
+ * `mark` is all that shows when the sidebar is collapsed, so no two may look alike.
+ * `locked` sections show to a signed-out visitor but send them to sign in; `admin` hides the row and ConsoleFrame also blocks the address.
+ * `figures: false` drops the traffic strip, `account: true` answers for the account, `scope: false` has no site chooser.
  */
 
 export const SECTIONS = [
@@ -85,9 +55,7 @@ export const SECTIONS = [
     path: 'inbox',
     label: 'Inbox',
     admin: true,
-    // A reply is a person writing back rather than anything happening on a
-    // site, so the traffic strip, the window and the site chooser all measure
-    // something else.
+    // Replies are people, not site activity, so the strip, window and site chooser do not apply.
     account: true,
     scope: false,
     figures: false,
@@ -102,8 +70,7 @@ export const SECTIONS = [
     path: 'calls',
     label: 'Call List',
     admin: true,
-    // A business to ring is not a site with a window over it, so the traffic
-    // strip, the date picker and the site chooser all measure something else.
+    // A business to call has no site or time window, so the strip and choosers do not apply.
     account: true,
     scope: false,
     figures: false,
@@ -118,9 +85,7 @@ export const SECTIONS = [
     path: 'payments',
     label: 'Payments',
     admin: true,
-    // Money answers for the studio rather than for a site. A client's fee is
-    // the same figure whichever site is in scope, so the traffic strip, the
-    // window and the site chooser all measure something else.
+    // A fee is the same whichever site is chosen, so the strip and choosers do not apply.
     account: true,
     scope: false,
     description: 'What every client pays, and everything they have paid.',
@@ -146,10 +111,7 @@ export const SECTIONS = [
     path: 'server',
     label: 'Server',
     admin: true,
-    // The machine the studio runs, rather than one of the sites it serves.
-    // Picking a site over it narrows nothing, there is no window to put over a
-    // temperature, and the traffic strip counts an audience this section has
-    // none of.
+    // The server is not one of the sites, so the strip and choosers do not apply.
     account: true,
     scope: false,
     figures: false,
@@ -175,22 +137,13 @@ export const SECTIONS = [
 /** The headings the sidebar files sections under, in the order they appear. */
 export const GROUPS = ['Site', 'Studio']
 
-/**
- * What each heading reads as. A client sees the first heading only: every
- * section under the second is marked `admin`.
- */
+/** A client sees only the first heading: every section under the second is `admin`. */
 export const GROUP_LABELS = {
   Site: 'Site',
   Studio: 'Studio',
 }
 
-/**
- * The menu, with each section marked for whether this reader can open it.
- *
- * `admin` shuts a section to everybody but an admin, and the endpoints behind
- * those sections refuse any other account on every request, so this decides
- * which sections a reader is offered rather than what they may read.
- */
+/** Only decides what is offered: the endpoints behind `admin` sections refuse other accounts themselves. */
 export function menuSections({ signedIn, role }) {
   return SECTIONS.filter(
     section => section.menu !== false && (!section.admin || role === 'admin')
@@ -200,7 +153,6 @@ export function menuSections({ signedIn, role }) {
   }))
 }
 
-/** `/console`, `/console/inbox`, and so on. */
 export function sectionHref(section) {
   return section.path ? `/console/${section.path}` : '/console'
 }

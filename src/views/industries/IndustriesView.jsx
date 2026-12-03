@@ -8,11 +8,6 @@ import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConst
 const DESCRIPTION =
   'Website work by trade around Baytown and Houston. What each kind of site has to do, the software it runs beside, and the local work already live.'
 
-/**
- * The trades index, in the list layout: the point, then each group of trades
- * under its own heading as a grid of cards, each card naming the first thing
- * that trade's site has to do; then the towns; then the ask.
- */
 export default function Industries() {
   const groups = groupsWith(TRADES)
   const listed = groups.flatMap(group => group.trades)

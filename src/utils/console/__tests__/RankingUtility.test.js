@@ -1,24 +1,14 @@
-/**
- * Proves the rankings under the traffic chart count people, so none of them
- * can come out larger than the Visitors figure above them.
- *
- * On 2026-11-06 the front page read 35 against a site total of 13 visitors,
- * because the page list counted every load and two readers had reopened the
- * front page over and over. The collector now counts a page once per visit and
- * sends how many people opened it; this holds the console to ranking by that.
- *
- *   npm run check:traffic-rankings
- */
+// Rankings count people, so no page can exceed the Visitors figure.
+//   npm run check:traffic-rankings
 import { deepStrictEqual } from 'node:assert/strict'
 
 import { LISTED, bySource, pageVisitors, topPages } from '../RankingUtility.js'
 import { check, finish, ok, same } from '../../../../scripts/harness/checks.js'
 
-// `same` compares by identity; the lists here are compared by what they hold.
+// `same` compares by identity; these lists are compared by contents.
 const alike = (got, want) => deepStrictEqual(got, want)
 
-// The last day on taylorurl.com as the collector answers it now: 12 people,
-// 17 visits, each person filed under where their first visit came from.
+// Each person is filed under where their first visit came from.
 const visitors = 12
 const pages = [
   { path: '/about', pageviews: 3, sessions: 3, visitors: 2 },

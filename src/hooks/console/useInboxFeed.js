@@ -15,13 +15,8 @@ const NO_MARK = 'That did not save. Try again in a moment.'
 const NO_SEND = 'That did not go. Try again in a moment.'
 
 /**
- * The Inbox as the record holds it right now: everybody who wrote, the saved
- * replies, and the conversation of the one that is open.
- *
- * A mark comes back with the row it changed and a send with the row and the
- * message it recorded, and both are written into what is in hand rather than
- * answered with another read. The beat stands off while either is in flight,
- * because a read landing under a save can put the row's old shape back.
+ * The Inbox. Marks and sends patch what's in hand instead of re-reading; the timer pauses while
+ * either is in flight, because a read landing under a save can restore the row's old shape.
  *
  * @param {{token: string|null, enabled: boolean, openId: string|null}} options
  */
@@ -136,11 +131,7 @@ export function useInboxFeed({ token, enabled, openId }) {
     [token, place, alive]
   )
 
-  /**
-   * Sends one written reply to one lead. A refusal comes back as a sentence
-   * for the reply box rather than the Inbox's own error line, because the
-   * person it is for is looking at the reply box.
-   */
+  /** Sends one reply to one lead. A refusal returns as a sentence for the reply box, not the Inbox error line. */
   const send = useCallback(
     async ({ id, subject, body, templateId }) => {
       if (!token || !id) return { ok: false, error: NO_SEND }

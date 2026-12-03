@@ -2,15 +2,7 @@ import { useStatusFeed } from '@hooks/console/useStatusFeed'
 import { CheckList } from '@components/kit/Kit'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 
-/**
- * What stands under the sign-in headline on a wide screen: what the console
- * holds, and the two figures that say the watching is real.
- *
- * The figures come from the public status feed, which is the same source the
- * status board reads and is readable without an account. Nothing here is a
- * sample or a mock-up, so the panel cannot drift away from what the console
- * turns out to contain.
- */
+// The figures are live from the public status feed, not a mock-up.
 const HOLDS = [
   {
     title: 'Live readers',
@@ -34,7 +26,6 @@ const HOLDS = [
   },
 ]
 
-/** The same reading the status board takes, off the same field. */
 function average(sites) {
   if (!sites.length) return null
   return sites.reduce((sum, site) => sum + (site.uptime_30d ?? 100), 0) / sites.length
@@ -51,8 +42,8 @@ export default function AuthCase() {
       <h2 className={TYPE.h3}>Every figure for the site built for your business, in one place.</h2>
       <CheckList items={HOLDS} className="mt-6" />
 
-      {/* The pair holds its height before the feed answers, so the column
-          does not grow under a reader who is already typing. */}
+      {/* Holds its height before the feed loads, so the page doesn't jump while someone types. */}
+
       <dl className="mt-8 grid grid-cols-2 gap-6">
         <div>
           <dt className={TYPE.small}>Sites up</dt>

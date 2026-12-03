@@ -1,19 +1,6 @@
 /**
- * The industry pages and the order `/industries` lays them out in.
- *
- * A group is one heading on the index and the trades gathered under it. Every
- * entry in `trades` is an id from `@constants/towns-and-trades/TradeConstants`, and that id is also the slug
- * its detail page answers to, so a trade renamed there renames here and a trade
- * removed there loses its page. `something-else` is absent: it is the
- * catch-all trade rather than an industry.
- *
- * The register is deliberate — a trade added to `@constants/towns-and-trades/TradeConstants` gets a page by
- * being named in a group, so the index never grows a heading nobody chose.
- *
- * Nothing here reads the trade data itself. `vite/constants/routes/SiteRouteConstants.js` imports this
- * module under plain Node to build the route list, where neither the path
- * aliases nor the icon components the trade data carries would resolve; the
- * views join the two lists together with `groupsWith`.
+ * Each `trades` id is a TradeConstants id and its page slug. Imports no trade data: the route table
+ * reads this under plain Node, where aliases and icon components don't resolve.
  */
 const INDUSTRY_GROUPS = [
   {

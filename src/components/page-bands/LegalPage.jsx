@@ -3,18 +3,7 @@ import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
- * The shell the three standing documents are set in.
- *
- * These pages are read for a reason - somebody wants to know what they are
- * agreeing to, what is being collected about them, or what they own - and the
- * reason is never leisure. So this is set as a document rather than as a page
- * of marketing: what the document is and when it took effect, a plain-English
- * summary before the clauses, a contents list, and numbered sections a reader
- * can link somebody else straight to. There is no ask at the foot of it.
- *
- * Nothing here is revealed by script. Every one of these pages is written to
- * static HTML at build time, and a document that can only be read once
- * JavaScript has arrived is not a document; it is a picture of one.
+ * Shell for the legal documents. Nothing waits on script, so the prerendered HTML reads in full.
  *
  * @param {object} props
  * @param {string} props.title - What the document is called.
@@ -42,9 +31,7 @@ function anchorFor(title) {
     .replace(/^-|-$/g, '')
 }
 
-// A clause is written as prose with blank lines in it, and blank lines in a
-// template literal are paragraph breaks rather than decoration. They are set
-// as paragraphs so the measure and the leading are the page's own.
+// Blank lines in a clause's text are paragraph breaks.
 function paragraphsOf(content) {
   return content
     .split(/\n\s*\n/)
@@ -69,8 +56,6 @@ export default function LegalPage({
     number: index + 1,
   }))
 
-  // What a reader has to have to know whether the rest applies to them: when
-  // it took effect, who issued it, and who it is addressed to.
   const facts = [
     { label: 'Effective', value: effectiveDate },
     {
@@ -89,13 +74,8 @@ export default function LegalPage({
         media={<FactList items={facts} className="lg:ml-auto lg:max-w-[420px]" />}
       />
 
-      {/* The reading column is the narrow measure, centred in the page so the
-          right of a wide screen is not left empty. */}
       <Section className="!pt-2" inner="[&>*]:mx-auto [&>*]:max-w-[720px]">
-        {/* The document in a reader's own words, ahead of the document in
-            its. It is a summary and says so: a reader who acts on it and is
-            later held to something it left out has been misled by the page
-            rather than by the clause. */}
+        {/* Labelled as a summary, so no reader takes it for the binding text. */}
         {summary && (
           <section aria-labelledby="in-short" className={`${CARD} p-6 sm:p-8`}>
             <h2 id="in-short" className={TYPE.h3}>
@@ -117,8 +97,6 @@ export default function LegalPage({
 
         {children}
 
-        {/* Every clause has an address, so a reader can send somebody the one
-            line at issue rather than the whole document. */}
         <nav aria-label="Contents" className="mt-12">
           <h2 className={TYPE.h3}>Contents</h2>
           <ol className="mt-4 grid gap-x-10 gap-y-2.5 sm:grid-cols-2">

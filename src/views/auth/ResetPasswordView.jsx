@@ -8,20 +8,13 @@ import AuthShell, { Field } from './parts/AuthShell'
 import { AUTH_NOTE } from '../../constants/auth/AuthStyleConstants'
 
 const STATUS_ID = 'reset-status'
-// Supabase refuses anything shorter, and finding that out from the server after
-// filling the form in is a worse way to learn it.
+// Supabase's minimum, checked here so the visitor learns it before submitting.
 const MIN_PASSWORD = 6
-// How long the confirmation holds before the console opens behind it.
 const HANDOVER_MS = 1400
 
 /**
- * Take the recovery link's credentials and turn them into a session.
- *
- * The client is built with detectSessionInUrl off, because every other page is
- * reached by typing its address rather than by following a link back from an
- * email. This route is the one exception, so it reads the link itself: a code
- * in the query for the exchange flow, a token pair in the fragment otherwise.
- *
+ * Turn the recovery link's credentials into a session. The client has detectSessionInUrl
+ * off, so this reads the query code or fragment tokens itself.
  * @returns {Promise<boolean>} whether a session now stands
  */
 async function adoptRecovery() {
@@ -42,8 +35,7 @@ async function adoptRecovery() {
     return !error
   }
 
-  // A reload of this page after the link was already spent: the session is
-  // held, and the form still works.
+  // On reload the link is spent but the session is already held.
   const { data } = await supabase.auth.getSession()
   return Boolean(data.session)
 }
@@ -53,8 +45,6 @@ export default function ResetPassword() {
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
-  // The two rules this form checks for itself, which are the only things here
-  // about the boxes they are written under.
   const [error, setError] = useState(null)
   const navigate = useNavigate()
   const toast = useToast()
@@ -64,8 +54,7 @@ export default function ResetPassword() {
     adoptRecovery().then(ok => {
       if (cancelled) return
       setStage(ok ? 'ready' : 'expired')
-      // The credentials came in on the address bar and have no business
-      // staying there, where a shared screen or a copied link carries them on.
+      // Strip credentials from the address bar so a copied link or shared screen doesn't leak them.
       if (ok) window.history.replaceState({}, '', '/reset-password')
     })
     return () => {
@@ -92,10 +81,8 @@ export default function ResetPassword() {
     setError(null)
     const { error: cause } = await supabase.auth.updateUser({ password })
     setBusy(false)
-    // A refusal from here is about the link or the account rather than about
-    // either box - the link may have been spent between the page opening and
-    // the button being pressed - so it goes to the corner instead of under a
-    // field that has nothing wrong with what is in it.
+    // This error is about the link or account, not a field, so it goes in the corner.
+
     if (cause) {
       toast(faultMessage(cause, 'That password could not be saved. Try again.'), 'error')
       return

@@ -19,22 +19,7 @@ import { BANDS, RUN_FAULT } from '../../utils/tools/BandUtility'
 import { useElapsed } from '../../hooks/tools/useElapsed'
 import { ScoreRing, ToolHero } from './parts/ToolParts'
 
-/**
- * The reading a site gets asked for by the person who owns it.
- *
- * It is the same report the studio measures a site by anywhere else: Google's
- * mobile PageSpeed run, the band the score lands in, the categories the same
- * report marked short, the frames the run recorded while the page loaded, and
- * a capture of the page as it loaded. The endpoint composes none of that - it
- * reads it out of the modules the rest of the site reads it out of - so a
- * figure here and a figure quoted anywhere else are the same figure.
- *
- * The address and the email sit in a card at the top. The wait is most of a
- * minute and the endpoint says which stage it is on as each finishes, so the
- * card counting the wait out stands under the form, where the reading will
- * land, and nothing else on the page moves.
- */
-
+// The endpoint reads the same modules the rest of the site uses, so a score here matches a score quoted anywhere else.
 const STAGE_LABELS = STAGES.map(stage => stage.label)
 
 const WAIT_NOTE =
@@ -52,14 +37,7 @@ function faultIn(field, values) {
   return null
 }
 
-/**
- * The strip's columns, by how many frames it holds.
- *
- * A phone takes the strip in two rows and anything wider takes it in one, so
- * each frame is drawn about the same size everywhere. Every class is written
- * out, because the stylesheet is built by reading this file and a name put
- * together at runtime is a name it never sees.
- */
+// Every class is written out: the stylesheet is built by scanning this file and never sees names built at runtime.
 const STRIP_COLUMNS = {
   1: 'grid-cols-1',
   2: 'grid-cols-2',
@@ -75,9 +53,7 @@ const STRIP_COLUMNS = {
   12: 'grid-cols-6 sm:grid-cols-12',
 }
 
-// What each frame shows, as the end of the sentence its picture is described
-// by. The usable frames are described by whichever moment the strip was marked
-// at, since the two marks name different things.
+// Usable frames are described by the moment the strip was marked at, since the two marks name different things.
 const SHOWS = {
   blank: 'nothing on the screen yet',
   painting: 'the page partly drawn',
@@ -88,10 +64,7 @@ const SHOWS = {
   },
 }
 
-// The note under the strip, a sentence at a time. The frames come from one
-// load over Google's own connection, and the timings listed under them are
-// Google's working-out of the same load on a phone, so the note says which is
-// which before the two numbers can be read as one contradicting the other.
+// The frames are one load on Google's fast connection; the timings are Google's estimate for a phone. The note says which is which.
 const STRIP_NOTE =
   "Google's test recorded the screen as your page loaded over Google's own fast connection."
 
@@ -109,24 +82,11 @@ function frameAlt(frame, mark) {
   return `At ${frame.time}, ${shows || SHOWS.painted}`
 }
 
-/**
- * The test load, frame by frame.
- *
- * The frames are Google's own, recorded while it loaded the page, so they show
- * the reader their own site the way a visitor meets it: white for as long as it
- * is white, half drawn for as long as it is half drawn. The marked frame is the
- * first one usable, and it is marked by a blue fill behind it rather than a
- * second colour on the picture, so the strip carries no verdict of its own
- * beside the one the score already gives.
- *
- * Every frame is described by what it shows at its time, and the times read
- * under each frame are left to the descriptions for a screen reader, which
- * would otherwise hear each time twice.
- */
+// The marked frame gets a blue fill, not a colour on the picture, so the strip adds no second verdict.
+// Times under frames are hidden from screen readers because the alt text already says them.
 function Filmstrip({ strip, host }) {
   const count = strip.frames.length
-  // Two rows on a phone leave one cell short on an odd count, and the last
-  // frame takes the gap rather than leaving an empty box at the end of the row.
+  // On a phone's two rows an odd count leaves a gap, so the last frame spans it.
   const short = count > 5 && count % 2 === 1
   const helper = 'speed-check-filmstrip-note'
   const note = [STRIP_NOTE]
@@ -205,14 +165,7 @@ function Rows({ title, rows }) {
   )
 }
 
-/**
- * The reading, once it has landed.
- *
- * The headline figure carries the only colour in the block. The categories
- * under it are corroboration that the page was read rather than pinged, and a
- * second use of the band colour would open a second verdict next to the one the
- * reading is about.
- */
+// Only the headline score is coloured; a second band colour would read as a second verdict.
 function Reading({ reading }) {
   const tone = BANDS[reading.band] ?? BANDS.plain
 
@@ -376,11 +329,7 @@ export default function SpeedCheck() {
       setReading(answered)
       setStatus('done')
     } catch (cause) {
-      // Said in two places, because the wait is most of a minute and the page
-      // returns to exactly what it looked like before the button was pressed.
-      // The notice reaches whoever is still watching it happen; the line under
-      // the button is what is left for whoever looked away and came back. Only
-      // the notice announces itself, so the two are not read out twice.
+      // Shown twice: the toast for whoever is watching, the line under the button for whoever looked away during the minute-long wait.
       const said = speedCheckErrorMessage(cause)
       setFault(said)
       toast(said, 'error')
@@ -455,9 +404,7 @@ export default function SpeedCheck() {
                   className="field disabled:[--field-ring:transparent]"
                   placeholder="you@yourbusiness.com"
                 />
-                {/* What the address is kept for, said where it is asked for.
-                    It is the one note on the form, because it is a promise
-                    about somebody's data rather than help with the box. */}
+                {/* The only note on the form, because it is a promise about the visitor's data. */}
                 {errors.email ? (
                   <p id={`${FIELDS.email}-error`} className={FIELD_FAULT} role="alert">
                     {errors.email}

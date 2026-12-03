@@ -3,15 +3,7 @@ import { SERVICE_TOWNS } from './ServiceTownConstants.js'
 
 export { SERVICE_TOWNS }
 
-/**
- * The trades named on each town's page, as ids from `@constants/towns-and-trades/TradeConstants`. They point
- * at the industry pages, so a town reads as a set of destinations rather than a
- * paragraph about a place.
- *
- * A town the portfolio already works in carries that work's trade among them.
- * A town absent from this map falls back to the trades common across the whole
- * area, so a town added to `SERVICE_TOWNS` gets a working page immediately.
- */
+/** A town missing from this map falls back to the area's common trades, so a new town still gets a working page. */
 const TRADES_BY_TOWN = {
   Baytown: ['plumbing', 'hvac', 'auto-repair', 'restaurant', 'barber-shop', 'marine-services'],
   Houston: ['real-estate', 'accounting', 'law-firm', 'restaurant', 'hair-salon', 'printing'],
@@ -31,40 +23,8 @@ const TRADES_BY_TOWN = {
 const COMMON_TRADES = ['plumbing', 'hvac', 'auto-repair', 'restaurant', 'real-estate']
 
 /**
- * The copy a town carries that is its own. A town without an entry here runs
- * from the shared copy in `@views/Area`.
- *
- * The band is written about the work rather than about the town. A web studio
- * has no standing to tell Baytown what Baytown is like, and thirteen pages of
- * that reads as thirteen pages of one template. So a paragraph here either
- * states something checkable about the place, or it says what we do about it,
- * and it is set as prose rather than as a grid of headed cells.
- *
- * Every `local.title` names its town, and so does the longest paragraph under
- * it. The band heading was the only one on the page carrying the town name
- * before this copy existed, and a page whose mid-page heading has gone generic
- * has given that up for nothing.
- *
- * - `client`   Portfolio slug of the work live in the town, where there is any.
- *   The live-work band puts it first, so the slug names an entry in
- *   `@constants/portfolio/PortfolioConstants`. A town without one takes the shared heading, which names
- *   the town from the template rather than from five hand-written copies of one
- *   sentence.
- * - `lede`     The line under the town's heading.
- * - `search`   The page's meta description. Nothing may promise a phrase the
- *   page itself does not carry, or the snippet is the only place it appears.
- * - `work`     Heading and standfirst for the live-work band, for a town with a
- *   client of its own.
- * - `local`    The local band: its heading, the counties beside it, the prose,
- *   and the places the page also covers.
- * - `nearby`   Coverage rather than proximity, so it does not have to be
- *   symmetric: a town names the places its own page answers for. A name that
- *   matches a town with a page of its own is linked to it. Optional, and
- *   Houston leaves it out: naming six neighborhoods out of a city that size
- *   reads as the list of the ones covered, and this page answers for all of it.
- * - `close`    The closing invitation. The first sentence is the town's; the
- *   two after it are the standing promise every closing panel on the site
- *   makes, and they are worded the same here as everywhere else.
+ * A town's own copy; a town with no entry uses the shared copy in `@views/Area`.
+ * `client` must be a slug in PortfolioConstants. `search` must not promise a phrase the page doesn't carry.
  */
 const TOWN_PROFILES = {
   Baytown: {
@@ -357,19 +317,12 @@ export function townSlug(name) {
     .replace(/^-|-$/g, '')
 }
 
-// Towns a client already trades in that the service list does not name. A page
-// for each is what keeps live work from landing nowhere, and appending them
-// means a client in a new town arrives with a page already built.
+// Towns where a client works that the service list doesn't name, so live work always has a page.
 const CLIENT_TOWNS = [...new Set(PORTFOLIO_PROJECTS.map(project => project.town).filter(Boolean))]
 
 /**
- * Every town with a page, in service-area order and then by the order clients
- * appear in the portfolio.
- *
- * - `name`    The town as it is written on the page.
- * - `slug`    The path segment under `/areas`.
- * - `trades`  Trade ids from `@constants/towns-and-trades/TradeConstants`, resolved by the view.
- * - `profile` The town's own copy, or null for a town on the shared copy.
+ * Every town with a page: service-area order, then the order clients appear in the portfolio.
+ * `profile` is null for a town on the shared copy.
  */
 export const AREAS = [
   ...SERVICE_TOWNS,
@@ -390,17 +343,10 @@ export function areaBySlug(slug) {
 }
 
 /**
- * The client sites in a town, the one its profile leads with first.
- *
- * Work filed under one town can run in others. A concrete producer's plants and
- * crews are not one place, and neither is a field-service product, so those
- * entries name the further towns in `alsoIn` and show up here too. They come
- * after the town's own, because a business that trades here is better proof to
- * a reader here than one that reaches here.
+ * The client sites in a town, the profile's lead first, then entries that list the town in `alsoIn`.
  *
  * @param {string} name A town name.
- * @returns {Array<object>} Matching portfolio entries; empty for a town with no
- *   client of its own yet.
+ * @returns {Array<object>} Matching portfolio entries; empty when none.
  */
 export function workInTown(name) {
   const featured = TOWN_PROFILES[name]?.client
@@ -413,21 +359,8 @@ export function workInTown(name) {
 }
 
 /**
- * The one site a town with no client of its own leads with.
- *
- * One rather than three. Five of the thirteen towns have no client yet and each
- * was showing the first three entries of the portfolio, so the most prominent
- * band on all five was the same band, which is the whole of why those pages
- * read as one page. Picking one means picking the right one, in this order:
- *
- *   1. a site in a trade this town calls for, in a town this page names
- *   2. a site in a trade this town calls for, anywhere
- *   3. a site in a town this page names
- *   4. the client site that measured best
- *
- * Which lands Texas City on the fleeting service in Dickinson, the next town
- * over and the trade it leads with, and Mont Belvieu on Baytown's work rather
- * than on an accountant in Houston it has no reason to care about.
+ * The one site a town with no client leads with: a matching trade in a nearby named town, then a matching
+ * trade anywhere, then a named town, then the best-scoring site.
  *
  * @param {object} area An entry from `AREAS`.
  * @returns {object | null} A portfolio entry, or null where there are none.

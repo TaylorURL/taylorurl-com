@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react'
 
 /**
- * Whether the page sits below a scroll depth.
- *
- * A sentinel of that exact height is parked at the top of the document and
- * watched, so the browser reports the crossing once in each direction. Asking
- * `window.scrollY` on every scroll event answers the same question but runs a
- * React render on frames where the answer has not changed.
+ * Whether the page is scrolled past a depth in pixels. Watches a sentinel instead of scroll events,
+ * so it renders only when the answer changes.
  */
 export function useScrolledPast(threshold) {
   const [past, setPast] = useState(false)

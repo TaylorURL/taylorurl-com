@@ -1,14 +1,4 @@
-/**
- * The network marks.
- *
- * These sit outside the drafting grid the rest of the marks are drawn on, and
- * they have to: a brand mark redrawn in a hairline stroke stops being that
- * brand's mark. Each is the published glyph, filled, on the same twenty-four
- * unit box so it lines up beside a drafting mark without a second size.
- *
- * Colour comes from the text around them, so a mark reads in the accent on a
- * light card and in the ink on a dark band without a second copy.
- */
+// Published brand glyphs, filled, on a 24-unit box. They take the surrounding text color.
 
 const BASE = {
   viewBox: '0 0 24 24',
@@ -26,15 +16,7 @@ export function MarkFacebook(props) {
   )
 }
 
-/**
- * Instagram's glyph.
- *
- * The published mark is a three-colour gradient, and a gradient inside a chip
- * that already answers a hover by changing one ink is a mark that stops
- * following the row it sits in. This is Instagram's own outline of the same
- * artwork, drawn in the text's colour the way every mark here is, so the
- * network is still recognisable and the row still moves as one.
- */
+// Instagram's one-color outline, not the gradient, so it follows the row's hover color.
 export function MarkInstagram(props) {
   return (
     <svg {...BASE} data-mark="instagram" {...props}>
@@ -59,17 +41,7 @@ export function MarkLinkedIn(props) {
   )
 }
 
-/**
- * Trustpilot's star.
- *
- * It takes the colour of the text around it, the way every other mark here
- * does, so a row in a menu draws it in the same muted ink as its neighbours
- * and answers a pointer in the same motion. Where the issued green is wanted,
- * the surface says so: `data-mark` is what a stylesheet reaches it by.
- *
- * Its own box is wider than the drafting grid, so the viewBox carries the
- * artwork's own numbers rather than being redrawn on twenty-four units.
- */
+// Uses its own viewBox numbers. Stylesheets can restore the brand green through `data-mark`.
 export function MarkTrustpilot(props) {
   return (
     <svg
@@ -85,15 +57,7 @@ export function MarkTrustpilot(props) {
   )
 }
 
-/**
- * Google's G.
- *
- * The issued mark is four colours, and a menu row that draws it in four while
- * its neighbours hold one colour reads as an advertisement sitting in a list.
- * So the single-colour mark Google publishes for exactly that case is the one
- * here, and `data-mark` is what a stylesheet reaches to give it back its blue
- * where a row wants it.
- */
+// Google's published one-color G. Stylesheets can restore the blue through `data-mark`.
 export function MarkGoogle(props) {
   return (
     <svg {...BASE} data-mark="google" {...props}>
@@ -102,17 +66,7 @@ export function MarkGoogle(props) {
   )
 }
 
-/**
- * The BBB torch.
- *
- * The seal BBB issues is a fixed piece of artwork with its own lettering and
- * its own ground, and it is the right thing in the footer, where there is room
- * to read it. It is the wrong thing in a menu row twenty pixels tall: at that
- * size the lettering is a smudge and the ground is a white rectangle sitting in
- * a column of glyphs. So the row draws the torch alone, on the same box the
- * other network marks are drawn on, and takes its colour from the text around
- * it the way they do.
- */
+// The torch alone: the full BBB seal is unreadable at menu-row size.
 export function MarkBbb(props) {
   return (
     <svg {...BASE} data-mark="bbb" {...props}>

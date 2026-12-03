@@ -1,36 +1,15 @@
 import { useEffect, useState } from 'react'
 
-/**
- * The two things every keyboard shortcut on the site has to agree about: which
- * modifier a reader is told to press, and when a bare key belongs to the page
- * rather than to whoever is typing into a field.
- *
- * Both were written for the console first. They live here rather than there
- * because the marketing bar needs the same answers, and two copies of a
- * platform sniff is how a shortcut ends up printed one way and bound another.
- */
+// Shared so every shortcut is labelled and bound the same way on the console and marketing pages.
 
 const TYPING = /^(?:INPUT|TEXTAREA|SELECT)$/
 
-/**
- * The glyph written wherever there is no keyboard to ask: the build's answer,
- * and every browser's first render, so those two always agree.
- */
+// Used at build time and on first render, so the two always match.
 const ASSUMED = '⌘'
 
 /**
- * The label, not the key. What the handlers actually test is `metaKey ||
- * ctrlKey`, which covers both platforms without asking what this one is; this
- * is only the glyph a reader is shown.
- *
- * The trailing space after Ctrl is deliberate. Every call site writes
- * `${modifierLabel()}K`, and "CtrlK" is not a shortcut anybody can read.
- *
- * `window` is what says whether there is a keyboard to name, and `navigator` is
- * not. Node has carried a global `navigator` since 21 and answers `platform`
- * with the machine the build ran on - "Linux x86_64" - so a render at build
- * time asking for `navigator` gets a confident wrong answer rather than none,
- * and every page ships with Ctrl written into it.
+ * The modifier glyph shown to the reader (handlers test `metaKey || ctrlKey`). "Ctrl " keeps its
+ * space so `${label}K` reads. Checks `window`, not `navigator`: Node 21+ has a `navigator` that reports the build machine.
  */
 function modifierLabel() {
   if (typeof window === 'undefined') return ASSUMED
@@ -38,19 +17,8 @@ function modifierLabel() {
 }
 
 /**
- * The same label, for a tree the browser adopts rather than builds.
- *
- * Every route is rendered to markup at build time and served whole, so the
- * first render in the browser has to come out as the markup it was handed; a
- * text node that does not match is a mismatch React repairs by throwing the
- * page away and drawing it again. The build has no keyboard, so it writes the
- * assumed glyph. This holds that glyph through the first render and answers for
- * the real keyboard once mounted, which is the one moment the two are allowed
- * to differ.
- *
- * Read at module scope instead - a constant computed once when the file is
- * imported - it answers for the browser during that first render, and the
- * markup disagrees on every platform the build machine is not.
+ * The modifier label for React. Returns the assumed glyph on first render to match the
+ * prerendered markup (avoiding a hydration mismatch), then the real one after mount.
  */
 export function useModifierLabel() {
   const [modifier, setModifier] = useState(ASSUMED)
@@ -58,11 +26,7 @@ export function useModifierLabel() {
   return modifier
 }
 
-/**
- * Whether a bare keypress belongs to whatever the reader is writing in. A
- * shortcut on a plain letter is worth having and is also the fastest way to
- * make a form unusable, so every bare-key binding asks this first.
- */
+/** Whether a keypress target is a field being typed in; bare-key shortcuts check this first. */
 export function isTyping(target) {
   if (!target) return false
   return Boolean(target.isContentEditable) || TYPING.test(target.tagName || '')

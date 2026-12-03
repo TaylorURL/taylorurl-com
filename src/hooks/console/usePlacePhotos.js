@@ -9,17 +9,8 @@ const PHOTOS_PATH = '/api/calls-admin'
 const NO_PHOTOS = 'The photos did not load.'
 
 /**
- * The photos on one business's Google listing, read as the caller arrives on it.
- *
- * Each answer is kept for as long as the call screen is open, keyed by the
- * business, so Back and Next between businesses already read cost nothing: a
- * photo address is a billed request to Google, and the same storefront does not
- * change between one look and the next. A refusal is not kept, so arriving on
- * the business again asks again.
- *
- * Until the answer for the business on screen lands, `loading` is true and
- * nothing else is claimed. An answer still held from the last business is
- * never drawn under this one's name.
+ * The photos on one business's Google listing. Answers are cached per business while the screen is open,
+ * since each photo URL is a billed Google request; refusals aren't cached.
  *
  * @param {{token: string|null, id: string|null}} options
  * @returns {{loading: boolean, photos: Array<{uri: string, width: number|null,

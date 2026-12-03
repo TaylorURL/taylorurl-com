@@ -3,23 +3,8 @@ import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { clock, creep } from '@utils/tools/ProgressUtility'
 
 /**
- * The wait on a reading Google takes most of a minute to answer.
- *
- * The elapsed count is measured and exact, which is the part a reader checks
- * against their own sense of how long they have sat there. The bar beside it is
- * an estimate and is drawn as one: it eases toward the end without reaching it
- * and only the report landing fills it, so a slow run shows something still
- * moving rather than a full bar above an empty page. The stage in hand is the
- * one dot lit blue; nothing pulses or spins, because the clock is already the
- * thing on the page that shows it is alive.
- *
- * Which stage is in hand is the caller's to say, because the two pages that
- * wait this way know it differently: one estimates it from the clock, and one
- * is told by the endpoint as each stage finishes.
- *
- * It sits in a card of its own, one step up from the page, like every other box
- * on the site. A `ground` prop from a caller written for the old ruled sections
- * is accepted and ignored.
+ * Progress for a check that takes about a minute. The bar is an estimate that never fills until
+ * the report arrives; the elapsed clock is exact.
  *
  * @param {object} props
  * @param {string} props.address The address being read, shown as typed.
@@ -51,9 +36,7 @@ export default function CheckProgress({ address, elapsed, stages, at, note }) {
         aria-valuemax={100}
         aria-valuetext="Working"
       >
-        {/* Scaled rather than widened, and eased by the browser rather than a
-            script: the fill is redrawn from state four times a second, and a
-            short transition is all that keeps it from stepping. */}
+        {/* State updates four times a second; the short CSS transition keeps the bar from stepping. */}
         <div
           className="h-full w-full origin-left rounded-full bg-[var(--blue)] transition-transform duration-200 ease-linear"
           style={{ transform: `scaleX(${share})` }}

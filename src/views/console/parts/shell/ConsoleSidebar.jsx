@@ -8,31 +8,8 @@ import {
 } from '../../../../constants/console/ConsoleSectionConstants'
 import { ConsoleAccount } from './ConsoleAccount'
 
-/**
- * The console's own navigation: a full-height column beside the work, not a box
- * inside it.
- *
- * A dashboard is read by somebody who came to look at one figure and then two
- * more, so the menu is furniture rather than a destination. It holds the left
- * edge at every scroll position, files its sections under four headings so
- * the eye lands on a shape instead of a list, and marks the open one with an
- * accent wash rather than a solid fill, which stays legible when the row is
- * also hovered.
- *
- * Collapsed it keeps the marks and drops the words, which is what makes the
- * column worth having on a laptop: the figures get two hundred pixels back and
- * the section is still one click away.
- *
- * Under the desk width the column is a drawer, and the sections are also laid
- * out in a row under the bar by `ConsoleStrip`, so a phone moves between
- * sections without opening this. The drawer is then the account, the sites and
- * the full list.
- *
- * A locked section is still in the menu and still a link: it goes to the sign-in
- * page and comes back to the section afterwards. Leaving it out instead would
- * make the signed-out console a shorter, different console rather than the same
- * one waiting on an account.
- */
+// A locked section still links, through sign-in and back, so the signed-out console
+// has the same menu as the signed-in one.
 
 function Item({ section, collapsed }) {
   const { locked, mark: Mark } = section
@@ -64,10 +41,7 @@ function Item({ section, collapsed }) {
   )
 }
 
-/**
- * The column. `collapsed` is held by the frame rather than here, because the
- * grid beside it has to change width in the same frame.
- */
+// `collapsed` is held by the frame because the grid beside it changes width in the same frame.
 export function ConsoleSidebar({
   sections,
   collapsed,
@@ -91,19 +65,11 @@ export function ConsoleSidebar({
       className="console-sidebar"
       data-collapsed={collapsed}
     >
-      {/* The brand row is exactly the height of the bar beside it, so the one
-          rule under both runs unbroken across the window. Two rules at two
-          heights meeting at the rail's edge is the first thing an eye finds on
-          a dashboard, and it finds it before it finds any figure. */}
+      {/* Same height as the bar beside it so the rule under both runs unbroken. */}
       <div className="console-sidebar-head">
         <Link to="/" className="console-brand" title="TaylorURL">
-          {/* The wordmark carries the name on its own, so the column drops to
-              the leading glyph rather than shrinking six letters past reading
-              when the rail narrows. */}
-          {/* On the ladder, because this is the file the console draws on
-              every page it has and an `<img>` that fails is finished: one
-              dropped request and the rail reads with a hole where the name goes
-              until the reader reloads. */}
+          {/* Collapsed, it drops to the leading glyph instead of shrinking the wordmark.
+              Retryable, so one dropped request does not leave a hole until reload. */}
           <img
             key={collapsed ? 'glyph' : 'wordmark'}
             src={collapsed ? '/images/taylorurl-mark.png' : '/images/taylorurl-wordmark.png'}
@@ -144,13 +110,7 @@ export function ConsoleSidebar({
         })}
       </div>
 
-      {/* The account sits at the foot, under the sections rather than over
-          them: who is signed in changes once a visit and which section is open
-          changes once a minute, so the rows start where the eye starts and the
-          panel the account opens grows upward over nothing a reader is about
-          to press. The width control lives down here too, because the narrow
-          rail is the width of one mark and a second control beside the brand
-          does not fit in it. */}
+      {/* The width control sits here because the collapsed rail is too narrow for it beside the brand. */}
       <div className="console-sidebar-foot" data-empty={email ? undefined : 'true'}>
         <ConsoleAccount
           email={email}

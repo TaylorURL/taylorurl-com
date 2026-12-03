@@ -18,27 +18,18 @@ import { BUILT_YEAR } from '@lib/constants/time/BuiltConstants.js'
 import { dayIn } from '@lib/utils/time/ZoneUtility.js'
 import { PUBLISHES_REVIEWS, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-// whatsapp.com's footer links: 16/22 on a phone and 18/25 on a wide screen,
-// with the same growing underline the bar's links have.
+// Footer link sizes: 16/22 on a phone, 18/25 on wide screens.
 const ITEM = 'wa-foot-link text-[16px] leading-[22px] text-ink lg:text-[18px] lg:leading-[25px]'
 const BASE = 'text-[12px] text-ink transition-colors hover:text-[color:var(--blue-hi)]'
 
 /**
- * The glyph each account in `SOCIAL_LINKS` is drawn with, by its `brand`. An
- * account with no glyph here is left out rather than drawn as a bare word in a
- * row of icons.
+ * Icons for `SOCIAL_LINKS` by `brand`. Accounts without an icon are left out.
  */
 const SOCIAL_MARKS = { facebook: MarkFacebook, instagram: MarkInstagram }
 
 /**
- * The accounts the business can be followed on, as their own icons.
- *
- * A row of network names in the legal line read as more small print, and the
- * icon is what a reader scanning a footer looks for. Each sits on a round tile
- * the size a thumb needs, in the muted ink the rest of the footer is set in,
- * and takes its own network's colour when pointed at - the colour each mark
- * names for itself through `data-mark`. The name is in the label, so a reader
- * who is listening still hears where the link goes.
+ * Social account icons on thumb-sized round tiles, taking each network's color on hover through
+ * `data-mark`. The name is in the label for screen readers.
  */
 function SocialIcons({ className = '' }) {
   const accounts = SOCIAL_LINKS.filter(link => link.href && SOCIAL_MARKS[link.brand])
@@ -67,21 +58,12 @@ function SocialIcons({ className = '' }) {
 }
 
 /**
- * The foot of every page, after whatsapp.com's: a dark slab with the wordmark
- * at the left and every page on the site in four columns under small headings,
- * then a hairline, and under it the year, the legal links, the social icons in
- * outlined circles and the phone number.
- *
- * It is the directory the bar is not. The bar names the main pages; this names
- * all of them, so a reader who scrolls to the bottom looking for the FAQ or the
- * speed check finds it where a footer is expected to have it.
+ * The page footer: wordmark, every page in four columns, then the year, legal links, social icons
+ * and phone number. It lists every page; the top bar only lists the main ones.
  */
 export default function Footer() {
-  // The year the markup carries, held through the render that adopts it and
-  // given back to a clock once the page is live. The build decided the string
-  // so that both renders write the same one - see `@lib/constants/time/BuiltConstants.js` - and
-  // this is the one moment the two are allowed to differ, so that a tab left
-  // open across New Year's midnight turns the line over without a reload.
+  // Starts with the build-time year so hydration matches (`@lib/constants/time/BuiltConstants.js`),
+  // then switches to the clock so a tab left open over New Year updates.
   const [year, setYear] = useState(BUILT_YEAR)
   useEffect(() => setYear(Number(dayIn().slice(0, 4))), [])
 

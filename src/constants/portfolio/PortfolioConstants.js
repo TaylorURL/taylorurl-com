@@ -1,68 +1,13 @@
 /**
- * Client portfolio entries rendered by `@views/Portfolio`. Adding a new site is
- * a matter of appending one object and running `npm run capture:portfolio` to
- * generate its preview images — the page maps over the array, so no view
- * changes are required.
+ * After adding an entry, run `npm run capture:portfolio` for its preview images.
+ * Order alternates category on purpose: insert a new entry where it breaks up its neighbors.
  *
- * Previews are WebP captures committed under `public/portfolio/`, one desktop
- * and one phone shot per site, produced by `scripts/portfolio/capture-portfolio.js`.
- * Static images keep the page smooth to scroll — a live embed of one of these
- * sites costs 0.3–1 MB of JavaScript per frame, twice per row, booting during
- * the scroll it would be judged by. Re-run the capture script when a client
- * site changes enough that its preview should too.
- *
- * Fallback: if a capture is missing (say, a new entry added before the script
- * has run), the card swaps to a server-rendered screenshot from thum.io so the
- * row still shows the real site.
- *
- * Order deliberately alternates category rather than grouping like with like,
- * so the page reads as varied work instead of as a sorted list. Insert a new
- * entry where its category breaks up its neighbours rather than appending it.
- *
- * Fields:
- * - `name`         Display name used as the row heading and preview alt text.
- * - `slug`         URL segment of the entry's case study, at `/portfolio/:slug`.
- *                  Every entry carries one so the row can link to its study and
- *                  the build can name the page it renders.
- * - `kind`         `'client'` for work built for an outside business, `'product'`
- *                  for a TaylorURL product. The row label and the case study's
- *                  framing both read from it, so a product is never presented as
- *                  a client engagement.
- * - `url`          Live site URL. Used as the capture source, the screenshot
- *                  fallback source, and the row's outbound link.
- * - `displayUrl`   Hostname shown in the browser-chrome bar; also names the
- *                  capture files.
- * - `tagline`      Short category / stack chip surfaced above the heading.
- * - `trades`       Trade slugs from `@constants/towns-and-trades/TradeConstants` this site is proof for. The
- *                  trade and town pages join on them, so naming a slug here is
- *                  the whole of what makes a client the worked example for that
- *                  trade. Slugs with no page of their own yet, such as welding,
- *                  industrial, recreation and youth-sports, are carried so a
- *                  trade added later arrives with its proof already attached.
- *                  An empty array is a site offered as general work.
- * - `town`         Where the client trades, for the entries whose reach is one
- *                  place. Sites working a region rather than a town carry none.
- * - `alsoIn`       Further towns the work runs in, for a site whose reach is
- *                  wider than the one town it is filed under. A town page shows
- *                  these under its own work, and nothing else reads them: the
- *                  entry stays filed under `town`, so the row prints one place
- *                  and a town page still joins on one.
- * - `location`     Where the business trades, where its own site states one.
- *                  Separate from `town`, which the town pages read.
- * - `description`  One- or two-sentence pitch summarising the project.
- * - `hasStudy`     Whether `@constants/portfolio/PortfolioStudyConstants` carries a case study for
- *                  this entry, which is what the index row reads to decide
- *                  whether to link through. The study itself lives there rather
- *                  than here so that the nav, which needs three names and three
- *                  preview paths, does not carry twenty-five kilobytes of prose
- *                  into every page of the site.
- * - `pagespeed`    Google PageSpeed Insights performance scores for the live
- *                  site, each the median of `runs` runs on that strategy, with
- *                  the date they were taken. `runs` is carried rather than
- *                  assumed because the study page states it, and a site slow
- *                  enough to time the API out takes more samples than three to
- *                  land that many. Re-measure and update the date rather than
- *                  carrying an old figure forward.
+ * - `kind`       'client' or 'product'. Products are left out of client averages.
+ * - `trades`     Trade slugs this site is proof for. Slugs with no trade page yet are fine.
+ * - `town`       The one town the trade and town pages join on. Regional sites have none.
+ * - `alsoIn`     Extra towns; only town pages read it.
+ * - `hasStudy`   Whether PortfolioStudyConstants has a case study. Studies live there to keep this file small.
+ * - `pagespeed`  Median PageSpeed scores over `runs` runs. Re-measure and update the date; never carry an old figure.
  */
 export const PORTFOLIO_PROJECTS = [
   {
@@ -275,16 +220,7 @@ const MONTHS = [
 ]
 
 /**
- * A `measured` date written the way a sentence carries it.
- *
- * The stored form is `YYYY-MM-DD`, which is what a figure is filed under and
- * not what a caption under it should say. It is rendered from its own parts
- * rather than through `Date`, because parsing a bare date puts it at UTC
- * midnight and formats as the day before anywhere west of Greenwich — the
- * portfolio is measured from Texas, so every date would read a day early.
- *
- * Every surface that prints a measurement date shares this, so the day a score
- * was taken reads the same on the row, the study, and the front door.
+ * Built from the parts, not `Date`: a bare date parses as UTC and would print a day early in Texas.
  *
  * @param {string} iso Date in `YYYY-MM-DD` form, as `pagespeed.measured` holds it.
  * @returns {string} e.g. `August 27, 2026`.
@@ -295,77 +231,39 @@ export function formatMeasuredDate(iso) {
 }
 
 /**
- * The sites built for an outside business, which is what every claim about
- * client work is counted and averaged over. A studio product is the studio
- * marking its own homework, so it is shown on the portfolio and left out of the
- * figures quoted as proof of client work.
- *
- * Annotated pure, and the annotation is about the bundle rather than the value.
- * A module whose top level runs a call the bundler cannot see through counts as
- * having side effects, and an import of a module with side effects is kept even
- * when every name it brought in has folded away - so one import written in a
- * file the chrome of every page reaches was enough to put this whole list in the
- * first thing taylor.website downloads, on a site with no portfolio, no case
- * studies and no page that names a client. The three derivations below are the
- * calls in question. Each is a fold over a literal written above it in the same
- * file: they read nothing outside it, write nothing, and cannot throw. The
- * annotation is how a bundler is told that, and there is no other way to say it
- * short of moving the derivations to callers that all want the same answer.
+ * Client work only; studio products don't count toward claims about client sites.
+ * The pure markers on this file's top-level calls let bundlers drop it from pages
+ * that don't use it, such as taylor.website.
  */
 export const CLIENT_PROJECTS = /*#__PURE__*/ PORTFOLIO_PROJECTS.filter(
   project => project.kind === 'client'
 )
 
-/** The mean of one strategy's scores, rounded the way a headline figure is. */
 function meanScore(projects, strategy) {
   const total = projects.reduce((sum, project) => sum + project.pagespeed[strategy], 0)
   return Math.round(total / projects.length)
 }
 
-/**
- * What the client sites average, computed rather than written down.
- *
- * The figure appears on the front door, the about page, and the FAQ, and it was
- * a literal in all three: re-measuring one site left three sentences quoting an
- * average no set of numbers on the site added up to, with nothing failing. It
- * is derived here so a new entry or a new measurement moves every sentence that
- * quotes it, and `src/constants/portfolio/__tests__/PortfolioConstants.Scores.test.js` fails a page that goes
- * back to spelling one out.
- *
- * Both calls annotated, for the reason the note above `CLIENT_PROJECTS` gives.
- * `meanScore` sums a field and rounds it; one unannotated call here holds the
- * file open exactly as far as three would.
- */
+/** Computed, never typed into copy; PortfolioConstants.Scores.test.js fails a page that spells one out. */
 export const PORTFOLIO_AVERAGES = {
   mobile: /*#__PURE__*/ meanScore(CLIENT_PROJECTS, 'mobile'),
   desktop: /*#__PURE__*/ meanScore(CLIENT_PROJECTS, 'desktop'),
 }
 
 /**
- * The client sites that stand as proof for a trade.
- *
  * @param {string | null} trade Trade slug from `@constants/towns-and-trades/TradeConstants`.
- * @returns {Array<object>} Matching entries in portfolio order; empty for a
- *   trade no client works in yet.
+ * @returns {Array<object>} Matching entries in portfolio order; empty when none match.
  */
 export function portfolioProofFor(trade) {
   if (!trade) return []
   return PORTFOLIO_PROJECTS.filter(project => project.trades.includes(trade))
 }
 
-/**
- * The proof shown for a trade with no client of its own: the sites whose town
- * is named, which is what makes them read as local work rather than as a list
- * of URLs.
- *
- * Annotated for the reason the note above `CLIENT_PROJECTS` gives.
- */
+/** Fallback proof for a trade with no client of its own: the entries with a town. */
 export const LOCAL_PORTFOLIO = /*#__PURE__*/ PORTFOLIO_PROJECTS.filter(project => project.town)
 
 /**
- * Public path of a project's committed preview image. Shared by the Portfolio
- * view (as the img src) and `scripts/portfolio/capture-portfolio.js` (as the output
- * path), so the two can never disagree about where a capture lives.
+ * Shared by the Portfolio view and the capture script so both agree on the path.
  *
  * @param {{ displayUrl: string }} project Entry from `PORTFOLIO_PROJECTS`.
  * @param {'desktop' | 'phone'} device Which of the two captures to point at.
@@ -376,13 +274,7 @@ export function portfolioPreviewSrc(project, device) {
 }
 
 /**
- * Public path of the same desktop capture as a JPEG, which is what an outreach
- * message shows its client sites with.
- *
- * WebP is drawn by every browser and by none of the Outlook builds on Windows,
- * where the proof band would otherwise be three empty frames — the part of a
- * cold message that has to be seen. The phone capture has no email twin
- * because no message uses one.
+ * JPEG copy for emails, because Outlook on Windows can't show WebP.
  *
  * @param {{ displayUrl: string }} project Entry from `PORTFOLIO_PROJECTS`.
  * @returns {string} Root-relative URL, e.g. `/portfolio/email/smyrnatools-com-desktop.jpg`.
@@ -391,26 +283,15 @@ export function portfolioEmailPreviewSrc(project) {
   return `/portfolio/email/${project.displayUrl.replace(/\./g, '-')}-desktop.jpg`
 }
 
-// thum.io option handling is fragile: `crop` is ignored, `maxAge` corrupts
-// the render config, `wait` alone drops to a 600px render, and `width` plus
-// `wait` caps at a 1200x1200 square. That square is still the right desktop
-// recipe: it is the largest render the `wait` holds open long enough for
-// client-rendered pages to finish painting — without the wait, late-drawing
-// backgrounds are missing from the shot, and the slowest canvas backgrounds
-// need more than eight seconds to paint. The capture script crops
-// the square down to the 16:10 the desktop stage shows, so no hidden rows
-// ship. The iPhone recipe's 375x812 output matches the phone frame's 390:844
-// aspect to within a tenth of a percent and needs no crop.
+// thum.io ignores `crop` and breaks on `maxAge`. `width` with `wait` gives a 1200px square,
+// the largest render that waits long enough for slow pages; the capture script crops it to 16:10.
 const SCREENSHOT_SERVICE_PREFIX = {
   desktop: 'https://image.thum.io/get/width/1280/wait/10/',
   phone: 'https://image.thum.io/get/iphoneX/wait/10/',
 }
 
 /**
- * Server-rendered screenshot of a project's live site from thum.io. The
- * Portfolio view uses it as the fallback when a committed capture is missing;
- * `scripts/portfolio/capture-portfolio.js` uses it as the source the committed captures
- * are downloaded from.
+ * The Portfolio view's fallback when a capture is missing, and the capture script's source.
  *
  * @param {{ url: string }} project Entry from `PORTFOLIO_PROJECTS`.
  * @param {'desktop' | 'phone'} device Which viewport to render.

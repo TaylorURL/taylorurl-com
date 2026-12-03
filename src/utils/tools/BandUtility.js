@@ -1,15 +1,6 @@
 import { bandOf } from '@lib/utils/outreach/audit/BandUtility.js'
 
-/**
- * Google's three bands, as the page draws them: the word Google uses, the ink a
- * figure in that band is set in, and the stroke its ring is drawn with. Green
- * is the site's own "up" colour, so a score in the good band reads the way a
- * site that is up reads everywhere else.
- *
- * The cut-offs are not restated here. `bandOf` is the one the outreach audit
- * and the speed-check endpoint both file a score by, so a figure on this page
- * lands in the band it lands in anywhere else.
- */
+// Cut-offs come from `bandOf`, shared with the outreach audit and speed-check endpoint, so bands agree everywhere.
 export const BANDS = {
   poor: { label: 'Poor', ink: 'text-[color:var(--danger)]', stroke: 'var(--danger)' },
   fair: { label: 'Needs improvement', ink: 'text-[color:var(--warn)]', stroke: 'var(--warn)' },

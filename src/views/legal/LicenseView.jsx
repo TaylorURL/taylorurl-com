@@ -3,13 +3,7 @@ import Seo from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { BRAND_NAME, SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
 
-// What the license actually restrains, which is dealing in the codebase rather
-// than running the business the site was built for. An earlier version of this
-// page forbade commercial use outright, which is the one thing every client is
-// here to do: a shop's website exists to take bookings and sell work. A license
-// that reads as prohibiting the whole purpose of the thing being licensed is
-// not a strict license, it is a wrong one, and it is exactly the sort of clause
-// a reader is entitled to be confused by.
+// Limits reselling the code, not commercial use: running the business is what every client's site is for.
 const RESTRICTIONS = [
   {
     title: 'No Copying The Codebase',

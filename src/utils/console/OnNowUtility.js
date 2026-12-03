@@ -1,28 +1,8 @@
-/**
- * Who is on the sites right now, read off the live feed for the console's
- * overview. Pure, so the check can run it against the feed's own shape.
- */
-
 import { sourceLabel } from '../analytics/SourceUtility.js'
 
 /**
- * Everybody on the sites in scope right now, put together by the page they
- * have open and what sent them there, with how many of them that is.
- *
- * Five people reading the front page after typing the address in are one row
- * that says five, not five rows that say the same thing. Two spellings of one
- * source - `www.google.com` and `google.com` - are one source to the reader, so
- * they are put together under the name it shows; a tagged link's campaign is
- * part of where somebody came from, so it keeps its own row.
- *
- * The busiest row leads; between two the same size, the one somebody arrived
- * at most recently. A reader whose arrival is not on record counts in its row
- * and moves nothing up.
- *
- * The scope is read from the set of ids rather than from the window's rows,
- * which empty for the length of every window change and would take the live
- * list with them for no reason the live feed knows about. An empty set is every
- * site the account holds.
+ * Live visitors grouped by site, page, source and campaign, busiest first, then most recent arrival.
+ * Scope comes from `siteIds` (empty means every site), not the window's rows, which empty on every window change.
  */
 export function visitorGroups(liveSites, siteIds) {
   const held = siteIds.length ? new Set(siteIds) : null

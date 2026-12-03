@@ -1,19 +1,6 @@
-/**
- * Writing a zip file in the browser, with nothing compressed.
- *
- * A zip is a run of file records, a table of contents describing them, and a
- * short record saying where that table starts. Nothing about that needs a
- * library, and the one thing a library would add is compression, which is worth
- * nothing here: everything this packs is already a PNG, and a PNG is a deflate
- * stream with a header on it. Storing them costs a few hundred bytes against a
- * download that goes on to be opened by whatever the reader already has.
- *
- * The entries are stored rather than deflated, which every unarchiver on every
- * operating system reads without being asked to.
- */
+// Uncompressed zip: the contents are PNGs, which are already compressed.
 
-// The polynomial every zip checksum is taken with, reversed, as the table it is
-// usually written out through. Built once on first use.
+// CRC-32 lookup table, built on first use.
 let crcTable = null
 
 function checksumTable() {
@@ -29,7 +16,6 @@ function checksumTable() {
   return crcTable
 }
 
-/** The CRC-32 of some bytes, which every record in the file carries twice. */
 export function crc32(bytes) {
   const table = checksumTable()
   let value = 0xffffffff
@@ -39,13 +25,7 @@ export function crc32(bytes) {
   return (value ^ 0xffffffff) >>> 0
 }
 
-/**
- * A date as the two 16-bit halves a zip records it in.
- *
- * The format is from MS-DOS and keeps seconds in two-second steps from 1980, so
- * a timestamp arrives back a second out at worst and cannot go back further
- * than that year. Both are fine for a file made to be opened once.
- */
+// MS-DOS date format: two-second steps, nothing before 1980.
 function dosStamp(date) {
   const year = Math.max(1980, date.getFullYear())
   return {
@@ -54,7 +34,7 @@ function dosStamp(date) {
   }
 }
 
-/** A little-endian writer, which is the byte order the whole format is in. */
+/** Zip is little-endian throughout. */
 function writer(size) {
   const bytes = new Uint8Array(size)
   let at = 0
@@ -147,9 +127,7 @@ export function zip(files, at = new Date()) {
     out.raw(entry.name)
   })
 
-  // Where the trailer starts is also where the table of contents ends, and it
-  // has to be taken before the trailer is written: measuring afterwards counts
-  // the trailer's own bytes into the table's length and nothing opens the file.
+  // Measure before writing the trailer, or the table length includes it and the file won't open.
   const trailerAt = out.at
   out.u32(END_OF_DIRECTORY)
   out.u16(0)
@@ -163,7 +141,8 @@ export function zip(files, at = new Date()) {
   return out.bytes
 }
 
-/** The archive as a blob, which is what a download is handed. */
+/** The archive as a blob. */
+
 export function zipBlob(files, at) {
   return new Blob([zip(files, at)], { type: 'application/zip' })
 }

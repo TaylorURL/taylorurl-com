@@ -2,12 +2,8 @@ import { Prose } from '@components/kit/Kit'
 import { sanitizeBlogHtml } from '@utils/blog/SanitizeBlogHTMLUtility'
 
 /**
- * The article's own text, set in the kit's reading type.
- *
- * The heading ids come from the sections the page measured rather than being
- * derived again here. Two headings in one article can reduce to the same id,
- * and an anchor that disagreed with a link into the piece would send it to the
- * wrong section.
+ * The article text. Heading ids come from the measured sections, because two headings can produce
+ * the same id and links into the article must match.
  *
  * @param {{ post: object, sections: Array<{ id: string, block: number }> }} props
  *   The article, and the sections its headings open.

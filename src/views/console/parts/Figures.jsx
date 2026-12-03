@@ -3,48 +3,22 @@ import { m, useReducedMotion } from 'framer-motion'
 import { fadeInUp } from '@constants/animations/AnimationConstants'
 
 /**
- * THE FIGURE STRIP — one figure given the room, the rest held behind it.
- *
- * A strip of eight or ten figures at one weight is eight or ten things to
- * decide between, and the reader decides by reading all of them. So one is
- * promoted to reading size and given the space to answer the questions it
- * raises - a chart where the figure has a history, the parts it is made of
- * where it is a share of something, the bar it is meant to clear where it has
- * one - and the rest stand under it as tiles.
- *
- * Which figure holds the lede is a rule rather than a placement:
- *
- *   1. anything marked urgent takes it, so nobody has to notice the red tile
- *      in position nine - red is never in position nine
- *   2. otherwise whichever one the reader last promoted
- *   3. otherwise the one the section pinned
- *
- * A section hands this a list of records and nothing else. The count is not
- * fixed anywhere: two figures and twelve are the same call, and the column
- * track under the tiles is chosen by dividing rather than filling, so the last
- * row is never a set of stretched leftovers.
+ * Lede order: an urgent figure first, then the reader's last pick, then the section's pin.
+ * The tile track divides the count evenly, so any number of figures works.
  */
 
-// Writing the flight into the DOM before the browser paints is what keeps the
-// promoted card from appearing at its destination and then jumping back to
-// start. On the server there is no layout to read and no paint to beat.
+// The flight must be written before paint or the card flashes at its destination first.
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-// The house ceiling on any one piece of motion. The flight is the longest
-// thing in here and it still lands inside it.
+// Ceiling for any one motion; the flight is the longest and still fits.
 const FLIGHT_MS = 420
 
 const CHART_W = 320
 const CHART_H = 116
 
 /**
- * The column count that splits N tiles evenly.
- *
- * Ten tiles across a six-wide track is six and then four stretched to the same
- * width, which is the row that reads as a mistake. Ten across a five-wide
- * track is five and five. Rows are picked first and the count divided into
- * them, never the other way round. The floor keeps two figures from becoming
- * two slabs the width of the console.
+ * The column count that splits N tiles evenly, so the last row is never stretched leftovers.
+ * The floor keeps two figures from spanning the whole console.
  */
 function columnsFor(count, max = 6, min = 3) {
   if (count <= 0) return min
@@ -52,14 +26,7 @@ function columnsFor(count, max = 6, min = 3) {
   return Math.max(min, Math.min(max, Math.ceil(count / rows)))
 }
 
-/**
- * One track for every set on the strip.
- *
- * Sets sized separately is the fault this replaces: six traffic figures at one
- * width sitting above four health figures at another reads as two components
- * that happen to be stacked. The widest set picks the track and the shorter
- * ones leave their tail empty.
- */
+/** One track for every set, picked by the widest, so stacked sets line up as one grid. */
 function columnsForSets(sizes, max, min) {
   return sizes.reduce((widest, size) => Math.max(widest, columnsFor(size, max, min)), min)
 }
@@ -79,10 +46,6 @@ function bySet(figures) {
   return order.map(key => held.get(key))
 }
 
-/* ------------------------------------------------------------------------ *
- * The room under the promoted figure
- * ------------------------------------------------------------------------ */
-
 function linePath(points, width, height, pad) {
   const values = points.map(point => point.value)
   const low = Math.min(...values)
@@ -100,13 +63,7 @@ function linePath(points, width, height, pad) {
 }
 
 /**
- * The history of a figure, drawn.
- *
- * It draws itself on when the promoted figure changes and never on a read. The
- * console re-reads every section on a timer, and a chart that grows from
- * nothing on each read is a chart that is never still long enough to be read -
- * which is the decision `ANIMATE` already holds for every recharts chart in
- * here. Promotion is a thing the reader did, so it is allowed a beat.
+ * Animates only on promotion, never on a timed re-read, or the chart is never still.
  */
 function Chart({ figure, drawKey, reduced }) {
   const points = figure.room.points
@@ -163,9 +120,7 @@ function Chart({ figure, drawKey, reduced }) {
             />
           </>
         )}
-        {/* The buckets are read by pointing at them, so each one owns the
-            column of the chart nearest it rather than the line itself, which
-            is a few pixels wide and impossible to hit. */}
+        {/* Each bucket owns its whole column as a hover target; the line itself is too thin to hit. */}
         {geometry.placed.map(([x], index) => {
           const half = points.length > 1 ? CHART_W / (points.length - 1) / 2 : CHART_W / 2
           return (
@@ -227,9 +182,7 @@ function Parts({ figure, promoted }) {
 function Progress({ figure }) {
   const { at, of, target, note } = figure.room
   const ceiling = Math.max(of || 0, at || 0, target || 0) || 1
-  // A bar to clear that sits at the end of the track is the end of the track,
-  // and drawing it there is a mark on the edge of the card saying nothing. It
-  // is only worth drawing where the figure can run past it.
+  // A target at the end of the track says nothing, so it is drawn only when the figure can pass it.
   const marked = target && target < ceiling
   return (
     <div className="figures-progress">
@@ -259,10 +212,6 @@ function Room({ figure, promoted, drawKey, reduced }) {
   return null
 }
 
-/* ------------------------------------------------------------------------ *
- * The two shapes a figure is drawn in
- * ------------------------------------------------------------------------ */
-
 function Label({ figure, live }) {
   return (
     <>
@@ -279,9 +228,7 @@ function Label({ figure, live }) {
 }
 
 function Lede({ figure, promoted, hold, reduced }) {
-  // A bar of parts names every one of them under itself, and a section listing
-  // those same parts as facts prints each of them twice a few pixels apart.
-  // The key is the fact list when there is one.
+  // The fact list doubles as the key, or each part would be printed twice.
   const facts = figure.room?.kind === 'parts' ? [] : figure.facts || []
   return (
     <article
@@ -295,9 +242,7 @@ function Lede({ figure, promoted, hold, reduced }) {
           <Label figure={figure} live={!figure.loading} />
           {figure.window && <span className="figures-window">{figure.window}</span>}
         </p>
-        {/* The figure holds the height of its own line box whether it has
-            landed or not, or six tiles resolving at once pull the page up
-            under the reader. */}
+        {/* Holds its line height while loading, or tiles resolving shift the page. */}
         <p className="figures-lede-value" key={figure.loading ? 'waiting' : 'landed'}>
           {figure.loading ? <span aria-hidden="true" className="figures-skeleton" /> : figure.value}
         </p>
@@ -329,9 +274,7 @@ function Tile({ figure, onPromote, hold }) {
       data-tone={figure.tone || 'plain'}
       onClick={() => onPromote(figure.key)}
     >
-      {/* Spans rather than paragraphs: a button may only carry phrasing
-          content, and a block of prose inside one is markup no parser is
-          obliged to keep in the shape it was written. */}
+      {/* Spans, not paragraphs: a button may only hold phrasing content. */}
       <span className="figures-tile-label">
         <Label figure={figure} live={!figure.loading} />
       </span>
@@ -346,10 +289,6 @@ function Tile({ figure, onPromote, hold }) {
   )
 }
 
-/* ------------------------------------------------------------------------ *
- * The strip
- * ------------------------------------------------------------------------ */
-
 export function Figures({ figures, pinned, busy, note }) {
   const shown = useMemo(() => figures.filter(Boolean), [figures])
   const [picked, setPicked] = useState(null)
@@ -357,15 +296,11 @@ export function Figures({ figures, pinned, busy, note }) {
 
   const ledeRef = useRef(null)
   const tiles = useRef(new Map())
-  // Where the two cards that are about to swap places were standing when the
-  // reader asked for the swap.
+  // Start positions of the two swapping cards, measured on click.
   const flight = useRef(null)
 
-  // An urgent figure takes the lede on arrival, so nobody has to notice the
-  // red tile in position nine. It does not hold it against the reader: a strip
-  // that answers a click by staying where it is reads as broken, and the tile
-  // it came from is still red. The pick survives a read but not the figure
-  // leaving the strip.
+  // An urgent figure takes the lede on arrival but yields to a click, or the strip seems broken.
+  // The pick survives a re-read but not the figure leaving the strip.
   const urgent = shown.find(figure => figure.urgent)
   const held = picked && shown.some(figure => figure.key === picked) ? picked : null
   const pin = pinned && shown.some(figure => figure.key === pinned) ? pinned : shown[0]?.key
@@ -387,9 +322,7 @@ export function Figures({ figures, pinned, busy, note }) {
     [ledeKey]
   )
 
-  // The promoted card travels from the tile it was, and the card it displaced
-  // travels back into the tile it becomes, so the reader keeps hold of which
-  // figure they are looking at. Asked for less motion, the two simply swap.
+  // Both cards fly so the reader can track the swap; with reduced motion they just swap.
   useIsomorphicLayoutEffect(() => {
     const leg = flight.current
     flight.current = null

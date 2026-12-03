@@ -1,8 +1,4 @@
-/**
- * The card a chart's tooltip draws, so every chart in the console answers a
- * hover the same way: the bucket on one line, then a row per series with its
- * swatch, its name and its figure.
- */
+/** The shared tooltip card for console charts: the bucket, then one row per series. */
 export function TooltipCard({ title, rows }) {
   return (
     <div className="panel-static bg-paper px-3 py-2">

@@ -1,22 +1,13 @@
 import { CheckList, Container, Section } from '@components/kit/Kit'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 
-/*
- * The pieces every free tool's page is built from, in the kit's "Refined" look:
- * a short heading over the tool itself, the tool in a card, what it found under
- * it, and a few plain notes at the foot.
- */
-
 /**
- * The first screen of a tool: a short headline, one sentence, and the
- * tool straight under them in the same glow, so the box to type in is on the
- * first screen rather than a scroll away.
+ * The first screen of a tool: headline, one sentence, and the tool right under them.
  *
  * @param {object} props
  * @param {string} props.title - The headline, a short sentence.
  * @param {string} [props.lead] - The sentence under it.
- * @param {boolean} [props.narrow] - Holds the card to a reading width, for a
- *   tool that asks for an address or two rather than laying out a workbench.
+ * @param {boolean} [props.narrow] - For a tool that asks for an address or two.
  * @param {import('react').ReactNode} props.children - The tool's card, and
  *   whatever stands under it before the page moves on.
  */
@@ -28,8 +19,7 @@ export function ToolHero({ title, lead, narrow = false, children }) {
           <h1 className={TYPE.display}>{title}</h1>
           {lead && <p className={`${TYPE.lead} mt-5 max-w-[34rem]`}>{lead}</p>}
         </div>
-        {/* The tool spans the whole column, narrow or not: a card held to a
-            reading width left the right of a wide screen empty. */}
+        {/* Spans the whole column even when narrow, so a wide screen has no empty right side. */}
         <div className={`mt-10 space-y-10 sm:mt-12 ${narrow ? 'w-full' : ''}`}>{children}</div>
       </Container>
     </section>
@@ -37,13 +27,8 @@ export function ToolHero({ title, lead, narrow = false, children }) {
 }
 
 /**
- * A tool that makes something: its controls in the wider column, and beside
- * them the thing they are making, held in view on a wide screen while the
- * controls scroll past it.
- *
- * On a phone the thing being made comes straight after the one control that
- * has to be answered, and the optional ones follow it, so the result is on the
- * screen as soon as there is one rather than under every setting there is.
+ * Controls beside a preview that stays in view on wide screens. On a phone the preview comes
+ * right after the one required control, so the result shows before the optional settings.
  *
  * @param {object} props
  * @param {import('react').ReactNode} props.first - The control that has to be
@@ -65,8 +50,7 @@ export function ToolStep({ first, preview, children }) {
 }
 
 /**
- * The few things worth knowing before the file is used, as a ticked list at
- * the foot of the tool.
+ * Notes worth knowing before the file is used, as a ticked list at the foot of the tool.
  *
  * @param {{ title: string, items: Array<{ title: string, body?: string }> }} props
  */

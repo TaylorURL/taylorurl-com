@@ -29,24 +29,15 @@ const EMPTY = {
   message: '',
 }
 
-// The questions this form asks, read from the set the notice in the inbox
-// reports them under, so the two cannot be worded differently.
+// Read from the set the inbox notice reports under, so the two cannot be worded differently.
 const ASKED = QUESTIONS.start
 
-// The one question outside that set: the site somebody already has. It has no
-// field of its own in the notice and rides inside the message instead.
+// The notice has no field for the current site, so it rides inside the message.
 const SITE_ASKED = 'Current website, if there is one'
 
 const NOT_SENT = 'Your message did not send. Everything you typed is still here, so try again.'
 
-/**
- * Everything the message carries, which is what the writer typed plus the
- * address of the site they already have.
- *
- * The website is a separate box on the page because somebody reading a form
- * answers the question in front of them, and it goes out inside the message
- * because that is where a notice has room for it.
- */
+/** The website has its own box on the page but goes out inside the message, where the notice has room for it. */
 function messageFrom(fields) {
   const written = fields.message.trim()
   const site = fields.website.trim()
@@ -71,16 +62,8 @@ function Hint({ id, note, error }) {
 }
 
 /**
- * The page every Get a price button opens.
- *
- * Five boxes are showing: name, business, email, phone and what the project
- * has to do. Those are what a reply needs. Everything else the old form asked
- * up front - which service, which extras, how to reply, the current site - is
- * still here, folded under "Add more detail", because 532 people opened the
- * long version in ninety days and four sent it.
- *
- * It posts to the same endpoint the contact page posts to, so one inbox, one
- * set of questions and one attribution answer for both.
+ * Five boxes show; the rest stays folded under "Add more detail" because the long
+ * form was opened 532 times in ninety days and sent four times.
  */
 export default function Start() {
   const toast = useToast()
@@ -258,11 +241,7 @@ export default function Start() {
                     <Hint id="email" error={errors.email} />
                   </div>
                   <div>
-                    {/* Optional is said on the label's line rather than under the
-                        box, so the two boxes in the row line up and nothing hangs
-                        below one of them. It stays out of the label itself, which
-                        reads only the question the inbox reports, and reaches a
-                        screen reader through the field's description instead. */}
+                    {/* Optional sits on the label's line so the row's boxes line up; screen readers get it from the field's description. */}
                     <div className="flex items-end justify-between gap-3">
                       <label htmlFor="phone" className={FIELD_LABEL}>
                         {ASKED.phone}
@@ -309,9 +288,6 @@ export default function Start() {
                   <Hint id="message" error={errors.message} />
                 </div>
 
-                {/* The rest of what the old form asked, a tap away. Nothing in
-                    here is required, so a reader who never opens it loses
-                    nothing by sending. */}
                 <details className="group rounded-[12px] bg-[var(--card-hi)]">
                   <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3.5 text-[15px] font-medium text-[color:var(--link)] [&::-webkit-details-marker]:hidden">
                     <Plus
@@ -414,8 +390,7 @@ export default function Start() {
               data-call-place="start"
               className={`${CARD} flex items-center gap-4 p-5 transition-colors hover:bg-[var(--card-hi)]`}
             >
-              {/* The photo is of two people, so the circle is cut to the one
-                  answering the phone. */}
+              {/* The photo shows two people, so the crop keeps the one answering the phone. */}
               <img
                 src="/images/trenton-taylor-photo-360.webp"
                 alt=""

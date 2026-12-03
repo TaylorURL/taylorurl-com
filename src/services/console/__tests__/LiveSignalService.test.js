@@ -1,14 +1,5 @@
-/**
- * Proves the console hears the collector's signal: one private channel per
- * site the account holds, one re-read of the live view per burst of arrivals
- * and departures, and every channel left when the console stops listening.
- *
- * The client is a stand-in that records what was joined and lets the check
- * fire a signal by hand, and the timers are the check's own, so nothing here
- * opens a socket or waits on a clock.
- *
- *   npm run check:live-signal
- */
+// Uses a stand-in client and hand-run timers, so no socket opens and no clock is waited on.
+//   npm run check:live-signal
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -78,17 +69,10 @@ function clock() {
 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 
-// A turn of the loop that owes nothing to the clock, so a check may stand a
-// different clock up and still let the listener's first join come round.
+// Yields one loop turn without timers, so a test can swap the clock and still let the first join run.
 const pass = () => new Promise(resolve => setImmediate(resolve))
 
-/**
- * The page clock as Safari holds it: `setTimeout` and `clearTimeout` are
- * methods of `window` there and refuse any other receiver, so a bare function
- * kept on an object and called as `timers.set(...)` throws. The engine's own
- * brand check, stood up here, which is what makes a receiver fault reproduce
- * on a runtime that has none. Nothing is scheduled; the waits are run by hand.
- */
+// Mimics Safari's check that setTimeout and clearTimeout are called on window, so the receiver bug reproduces in Node.
 function asSafari() {
   const held = { set: globalThis.setTimeout, clear: globalThis.clearTimeout }
   const pending = new Map()
@@ -187,8 +171,7 @@ check('the clock the console falls back to is one Safari will let it call', asyn
   let reads = 0
   let refused = null
   let stop = () => {}
-  // Installed before the listener starts, because the receiver is decided at
-  // the call and the engine checks it there however the function was reached.
+  // Installed first: the engine checks the receiver at call time.
   const safari = asSafari()
   try {
     stop = listenForLive(client, ['a'], () => (reads += 1))

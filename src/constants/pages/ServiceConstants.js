@@ -1,22 +1,8 @@
 import { SERVICE_LINES as TAYLORWEBSITE_LINES } from '../taylorwebsite/TaylorwebsiteServiceConstants.js'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-// Everything TaylorURL sells, in three lists that are the three columns of the
-// Services menu and the three bands of the services page. A service cannot be
-// in the menu and missing from the page, or on the page and missing from the
-// sitemap, because all three read these lists and nothing else.
-//
-// The lists are drawn by what a reader pays for. The lines are the two ways a
-// site is bought. What is included comes with every site, inside the build or
-// the monthly, and a page of its own does not make it a second bill. The
-// software is the work quoted as a project of its own.
-//
-// `slug` does two jobs. It is the id the index puts on the row, so
-// `/services#<slug>` still lands on the service it names, and it is the last
-// segment of that service's own page.
-// `summary` is the one line a menu row or a card shows; the pages themselves
-// run longer than either can hold. On an included service it says where the
-// cost sits, because that is the question a card for one raises.
+// The menu, the services page and the sitemap all read only these lists, so they cannot drift.
+// `slug` is both the `/services#<slug>` anchor and the last segment of the service page.
 const LINES = [
   {
     slug: 'new-website',
@@ -85,17 +71,8 @@ const SOFTWARE = [
 const withPath = list => list.map(service => ({ ...service, path: `/services/${service.slug}` }))
 
 /**
- * The lines for whichever site is building.
- *
- * Compared against the substituted literal rather than looked up, so the site
- * that lost is dropped from the bundle instead of shipping the other offer's
- * copy inside this one.
- *
- * The studio's lists are built inside the branch rather than in a const above
- * it. A `const` holding a `.map()` call reads as possibly side-effecting, so the
- * bundler keeps it even where nothing references it, and `LINES` with it - which
- * is how the studio's four service names were still in the subsidiary's chunk
- * after the selection had already picked the other list.
+ * Branches on the build-time literal so the other site's copy is dropped from the bundle.
+ * The studio lists are built inside the branch: a top-level const with `.map()` is kept by the bundler even when unused.
  */
 export const SERVICE_LINES = IS_SECOND_SITE ? TAYLORWEBSITE_LINES : withPath(LINES)
 
@@ -105,11 +82,7 @@ export const INCLUDED_SERVICES = IS_SECOND_SITE ? [] : withPath(INCLUDED)
 /** The software quoted as its own project. Empty on the subsidiary. */
 export const SOFTWARE_SERVICES = IS_SECOND_SITE ? [] : withPath(SOFTWARE)
 
-/**
- * What the Start page offers as the work itself: a site, or the software
- * quoted as its own project. AI integration is left to the extras, because it
- * goes into something the business already has or is having built.
- */
+/** AI integration is left to the extras: it goes into something the business already has. */
 const START_MAIN_SLUGS = ['new-website', 'redesign', 'mobile-apps', 'desktop-apps', 'automation']
 const START_ADD_ON_SLUGS = [
   'online-tools',

@@ -9,14 +9,7 @@ import {
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
 import ServiceLanding from './parts/ServiceLanding'
 
-// The name and the path come from the same data the menu and the cards read,
-// so this page cannot be called one thing in the bar and another in its own
-// breadcrumb.
-//
-// Read as optional because the subsidiary compiles this view too, and its
-// prerender evaluates the module even though its route table never mounts it.
-// There the service does not exist, the record is null, and a bare `.path` at
-// the top level stopped that site's build.
+// Optional chaining: the second site's prerender loads this module, where the service record is null.
 const SLUG = 'seo'
 const PAGE = servicePage(SLUG)
 const PAGE_PATH = PAGE?.path
@@ -28,8 +21,6 @@ const FACTS = [
   { label: 'Moves over', value: 'Months, not days' },
 ]
 
-// The work itself, in the order it lands: the pages, the place, the markup,
-// the speed, the words, and the months after.
 const COVERS = [
   {
     title: 'Pages built to be found',
@@ -96,11 +87,6 @@ const QUESTIONS = [
 
 const RELATED = ['care', 'ad-tracking', 'new-website']
 
-/**
- * The search work on its own page. It is part of the monthly rather than a
- * service sold beside it, so the page says what is done and where it sits in
- * the price instead of quoting for it.
- */
 export default function ServiceSeo() {
   return (
     <div>

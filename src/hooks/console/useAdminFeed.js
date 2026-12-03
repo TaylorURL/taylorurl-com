@@ -7,8 +7,7 @@ import { usePulse } from './usePulse'
 
 const ADMIN_PATH = '/api/console-admin'
 
-/** How often the document is read again: accounts sign up and sites land
- * without this screen hearing about either. */
+/** Re-read on a timer: sign-ups and new sites don't notify this screen. */
 const PULSE_MS = 30_000
 
 /** What a reader is told when the read behind the whole section does not land. */
@@ -18,25 +17,8 @@ const NO_READ = 'The accounts and sites could not be read. Try again in a moment
 const NO_CHANGE = 'That change could not be saved. Try it again.'
 
 /**
- * The admin console's accounts and sites, and the four changes that can be
- * made to them.
- *
- * One read covers both, because the two are only useful together: an account
- * is read beside the sites it can open, and a site beside the people who can
- * open it. Each change re-reads rather than patching what is on screen, since
- * a grant moves rows on both sides of that document and a local edit would
- * have to guess at the other half.
- *
- * The two failures go to different places on purpose. A read that does not
- * land leaves the page with nothing to draw, so it is held in `error` and the
- * section says so where the table would have been - a notice that faded after
- * eight seconds would leave a blank panel explaining itself to nobody. A
- * change that does not take leaves the table exactly as it was, so it is a
- * notice in the bottom-right corner of the screen rather than a banner over
- * rows that are still right.
- *
- * `acting` is the key of the row a change is in flight for, so one button can
- * show its own progress without the whole table going quiet.
+ * The admin accounts and sites from one read, and four changes. Each change re-reads, since a grant
+ * moves rows on both sides. `acting` is the key of the row a change is in flight for.
  *
  * @param {{token: string|null, enabled: boolean}} options
  * @returns {{data: object|null, error: string|null, loading: boolean,

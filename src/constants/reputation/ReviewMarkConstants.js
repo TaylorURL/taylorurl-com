@@ -1,12 +1,6 @@
 /**
- * Written by `npm run capture:review-logos`, never by hand.
- *
- * Each reviewer's mark, by the site the review is about, under the name the
- * file is held at. The name ends in the hash of the file's own bytes because
- * `/images/` is served immutable for a year: a browser that has seen a mark
- * never asks for it again under the same name, so a recaptured mark has to
- * arrive under a new one, and the hash is what makes that happen without
- * anybody remembering to rename it.
+ * Written by `npm run capture:review-logos`. Names end in a content hash because
+ * `/images/` is cached immutable for a year.
  */
 export const REVIEW_MARKS = {
   'baytowngokarts.com': 'baytowngokarts-com-41016b8d.png',

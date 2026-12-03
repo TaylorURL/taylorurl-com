@@ -4,16 +4,7 @@ import { PORTFOLIO_PROJECTS, formatMeasuredDate } from '@constants/portfolio/Por
 import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
 import { detailOf, studyHref } from '../../utils/portfolio/WorkUtility'
 
-/**
- * What a card says under the site's name: what and where, then what Google
- * scored it and when.
- *
- * The page promises a measured figure against every entry, in the description
- * search engines quote, so the score sits on the card itself rather than only
- * on the case study behind it. Both numbers, the run count and the date come
- * off the committed entry, so a card cannot quote a score the study behind it
- * disagrees with, and the date reaches a reader only through the formatter.
- */
+// Score, run count and date come from the saved entry, so a card can never disagree with its case study.
 function Detail({ project }) {
   return (
     <>
@@ -28,10 +19,6 @@ function Detail({ project }) {
   )
 }
 
-/**
- * The portfolio, in the list layout: the point, every site as a card that
- * opens its case study, and the ask.
- */
 export default function Portfolio() {
   return (
     <>

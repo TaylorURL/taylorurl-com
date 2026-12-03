@@ -7,24 +7,11 @@ import { FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { isValidEmail } from '@utils/forms/ValidationUtility'
 
-// What a request that did not settle says. The address is still on the list and
-// the box still holds it, so the only thing left to do is press the button
-// again, and the sentence says so rather than leaving it to be guessed.
 const NOT_TAKEN_OFF = 'That address could not be taken off the list. Try it again in a moment.'
 
 /**
- * The way off the list for a reader whose link is not in front of them.
- *
- * An unsubscribe link is one line in a message that may have been forwarded,
- * quoted into a reply, or opened in a client that strips it, so the address
- * itself is the second way of naming the same thing. Typing it does the same
- * work the link does and reports the same outcome, which is why success is
- * handed back to the page rather than shown here: there is one statement about
- * an address being off the list and both routes reach it.
- *
- * The address is measured before the request for the same reason every other
- * form on the site measures it — a typo is answered under the field rather than
- * costing a round trip to be told the same thing.
+ * Unsubscribe by typed address, for a reader without the link. Success goes back to the page so both
+ * routes end on the same message.
  *
  * @param {object} props
  * @param {() => void} props.onDone - Called once the address is off.
@@ -54,19 +41,13 @@ export default function UnsubscribeForm({ onDone }) {
       await unsubscribeAddress(trimmed)
       onDone()
     } catch (cause) {
-      // The line under the field is for the one thing this form judges, and
-      // that is the address. A request that did not settle is about the address
-      // being sent rather than the address being wrong, and a sentence about a
-      // dropped connection sitting where "Enter a valid email address." sits,
-      // with the field marked invalid beside it, sends the reader off to
-      // correct something that is already right.
+      // A send failure goes to a toast, not under the field, so the reader does not fix an address that is right.
       setStatus('idle')
       toast(faultMessage(cause, NOT_TAKEN_OFF), 'error')
     }
   }
 
   return (
-    // It stands inside the page's own card, so it carries no card of its own.
     <div className="mt-7">
       <form onSubmit={handleSubmit} noValidate>
         <label htmlFor={fieldId} className={FIELD_LABEL}>
@@ -95,9 +76,7 @@ export default function UnsubscribeForm({ onDone }) {
             {status === 'submitting' ? 'Unsubscribing' : 'Unsubscribe'}
           </button>
         </div>
-        {/* A fault is a sentence rather than a standing label, so it is set as
-            small prose and carries a mark of its own: red alone says nothing to
-            a reader who cannot see it. */}
+        {/* Carries an icon because red alone says nothing to a reader who cannot see it. */}
         {fault && (
           <p
             id={faultId}

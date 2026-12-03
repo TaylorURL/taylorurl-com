@@ -15,35 +15,14 @@ const SECTIONS = [
   { id: 'cta', label: 'Contact', num: '05' },
 ]
 
-// Where down the window the marker reads the page from. A third of the way in
-// is the line the eye is on while scrolling, and it is the same line the band
-// below is cut at.
+// Fraction of the window height where the page is read; matches the band below.
 const READ_LINE = 0.35
 
-// The band the sections are watched through: the five per cent of the window
-// that sits on the read line. A section entering or leaving it is a section
-// boundary crossing the line, which is the only moment the answer can change.
+// A 5% strip on the read line: a section enters or leaves it only when its edge crosses the line.
 const BAND = '-30% 0px -65% 0px'
 
-/**
- * Which section the read line is standing in.
- *
- * Asked of the page rather than remembered from the last thing that crossed
- * the band, because the two are not the same answer and the difference is
- * exactly what the reader sees at the foot of the page. Below the last section
- * - the whole of the footer, which is most of a screen - nothing is in the
- * band, so a marker that only ever moves on an entry event has nothing to move
- * to and holds whatever it was last told. Landing there without having scrolled
- * through, on a reload or a link into the bottom of the page, that is still the
- * initial state: the marker sits on 00 Index while the reader is looking at the
- * foot of the page.
- *
- * Reading position answers everywhere: it names the last section the line has
- * passed, which below the end of the page is the last section, and it is right
- * the first time it is asked rather than after the first crossing.
- *
- * @returns {string} The id of the section the line is in.
- */
+// Read from positions, not the last crossing: below the last section (the footer) nothing is in
+// the band, so a page loaded there would otherwise show the first section.
 function sectionAtReadLine() {
   const line = window.innerHeight * READ_LINE
   let current = SECTIONS[0].id
@@ -64,17 +43,14 @@ export default function SectionIndicator() {
   useEffect(() => {
     const read = () => setActive(sectionAtReadLine())
 
-    // The band says when to look; the page says what to say. An observer costs
-    // nothing on the frames where no boundary is crossed, which is nearly all
-    // of them, so it stays the trigger rather than a scroll handler.
+    // An observer, not a scroll handler, so frames with no crossing cost nothing.
     const observer = new IntersectionObserver(read, { rootMargin: BAND })
     SECTIONS.forEach(section => {
       const el = document.getElementById(section.id)
       if (el) observer.observe(el)
     })
 
-    // A resize moves the read line without moving the page under it, and the
-    // observer has no crossing to report for it.
+    // A resize moves the read line without any crossing for the observer to report.
     window.addEventListener('resize', read)
     read()
 

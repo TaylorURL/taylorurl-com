@@ -1,40 +1,12 @@
 /**
- * The case study bodies behind `/portfolio/:slug`, kept apart from the entries
- * they belong to.
- *
- * `@constants/portfolio/PortfolioConstants` is reached from the navigation drawer, which names three
- * studies and shows three preview shots, and the drawer sits in the layout on
- * every page of the site. Holding the prose in the same module would put
- * twenty-five kilobytes of case study text - the sector notes, the paragraphs
- * on each business, the sections on what each site does and how it is built -
- * into the entry bundle of a page that renders none of it.
- *
- * So the entries carry what a row needs to be drawn and linked, and the writing
- * lives here, behind the one route that sets it. `@views/CaseStudy` is lazily
- * loaded, so a reader who never opens a study never fetches a word of this.
- *
- * The two halves are joined on `slug`, and `src/constants/portfolio/__tests__/PortfolioConstants.Split.test.js`
- * holds them to each other: an entry claiming a study that is not written, a
- * study written for an entry that is gone, or a field a view reads going
- * missing from either side, all fail there.
+ * Kept apart from PortfolioConstants, which every page loads, so the study text only
+ * downloads with the lazy CaseStudy view. Joined on `slug`; PortfolioConstants.Split.test.js checks both halves match.
  */
 import { PORTFOLIO_PROJECTS } from './PortfolioConstants.js'
 
 /**
- * Case study content by entry slug. Everything in it is drawn from the live
- * site or the project's own repository, which is the whole of what the page is
- * allowed to claim.
- *
- * - `title`       Page title written for search. Kept short enough that the
- *                 brand suffix survives.
- * - `description` Meta description written for search.
- * - `summary`     The lede under the heading.
- * - `sector`      What kind of work the site is.
- * - `business`    Paragraphs describing what the business does.
- * - `site`        `{ title, body }` entries, one per thing a visitor can do on
- *                 the live site.
- * - `build`       `{ title, body }` entries covering how it is put together.
- * - `stack`       The pieces it is built on, shortest first.
+ * Claim only what the live site or the project's repository shows.
+ * `title` must stay short enough that the brand suffix fits.
  */
 const STUDY_BODIES = {
   'smyrna-tools': {
@@ -609,11 +581,7 @@ const STUDY_BODIES = {
   },
 }
 
-/**
- * The entries with a case study to link to, each carrying its study. The build
- * reads it to decide which `/portfolio/:slug` pages exist, and the study page
- * reads it for the one it is rendering.
- */
+/** Decides which `/portfolio/:slug` pages the build makes. */
 export const PORTFOLIO_STUDIES = PORTFOLIO_PROJECTS.filter(project => project.hasStudy).map(
   project => ({ ...project, study: STUDY_BODIES[project.slug] })
 )

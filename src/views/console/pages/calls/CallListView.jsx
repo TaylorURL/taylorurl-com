@@ -44,54 +44,19 @@ import {
 } from '../../../../constants/console/ConsoleTokenConstants'
 import { PreviewResults } from './parts/PreviewResults'
 
-/**
- * The Call List: one list for the owner.
- *
- * The businesses that answered the mail lead it - a person opened what the
- * studio sent more than once, followed the link to the preview site, or wrote
- * back - since they are the ones most likely to want the call; the more one
- * did on its preview site, the higher it sits. Call backs due today or overdue
- * come next. Then every business worth ringing that nobody has rung, best
- * first by three scores - will the owner pick up, do they need a site, can
- * they pay - with the closed, the chains, the shared
- * numbers and the listings nobody has reviewed already taken out by the
- * endpoint; the new companies registered with the state are in it with the
- * rest. At the foot are the businesses where a front desk answered, waiting
- * for the time the owner is in. Every row says the business, each number it
- * can be rung on - the owner's own apart from the main line - and its town.
- *
- * A company that has answered the studio on Facebook sits higher in that
- * order, by what its answer was worth, and the row says so.
- *
- * Opening one puts the first number up as one big link to dial - the owner's
- * own where there is one - and the others under it, what has passed with the
- * company on Facebook in the words it was said in, what is known about the
- * business, every call
- * to it so far, and the eight results a call can come to; logging one opens
- * the next business. Pipeline is the one for somebody worth seeing again:
- * it asks for a follow-up day and files the business in the sales pipeline. Above it all is the day: how many calls so far against
- * fifty, and beside it whether the preview sites are bringing anybody to look
- * (`PreviewResults`), with the figures by layout and by week a click away.
- * There is no script on it: the owner asked for the list and the call,
- * nothing to read out.
- */
+// The endpoint already drops closed businesses, chains, shared numbers and unreviewed listings.
 
-/** The results a call can be logged with, in the order they are drawn. */
 const RESULTS = CALL_OUTCOMES.filter(outcome => outcome.offered)
 
-/** A plain button on the card's own ground: a fill, no outline. */
 const FILL = `${MONO_LABEL} ${CONTROL_H} inline-flex cursor-pointer touch-manipulation items-center justify-center rounded-[var(--console-radius-sm)] bg-[color:var(--paper-field)] px-3.5 text-ink-paper hover:bg-[color:var(--console-row-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--accent)] disabled:cursor-not-allowed disabled:opacity-50`
 
-/** The same, on ground that is already the field's fill. */
 const FILL_ON_FIELD = FILL.replace(
   'bg-[color:var(--paper-field)]',
   'bg-[color:var(--console-card-bg)]'
 )
 
-/** A small heading inside a card. */
 const HEAD = `${MONO_LABEL} text-paper-faint`
 
-/** A trade as it reads at the start of a line. */
 function tradeLabel(trade) {
   const text = String(trade ?? '').trim()
   return text ? text[0].toUpperCase() + text.slice(1) : null
@@ -102,7 +67,6 @@ function clock(value) {
   return formatInstant(value, { hour: 'numeric', minute: '2-digit' })
 }
 
-/** A day in the studio's zone. */
 function onDay(value) {
   return formatInstant(value, { month: 'short', day: 'numeric', year: 'numeric' })
 }
@@ -112,13 +76,7 @@ function weekday(value) {
   return formatInstant(value, { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
-/**
- * What is owed on a business, said in a line, and whether it is late.
- *
- * A call back is either still ahead today, due earlier today, or overdue from
- * a day already gone, and the three read differently because they are three
- * different situations on the phone.
- */
+/** What is owed on a business and whether it is late: ahead today, due earlier today, or overdue. */
 function owedLine(due) {
   if (!due) return null
   const at = new Date(due.at)
@@ -132,12 +90,6 @@ function owedLine(due) {
   return { text: `Call back overdue since ${onDay(at)}`, late: true }
 }
 
-/**
- * Why a business that answered the mail is at the top, said in a line:
- * "Opened your emails 4 times, last on Nov 4, 2026", "Opened your email and
- * visited the preview site 2 times, last on Nov 4, 2026" or "Replied to your
- * email on Oct 30, 2026".
- */
 function answeredLine(engaged) {
   const words = engagedWords(engaged)
   if (!words) return null
@@ -145,14 +97,7 @@ function answeredLine(engaged) {
   return at ? `${words}, ${engaged.replied_at ? 'on' : 'last on'} ${onDay(at)}` : words
 }
 
-/**
- * What has passed with this company on Facebook, in one line for the list:
- * "Facebook: 2 comments and a like, last on Nov 5, 2026".
- *
- * Null where nothing has, and the list draws no line. A company with a Page on
- * file and nothing done with it yet is null here too: the link belongs on the
- * card, and a line on the list saying only "Facebook" would read as activity.
- */
+/** Null when nothing happened, even with a Page on file: a bare "Facebook" line would read as activity. */
 function facebookLine(social) {
   const words = socialWords(social)
   if (!words) return null
@@ -160,7 +105,6 @@ function facebookLine(social) {
   return at ? `Facebook: ${words}, last on ${onDay(at)}` : `Facebook: ${words}`
 }
 
-/** When a front desk said the owner is in, said in a line. */
 function deskLine(desk) {
   if (!desk) return null
   if (!desk.at) return 'Front desk answered, no time given for the owner'
@@ -190,8 +134,7 @@ function ListRow({ row, open, onOpen }) {
         className="grid w-full cursor-pointer gap-0.5 rounded-[var(--console-radius-sm)] px-3 py-2.5 text-left hover:bg-[color:var(--paper-field)] aria-[current=true]:bg-[color:var(--paper-field)]"
       >
         <span className="truncate text-[14px] font-medium text-ink-paper">{row.name}</span>
-        {/* Each number on a line of its own, so the owner's name never gets
-            cut off the end of the row. */}
+        {/* One number per line, so the owner's name is never cut off the row. */}
         {phoneLines(row).map(line => (
           <span key={line.phone} className="font-mono text-[12px] tabular-nums text-paper-soft">
             {line.said}
@@ -213,10 +156,6 @@ function ListRow({ row, open, onOpen }) {
   )
 }
 
-/**
- * The list: who answered the mail first, then what is due, then what is worth
- * ringing, then what waits on its owner.
- */
 function CallList({ list, openId, onOpen }) {
   const groups = [
     { key: 'engaged', head: 'Opened, visited or replied: call first', rows: list.engaged },
@@ -270,7 +209,6 @@ function CallList({ list, openId, onOpen }) {
   )
 }
 
-/** One fact about the business, against its label. */
 function Fact({ label, children }) {
   return (
     <div className="grid min-w-0 gap-0.5">
@@ -280,7 +218,6 @@ function Fact({ label, children }) {
   )
 }
 
-/** What is known about the business. */
 function Facts({ row }) {
   const query = mapQuery(row)
   const reviews = reviewsOf(row)
@@ -399,7 +336,6 @@ function Photos({ row, token }) {
   )
 }
 
-/** A Facebook address as it reads on screen, without the parts nobody needs. */
 function pageLabel(page) {
   if (page?.page_name) return page.page_name
   return String(page?.url ?? '')
@@ -409,12 +345,8 @@ function pageLabel(page) {
 }
 
 /**
- * The company's Facebook Page, and how far it is known to be theirs.
- *
- * The standing is said beside the link every time, including when it is good.
- * A Page drawn next to a company's phone number is the console saying "this is
- * them", and a link read off their website is not that: it can point at a
- * former name, somebody's personal profile, or the agency that built the site.
+ * The Page's standing is always shown: a link read off the company's website can point
+ * at a former name, a personal profile or the agency that built the site.
  */
 function SocialPage({ page }) {
   const standing = verificationOf(page.verification)
@@ -435,14 +367,8 @@ function SocialPage({ page }) {
 }
 
 /**
- * One thing done on Facebook, with what was said where anything was.
- *
- * A reaction and a follow are a line: "Liked their post · Nov 5, 2026" is the
- * whole of a like, and twenty of them drawn as cards would bury the one
- * comment worth reading out. Anything that carried words is drawn with them,
- * word for word, since reading it out is the use of it. Where the exact
- * wording was never captured the card says so rather than letting a summary
- * pass as a quote.
+ * Likes and follows are one line each so they don't bury comments. Anything with words
+ * is shown word for word, and missing wording is labeled rather than summarized.
  */
 function SocialAction({ action }) {
   const compact = isCompactAction(action.action_type)
@@ -485,14 +411,7 @@ function SocialAction({ action }) {
   )
 }
 
-/**
- * What has passed with this company on Facebook, latest first.
- *
- * Drawn above the calls, because it is what was said before anybody rang. A
- * company with a Page on file and nothing done with it yet gets the link and a
- * line saying exactly that: nothing is invented to fill the section, and a
- * company with neither draws no section at all.
- */
+/** Drawn above the calls because it came before any call; nothing is invented to fill it. */
 function Social({ social }) {
   return (
     <section className="grid gap-3">
@@ -514,7 +433,6 @@ function Social({ social }) {
   )
 }
 
-/** Every call to the business, newest first. */
 function History({ calls }) {
   return (
     <section className="grid gap-3">
@@ -544,12 +462,7 @@ function History({ calls }) {
   )
 }
 
-/**
- * A time to ring back: one press for a length, or a date and time typed in.
- * Where `toggles` is set a length is picked rather than saved, and stays
- * pressed until another is. `lengths` are the presses offered, and `dayOnly`
- * asks for a day rather than a day and a time.
- */
+/** With `toggles`, a picked length stays pressed instead of saving; `dayOnly` asks for a day, not a time. */
 function When({
   prompt,
   hours,
@@ -590,11 +503,7 @@ function When({
   )
 }
 
-/**
- * What a front desk said: who the owner is, when they are in, and a number
- * that reaches them. Saving books the call back for that time and puts the
- * name and the number on the business.
- */
+/** Saving books the call back for when the owner is in and stores the owner's name and number. */
 function FrontDesk({ saving, onSave }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -663,11 +572,7 @@ function FrontDesk({ saving, onSave }) {
   )
 }
 
-/**
- * A follow-up day for the pipeline: a week, two, a month or three in one
- * press, or a day picked. The follow-up is set for nine in the morning of the
- * day, which is when the pipeline's calendar puts it.
- */
+/** Follow-ups are set for 9 a.m. of the day, where the pipeline's calendar puts them. */
 function Pipeline({ saving, onSave }) {
   const [day, setDay] = useState('')
   return (
@@ -694,7 +599,6 @@ function Pipeline({ saving, onSave }) {
   )
 }
 
-/** The eight results, the note, and what Call Back, Front Desk and Pipeline ask for. */
 function LogCall({ saving, onLog }) {
   const [note, setNote] = useState('')
   const [asking, setAsking] = useState(null)
@@ -766,7 +670,6 @@ function LogCall({ saving, onLog }) {
   )
 }
 
-/** The business that is open: the number, who to ask for, and the call. */
 function Business({ row, token, saving, onLog }) {
   const [photos, setPhotos] = useState(false)
   const answered = answeredLine(row.engaged)
@@ -868,7 +771,6 @@ function Business({ row, token, saving, onLog }) {
   )
 }
 
-/** The day so far: calls made since midnight against the goal. */
 function Today({ today, loading }) {
   const made = today?.calls ?? 0
   const goal = today?.goal ?? DAILY_CALL_GOAL
@@ -893,8 +795,7 @@ export default function CallListPage() {
   )
   const open = entries.find(row => row.id === openId) ?? entries[0] ?? null
 
-  // On a phone the card sits under the list, so opening a business brings it
-  // into view. At the desk width it is already beside the list.
+  // On a phone the card sits under the list, so opening a business scrolls it into view.
   const pick = id => {
     setOpenId(id)
     if (window.matchMedia('(max-width: 1023px)').matches) {
@@ -935,9 +836,6 @@ export default function CallListPage() {
       cols="minmax(20rem, 28rem) minmax(0, 1fr)"
       rows="auto minmax(0, 1fr)"
     >
-      {/* The day's calls, and beside them whether the preview sites are
-          bringing anybody to look - the reason the businesses at the top of
-          the list are there. */}
       <Area area="today" className="lg:flex-row lg:items-start lg:justify-between lg:gap-8">
         <Today today={list.today} loading={list.loading} />
         <PreviewResults token={token} />

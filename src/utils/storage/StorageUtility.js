@@ -1,10 +1,5 @@
 /**
- * One of the browser's own stores, where there is one.
- *
- * A browser set to block site data throws on the accessor itself rather than
- * answering empty, so reaching it is what has to be guarded. The prerender pass
- * has neither store, and is answered the same way.
- *
+ * A browser store, or null where reaching it throws (site data blocked) or none exists (prerender).
  * @param {'localStorage'|'sessionStorage'} name Which store.
  * @returns {Storage|null}
  */

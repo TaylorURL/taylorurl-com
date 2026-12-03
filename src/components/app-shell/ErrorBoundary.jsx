@@ -1,10 +1,7 @@
 import { Component } from 'react'
 import { markReloaded, recentlyReloaded } from '@utils/loading/ReloadGuardUtility'
 
-// Matches the various messages browsers and Vite use when a code-split chunk
-// fails to load (transient network error, or a stale hashed filename requested
-// against a newer deploy). These are recoverable by re-fetching the current
-// asset manifest, which a single hard reload does.
+// Messages browsers and Vite give when a code-split chunk fails to load; one hard reload fixes them.
 const CHUNK_ERROR_PATTERN =
   /ChunkLoadError|Loading chunk|dynamically imported module|Importing a module script failed|error loading dynamically imported/i
 
@@ -13,26 +10,13 @@ function isChunkLoadError(error) {
 }
 
 /**
- * App-wide error boundary around the lazy-loaded route tree. Without it, a
- * single rejected `import()` for a route (or a throw inside a view) propagates
- * past Suspense and unmounts the entire app to a blank page that only a manual
- * reload fixes — the "first-load crash" this guards against.
- *
- * A chunk-load error reloads the page once automatically, and nothing is drawn
- * while that reload is on its way. Painting the fallback first is what put a
- * "this page didn't load correctly" screen in front of every navigation that
- * outlived a deploy, a frame before the reload replaced it. The recovery works
- * either way; only one of them is visible.
- *
- * Any other error renders a minimal on-brand fallback with a manual reload
- * rather than a blank screen.
+ * Catches errors in the route tree so a failed chunk or view throw does not blank the app. A chunk
+ * error reloads once and draws nothing meanwhile; other errors show a fallback with a reload button.
  */
 export default class ErrorBoundary extends Component {
   state = { failed: false, reloading: false }
 
   static getDerivedStateFromError(error) {
-    // A chunk error that has not just been retried is about to reload, so the
-    // boundary holds an empty frame rather than an error a reader can act on.
     if (isChunkLoadError(error) && !recentlyReloaded()) {
       return { failed: true, reloading: true }
     }
@@ -49,8 +33,7 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.failed) return this.props.children
 
-    // The reload is already scheduled. An error screen for the frames before it
-    // lands reads as a fault rather than as the recovery it is.
+    // The reload is already scheduled; an error screen before it lands would look like a fault.
     if (this.state.reloading) return null
 
     return (
@@ -70,9 +53,7 @@ export default class ErrorBoundary extends Component {
           >
             Reload the Page
           </button>
-          {/* A boundary that has caught holds its state for the life of the
-              document, so a router link lands the reader back on this same
-              screen. The second way out has to fetch a fresh one. */}
+          {/* A plain link, not a router link: the boundary keeps its error state until a full page load. */}
           <a className="btn btn-secondary" href="/">
             Return to Home
           </a>
