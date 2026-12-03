@@ -17,7 +17,7 @@
  *
  * Nothing is imported here, for the same reason `sessionGate` imports nothing:
  * the caller hands in the request, so the ladder is decidable on its own and
- * `scripts/auth/check-auth-retry.js` can spend it without a browser.
+ * `src/services/session/__tests__/SessionReadService.test.js` can spend it without a browser.
  *
  * Two things are needed and they are separate. This module is the first: ask
  * again before believing the answer. The second is that a read which never
@@ -75,7 +75,7 @@ export function worthAnotherAsk(cause) {
  * @param {{ask: () => Promise<{data?: {session?: object|null}, error?: unknown}>,
  *   pause?: (ms: number) => Promise<void>}} options - `ask` is the session read
  *   itself, handed in so the ladder can be asserted rather than assumed; see
- *   `scripts/auth/check-auth-retry.js`.
+ *   `src/services/session/__tests__/SessionReadService.test.js`.
  * @returns {Promise<{session: object|null, unreachable: boolean, asked: number}>}
  *   `unreachable` is true only when every attempt failed at the network layer,
  *   and it is the one case where `session: null` does not mean signed out.
@@ -139,7 +139,7 @@ export async function askWithLadder(request, { pause = sleep } = {}) {
  * @param {{ask: () => Promise<{data?: {session?: object|null}, error?: unknown}>,
  *   pause?: (ms: number) => Promise<void>}} options - `ask` is the session read
  *   itself, handed in so the ladder can be asserted rather than assumed; see
- *   `scripts/auth/check-auth-retry.js`.
+ *   `src/services/session/__tests__/SessionReadService.test.js`.
  * @returns {Promise<{session: object|null, unreachable: boolean, asked: number}>}
  *   `unreachable` is true only when every attempt failed at the network layer,
  *   and it is the one case where `session: null` does not mean signed out.

@@ -17,7 +17,7 @@ import {
   SkeletonList,
   ViewNav,
 } from '../../../../components/console/ConsoleUI'
-import { useView } from '../../../../hooks/console/useView'
+import { useViewKey } from '../../../../hooks/console/useViewKey'
 import {
   BUTTON,
   FIELD,
@@ -438,7 +438,7 @@ function Reading({
 export default function InboxPage() {
   const { session } = useSession()
   const token = session?.access_token ?? null
-  const [view, go, params] = useView(VIEWS)
+  const [view, go, params] = useViewKey(VIEWS)
   const openId = params.get('lead')
   const [showDismissed, setShowDismissed] = useState(false)
 

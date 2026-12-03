@@ -19,7 +19,7 @@ import {
   SkeletonBar,
   ViewNav,
 } from '../../../../components/console/ConsoleUI'
-import { useView } from '../../../../hooks/console/useView'
+import { useViewKey } from '../../../../hooks/console/useViewKey'
 import { useConsole } from '../../../../context/console/ConsoleContext'
 import {
   BUTTON,
@@ -413,7 +413,7 @@ export default function SettingsPage() {
   const armed = typedAddress.trim().toLowerCase() === (email ?? '').toLowerCase() && Boolean(email)
   const { role } = useConsole()
   const views = role === 'admin' ? ADMIN_VIEWS : SETTINGS_VIEWS
-  const [view, go] = useView(views)
+  const [view, go] = useViewKey(views)
 
   return (
     <ConsolePage areas={['nav', 'board']} rows="auto minmax(0,1fr)">

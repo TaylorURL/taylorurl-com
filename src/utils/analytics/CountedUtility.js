@@ -25,7 +25,7 @@ import { bareDomain } from '../domains/DomainUtility.js'
  * them leaves thirty-five rather than reaching for the next fifteen. That is
  * the window healing as it rolls rather than a list to go and refill.
  *
- * `scripts/console/check-traffic-ignore.js` holds this and the tag together. They are
+ * `src/utils/analytics/__tests__/CountedUtility.test.js` holds this and the tag together. They are
  * one rule written twice, and a rule that only half moved would leave the
  * console hiding pages the tracker is still counting, or counting pages it has
  * stopped filing.

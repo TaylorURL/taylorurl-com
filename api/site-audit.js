@@ -27,7 +27,7 @@ import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { callerAddress, callerWindow } from '../lib/utils/http/RateUtility.js'
 import { target } from '../lib/utils/http/TargetUtility.js'
 
-// Held on the endpoint as well so `scripts/free-tools/check-site-audit.js` can hold the
+// Held on the endpoint as well so `src/utils/tools/__tests__/FindingsUtility.test.js` can hold the
 // address guard to the list it must refuse without a network between the two.
 export { target }
 

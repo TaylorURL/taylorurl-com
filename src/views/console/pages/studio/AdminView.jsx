@@ -16,7 +16,7 @@ import {
   SkeletonRows,
   ViewNav,
 } from '../../../../components/console/ConsoleUI'
-import { useView } from '../../../../hooks/console/useView'
+import { useViewKey } from '../../../../hooks/console/useViewKey'
 import {
   CELL_TIGHT,
   FIELD,
@@ -669,7 +669,7 @@ export default function AdminPage() {
   const people = data?.people || []
   const sites = data?.sites || []
   const me = session?.user?.id ?? null
-  const [view, go] = useView(ADMIN_VIEWS)
+  const [view, go] = useViewKey(ADMIN_VIEWS)
   const [peopleQuery, setPeopleQuery] = useState('')
   const [sitesQuery, setSitesQuery] = useState('')
 

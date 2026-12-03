@@ -25,7 +25,7 @@ function tinted(property) {
 }
 
 export default {
-  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}', '!./src/**/__tests__/**'],
   theme: {
     extend: {
       colors: {

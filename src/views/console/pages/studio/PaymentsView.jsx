@@ -16,7 +16,7 @@ import {
   ViewNav,
 } from '../../../../components/console/ConsoleUI'
 import { Figures } from '../../parts/Figures'
-import { useView } from '../../../../hooks/console/useView'
+import { useViewKey } from '../../../../hooks/console/useViewKey'
 import {
   CELL_TIGHT,
   MONO_LABEL,
@@ -313,7 +313,7 @@ export default function PaymentsPage() {
     token,
     enabled: Boolean(token),
   })
-  const [view, go] = useView(VIEWS)
+  const [view, go] = useViewKey(VIEWS)
   const [troubledOnly, setTroubledOnly] = useState(false)
 
   const clients = useMemo(() => data?.clients || [], [data])

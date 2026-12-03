@@ -716,7 +716,7 @@ export function SplitRow({ name, badge, open, onOpen, children }) {
  * letters, a job board - is read one thing at a time, and a page that stacks
  * all of them is a page scrolled through to find the one wanted. The row
  * names each and marks the open one, and the open one is held in the address
- * by `useView`, so the back button and a link both land on a view rather than
+ * by `useViewKey`, so the back button and a link both land on a view rather than
  * on the front of a section.
  *
  * Every tab is on screen at every width. The row wraps where it runs out of

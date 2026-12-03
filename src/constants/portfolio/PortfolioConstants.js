@@ -329,7 +329,7 @@ function meanScore(projects, strategy) {
  * a literal in all three: re-measuring one site left three sentences quoting an
  * average no set of numbers on the site added up to, with nothing failing. It
  * is derived here so a new entry or a new measurement moves every sentence that
- * quotes it, and `scripts/portfolio/check-portfolio-scores.js` fails a page that goes
+ * quotes it, and `src/constants/portfolio/__tests__/PortfolioConstants.Scores.test.js` fails a page that goes
  * back to spelling one out.
  *
  * Both calls annotated, for the reason the note above `CLIENT_PROJECTS` gives.

@@ -12,7 +12,7 @@ Besides the service pages, portfolio and blog, it has a few free tools (a speed 
 
 ## Two sites in one repo
 
-`SITE` picks which one gets built. Both Vercel projects still deploy the whole `api/` tree and every cron, because `vercel.json` can't be keyed per site. So every endpoint checks whether this deployment is meant to serve it, and `scripts/site/check-api-gate.js` fails the tests if one forgets.
+`SITE` picks which one gets built. Both Vercel projects still deploy the whole `api/` tree and every cron, because `vercel.json` can't be keyed per site. So every endpoint checks whether this deployment is meant to serve it, and `lib/utils/http/__tests__/GuardUtility.test.js` fails the tests if one forgets.
 
 ## Money and client sites
 
