@@ -4,21 +4,15 @@
  *
  *   npm run check:attribution-guard
  *
- * `.github/workflows/ci.yml` refuses a commit written under an AI identity or
- * carrying attribution in its message, and it says of itself that nothing there
- * is fixed by editing it. It is right, and it is also the last line rather than
- * the first: it runs on a pull request, so a push straight to a branch never
- * meets it. Two commits authored `Claude <noreply@anthropic.com>` reached
- * `develop` twenty minutes apart that way, and a branch that refuses a
- * force-push does not let them back out — the cost of catching it late is a
- * release nobody can cut.
+ * The shared check (ship/attribution.sh in TaylorURL/.github) refuses a commit
+ * written under an AI identity or carrying attribution in its message. It runs
+ * in CI, after the commit already exists. Two commits authored
+ * `Claude <noreply@anthropic.com>` once reached a protected branch that way and
+ * could not be taken back out.
  *
  * So the same rules are applied one step earlier, in `.githooks/`, where a
- * commit has not been written yet. That only works while the two agree about
- * what attribution is, and they are in different languages in different files
- * with nothing joining them. This runs the hooks against commits that should
- * and should not be refused, and reads the workflow to confirm the patterns
- * are still the ones it enforces.
+ * commit has not been written yet. This runs the hooks against commits that
+ * should and should not be refused.
  *
  * The hooks run against a scratch repository rather than this one, so a check
  * of what git does is what git actually did, and nothing it commits is here.
@@ -158,24 +152,6 @@ try {
   rmSync(repo, { recursive: true, force: true })
 }
 
-/* ------------------------------------------------------------------------ *
- * The hooks and the workflow still mean the same thing.
- * ------------------------------------------------------------------------ */
-
-const workflow = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8')
-const shared = readFileSync(path.join(HOOKS, 'attribution.sh'), 'utf8')
-
-// Every pattern the workflow refuses by, as it spells it.
-const workflowPatterns = [...workflow.matchAll(/^\s*(?:ident|msg)\+?='(.+)'$/gm)].map(m => m[1])
-
-check('the workflow still states its patterns where they can be read', workflowPatterns.length >= 4)
-for (const pattern of workflowPatterns) {
-  check(
-    `the hooks carry the workflow's pattern: ${pattern.slice(0, 46)}…`,
-    shared.includes(pattern)
-  )
-}
-
 // The session hook is what points a fresh clone at any of this.
 const sessionHook = readFileSync(path.join(ROOT, '.claude/hooks/session-start.sh'), 'utf8')
 const settings = JSON.parse(readFileSync(path.join(ROOT, '.claude/settings.json'), 'utf8'))
@@ -206,11 +182,10 @@ for (const wanted of [
 }
 
 await finish({
-  hint: 'the hooks live in .githooks/, the wall behind them in .github/workflows/ci.yml',
+  hint: 'the hooks live in .githooks/, the wall behind them in TaylorURL/.github ship/attribution.sh',
 })
 
 console.log(
   `check-attribution-guard: ${cases.length} checks hold — an AI identity cannot commit, the trailers are ` +
-    `taken out of the message, prose naming a vendor is untouched, and the hooks still enforce the ` +
-    `patterns the workflow does`
+    `taken out of the message, and prose naming a vendor is untouched`
 )
