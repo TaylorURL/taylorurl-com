@@ -187,8 +187,6 @@
   flex-shrink: 0;
 }
 
-/* ── Fit to the screen ────────────────────────────────────────────────── */
-
 /* At desk width the section fits the screen under the figure strip, and long lists scroll inside
    their card. Phones scroll as one column. */
 @media (min-width: 1024px) {
@@ -268,8 +266,6 @@
   min-height: 0;
   min-width: 0;
 }
-
-/* ── The column ───────────────────────────────────────────────────────── */
 
 .console-sidebar {
   display: flex;
@@ -496,8 +492,6 @@
   @apply flex w-full items-center gap-3;
 }
 
-/* ── What is being read ───────────────────────────────────────────────── */
-
 .console-context {
   @apply flex min-w-0 flex-1 items-center gap-2.5;
 }
@@ -652,8 +646,6 @@
   }
 }
 
-/* ── A count against its goal ─────────────────────────────────────────── */
-
 /* A progress line and bar on the page ground, not a card. No transition: it redraws on each
    saved call, and sliding each time would be distracting. */
 .console-goal {
@@ -754,8 +746,6 @@
   color: var(--accent);
 }
 
-/* ── What to do about it ──────────────────────────────────────────────── */
-
 .console-tools {
   @apply flex flex-shrink-0 items-center gap-2;
 }
@@ -828,8 +818,6 @@
   }
 }
 
-/* ── The phone's way into the column ──────────────────────────────────── */
-
 .console-drawer-toggle {
   @apply -ml-1 flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center transition-colors duration-150 ease-out-soft lg:hidden;
   border-radius: var(--console-radius-sm);
@@ -840,8 +828,6 @@
   background-color: var(--wash-paper-strong);
   color: var(--paper-ink);
 }
-
-/* ── The work ─────────────────────────────────────────────────────────── */
 
 /* Figures that are equals, laid in one row that fits what it holds. The figure strip below
    promotes one figure instead; its `--cols` comes from the component. */
@@ -1491,8 +1477,6 @@
   color: var(--paper-ink-faint);
 }
 
-/* ── The phone ────────────────────────────────────────────────────────── */
-
 .console-scrim {
   @apply scrim fixed inset-0 hidden cursor-pointer;
   z-index: var(--z-scrim);
@@ -1793,8 +1777,6 @@
   border-radius: var(--console-radius-sm);
   color: var(--paper-ink-soft);
 }
-
-/* ── The case beside it ─────────────────────────────────────────────────── */
 
 .auth-case {
   @apply relative isolate hidden overflow-hidden;
@@ -2355,8 +2337,6 @@
 .console-link:hover {
   color: var(--accent-hi);
 }
-
-/* ── Mail ─────────────────────────────────────────────────────────────── */
 
 /* A letter preview stays white whatever the setting: mail is written for white paper. The
    colour scheme is pinned too, or the frame inherits the console's dark default. */
