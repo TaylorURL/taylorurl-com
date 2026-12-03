@@ -1,36 +1,6 @@
 #!/usr/bin/env node
-/**
- * Writes `src/constants/portfolio/portfolio-provenance.json` from a day's PageSpeed runs.
- *
- *   node scripts/portfolio/write-provenance.js ~/work/psi-scratch-2026-09-27.jsonl
- *   npm run write:portfolio-provenance -- ~/work/psi-scratch-2026-09-27.jsonl
- *
- * The provenance record is the committed copy of what the last measurement
- * actually read, keyed by each entry's own url, and `check:portfolio-scores`
- * holds every figure on the portfolio page to it. So the record and the figures
- * are written in the same pass from the same runs, and a figure that lands on
- * the wrong entry fails by name rather than passing as a well-formed score.
- *
- * The measurements arrive as one JSON object per line, one line per url per
- * strategy, which is what the PageSpeed pass leaves behind on the machine that
- * took the readings. Only the lines carrying `portfolio: true` are read: a
- * roster site with no row is measured but never stored, and a record under a url
- * the portfolio does not show would fail the gate as an orphan.
- *
- * Entry order follows `PORTFOLIO_PROJECTS` rather than the order the runs
- * happened to finish in, so re-running this against the same file writes the
- * same bytes and the diff on a re-measure is the figures that moved.
- *
- * A url whose strategies did not both come back keeps the record it already
- * has. The gate's question is whether a figure was ever measured against that
- * url, and the last reading answers it; dropping the record instead would fail
- * the entry for a run that went wrong somewhere else.
- *
- * The output goes through Prettier with the repository's own config, because
- * `format:check` sweeps this file like every other and a machine-written file
- * that lands as a formatting failure costs somebody a second push on every
- * release that moves a figure.
- */
+// Writes `src/constants/portfolio/portfolio-provenance.json` from a day's PageSpeed runs (JSONL).
+// Keeps a url's old record when a run is incomplete; output is ordered and formatted for stable diffs.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -57,9 +27,7 @@ try {
   process.exit(2)
 }
 
-// An empty pass is a measurement that went wrong rather than a day with nothing
-// to record, and writing it would empty the record every stored figure is held
-// to.
+// An empty pass is a failed measurement; writing it would empty the record every figure is held to.
 const measurements = records.filter(record => record.portfolio === true)
 if (measurements.length === 0) {
   console.error(`No portfolio measurements in ${scratchPath}. Nothing written.`)
@@ -106,11 +74,8 @@ for (const project of PORTFOLIO_PROJECTS) {
 const today = new Date().toISOString().slice(0, 10)
 const record = { measured: today, readings }
 
-// Serialised one field per line and then formatted, rather than formatted from
-// one long line. Prettier keeps an object as wide or as tall as it was handed
-// it, so the indentation here is what decides that a reading reads as a block,
-// and Prettier is what collapses the short run arrays and settles every byte
-// after that.
+// Written one field per line before formatting, because Prettier keeps an object as tall as it
+// was given, which keeps each reading a readable block.
 const style = (await resolveConfig(PROVENANCE)) ?? {}
 writeFileSync(
   PROVENANCE,

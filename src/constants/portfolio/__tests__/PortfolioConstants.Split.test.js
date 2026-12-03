@@ -1,8 +1,5 @@
-/**
- * Checks that entries and studies match by slug, and that no static import from
- * src/main.jsx reaches the study text, which would add it to every page.
- * Run: npm run check:portfolio-split
- */
+// Checks that entries and studies match by slug, and that no static import from src/main.jsx
+// reaches the study text. Run: npm run check:portfolio-split
 import { readFileSync, existsSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'

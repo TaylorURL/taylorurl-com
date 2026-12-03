@@ -1,8 +1,5 @@
-/**
- * Email endpoint client projects call to notify their people. The project is found by the hash of
- * its secret, the ledger row is written before sending so retries never send twice, a send that
- * reaches nobody is marked failed (not sent), and each recipient gets a separate email.
- */
+// Email endpoint client projects call to notify their people. The ledger row is written before
+// sending so retries never send twice; each recipient gets a separate email.
 
 import { createHash } from 'node:crypto'
 import { connect } from '../lib/services/db/DBClientService.js'
@@ -96,11 +93,9 @@ function rawSize(request) {
 }
 
 /**
- * Writes the ledger row before sending; the unique key makes the database refuse a second claim.
- * Failed rows and claims stuck past STALE_CLAIM_MS are retaken in one statement, so two runs can't
- * both take one. Returns the same id to every retry.
- * @returns {Promise<{id: string|null, claimed: boolean}>} `claimed` is false
- *   where the notification has already gone or is in flight.
+ * Claims the ledger row before sending; the unique key refuses a second claim, and failed or stale
+ * claims are retaken in one statement. Returns the same id to every retry.
+ * @returns {Promise<{id: string|null, claimed: boolean}>} `claimed` is false when already sent or in flight.
  */
 async function claim(db, project, notification, recipients) {
   const row = {

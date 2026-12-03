@@ -1,26 +1,6 @@
 #!/usr/bin/env node
-/**
- * Takes the constraint snapshot again from the live schema.
- *
- *   npm run refresh:db-constraints -- --query          # the query to run
- *   <the query's JSON result> | npm run refresh:db-constraints
- *
- * The snapshot is what `DBClientService.Values.test.js` holds the routes to, and it is a
- * copy, so it goes stale the moment a migration lands without one. Run this in
- * the same breath as the migration and the copy and the schema agree again; the
- * diff it writes is the review of what the migration actually did.
- *
- * It reads the catalogue through whoever is already holding the database rather
- * than opening its own way in. There is no `sql` RPC published here and no
- * Postgres driver in the tree, and the two ways to change that - a function
- * that runs arbitrary SQL, or a driver and a connection string in the
- * environment - are both a standing key to the whole schema, bought so a
- * checker can read a catalogue table. So the query goes wherever a query
- * already goes, the Supabase SQL editor or a session holding the project, and
- * its answer comes back through a pipe. The query text and the file format live
- * here, which is the part that must not drift; the connection is not this
- * script's to own.
- */
+// Retakes the constraint snapshot: `--query` prints the query; pipe its JSON result back in.
+// Run it with each migration. It opens no database connection, so it needs no standing key.
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { format, resolveConfig } from 'prettier'
@@ -46,9 +26,8 @@ try {
   process.exit(2)
 }
 
-// An empty answer is not a schema with no constraints, it is a query that went
-// wrong. Writing it would empty the snapshot and leave every check after it
-// passing against nothing, which is the failure this whole file exists to stop.
+// An empty answer is a failed query, not a schema with no constraints. Writing it would empty the
+// snapshot and let every check pass against nothing.
 if (!Array.isArray(rows) || rows.length === 0) {
   console.error('No constraints in that answer, which is not a schema. Nothing written.')
   process.exit(1)
@@ -62,9 +41,7 @@ if (missing) {
 
 const snapshot = buildSnapshot(rows)
 
-// Written the way the repository writes JSON, so `format:check` covers the
-// snapshot like everything else and a refresh never lands as a formatting
-// failure somebody has to chase.
+// Formatted with the repository's config so `format:check` passes on a refreshed snapshot.
 const style = (await resolveConfig(SNAPSHOT)) ?? {}
 writeFileSync(SNAPSHOT, await format(JSON.stringify(snapshot), { ...style, parser: 'json' }))
 

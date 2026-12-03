@@ -388,12 +388,9 @@ export function tradeById(id) {
 }
 
 /**
- * The software shown for a trade: its own set followed by the payment
- * processors, with anything named twice kept once.
- *
+ * The software shown for a trade: its own tools, then the payment processors, each listed once.
  * @param {object | null} trade Entry from `TRADES`.
- * @returns {Array<{ id: string, name: string, mark: Function }>} Resolved tools
- *   in the order they are drawn.
+ * @returns {Array<{ id: string, name: string, mark: Function }>} The tools, in drawing order.
  */
 export function toolsForTrade(trade) {
   const ids = [...(trade?.tools || []), ...PAYMENT_TOOL_IDS]

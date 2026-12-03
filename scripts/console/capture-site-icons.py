@@ -1,30 +1,6 @@
 #!/usr/bin/env python3
-"""Normalise every client site's icon into one set the console can draw.
-
-A favicon arrives as whatever its site happens to serve: a 16px ICO, a 512px
-PNG, an SVG, a photograph, artwork on a transparent ground, the same artwork
-baked onto a white square, or nothing at all. Drawn straight into a column at
-twenty pixels those are not a set, and no filter fixes them - grey leaves a
-photograph muddy, and a silhouette turns a baked white square into a solid black
-block while making white artwork vanish.
-
-So the treatment happens once, here, rather than on every render. Each icon is
-fetched from the link the site itself declares, the ground it was baked onto is
-lifted back to transparency, the artwork is trimmed to its own bounds and
-centred on a square, and the result is written as a 64px PNG with an alpha
-channel. What the console then draws is one shape per site on nothing, which is
-the only input a silhouette or a tint can be applied to safely.
-
-The studio's own domains take the studio's own mark, because the site serves no
-icon at its root and a lettered tile for the company whose console this is
-reads as an oversight.
-
-    python3 scripts/console/capture-site-icons.py            # every site in the list
-    python3 scripts/console/capture-site-icons.py --check    # report, write nothing
-
-Re-run it when a site is added or rebrands. A host it cannot reach keeps
-whatever is already committed rather than losing its icon to one bad morning.
-"""
+"""Turns every client site's icon into a 64px transparent PNG for the console. Studio domains get
+the studio mark. Run with --check to write nothing; a host that fails keeps its committed icon."""
 
 import argparse
 import io
@@ -51,9 +27,7 @@ PAD = 4
 TIMEOUT = 12
 AGENT = "Mozilla/5.0 (compatible; TaylorURL-icons/1.0)"
 
-# Where a site says its icon is, best first. A site declaring several sizes is
-# read for the largest, since scaling down keeps detail and scaling up invents
-# it.
+# Where a site says its icon is, best first. The largest size wins, since scaling down keeps detail.
 LINK = re.compile(
     r"""<link\s+[^>]*rel=["']([^"']*\bicon\b[^"']*)["'][^>]*>""",
     re.I,
@@ -122,14 +96,7 @@ def opened(raw):
 
 
 def lift_ground(image):
-    """Return the artwork with an opaque background lifted to transparency.
-
-    A mark baked onto a white square is the same mark with a rectangle behind
-    it, and the rectangle is the thing that ruins a column of them. Where every
-    corner agrees on one near-solid colour, that colour is read as the ground
-    and cleared - flood filled from the edges, so a white shape inside the
-    artwork is kept while the field around it goes.
-    """
+    """The artwork with a solid background made transparent, flood-filled from the corners."""
     width, height = image.size
     corners = [
         image.getpixel((0, 0)),
@@ -184,18 +151,7 @@ def normalise(image):
 
 
 def ground_for(tile):
-    """Which ground this mark needs under it: 'dark' or 'light'.
-
-    A logo drawn in pale ink - a white wordmark, a light monogram - is invisible
-    on the near-white a card uses, and one drawn in dark ink disappears on a
-    dark slab. Neither is a fault in the artwork and neither can be fixed by
-    changing the mark, so the tile changes instead, once per icon, decided from
-    what the artwork actually is rather than from a rule applied to all of them.
-
-    Only pixels a reader can see are weighed. A mark is mostly transparency at
-    this size, and averaging the empty field around it would call every one of
-    them light.
-    """
+    """'dark' or 'light': which tile the mark needs, judged from its visible pixels only."""
     visible = [pixel for pixel in tile.getdata() if pixel[3] > 40]
     if not visible:
         return "light"

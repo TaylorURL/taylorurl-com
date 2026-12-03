@@ -52,10 +52,8 @@ function backgroundAtPoint(x, y, ignoreEls) {
 
 /**
  * Whether the background behind a fixed overlay is dark, so the overlay can pick its text colour.
- * ignoreRefs are looked through, chiefly the overlay itself.
  * @param {{current: Element|null}} probeRef - The element whose centre is sampled.
- * @param {Array<{current: Element|null}>} [ignoreRefs] - Subtrees to look
- *   through rather than at.
+ * @param {Array<{current: Element|null}>} [ignoreRefs] - Subtrees to look through, chiefly the overlay itself.
  * @returns {boolean} Whether the ground behind the probe is dark.
  */
 export function useOnDarkBackground(probeRef, ignoreRefs = []) {

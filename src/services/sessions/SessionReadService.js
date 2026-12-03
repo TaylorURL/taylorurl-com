@@ -31,13 +31,10 @@ export function worthAnotherAsk(cause) {
 }
 
 /**
- * Runs one auth call with retries. Used for the session read and the refresh.
- *
+ * Runs one auth call with retries, for the session read and the refresh.
  * @param {() => Promise<{data?: object, error?: unknown}>} request - the auth call.
  * @param {{pause?: (ms: number) => Promise<void>}} [options]
- * @returns {Promise<{answer: object|null, cause: unknown, unreachable: boolean,
- *   asked: number}>} `unreachable` is true only when every attempt failed at
- *   the network layer.
+ * @returns {Promise<{answer: object|null, cause: unknown, unreachable: boolean, asked: number}>} `unreachable`: every attempt failed at the network.
  */
 export async function askWithLadder(request, { pause = sleep } = {}) {
   // 350 ms, 700 ms, then 5 s.
@@ -73,13 +70,10 @@ export async function askWithLadder(request, { pause = sleep } = {}) {
 }
 
 /**
- * Reads the stored session, retrying network failures.
- *
- * @param {{ask: () => Promise<{data?: {session?: object|null}, error?: unknown}>,
- *   pause?: (ms: number) => Promise<void>}} options - `ask` is the session read.
+ * Reads the stored session, retrying network failures. `unreachable` means every attempt failed at
+ * the network, the one case where `session: null` does not mean signed out.
+ * @param {{ask: () => Promise<{data?: {session?: object|null}, error?: unknown}>, pause?: (ms: number) => Promise<void>}} options
  * @returns {Promise<{session: object|null, unreachable: boolean, asked: number}>}
- *   `unreachable` is true only when every attempt failed at the network layer,
- *   and it is the one case where `session: null` does not mean signed out.
  */
 export async function readSession({ ask, pause = sleep } = {}) {
   const { answer, unreachable, asked } = await askWithLadder(ask, { pause })

@@ -1,40 +1,17 @@
 #!/usr/bin/env python3
-"""
-Takes the flat ground off a reviewer's mark, in place.
-
-A site's icon is drawn for a browser tab and a phone screen, and most of them
-carry the ground those need: a white square, a black one, the brand's own
-colour edge to edge. On the review card the mark stands on the page's paper
-with nothing behind it, so that square is the one thing on the card that reads
-as pasted on. The ground is found by reading the mark's own border, which is
-where a flat ground shows and a drawing does not, and is cleared inward from
-there: every pixel joined to the border and within the tolerance of the
-border's colour is made transparent, and the drawing is left standing.
-
-A mark whose border is not one colour is left alone. That is a photograph, a
-gradient or a drawing run to its own edge, and clearing the wrong pixels of it
-would cost more than the square.
-
-capture-review-logos.js runs this over every mark it captures. By hand:
-
-    python3 scripts/reviews/key-mark.py public/images/reviews/<mark>.png
-
-It needs Pillow, the same as the artwork under brand/.
-"""
+"""Clears the flat ground around a reviewer's mark in place, starting from its border.
+A mark whose border is not one colour is left alone. Usage: key-mark.py <mark>.png (needs Pillow)."""
 import sys
 from collections import Counter, deque
 
 from PIL import Image
 
-# How far a pixel may sit from the ground colour, per channel, and still be
-# ground. Icons are compressed and resampled on the way here, so a flat white
-# arrives as a spread of near-whites.
+# How far a pixel may sit from the ground colour, per channel, and still be ground. Compressed
+# icons turn a flat white into a spread of near-whites.
 TOLERANCE = 12
 
-# Past the ground itself, the band of colours a resampler blends between the
-# ground and the drawing. Those pixels are neither, so they keep the drawing's
-# share and lose the ground's; keyed with a hard edge instead, a mark wears a
-# fringe the colour of the square it just lost.
+# The band of blended edge pixels keeps the drawing's share and loses the ground's; a hard edge
+# would leave a fringe the colour of the removed square.
 SOFT = 64
 
 # The share of the border that has to be the ground colour before the border

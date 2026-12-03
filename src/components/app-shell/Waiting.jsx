@@ -3,13 +3,9 @@ import { waitFade } from '@constants/animations/AnimationConstants'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
 
 /**
- * The site's one loading placeholder: a pulsing hairline that fills the screen height so the page
- * does not jump. `useDeferredWait` decides when it shows. The live region starts empty so screen
- * readers only hear about waits that are actually drawn.
- *
- * @param {{visible: boolean, label?: string}} props - `visible` fades the
- *   placeholder in and out. `label` is the line under the mark; without one the
- *   mark stands alone and only a screen reader is told.
+ * The site's one loading placeholder: a pulsing line that fills the screen height so the page does
+ * not jump. The live region starts empty so screen readers only hear waits that are drawn.
+ * @param {{visible: boolean, label?: string}} props - `label` is the line under the mark.
  */
 export default function Waiting({ visible, label }) {
   return (

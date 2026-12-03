@@ -1,13 +1,10 @@
 /**
- * Controls beside a preview that stays in view on wide screens. On a phone the preview comes
- * right after the one required control, so the result shows before the optional settings.
- *
+ * Controls beside a preview that stays in view on wide screens. On a phone the preview comes right
+ * after the one required control, so the result shows before the optional settings.
  * @param {object} props
- * @param {import('react').ReactNode} props.first - The control that has to be
- *   answered before there is anything to show.
+ * @param {import('react').ReactNode} props.first - The control that must be answered first.
  * @param {import('react').ReactNode} props.preview - The thing being made.
- * @param {import('react').ReactNode} props.children - The rest of the
- *   controls, stacked in the order they are used.
+ * @param {import('react').ReactNode} props.children - The other controls, in the order they are used.
  */
 export function ToolStep({ first, preview, children }) {
   return (

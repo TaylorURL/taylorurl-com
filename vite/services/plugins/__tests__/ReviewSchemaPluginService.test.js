@@ -1,8 +1,5 @@
-/**
- * Checks the business JSON-LD node: the rating matches the committed Trustpilot standing, and the
- * identity fields (address, area served, sameAs) are unchanged by the transform. No network access.
- *   npm run check:review-schema
- */
+// Checks the business JSON-LD: the rating matches the saved Trustpilot standing, and the identity
+// fields are unchanged. Run: npm run check:review-schema
 import { readFileSync } from 'node:fs'
 import { withBusinessRating } from '../ReviewSchemaPluginService.js'
 import { BUSINESS_ID } from '../../../../src/constants/seo/SEOConstants.js'

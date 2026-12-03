@@ -8,12 +8,8 @@ import { MarkPulse } from '@components/marks/MarkPulse'
 import { MarkRack } from '@components/marks/MarkRack'
 import { MarkTender } from '@components/marks/MarkTender'
 
-/**
- * The one list the sidebar, the mobile tabs and the router read, so sections cannot drift.
- * `mark` is all that shows when the sidebar is collapsed, so no two may look alike.
- * `locked` sections show to a signed-out visitor but send them to sign in; `admin` hides the row and ConsoleFrame also blocks the address.
- * `figures: false` drops the traffic strip, `account: true` answers for the account, `scope: false` has no site chooser.
- */
+// The one list the sidebar, mobile tabs and router read, so they can't drift. `mark` is all a
+// collapsed sidebar shows, so no two may look alike; `admin` rows are also blocked by ConsoleFrame.
 
 export const SECTIONS = [
   {

@@ -1,8 +1,5 @@
-/**
- * The two cold-email on/off switches: outreach and new-business letters. GET reads both; POST takes
- * `{ cold, newBusiness }` booleans. Send jobs read `sending_enabled` before every run.
- * The tables block public access, so writes use the service role after an admin check.
- */
+// The two cold-email on/off switches: GET reads both; POST takes `{ cold, newBusiness }`. Writes
+// use the service role after an admin check, since the tables block public access.
 
 import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'

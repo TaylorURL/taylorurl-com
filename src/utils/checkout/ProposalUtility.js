@@ -1,6 +1,5 @@
-// The one reader of a saved proposal profile, shared by the pay page, the checkout endpoint and its tests.
-// Prices come in as dollars and leave as cents for Stripe; a fraction of a cent is refused as a typo.
-// Agency estimates are display only and never charged.
+// The one reader of a saved proposal profile. Prices come in as dollars and leave as cents; a
+// fraction of a cent is refused as a typo, and agency estimates are never charged.
 
 // Stripe has no quarterly interval, so quarterly is 3 months. months is used to find the shortest.
 export const PERS = {
@@ -176,15 +175,10 @@ export function picked(offered, names) {
 }
 
 /**
- * Stripe needs one interval per subscription, so the shortest recurring interval becomes the subscription.
- * Other recurring lines are charged once now and get their own subscription after payment. $0 lines are left off.
+ * Stripe allows one interval per subscription, so the shortest becomes the subscription; other
+ * recurring lines are charged now and subscribed after payment. $0 lines are left off.
  * @param {Array<{name: string, cents: number, per: string}>} lines
- * @returns {{
- *   mode: 'payment'|'subscription',
- *   base: string|null,
- *   now: Array<{line: object, recurring: object|null}>,
- *   later: Array<object>,
- * }}
+ * @returns {{mode: 'payment'|'subscription', base: string|null, now: Array<{line: object, recurring: object|null}>, later: Array<object>}}
  */
 export function checkoutPlan(lines) {
   const charged = lines.filter(line => line.cents > 0)

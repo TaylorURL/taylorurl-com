@@ -1,8 +1,5 @@
-/**
- * Checks the console uses only palette tokens, so it works in light and dark mode.
- * Browser-drawn controls follow `color-scheme`, so both palettes and the three body portals must set it.
- * Letter previews and two-factor codes stay on white on purpose.
- */
+// Checks the console uses only palette tokens, so it works in light and dark mode. Letter previews
+// and two-factor codes stay on white on purpose.
 
 import { readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'

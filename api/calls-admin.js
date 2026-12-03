@@ -1,6 +1,5 @@
-// The owner's call list (admin only). GET returns engaged, due, never-called rows and front-desk waits,
-// plus today's count; POST records one call. Scoring runs here so the page and the check share one module.
-// Slow-moving reads are cached a few minutes per instance; calls and drawn rows are read fresh so opt-outs never show.
+// The owner's call list (admin only): GET returns the rows to call and today's count; POST records
+// a call. Calls and drawn rows are read fresh so opt-outs never show.
 
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
@@ -874,11 +873,8 @@ function callbackAt(value) {
   return { at: when.toISOString() }
 }
 
-/**
- * Front Desk only. A blank name or number keeps what was known; the listing's main line is never the owner's.
- * A match with the owner finder confirms it (two independent sources); a different value replaces it unconfirmed.
- * With no `found` yet, only form errors are checked.
- */
+// Front Desk only. A blank keeps what was known, and the listing's main line is never the owner's.
+// A match with the owner finder confirms it; a different value replaces it unconfirmed.
 function ownerAnswer(body, outcome, at, found = null) {
   const name = field(body.owner_name, OWNER_NAME_MAX)
   const typed = String(body.owner_phone ?? '').trim()

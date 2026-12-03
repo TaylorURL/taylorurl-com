@@ -17,13 +17,10 @@ const NO_READ = 'The accounts and sites could not be read. Try again in a moment
 const NO_CHANGE = 'That change could not be saved. Try it again.'
 
 /**
- * The admin accounts and sites from one read, and four changes. Each change re-reads, since a grant
- * moves rows on both sides. `acting` is the key of the row a change is in flight for.
- *
+ * The admin accounts and sites, plus four changes. Each change re-reads, since a grant moves rows
+ * on both sides; `acting` is the key of the row being changed.
  * @param {{token: string|null, enabled: boolean}} options
- * @returns {{data: object|null, error: string|null, loading: boolean,
- *   acting: string|null, refresh: () => Promise<void>,
- *   act: (body: object, key: string) => Promise<boolean>}}
+ * @returns {{data: object|null, error: string|null, loading: boolean, acting: string|null, refresh: () => Promise<void>, act: Function}}
  */
 export function useAdminFeed({ token, enabled }) {
   const [data, setData] = useState(null)

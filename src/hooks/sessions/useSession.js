@@ -14,11 +14,8 @@ import {
 
 export const SessionContext = createContext(null)
 
-/**
- * The signed-in account for the page. Display only: the collector checks the token and role on every request.
- * checking stays true until both the session and the second-factor answer are in; a guard that ran
- * earlier could let a sign-in skip the code prompt. mfaPending means nothing while checking is true.
- */
+// The signed-in account, for display only; the server checks every request. `checking` stays true
+// until the second-factor answer is in too, so no guard lets a sign-in skip the code prompt.
 export function useSessionState() {
   const [session, setSession] = useState(null)
   const [reading, setReading] = useState(true)
@@ -173,15 +170,24 @@ export function useSessionState() {
 
 /**
  * The signed-in account. Throws outside a <SessionProvider>.
- * @returns {{session: object|null, email: string|null, userId: string|null,
- *   checking: boolean, unreachable: boolean, busy: boolean, error: string|null,
- *   mfaPending: boolean, mfaFactorId: string|null,
- *   signIn: (email: string, password: string) => Promise<boolean>,
- *   signOut: () => Promise<void>,
- *   signOutEverywhere: () => Promise<string|null>,
- *   verifyMfa: (code: string) => Promise<boolean>,
- *   redeemRecovery: (code: string) => Promise<boolean>,
- *   clearError: () => void, retryRead: () => void}}
+ * @returns {SessionValue}
+ * @typedef {object} SessionValue
+ * @property {object|null} session
+ * @property {string|null} email
+ * @property {string|null} userId
+ * @property {boolean} checking
+ * @property {boolean} unreachable
+ * @property {boolean} busy
+ * @property {string|null} error
+ * @property {boolean} mfaPending
+ * @property {string|null} mfaFactorId
+ * @property {(email: string, password: string) => Promise<boolean>} signIn
+ * @property {() => Promise<void>} signOut
+ * @property {() => Promise<string|null>} signOutEverywhere
+ * @property {(code: string) => Promise<boolean>} verifyMfa
+ * @property {(code: string) => Promise<boolean>} redeemRecovery
+ * @property {() => void} clearError
+ * @property {() => void} retryRead
  */
 export function useSession() {
   const context = useContext(SessionContext)

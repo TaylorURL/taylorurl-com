@@ -1,44 +1,6 @@
 #!/usr/bin/env node
-/**
- * Put one of every message the studio sends into a real inbox.
- *
- * Three families render in three unrelated ways and none of them can be looked
- * at as a message: the newsletter console draws its preview in an iframe, an
- * outreach draft is only ever stored as a row, and the confirmation exists
- * nowhere but in the inbox of whoever has just signed up. A change to any of
- * them otherwise ships on the strength of the source.
- *
- * Every body here is rendered by the code that sends it — `compose` for
- * outreach, `renderIssueEmail` for the newsletter, and the confirmation module
- * for the confirmation. Nothing is retyped, so a preview that looks right is the
- * message being right.
- *
- * Usage:
- *   node scripts/mail/preview-emails.mjs --dry-run [--out DIR]
- *   node scripts/mail/preview-emails.mjs --to first@example.com --only outreach-speed
- *   node scripts/mail/preview-emails.mjs --to first@example.com --issue <uuid>
- *   node scripts/mail/preview-emails.mjs --to first@example.com --to second@example.com
- *   node scripts/mail/preview-emails.mjs --to first@example.com --asset-origin https://build.vercel.app
- *
- * RESEND_API_KEY has to be in the environment for a send. It is the studio's
- * own key, held in CryptoFort as `taylorurl-resend-api-key`:
- *
- *   ~/.intelligence/tools/with-credential.py \
- *     taylorurl-resend-api-key=RESEND_API_KEY -- node scripts/mail/preview-emails.mjs --to first@example.com
- *
- * A send with no `--to` is refused, and no recipient is read from the database.
- * The only addresses this reaches are the ones named on the command line.
- *
- * `--issue` renders a real row from `newsletter_issues` in place of the sample,
- * drawn twice because one issue is two letters -- the blocks a client sees and
- * the blocks a prospect sees are not the same set. It reads the issue with the
- * service role key, which the vault holds as `supabase-service-role-sunday`:
- *
- *   ~/.intelligence/tools/with-credential.py \
- *     taylorurl-resend-api-key=RESEND_API_KEY \
- *     supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY \
- *     -- node scripts/mail/preview-emails.mjs --to first@example.com --issue <uuid>
- */
+// Sends one of every studio message to the inboxes named with `--to`, rendered by the sending code.
+// See --dry-run, --only, --issue and --asset-origin; a send needs RESEND_API_KEY in the environment.
 
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -80,13 +42,7 @@ function readArguments(argv) {
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gujgtjqqurildqurpffh.supabase.co'
 
-/**
- * One row of `newsletter_issues`, by id.
- *
- * A sample issue proves the frame draws; it says nothing about the letter that
- * is actually going out, which is written in the console and lives only in the
- * database.
- */
+// One row of `newsletter_issues`, by id, so the real letter is previewed and not only a sample.
 async function fetchIssue(id) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set.')
@@ -116,15 +72,8 @@ function issuePreviews(issue) {
   })
 }
 
-/**
- * Point the images at a build that is not the live site.
- *
- * A message names its images absolutely, so a portrait added on a branch is a
- * broken frame in a preview until that branch lands — which is the wrong order
- * to look at it in. Only the image paths move; every link still opens the live
- * site, because those are what a recipient follows and what a preview is for
- * checking.
- */
+// Points image paths at a branch build so new images show before it lands. Links still open the
+// live site, since those are what a recipient follows.
 function fromBuild(html, origin) {
   return html.split(`${ASSET_ORIGIN}/images/`).join(`${origin.replace(/\/$/, '')}/images/`)
 }

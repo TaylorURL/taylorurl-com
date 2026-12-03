@@ -12,17 +12,15 @@ const NO_FIGURES = 'The traffic figures could not be read. Try again in a moment
 const REFUSED = 'This account cannot read the traffic figures.'
 
 /**
- * Polls one analytics view and keeps the last good data through a failure; a changed query shows
- * loading until its own answer lands. Pauses while the tab is hidden.
- *
+ * Polls one analytics view while the tab is visible and keeps the last good data through a
+ * failure. A changed query shows loading until its own answer arrives.
  * @param {object} options
  * @param {string} options.token - the session's access token; no request without one
  * @param {string} options.view - `live`, `overview`, or `site`
  * @param {object} [options.params] - extra query parameters for the view
  * @param {number} options.intervalMs - how often to re-read while visible
  * @param {boolean} [options.enabled] - false holds the poll without clearing data
- * @returns {{data: object|null, error: string|null, fetchedAt: Date|null,
- *   loading: boolean, refresh: () => Promise<boolean>, rejected: boolean}}
+ * @returns {{data: object|null, error: string|null, fetchedAt: Date|null, loading: boolean, refresh: Function, rejected: boolean}}
  */
 export function useAnalyticsFeed({ token, view, params, intervalMs, enabled = true }) {
   const [held, setHeld] = useState(NOTHING_HELD)

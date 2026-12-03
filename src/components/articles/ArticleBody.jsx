@@ -4,9 +4,7 @@ import { sanitizeBlogHtml } from '@utils/blog/SanitizeBlogHTMLUtility'
 /**
  * The article text. Heading ids come from the measured sections, because two headings can produce
  * the same id and links into the article must match.
- *
  * @param {{ post: object, sections: Array<{ id: string, block: number }> }} props
- *   The article, and the sections its headings open.
  */
 export default function ArticleBody({ post, sections }) {
   const idOf = new Map(sections.map(section => [section.block, section.id]))

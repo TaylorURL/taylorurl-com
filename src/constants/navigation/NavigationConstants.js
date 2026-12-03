@@ -100,9 +100,8 @@ const studySlug = project =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-// No marks: one drawing repeated beside client names adds nothing.
-// Written against the build-time key so the bundler drops this data from the other site's chunk.
-// PortfolioConstants also marks its derivations pure; without both, all client data leaks into the second site.
+// No marks: one drawing repeated beside client names adds nothing. Written against the build-time
+// key, with PortfolioConstants marked pure, so client data stays out of the other site's chunk.
 const CASE_STUDY_ENTRIES = IS_SECOND_SITE
   ? []
   : FEATURED_STUDIES.map(({ displayUrl, summary }) => {
@@ -133,9 +132,8 @@ export const FACEBOOK_URL = FACEBOOK_PAGE_URL
 // Kept here, not in `@data`: Instagram holds no reviews, so nothing else has to match it.
 export const INSTAGRAM_URL = 'https://www.instagram.com/taylorwebdev/'
 
-// Built from the review registry; a network with no address for a column is dropped, not drawn as a dead link.
-// `summarised` drops row summaries where the column head already says it.
-// Written against the build-time key so the bundler drops this data from the other site's chunk.
+// Built from the review registry; a network with no address is dropped. `summarised` drops row
+// summaries the column head already says. Uses the build-time key so the other site drops it.
 const reviewColumn = (head, link, summarised) => ({
   head,
   items: IS_SECOND_SITE
@@ -171,9 +169,8 @@ const REVIEW_FEATURE = featureSource && {
     })),
 }
 
-// Column layout: `kind: 'tiles'` with `per` cards a row, `dense` for name-only rows, `span`/`rows` for grid placement.
-// Above `wideAt` px the `gridWide`, `spanWide`, `rowsWide` and `perWide` values apply. Cover photos are Unsplash, no credit required.
-// /start is left out because the bar's own button opens it.
+// `kind: 'tiles'` takes `per` cards a row; `dense`, `span` and `rows` place it, with `*Wide` values
+// above `wideAt` px. /start is left out because the bar's own button opens it.
 const STUDIO_NAV_GROUPS = [
   {
     key: 'services',

@@ -12,8 +12,6 @@ export function FeatureRow({ title, accent, body, link, media, flip = false, dee
     <section
       id={id}
       // On the dark site, a deep row is a white slab with dark ink.
-      // freely", dark on the cream). On TaylorURL's dark ground the opposite is
-      // the light sheet, so a deep row is a white slab with dark ink.
       data-ground={deep ? 'paper' : undefined}
       className={`wa-section ${deep ? 'wa-slab bg-[var(--paper)] text-ink' : ''} py-14 sm:py-20 lg:flex lg:min-h-[810px] lg:items-center lg:py-[76px]`}
       data-reveal

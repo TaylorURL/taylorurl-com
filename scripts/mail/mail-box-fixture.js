@@ -1,12 +1,5 @@
-/**
- * The Houston mail box no message states, and the way a message is read for it.
- *
- * The newsletter and the outreach letters are built by different code and held
- * to the same rule, so they are read for the box the same way: whole, and in the
- * fragments a footer built from a differently formatted copy of the same box
- * would print. The box is here so the cases can look for it and hand it to a
- * sender that ought to leave it out.
- */
+// The Houston mail box no message may show, and a reader that looks for it whole and in the pieces
+// a differently formatted footer would print.
 import { ok } from '../harness/checks.js'
 
 /** The mail box, as a sender that stated it would be handed it. */

@@ -15,13 +15,10 @@ function waitAfterFailure(steps, failures, spent) {
 }
 
 /**
- * Re-runs a feed's read on a beat, after the feed's own first read.
- * Pauses while the tab is hidden and while holdWhile is true (a write in flight).
- * @param {() => Promise<unknown>} tick The feed's own read. Resolving false
- *   counts as a failure and brings the retry cadence; anything else is a beat.
+ * Re-runs a feed's read on a beat, pausing while the tab is hidden or `holdWhile` (a write in
+ * flight) is true. A read that resolves false counts as a failure and brings the retry cadence.
+ * @param {() => Promise<unknown>} tick The feed's own read.
  * @param {{enabled: boolean, intervalMs: number, holdWhile?: boolean}} options
- *   `holdWhile` skips beats - and the catch-up on returning to the tab -
- *   while a write is in flight.
  */
 export function usePulse(tick, { enabled, intervalMs, holdWhile = false }) {
   const beat = useRef(tick)
@@ -65,10 +62,9 @@ export function usePulse(tick, { enabled, intervalMs, holdWhile = false }) {
 
 /**
  * Makes a feed's first read (even in a hidden tab), then polls it; restarts when load changes.
- * failures is owned by the read, since refresh and tab-return call it too.
+ * The read owns `failures`, since refresh and tab-return call it too.
  * @param {() => Promise<boolean>} load The feed's read, resolving whether it landed.
- * @param {{enabled?: boolean, intervalMs: number, retryMs?: number[],
- *   failures: {current: number}}} options
+ * @param {{enabled?: boolean, intervalMs: number, retryMs?: number[], failures: {current: number}}} options
  */
 export function usePoll(load, { enabled = true, intervalMs, retryMs = RETRY_MS, failures }) {
   useEffect(() => {

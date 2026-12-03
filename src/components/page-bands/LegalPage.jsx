@@ -8,21 +8,16 @@ import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
  * Shell for the legal documents. Nothing waits on script, so the prerendered HTML reads in full.
- *
  * @param {object} props
  * @param {string} props.title - What the document is called.
  * @param {string} props.description - One line saying what it governs.
  * @param {string} props.effectiveDate - The day this version took effect.
  * @param {string} [props.appliesTo] - Who the document is addressed to.
- * @param {string[]} [props.summary] - The document in plain English, one line
- *   per point, set above the clauses. It summarises and never replaces them.
+ * @param {string[]} [props.summary] - A plain-English summary above the clauses, one line per point.
  * @param {string} [props.introText] - An opening paragraph before the clauses.
- * @param {Array<{title: string, content: string | React.ReactNode}>} props.sections -
- *   The clauses, in the order they are to be read.
- * @param {{heading: string, body: React.ReactNode}} [props.footer] - The card
- *   at the foot saying where to write about this document.
- * @param {React.ReactNode} [props.children] - Anything the page carries ahead
- *   of its clauses.
+ * @param {Array<{title: string, content: string | React.ReactNode}>} props.sections - The clauses, in reading order.
+ * @param {{heading: string, body: React.ReactNode}} [props.footer] - The card saying where to write about it.
+ * @param {React.ReactNode} [props.children] - Anything shown before the clauses.
  */
 
 // A clause's own address. Written from its heading so a section cannot be

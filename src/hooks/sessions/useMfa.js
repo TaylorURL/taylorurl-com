@@ -126,15 +126,24 @@ export async function redeemRecoveryCode(userId, code) {
 }
 
 /**
- * The settings page's two-factor controls. Enrolment is two steps (secret, then a correct code);
- * a half-finished enrolment is removed rather than left in the account.
+ * The settings page's two-factor controls. Enrolling takes a secret, then a correct code; a
+ * half-finished enrolment is removed rather than left on the account.
  * @param {{userId: string|null}} options
- * @returns {{factors: Array<object>, loading: boolean, busy: boolean,
- *   error: string|null, enrolment: object|null, codes: string[]|null,
- *   begin: () => Promise<void>, confirm: (code: string) => Promise<boolean>,
- *   cancel: () => Promise<void>, remove: (factorId: string) => Promise<boolean>,
- *   regenerate: () => Promise<boolean>, dismissCodes: () => void,
- *   clearError: () => void}}
+ * @returns {MfaControls}
+ * @typedef {object} MfaControls
+ * @property {object[]} factors
+ * @property {boolean} loading
+ * @property {boolean} busy
+ * @property {string|null} error
+ * @property {object|null} enrolment
+ * @property {string[]|null} codes
+ * @property {() => Promise<void>} begin
+ * @property {(code: string) => Promise<boolean>} confirm
+ * @property {() => Promise<void>} cancel
+ * @property {(factorId: string) => Promise<boolean>} remove
+ * @property {() => Promise<boolean>} regenerate
+ * @property {() => void} dismissCodes
+ * @property {() => void} clearError
  */
 export function useMfa({ userId }) {
   const [factors, setFactors] = useState([])

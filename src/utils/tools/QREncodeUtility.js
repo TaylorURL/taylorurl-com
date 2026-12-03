@@ -558,12 +558,9 @@ export function maximumBytes(levelId) {
  * @param {string} text - The payload.
  * @param {object} [options]
  * @param {'L'|'M'|'Q'|'H'} [options.level] - Correction level, medium by default.
- * @param {number} [options.minVersion] - Floor on the version, so a code can be
- *   held at a size while its contents are still being edited.
- * @param {number} [options.mask] - Fixes the mask rather than scoring for it,
- *   which is what lets a grid be compared against a known-good one.
- * @returns {{ size: number, modules: Uint8Array[], version: number, level: string,
- *   mask: number, bytes: number }} The grid, one row per array, a module per entry.
+ * @param {number} [options.minVersion] - Smallest version, so a code keeps its size while being edited.
+ * @param {number} [options.mask] - Fixes the mask instead of scoring for it, so a grid can be compared to a known one.
+ * @returns {{ size: number, modules: Uint8Array[], version: number, level: string, mask: number, bytes: number }}
  * @throws {RangeError} When the payload does not fit version 40 at this level.
  */
 export function encodeQr(text, { level = 'M', minVersion = 1, mask: fixed } = {}) {

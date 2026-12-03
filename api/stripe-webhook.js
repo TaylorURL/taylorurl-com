@@ -1,8 +1,5 @@
-/**
- * Turns a completed Stripe payment into a project and the buyer's account.
- * The signature check is the only security. Stripe redelivers until it gets a
- * 2xx, so the database refuses duplicates by session.
- */
+// Turns a completed Stripe payment into a project and the buyer's account. The signature check is
+// the only security; Stripe redelivers until a 2xx, so the database refuses duplicate sessions.
 
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { rawBody } from '../lib/utils/http/BodyUtility.js'
@@ -94,10 +91,8 @@ export function signed(header, body, secret) {
 const CLAIM_SHAPE = /^[0-9a-f]{64}$/
 
 /**
- * Whether this site opened the session. Client sites' destination charges hit
- * this webhook too, so a session without the claim key, or paying out to
- * another account, is not a build.
- *
+ * Whether this site opened the session. Client sites' charges hit this webhook too, so a session
+ * without the claim key, or paying another account, is not a build.
  * @param {object} session The session Stripe sent.
  * @returns {boolean}
  */

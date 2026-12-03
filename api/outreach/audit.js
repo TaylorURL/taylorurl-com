@@ -1,8 +1,5 @@
-/**
- * Cron job: scores prospects' websites on a phone with PageSpeed Insights and moves them to
- * 'audited'. Retests 'audited' rows after STALE_AFTER_DAYS. Rows past 'audited' are never
- * rescored, because their score is what the email already quoted.
- */
+// Cron job: scores prospects' sites on a phone with PageSpeed Insights. Rows past 'audited' are
+// never rescored, because the email already quoted that score.
 
 import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
 import { mapWithLimit, runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'

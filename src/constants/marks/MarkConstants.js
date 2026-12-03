@@ -21,10 +21,8 @@ export const BRAND_MARK_SVG = {
   focusable: 'false',
 }
 
-/**
- * Paths for Stripe through Uber Eats are from simple-icons (CC0-1.0); Microsoft is four squares.
- * Other products get no mark: a made-up stand-in would pass for a trademark.
- */
+// Tool marks use real simple-icons paths. Other products get no mark, since a made-up stand-in
+// would pass for a trademark.
 
 export const TOOL_MARK_SVG = {
   viewBox: '0 0 24 24',

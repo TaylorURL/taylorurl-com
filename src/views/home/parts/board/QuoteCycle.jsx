@@ -6,10 +6,8 @@ import { Quote } from './Quote'
 // Pixels a swipe must travel to count.
 const SWIPE = 40
 
-// Quotes share one grid cell so the band never changes height. The bar's CSS animation
-// (`review-hold`) is the clock, so the fill and the change cannot drift apart.
-// Pauses on hover, focus, off-screen and pause. Motion starts false so prerender and first render
-// agree, and reduced motion never gets a clock the stylesheet cut to zero.
+// Quotes share one grid cell so the band never changes height, and the bar's CSS animation is the
+// clock so fill and change can't drift. Motion starts off so prerender and first render agree.
 export function QuoteCycle({ reviews, sentences = 1, aside = null }) {
   const [active, setActive] = useState(0)
   const [leaving, setLeaving] = useState(null)

@@ -1,9 +1,5 @@
-/**
- * Sends the draft preview chain: POST {slug} sends one first letter; the scheduled GET sends due
- * follow-ups and, during sending hours, first letters the overnight build could not send.
- * Letters go as one person's note, so they carry no unsubscribe link or list header.
- * A closed mailbox answers 503 and leaves no draft, so the routine retries later.
- */
+// Sends preview letters: POST {slug} sends one first letter; the scheduled GET sends due follow-ups.
+// A closed mailbox answers 503 and leaves no draft, so the routine retries later.
 
 import { randomUUID } from 'node:crypto'
 import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'

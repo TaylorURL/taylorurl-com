@@ -2,9 +2,8 @@ import { lazyWithRetry } from '@utils/loading/LazyWithRetryUtility'
 import { HAS_ACCOUNTS, matchViewKeys } from '@constants/routes/RouteConstants'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-// Factories, not lazy() components, so resolveArrival can load a module before
-// hydration. Gated on the same build-time constants as the route table, so
-// Rollup drops chunks a site can never mount (the console stays out of the second site).
+// Factories, not lazy() components, so resolveArrival can load a module before hydration. Gated
+// on build-time constants so Rollup drops chunks a site never mounts.
 const loaders = {
   Home: () => import('@views/home/HomeView'),
   About: () => import('@views/companies/AboutView'),
@@ -84,13 +83,10 @@ export const views = Object.fromEntries(
 )
 
 /**
- * Loads the modules for a path before hydration. A lazy() view that suspends
- * during hydration makes React throw away the server markup. A chunk that fails
- * is left to the lazy() copy and its retries.
- *
+ * Loads the modules for a path before hydration, since a lazy() view that suspends then makes
+ * React discard the server markup. A failed chunk is left to lazy() and its retries.
  * @param {string} pathname - The address the browser opened.
- * @returns {Promise<Record<string, React.ComponentType>>} Views keyed as the
- *   lazy map is, holding every view that arrived.
+ * @returns {Promise<Record<string, React.ComponentType>>} Every view that arrived, keyed as the lazy map is.
  */
 export async function resolveArrival(pathname) {
   const keys = matchViewKeys(pathname).filter(key => loaders[key])

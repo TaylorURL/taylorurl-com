@@ -33,16 +33,11 @@ export function captureSource(project, device, attempt, number) {
 }
 
 /**
+ * `source` is null when nothing is left to try, so the frame draws its own fallback. Spread
+ * `image` onto the `<img>` and key the element on `attempt`.
  * @param {object} project Entry from `@constants/portfolio/PortfolioConstants`.
  * @param {'desktop' | 'phone'} device Which capture the frame shows.
- * @returns {{
- *   attempt: number,
- *   source: string | null,
- *   loaded: boolean,
- *   image: object,
- * }} `source` is null once there is nothing left to ask for, which is where a
- *   frame draws its own answer instead. `image` is spread onto the `<img>`, and
- *   the caller keys the element on `attempt`.
+ * @returns {{attempt: number, source: string | null, loaded: boolean, image: object}}
  */
 export function useCaptureLadder(project, device) {
   const [loaded, setLoaded] = useState(false)

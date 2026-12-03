@@ -6,11 +6,8 @@ const FILLED = 'var(--tp-tile)'
 const EMPTY = 'var(--tp-tile-empty)'
 
 /**
- * The ground for one tile, given how far the rating carries into it.
- *
- * Trustpilot quantises a score to the nearest half star, so a tile is whole,
- * half or empty and never anything between.
- *
+ * The background for one star tile. Trustpilot rounds to the nearest half star, so a tile is
+ * always whole, half or empty.
  * @param {number} reach How much of this tile the rating covers, 0 to 1.
  * @returns {string} A CSS background.
  */

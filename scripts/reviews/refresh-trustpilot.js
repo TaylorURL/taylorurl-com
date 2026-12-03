@@ -1,13 +1,5 @@
-/**
- * Rewrites the committed Trustpilot standing from the live profile.
- *
- * The standing is what `/api/trustpilot` serves while Trustpilot is
- * unreachable, and the endpoint stops serving it once it passes its age cap.
- * Running this is what moves that cap forward, and it is also the quickest way
- * to answer whether the endpoint's source still works at all.
- *
- *   npm run refresh:trustpilot
- */
+// Rewrites the saved Trustpilot standing that `/api/trustpilot` falls back on, which resets its age
+// limit. Run: npm run refresh:trustpilot
 import { writeFileSync } from 'node:fs'
 import { readingFrom } from '../../api/trustpilot.js'
 import { TRUSTPILOT_DATA_URL } from '../../src/constants/reputation/TrustpilotConstants.js'

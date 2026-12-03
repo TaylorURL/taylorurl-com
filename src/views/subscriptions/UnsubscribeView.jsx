@@ -38,11 +38,8 @@ const COPY = {
 // Checks COPY's own keys only: a plain COPY[settled] answers truthy for state=constructor and leaves an empty page.
 const known = settled => Object.prototype.hasOwnProperty.call(COPY, settled)
 
-/**
- * Unsubscribe page. A `token` link is sent on arrival; lead and outreach links were already handled by their
- * own endpoints and arrive with `state`. Old newsletter mail still carries `token` links, so that branch stays.
- * No button on either link: a mail client that prefetches it still ends with the address off the list.
- */
+// Unsubscribe page. A `token` link is sent on arrival; other links were already handled and arrive
+// with `state`. No button, so a mail client that preloads the link still unsubscribes.
 export default function UnsubscribeView() {
   const [params] = useSearchParams()
   const token = params.get('token')

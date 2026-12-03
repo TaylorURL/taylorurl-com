@@ -2,11 +2,9 @@ import { useCallback, useState } from 'react'
 import { retryImage, RETRY_ATTEMPTS } from '@utils/loading/RetryImageUtility'
 
 /**
- * Both palettes are drawn and CSS picks one by `data-theme`. Picking in React would leave
- * dark readers on the prerendered light shot, since hydration keeps that markup.
- *
- * @param {string} props.base - the light capture's path, without extension. The
- *   dark one is the same name with `-dark`, and the narrow cuts add the width.
+ * Draws both palettes and lets CSS pick one by `data-theme`; picking in React would leave dark
+ * readers on the prerendered light shot. The dark file adds `-dark` to the name.
+ * @param {string} props.base - the light capture's path, without extension.
  * @param {number} props.narrow - the width of the narrow cut, in pixels.
  */
 export default function PaletteShot({ base, narrow, alt, width, height, sizes, className = '' }) {

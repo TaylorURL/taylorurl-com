@@ -1,52 +1,14 @@
 /**
- * Regenerates the shots the home page's process band stands on, one per
- * palette: `public/home/step-*.webp` and `step-*-dark.webp`, plus the narrow
- * cut each one is served to a phone as.
- *
- * The band used to describe its steps and show nothing, which is the same
- * mistake the capability cards above it exist to avoid: a sentence about a form
- * is a claim, and the form itself is not. So the first two steps carry the page
- * they are talking about - the enquiry form you fill in and the step of the
- * build where the plan and the price are written down - captured off the live
- * site, where a visitor can go and read both of them. The third stands on a
- * client's own site, which is already committed under `public/portfolio/` and
- * needs nothing taken here.
- *
- * `settle` is carried for a page that fills itself from a fetch, and no shot
- * needs it yet. The board would, and the board is not taken here: it paints
- * skeletons rather than rows to this renderer however long it is given, so a
- * shot of it is a picture of nothing working.
- *
- * Two palettes are taken because the shot stands on a plane that follows the
- * reader's light or dark setting, and a single light capture on a dark plane is
- * a white rectangle in the middle of a dark page.
- *
- *   npm run capture:process-shots                            the live site
- *   npm run capture:process-shots -- http://localhost:5173   a build not yet shipped
- *
- * The live site is the default because a committed shot is a claim about what a
- * visitor sees. Point it at a local build when the change being shipped is the
- * one the shot has to show.
- *
- * Each artefact is named by a selector rather than by an offset down the page,
- * so a shot follows its subject when the copy above it gains a line instead of
- * quietly sliding off it. `status-board-shot.swift` does the rendering, the
- * same engine the board's own shot is taken with, because the screenshot
- * service the portfolio uses never loads a lazily-loaded image.
+ * Re-captures the home page's process shots (`public/home/step-*.webp`, light and dark, plus phone
+ * cuts) from the live site or a given URL, framed on a selector with `status-board-shot.swift`.
  */
 import { rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { BINARY, OUT_DIR, encode, prepare, run } from './shot-renderer.js'
 
-/**
- * The two artefacts, in the order the steps run.
- *
- * `selector` is the element the shot is framed on, `pad` the air left above it,
- * and `settle` how long the page is given to finish filling itself. All three
- * are facts about the page being captured, so they live beside the page rather
- * than inside the renderer.
- */
+// The two shots in step order. `selector` frames the shot, `pad` is space above it, `settle` is
+// wait time for the page to fill.
 const SHOTS = [
   { name: 'step-enquiry', path: '/contact', selector: 'form', pad: 100 },
   { name: 'step-plan', path: '/process', selector: '.panel-static article:nth-child(2)', pad: 0 },
@@ -56,10 +18,8 @@ const PALETTES = ['light', 'dark']
 
 const DEFAULT_ORIGIN = 'https://www.taylorurl.com'
 
-// The page is laid out at the width the artefact is read at rather than at a
-// desktop's, because the shot is drawn about a third the width of the page it
-// came from and a full-width capture arrives at the reader too small to read.
-// Narrow, the same panel reflows to one column and its type lands legible.
+// Captured narrow because the shot is shown about a third of the page width; full width would be
+// unreadable.
 const WIDTH = 760
 const HEIGHT = 475
 
@@ -109,9 +69,7 @@ async function main() {
           '--theme',
           palette,
         ])
-        // cwebp resizes rather than the renderer, so the detail the extra
-        // density bought is spent on the committed pixels instead of thrown
-        // away early. Both cuts come off the one capture for the same reason.
+        // cwebp does the resizing, so the extra density goes into the final pixels.
         for (const [target, width, height] of [
           [output, COMMITTED, COMMITTED * (HEIGHT / WIDTH)],
           [narrow, NARROW, Math.round((HEIGHT / WIDTH) * NARROW)],

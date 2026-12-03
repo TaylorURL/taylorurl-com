@@ -1,19 +1,5 @@
-"""Drawing primitives for the TaylorURL social image set.
-
-Every image is composed at twice its delivered size and resampled down on save.
-FreeType is built here without Raqm, so Pillow lays glyphs out one at a time with
-no kerning and no hinting at small sizes; supersampling is what gets the type
-edges back. It also means tracking has to be applied by hand, which `text` does.
-
-Colours and type sizes are the site's own custom properties rather than values
-restated from memory. The grounds and inks are the TaylorURL theme: a warm ivory
-sheet at #f0eee6, a warm charcoal ink at #141413, the darker slab at #1f1e1d the
-studio's own share cards stand on, and the one blue accent, stepped lighter
-where it has to hold against a dark ground. The ivory does two jobs, because it
-is the ground on a light sheet and the ink on a dark one. Every hairline and
-every softer step is the ground's own ink held at a fraction of itself, so an
-image dropped beside a screenshot of the site reads as one system.
-"""
+"""Drawing tools for the TaylorURL social images. Drawn at twice size and scaled down, since this
+Pillow build has no kerning or hinting. Colours and sizes match the site's custom properties."""
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -90,13 +76,7 @@ class Canvas:
         return w / SS
 
     def text(self, x, y, s, f, fill=INK, tracking=0.0, anchor="ls"):
-        """Draw a string with tracking, in delivered pixels.
-
-        Glyphs go down one at a time because tracking has to be applied between
-        them; nothing is lost by it, since this build has no shaper to apply
-        kerning in the first place. `anchor` takes the horizontal half of
-        Pillow's anchors (l, m, r) and the vertical half is always a baseline.
-        """
+        """Draws a tracked string in delivered pixels. `anchor` is l, m or r; y is the baseline."""
         w = self.measure(s, f, tracking) * SS
         px = x * SS
         if anchor[0] == "m":
@@ -178,14 +158,7 @@ class Canvas:
         return cx
 
     def wordmark(self, x, y, height, color=BLUE, anchor="l"):
-        """The taylorurl mark, cropped to its ink, recoloured, and sat on `y`.
-
-        `y` is the mark's baseline rather than its top, because the wordmark is
-        lowercase and its `y` descends: placed by the top it reads as sitting
-        lower than any text beside it, which is the one alignment error that
-        shows on every image in the set at once. `height` is the full crop,
-        descender included.
-        """
+        """The wordmark, cropped and recoloured. `y` is the baseline, since the lowercase y descends."""
         mark, base = _wordmark(color)
         w = round(height * mark.width / mark.height)
         px = round(x * SS)
@@ -204,14 +177,7 @@ class Canvas:
 
 
 class Sheet:
-    """The chassis every image in the set is drawn on.
-
-    A library only reads as one library if the furniture does not move, so the
-    grid, the registration marks, the header label and the footer rail are drawn
-    here once and the templates are handed the box that is left. Every measure
-    is a multiple of `u`, taken off the short side, which is what lets a story at
-    9:16 and a post at 1:1 keep the same margins rather than the same numbers.
-    """
+    """The shared frame for every image. Measures are multiples of `u` so 9:16 and 1:1 keep margins."""
 
     def __init__(self, w, h, dark=False, label="TaylorURL LLC · Baytown, TX",
                  url="taylorurl.com", accent=None, grid=True):
@@ -252,18 +218,7 @@ _mark_cache = {}
 
 
 def _wordmark(color):
-    """The logo file, cropped to its ink and flooded with one colour.
-
-    The published PNG carries a green halo from whatever produced it and sits in
-    a square with most of the height empty, so neither the crop nor the recolour
-    is cosmetic: pasted as shipped it brings a coloured fringe and a margin no
-    layout asked for. Alpha is kept and the RGB thrown away, which also lets the
-    same file sit on a dark ground.
-
-    Read from `public/` rather than from beside the fonts, because that is the
-    only copy of the mark in the tree and a second one here would be a file that
-    goes stale the first time the logo is redrawn.
-    """
+    """The logo from `public/`, cropped to its ink and filled with one colour (the PNG has a halo)."""
     if color in _mark_cache:
         return _mark_cache[color]
     im = Image.open(f"{SRC}/../../../public/images/TaylorURL-Logo.png").convert("RGBA")

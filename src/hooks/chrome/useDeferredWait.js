@@ -7,12 +7,9 @@ const DEFAULT_DELAY_MS = 180
 const DEFAULT_HOLD_MS = 420
 
 /**
- * Gives a loading placeholder a delay before it shows and a minimum time on screen.
- *
+ * Waits `delay` before showing a loading placeholder, then keeps it up for at least `hold`.
  * @param {boolean} waiting - Whether the thing being waited on is outstanding.
- * @param {{delay?: number, hold?: number}} [options] - `delay` is how long an
- *   answer has to arrive before nothing is drawn; `hold` is the shortest time a
- *   placeholder stays once it has been drawn.
+ * @param {{delay?: number, hold?: number}} [options]
  * @returns {{blocked: boolean, visible: boolean}} `blocked` while the placeholder is mounted, `visible` while it is opaque.
  */
 export function useDeferredWait(waiting, options = {}) {
