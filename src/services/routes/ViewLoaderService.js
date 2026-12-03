@@ -46,7 +46,7 @@ const loaders = {
         BlogSeries: () => import('@views/blog/BlogSeriesView'),
         FAQ: () => import('@views/companies/FAQView'),
         // Target of `api/lead-unsubscribe.js` and `api/outreach/unsubscribe.js`.
-        Unsubscribe: () => import('@views/subscription/UnsubscribeView'),
+        Unsubscribe: () => import('@views/subscriptions/UnsubscribeView'),
       }),
   NotFound: () => import('@views/errors/NotFoundView'),
   ...(HAS_ACCOUNTS
