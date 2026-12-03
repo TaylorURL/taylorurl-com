@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Check } from 'lucide-react'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { Button, Container, PhoneButton } from '@components/kit/Kit'
 import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { useAnnounceGround } from '@hooks/themes/useOnDarkBackground'
@@ -104,7 +104,7 @@ function Notice({ heading, body }) {
 
 // Pay sends only the ticked names; the server reads prices from the profile.
 // The key is in the query string because unknown paths are not routed to the app, so the page is one prebuilt address.
-export default function Pay() {
+export default function PayView() {
   useAnnounceGround()
   const [params] = useSearchParams()
   const key = params.get('p') || ''
@@ -169,7 +169,7 @@ export default function Pay() {
   }
 
   const seo = (
-    <Seo
+    <SEO
       title="Your Proposal"
       description="Choose add-ons and pay for a TaylorURL proposal."
       path="/pay"

@@ -1,13 +1,13 @@
 import { CallToAction, Grid, LinkCard, PageIntro, Section, SectionHead } from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { BLOG_POSTS, BLOG_SERIES_INDEX } from '@constants/blog/BlogPostConstants'
 import { breadcrumbSchema, BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
 import { postMeta } from '../../utils/blog/PostMetaUtility'
 
-export default function Blog() {
+export default function BlogView() {
   return (
     <>
-      <Seo
+      <SEO
         title="Website & Google Tips for Baytown Businesses"
         description="Plain-English notes on websites, Google, and getting more customers, written for small businesses around Baytown, Houston, and Southeast Texas."
         path="/blog"

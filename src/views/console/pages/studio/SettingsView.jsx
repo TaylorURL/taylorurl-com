@@ -223,7 +223,7 @@ function SendingPanel({ token }) {
   )
 }
 
-export default function SettingsPage() {
+export default function SettingsView() {
   const { session, email, userId, signOut, signOutEverywhere } = useSession()
   const mfa = useMfa({ userId })
   const toast = useToast()

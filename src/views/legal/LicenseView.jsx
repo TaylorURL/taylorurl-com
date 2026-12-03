@@ -1,5 +1,5 @@
 import LegalPage from '@components/page-bands/LegalPage'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { BRAND_NAME, SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
 
@@ -88,10 +88,10 @@ The copyright holder is ${BRAND_NAME}. A claim under this license lies against t
   },
 ]
 
-export default function License() {
+export default function LicenseView() {
   return (
     <>
-      <Seo
+      <SEO
         title="License and Ownership Terms"
         description="The license terms covering websites, code, and other deliverables TaylorURL LLC produces, and what a client may do with them after launch."
         path="/license"

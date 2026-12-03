@@ -5,7 +5,7 @@ import { StatusBoard } from '../../parts/StatusBoard'
 
 // The status feed comes from the uptime monitor, never analytics: a site can be up with no
 // visitors, or down with old traffic still showing.
-export default function StatusPage() {
+export default function StatusView() {
   const { scopeName } = useConsole()
   return <StatusBoard feed={useStatusFeed()} scope={scopeName ? bareDomain(scopeName) : null} />
 }

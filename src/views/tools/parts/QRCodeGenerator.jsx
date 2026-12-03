@@ -142,7 +142,7 @@ function filenameFor(kind, payload) {
 }
 
 // Redrawn on every keystroke: the preview is how the visitor spots a typo before printing.
-export default function QrCodeGenerator({ tool }) {
+export default function QRCodeGenerator({ tool }) {
   const toast = useToast()
   const [kindId, setKindId] = useState('link')
   const [values, setValues] = useState(EMPTY_VALUES)

@@ -1,5 +1,5 @@
 import LegalPage from '@components/page-bands/LegalPage'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import {
   BRAND_NAME,
@@ -195,10 +195,10 @@ const STUDIO = {
 
 const DOC = IS_SECOND_SITE ? SECOND_SITE : STUDIO
 
-export default function Terms() {
+export default function TermsView() {
   return (
     <>
-      <Seo
+      <SEO
         title={DOC.seoTitle}
         description={DOC.seoDescription}
         path="/terms"

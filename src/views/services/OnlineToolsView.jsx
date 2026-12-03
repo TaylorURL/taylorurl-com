@@ -1,4 +1,4 @@
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { TextLink } from '@components/kit/Kit'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import { ToolPaypal, ToolSquare, ToolStripe } from '@components/marks/ToolMarks'
@@ -131,10 +131,10 @@ const QUESTIONS = [
 
 const RELATED = ['new-website', 'ad-tracking', 'mobile-apps']
 
-export default function OnlineTools() {
+export default function OnlineToolsView() {
   return (
     <div>
-      <Seo
+      <SEO
         title="Online Booking and Ordering in Baytown, TX"
         description="Online booking, ordering ahead, and payment built into a small business website, with checkout through Stripe, Square, or PayPal, wired to the software you run."
         path={PAGE.path}

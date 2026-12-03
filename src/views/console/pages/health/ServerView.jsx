@@ -361,7 +361,7 @@ function MachineCard({ server, loading }) {
   )
 }
 
-export default function ServerPage() {
+export default function ServerView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const { server, error, fetchedAt, loading } = useServerFeed({

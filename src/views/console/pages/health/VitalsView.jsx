@@ -341,7 +341,7 @@ function SiteReading({ name, site, siteId, loading, measuring, measure }) {
   )
 }
 
-export default function VitalsPage() {
+export default function VitalsView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const {

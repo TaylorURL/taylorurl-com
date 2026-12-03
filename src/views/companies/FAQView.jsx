@@ -1,5 +1,5 @@
 import { CallToAction, PageIntro, Questions, Section, SectionHead } from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { PORTFOLIO_AVERAGES } from '@constants/portfolio/PortfolioConstants'
 import { breadcrumbSchema, faqSchema } from '@constants/seo/SEOConstants'
 
@@ -78,10 +78,10 @@ const FAQ_CATEGORIES = [
 ]
 
 // Native disclosures, so every answer is in the prerendered page and the FAQPage schema even when closed.
-export default function Faq() {
+export default function FAQView() {
   return (
     <>
-      <Seo
+      <SEO
         title="FAQ: Small Business Websites in Baytown, TX"
         description="What owners ask before hiring a Baytown web designer: what a website costs, how long a build takes, who owns it afterward, and what happens after launch."
         path="/faq"

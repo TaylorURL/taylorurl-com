@@ -7,7 +7,7 @@ import {
   Section,
   SectionHead,
 } from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { SERVICE_LINES } from '@constants/pages/ServiceConstants'
 import {
   INCLUDED_SERVICE_PAGES,
@@ -112,10 +112,10 @@ const SECOND_SITE = {
 
 const DOC = IS_SECOND_SITE ? SECOND_SITE : STUDIO
 
-export default function Services() {
+export default function ServicesView() {
   return (
     <div>
-      <Seo
+      <SEO
         title={DOC.seoTitle}
         description={DOC.seoDescription}
         path="/services"

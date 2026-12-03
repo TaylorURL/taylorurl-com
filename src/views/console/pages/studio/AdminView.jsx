@@ -581,7 +581,7 @@ const ADMIN_VIEWS = [
   { key: 'sites', label: 'Sites' },
 ]
 
-export default function AdminPage() {
+export default function AdminView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const { data, error, loading, acting, act } = useAdminFeed({ token, enabled: Boolean(token) })

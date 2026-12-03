@@ -11,8 +11,8 @@ import {
   SectionHead,
 } from '@components/kit/Kit'
 import { TYPE } from '@constants/kit/KitStyleConstants'
-import Seo from '@components/seo/SEO'
-import NotFound from '@views/errors/NotFoundView'
+import SEO from '@components/seo/SEO'
+import NotFoundView from '@views/errors/NotFoundView'
 import ClientExample from '@components/portfolio/ClientExample'
 import { LAUNCH_FACTS, asHeading, joinNames } from '@utils/portfolio/WorkUtility'
 import {
@@ -42,11 +42,11 @@ function Coverage({ places }) {
   )
 }
 
-export default function Area() {
+export default function AreaView() {
   const { slug } = useParams()
   const area = areaBySlug(slug)
 
-  if (!area) return <NotFound />
+  if (!area) return <NotFoundView />
 
   const profile = area.profile
   const local = workInTown(area.name)
@@ -91,7 +91,7 @@ export default function Area() {
 
   return (
     <>
-      <Seo
+      <SEO
         title={`Web Design in ${area.name}, TX`}
         description={description}
         path={`/areas/${area.slug}`}

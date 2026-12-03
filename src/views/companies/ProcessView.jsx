@@ -6,7 +6,7 @@ import {
   SectionHead,
   Steps,
 } from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { PROCESS_TIMELINE } from '@constants/pages/HomeConstants'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 
@@ -33,10 +33,10 @@ const WHAT_YOU_BRING = [
   'Your web address, or help picking one',
 ]
 
-export default function Process() {
+export default function ProcessView() {
   return (
     <>
-      <Seo
+      <SEO
         title="How I Build Your Website in Baytown, TX"
         description="How I build websites for Baytown and Houston-area small businesses: a reply within the hour, a written plan and price, and a live site in two to four weeks."
         path="/process"

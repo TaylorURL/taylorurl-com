@@ -4,7 +4,7 @@ import CheckProgress from '@components/conversion/CheckProgress'
 import CheckScope from '@components/conversion/CheckScope'
 import { CallToAction, Section, StatPanel } from '@components/kit/Kit'
 import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { useToast } from '@hooks/chrome/useToast'
 import {
@@ -272,7 +272,7 @@ function Reading({ reading }) {
   )
 }
 
-export default function SpeedCheck() {
+export default function SpeedCheckView() {
   const toast = useToast()
   const [values, setValues] = useState({ site: '', email: '' })
   const [errors, setErrors] = useState({})
@@ -339,7 +339,7 @@ export default function SpeedCheck() {
 
   return (
     <div>
-      <Seo
+      <SEO
         title="Free Mobile Website Speed Check"
         description="Measure how your website loads on a phone. Google's own mobile PageSpeed reading, the band the score lands in, and a picture of the page as it loaded."
         path="/speed-check"

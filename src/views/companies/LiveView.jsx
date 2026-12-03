@@ -1,6 +1,6 @@
 import { CallToAction, Grid, PageIntro, Section, SectionHead } from '@components/kit/Kit'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import {
   COMPANY_PHONE,
@@ -31,10 +31,10 @@ const LINK = 'text-[color:var(--link)] underline underline-offset-[3px] hover:te
 
 // The chat is mounted by the layout, which opens it here when it shows as a side panel.
 
-export default function Live() {
+export default function LiveView() {
   return (
     <>
-      <Seo
+      <SEO
         title="Live: Ask About Your Site Any Time"
         description="An assistant on hand day and night to answer questions about a custom website from TaylorURL, and to put you in front of Trenton Taylor when you want a number."
         path="/live"

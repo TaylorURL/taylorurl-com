@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { TextLink } from '@components/kit/Kit'
-import NotFound from '@views/errors/NotFoundView'
+import NotFoundView from '@views/errors/NotFoundView'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { serves } from '@constants/navigation/NavigationConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
@@ -50,15 +50,15 @@ function questionsFor(page) {
 }
 
 // Bespoke slugs have their own routes first, so they reach here only on a site that never built them, and get the 404.
-export default function ServiceDetail() {
+export default function ServiceDetailView() {
   const { service } = useParams()
   const page = servicePage(service)
 
-  if (!page?.covers) return <NotFound />
+  if (!page?.covers) return <NotFoundView />
 
   return (
     <div>
-      <Seo
+      <SEO
         title={SITE.location ? `${page.name} in ${SITE.locationShort}` : page.name}
         description={page.description}
         path={page.path}

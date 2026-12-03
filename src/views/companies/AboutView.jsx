@@ -8,7 +8,7 @@ import {
   Steps,
 } from '@components/kit/Kit'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { ABOUT } from '@constants/pages/AboutConstants'
 import { BIO_NAME, BIO_TEXT, BIO_TITLE } from '@lib/utils/mail/BioUtility.js'
@@ -50,10 +50,10 @@ function Photo() {
 
 // Shared by both sites; each site's copy comes from `@constants/pages/AboutConstants`.
 
-export default function About() {
+export default function AboutView() {
   return (
     <>
-      <Seo
+      <SEO
         title={ABOUT.seo.title}
         description={ABOUT.seo.description}
         path="/about"

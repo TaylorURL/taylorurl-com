@@ -781,7 +781,7 @@ function Today({ today, loading }) {
   )
 }
 
-export default function CallListPage() {
+export default function CallListView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const list = useCallList({ token })

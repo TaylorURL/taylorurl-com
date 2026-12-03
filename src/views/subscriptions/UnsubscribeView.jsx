@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { unsubscribeToken } from '@services/leads/SubscriptionService'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import SubscriptionShell from './parts/SubscriptionShell'
@@ -43,7 +43,7 @@ const known = settled => Object.prototype.hasOwnProperty.call(COPY, settled)
  * own endpoints and arrive with `state`. Old newsletter mail still carries `token` links, so that branch stays.
  * No button on either link: a mail client that prefetches it still ends with the address off the list.
  */
-export default function Unsubscribe() {
+export default function UnsubscribeView() {
   const [params] = useSearchParams()
   const token = params.get('token')
   const settled = params.get('state')
@@ -79,7 +79,7 @@ export default function Unsubscribe() {
 
   return (
     <>
-      <Seo
+      <SEO
         title="Unsubscribe"
         description="Take an address off the TaylorURL mailing list."
         path="/unsubscribe"

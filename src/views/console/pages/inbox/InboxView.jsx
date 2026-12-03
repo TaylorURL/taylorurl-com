@@ -383,7 +383,7 @@ function Reading({
   )
 }
 
-export default function InboxPage() {
+export default function InboxView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const [view, go, params] = useViewKey(VIEWS)

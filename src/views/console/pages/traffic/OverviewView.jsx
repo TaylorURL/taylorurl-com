@@ -1,5 +1,5 @@
 import { useConsole } from '../../../../context/console/ConsoleContext'
-import { TrafficChart } from '../../../../components/charts/Charts'
+import { TrafficChart } from '../../../../components/charts/TrafficChart'
 import { fullCount } from '../../../../utils/analytics/AnalyticsFormatUtility'
 import { visitorGroups } from '../../../../utils/console/OnNowUtility'
 import { bySource, pageVisitors, topPages } from '../../../../utils/console/RankingUtility'
@@ -146,7 +146,7 @@ function YourSites({ area }) {
   )
 }
 
-export default function OverviewPage() {
+export default function OverviewView() {
   const { bulk, detail, knownSites, loading, overview, role, unreachable } = useConsole()
 
   // The frame already tells a client with no linked site; empty cards would repeat it.

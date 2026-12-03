@@ -1,5 +1,5 @@
 import { CallToAction, Grid, PageIntro, Section, WorkCard } from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { PORTFOLIO_PROJECTS, formatMeasuredDate } from '@constants/portfolio/PortfolioConstants'
 import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
 import { detailOf, studyHref } from '../../utils/portfolio/WorkUtility'
@@ -19,10 +19,10 @@ function Detail({ project }) {
   )
 }
 
-export default function Portfolio() {
+export default function PortfolioView() {
   return (
     <>
-      <Seo
+      <SEO
         title="Recent Client Websites in Baytown, TX"
         description="Websites built for small businesses around Baytown and Houston. Every entry links to the live site and shows its measured Google PageSpeed score."
         path="/portfolio"

@@ -9,7 +9,7 @@ import {
   YAxis,
 } from 'recharts'
 import { bucketLabel, bucketTitle, fullCount } from '../../utils/analytics/AnalyticsFormatUtility'
-import { TooltipCard } from './ChartTooltip'
+import { ChartTooltip } from './ChartTooltip'
 // The chart reserves its box before recharts measures the container.
 import {
   ANIMATE,
@@ -57,7 +57,7 @@ export function TrafficChart({ series, grain, fill }) {
             cursor={{ stroke: GRID }}
             content={({ active, payload, label }) =>
               active && payload?.length ? (
-                <TooltipCard
+                <ChartTooltip
                   title={bucketTitle(label, grain)}
                   rows={payload.map(entry => ({
                     label: entry.name,

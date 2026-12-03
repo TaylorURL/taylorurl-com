@@ -1,5 +1,5 @@
 import { CallToAction, Grid, LinkCard, PageIntro, Section, SectionHead } from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { TRADES } from '@constants/towns-and-trades/TradeConstants'
 import { groupsWith } from '@constants/towns-and-trades/IndustryConstants'
 import { AREAS } from '@constants/towns-and-trades/AreaConstants'
@@ -8,13 +8,13 @@ import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConst
 const DESCRIPTION =
   'Website work by trade around Baytown and Houston. What each kind of site has to do, the software it runs beside, and the local work already live.'
 
-export default function Industries() {
+export default function IndustriesView() {
   const groups = groupsWith(TRADES)
   const listed = groups.flatMap(group => group.trades)
 
   return (
     <>
-      <Seo
+      <SEO
         title="Websites by Industry in Baytown, TX"
         description={DESCRIPTION}
         path="/industries"

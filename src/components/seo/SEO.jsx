@@ -31,7 +31,7 @@ function toSchemaArray(schema) {
  * Page head. `path` must be root-relative and match the route, or the canonical points elsewhere.
  * `image` URLs must be absolute, since crawlers fetch them without the page.
  */
-export default function Seo({
+export default function SEO({
   title,
   description = DEFAULT_DESCRIPTION,
   path = '',

@@ -246,7 +246,7 @@ function Payments({ payments, loading, area }) {
   )
 }
 
-export default function PaymentsPage() {
+export default function PaymentsView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const { data, error, loading } = usePaymentsFeed({

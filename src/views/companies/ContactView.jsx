@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Check, Plus } from 'lucide-react'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import SendButton from '@components/conversion/SendButton'
 import ContactMethodChoice from '@components/conversion/ContactMethodChoice'
 import { Container } from '@components/kit/Kit'
@@ -74,7 +74,7 @@ function Fault({ id, error }) {
 }
 
 // Only name, email and message show because that's all the endpoint needs. Both sites use this view with copy from `@constants/pages/ContactConstants`.
-export default function Contact() {
+export default function ContactView() {
   const toast = useToast()
   const [formData, setFormData] = useState(BLANK)
   const folded = useRef(null)
@@ -169,7 +169,7 @@ export default function Contact() {
 
   return (
     <div>
-      <Seo
+      <SEO
         title={CONTACT.seo.title}
         description={CONTACT.seo.description}
         path="/contact"

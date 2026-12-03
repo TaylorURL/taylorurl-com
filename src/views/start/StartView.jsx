@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, Plus } from 'lucide-react'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import SendButton from '@components/conversion/SendButton'
 import { Container } from '@components/kit/Kit'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
@@ -65,7 +65,7 @@ function Hint({ id, note, error }) {
  * Five boxes show; the rest stays folded under "Add more detail" because the long
  * form was opened 532 times in ninety days and sent four times.
  */
-export default function Start() {
+export default function StartView() {
   const toast = useToast()
   const { fields, setFields, errors, setErrors, change } = useFormFields(EMPTY)
   const [status, setStatus] = useState('idle')
@@ -137,7 +137,7 @@ export default function Start() {
 
   return (
     <div>
-      <Seo
+      <SEO
         title="Start a Website, App or Software Project"
         description="Tell me what you need built: a website, an app, or software. I reply within an hour in most cases, and you get a written plan and price before you pay anything."
         path="/start"

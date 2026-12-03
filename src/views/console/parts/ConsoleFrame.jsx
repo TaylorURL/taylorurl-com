@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import ConsoleShell from '@components/accounts/ConsoleShell'
 import Waiting from '@components/app-shell/Waiting'
@@ -8,7 +8,7 @@ import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
 import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
-import { useAnalyticsFeed } from '@hooks/console/useAnalytics'
+import { useAnalyticsFeed } from '@hooks/console/useAnalyticsFeed'
 import { useLiveSignal } from '@hooks/console/useLiveSignal'
 import { SAMPLE_BUSINESS, usePreviewClient } from '@hooks/console/usePreviewClient'
 import { useSession } from '@hooks/sessions/useSession'
@@ -493,7 +493,7 @@ export default function ConsoleFrame() {
   if (sessionWait.blocked && !onStatus) {
     return (
       <ConsoleShell>
-        <Seo title={head.title} description={head.description} path={location.pathname} noIndex />
+        <SEO title={head.title} description={head.description} path={location.pathname} noIndex />
         <Waiting visible={sessionWait.visible} label="Checking your session" />
       </ConsoleShell>
     )
@@ -503,7 +503,7 @@ export default function ConsoleFrame() {
   if (sessionUnread && !session && !onStatus) {
     return (
       <ConsoleShell>
-        <Seo title={head.title} description={head.description} path={location.pathname} noIndex />
+        <SEO title={head.title} description={head.description} path={location.pathname} noIndex />
         <div
           role="alert"
           className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center"
@@ -582,7 +582,7 @@ export default function ConsoleFrame() {
 
   return (
     <ConsoleShell>
-      <Seo
+      <SEO
         title={head.title}
         description={head.description}
         path={location.pathname}
