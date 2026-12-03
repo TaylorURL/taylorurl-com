@@ -1,14 +1,14 @@
 {
-  "measured": "2026-12-02",
+  "measured": "2026-12-03",
   "readings": {
     "https://baytowngokarts.com": {
       "slug": "speedway-146",
-      "mobile": 100,
+      "mobile": 99,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
-        "mobile": [100, 98, 100],
-        "desktop": [100, 100, 100, 100]
+        "mobile": [100, 99, 98],
+        "desktop": [100, 100, 100, 100, 100]
       },
       "confirmed": {
         "mobile": false,
@@ -17,11 +17,11 @@
     },
     "https://impressivaprinting.com": {
       "slug": "impressiva-printing",
-      "mobile": 99,
+      "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
-        "mobile": [100, 99, 98],
+        "mobile": [100, 100, 99],
         "desktop": [100, 100, 100]
       },
       "confirmed": {
@@ -33,9 +33,9 @@
       "slug": "dickinson-bayou-fleeting",
       "mobile": 98,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
-        "mobile": [98, 98, 99],
+        "mobile": [98, 100, 98],
         "desktop": [100, 100, 100]
       },
       "confirmed": {
@@ -47,7 +47,7 @@
       "slug": "dylan-jordan-real-estate",
       "mobile": 98,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
         "mobile": [98, 98, 98],
         "desktop": [100, 100, 100]
@@ -59,15 +59,15 @@
     },
     "https://southeastarbor.com": {
       "slug": "southeast-arbor-care",
-      "mobile": 100,
+      "mobile": 97,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
-        "mobile": [100, 96, 100],
+        "mobile": [97, 97, 100, 96, 100],
         "desktop": [100, 100, 100]
       },
       "confirmed": {
-        "mobile": false,
+        "mobile": true,
         "desktop": false
       }
     },
@@ -75,10 +75,10 @@
       "slug": "tiretracker",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
-        "mobile": [98, 100, 100],
-        "desktop": [100, 100, 99]
+        "mobile": [100, 100, 100],
+        "desktop": [100, 100, 100]
       },
       "confirmed": {
         "mobile": false,
@@ -89,9 +89,9 @@
       "slug": "deluxfit-by-angie",
       "mobile": 98,
       "desktop": 99,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
-        "mobile": [98, 96, 98],
+        "mobile": [94, 98, 98],
         "desktop": [99, 100, 99]
       },
       "confirmed": {
@@ -103,49 +103,21 @@
       "slug": "hollingshead-harbor",
       "mobile": 99,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
-        "mobile": [99, 99, 98],
+        "mobile": [99, 98, 97, 100, 99],
         "desktop": [100, 100, 100]
       },
       "confirmed": {
-        "mobile": false,
+        "mobile": true,
         "desktop": false
       }
     },
     "https://ccscaleservices.com": {
       "slug": "compound-scale-services",
-      "mobile": 99,
-      "desktop": 100,
-      "measured": "2026-12-02",
-      "runs": {
-        "mobile": [99, 100, 95],
-        "desktop": [100, 100, 100]
-      },
-      "confirmed": {
-        "mobile": false,
-        "desktop": false
-      }
-    },
-    "https://faded-barbershop.com": {
-      "slug": "faded-barber-shop",
-      "mobile": 98,
-      "desktop": 100,
-      "measured": "2026-12-02",
-      "runs": {
-        "mobile": [98, 97, 99],
-        "desktop": [100, 100, 100]
-      },
-      "confirmed": {
-        "mobile": false,
-        "desktop": false
-      }
-    },
-    "https://deluxlavello.com": {
-      "slug": "delux-financial-solutions",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
         "mobile": [100, 99, 100],
         "desktop": [100, 100, 100]
@@ -155,13 +127,41 @@
         "desktop": false
       }
     },
+    "https://faded-barbershop.com": {
+      "slug": "faded-barber-shop",
+      "mobile": 99,
+      "desktop": 100,
+      "measured": "2026-12-03",
+      "runs": {
+        "mobile": [100, 99, 99],
+        "desktop": [100, 100, 100]
+      },
+      "confirmed": {
+        "mobile": false,
+        "desktop": false
+      }
+    },
+    "https://deluxlavello.com": {
+      "slug": "delux-financial-solutions",
+      "mobile": 98,
+      "desktop": 100,
+      "measured": "2026-12-03",
+      "runs": {
+        "mobile": [100, 98, 98],
+        "desktop": [100, 100, 100]
+      },
+      "confirmed": {
+        "mobile": false,
+        "desktop": false
+      }
+    },
     "https://www.setxfootball.org": {
       "slug": "setx-football",
-      "mobile": 100,
+      "mobile": 98,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
-        "mobile": [100, 98, 100],
+        "mobile": [96, 98, 100],
         "desktop": [100, 100, 100]
       },
       "confirmed": {
@@ -173,7 +173,7 @@
       "slug": "smyrna-tools",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-02",
+      "measured": "2026-12-03",
       "runs": {
         "mobile": [100, 99, 100],
         "desktop": [100, 100, 100]
