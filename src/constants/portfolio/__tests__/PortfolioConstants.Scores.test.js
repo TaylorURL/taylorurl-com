@@ -1,58 +1,17 @@
 #!/usr/bin/env node
-/**
- * That every score the site shows is one the portfolio actually holds, and that
- * every page which quotes a score still reads it rather than spelling it out.
- *
- *   npm run check:portfolio-scores
- *
- * A PageSpeed figure is the one claim on this site a reader can settle in
- * thirty seconds, which is the whole reason it is quoted: a stranger is invited
- * to run the same free report and get the same band back. That only holds while
- * the number on the page is the number in `@constants/portfolio/PortfolioConstants`, and three separate
- * things had come apart from it.
- *
- * The portfolio index promised, in the description search engines quote, that
- * every entry "shows the Google PageSpeed score it measured", and no row drew
- * one — the figures lived only on the case study behind the row.
- *
- * The front door printed the measurement date raw, so a card whose whole point
- * was that the number is checkable ended a sentence with `2026-08-27`.
- *
- * And the average was a literal in three places — the front door, the about
- * page, and the FAQ — with the client count a fourth beside it. Re-measuring
- * one site moves an average nobody remembers is written down, and the pages go
- * on quoting a figure that no set of numbers on the site adds up to. Nothing
- * failed, and nothing would have.
- *
- * So this checks the three layers that keep those from coming back. The stored
- * figures are a shape a score can be: whole numbers inside the range Google
- * reports, a run count the study can state, and a date that has happened. The
- * derived figures are recomputed here from the entries rather than trusted. And
- * the pages that show either are read as source: each must reach for the data,
- * none may spell an average out, and a stored date may only reach a reader
- * through the formatter.
- *
- * What this cannot check is whether the stored figures still match the live
- * sites — that needs the PageSpeed API and a key, and it is what
- * `npm run audit:portfolio` is for. This checks the site against itself.
- */
+// Checks the site against itself only; whether stored figures match the live sites is
+// `npm run audit:portfolio`, which needs a PageSpeed API key.
 import { cases, check, finish } from '../../../../scripts/harness/checks.js'
 import { read } from '../../../../scripts/harness/files.js'
 
 const { PORTFOLIO_PROJECTS, CLIENT_PROJECTS, PORTFOLIO_AVERAGES, formatMeasuredDate } =
   await import('../PortfolioConstants.js')
 
-/* ------------------------------------------------------------------------ *
- * 1. The stored figures are a shape a PageSpeed score can be.
- * ------------------------------------------------------------------------ */
-
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const whole = value => Number.isInteger(value)
 const scored = value => whole(value) && value >= 0 && value <= 100
 
-// Midnight tomorrow, so a figure measured today is not read as being from the
-// future by a run that happens to start before the clock the date was written
-// against.
+// Midnight tomorrow, so a figure measured today never reads as from the future across time zones.
 const TOMORROW = new Date()
 TOMORROW.setUTCHours(0, 0, 0, 0)
 TOMORROW.setUTCDate(TOMORROW.getUTCDate() + 1)
@@ -76,8 +35,7 @@ for (const project of PORTFOLIO_PROJECTS) {
   check(`${said} dates its measurement as YYYY-MM-DD`, ISO_DATE.test(measured))
   if (!ISO_DATE.test(measured)) continue
 
-  // Round-tripping the date is what catches a real-looking day that is not one:
-  // `2026-02-30` passes the pattern and lands in March.
+  // The round trip catches `2026-02-30`, which passes the pattern and lands in March.
   const taken = new Date(`${measured}T00:00:00Z`)
   check(`${said} names a day that exists`, taken.toISOString().slice(0, 10) === measured)
   check(`${said} was measured on a day that has happened`, taken < TOMORROW)
@@ -91,55 +49,13 @@ check(
   PORTFOLIO_PROJECTS.every(project => project.kind === 'client' || project.kind === 'product')
 )
 
-/* ------------------------------------------------------------------------ *
- * 1b. Every figure belongs to the entry holding it.
- *
- * Everything above is a question about the shape of a number, and a wrong
- * number in the right shape passes all of it. On 2026-09-26 a rewrite that
- * located a figure by matching the `pagespeed` text rather than by the entry's
- * own span wrote SETX Football's fresh mobile 97 onto Faded Barber Shop and
- * left SETX Football on its stale 99. Both blocks were well-formed scores,
- * every surface still read from the data, the average came out plausible, and
- * this file reported "136 checks hold across 13 entries". A prospect was one
- * deploy away from a score on a public page that had never been measured
- * against that site.
- *
- * The precondition is not a thing that happened once. `main` holds two pairs
- * of entries with byte-identical `pagespeed` lines today - Impressiva Printing
- * with SETX Football, Dylan Jordan Real Estate with Hollingshead Harbor - and
- * they are legitimate readings that happened to agree, which is why refusing an
- * identical line is not the gate. It would red-line a correct tree and block
- * every release until somebody changed a measurement.
- *
- * So the figure is corroborated against a measurement of the entry's own url.
- * The daily routine has always re-read each entry back against its own scratch
- * record after writing - that step is what caught the mis-write - and the record
- * lived in a scratch directory on the machine that took the readings, where no
- * run of this check could reach it. It is now committed beside the figures, and
- * the routine writes it in the same run that rewrites them.
- *
- * Two medians and not the run count. `runs` is the count the study states and
- * the routine leaves it alone across a re-measure, so a confirmed reading whose
- * five runs of record sit in the record against a stored 3 is a correct tree -
- * deluxfitbyangie.com is one today. The medians are what a reader sees and what
- * a mis-write swaps, and they are what this holds to.
- *
- * And the record's date may run ahead of the stored one, because the routine
- * advances `measured` only when a figure moved. It may never run behind: a
- * figure dated later than any measurement of that url is a figure from
- * somewhere else.
- * ------------------------------------------------------------------------ */
+// Identical figures on two entries can be legitimate, so each is matched to its own url's
+// medians; `runs` is not compared, and the record's date may run ahead (never behind).
 
 const PROVENANCE = 'src/constants/portfolio/portfolio-provenance.json'
 const provenance = JSON.parse(read(PROVENANCE))
 
 /**
- * What a set of entries cannot account for against a set of measurements.
- *
- * Written as a function over both rather than as a loop over the real data, so
- * the scenario this exists for can be driven through the same code below rather
- * than described in a comment beside it.
- *
  * @param {Array<object>} projects - Portfolio entries, each with `url`, `slug`
  *   and `pagespeed`.
  * @param {{readings: Record<string, object>}} record - Measurements keyed by the
@@ -197,12 +113,7 @@ check(
 )
 check('the record says which run wrote it', ISO_DATE.test(String(provenance.measured ?? '')))
 
-// The 2026-09-26 mis-write, driven rather than described.
-//
-// Two entries holding byte-identical figures, one of them quoting the other's
-// measurement. Every check above this section passes on it - both are scores,
-// both are dated, both are shaped exactly as a figure should be - which is the
-// whole complaint. This is the case that has to fail.
+// Well-formed figures where one entry quotes the other's measurement; this must fail.
 const SWAPPED = [
   {
     slug: 'faded-barber-shop',
@@ -262,9 +173,6 @@ check(
     { measured: '2026-09-26', readings: {} }
   ).length === 1
 )
-// And a correct tree still passes, which is the half that keeps this from being
-// a gate nobody can land under: two entries agreeing on every figure is a
-// coincidence rather than a fault, and `main` holds two such pairs today.
 check(
   'two entries that genuinely measured the same are not refused for agreeing',
   unaccounted(
@@ -290,10 +198,6 @@ check(
   ).length === 0
 )
 
-/* ------------------------------------------------------------------------ *
- * 2. The derived figures are the ones the entries add up to.
- * ------------------------------------------------------------------------ */
-
 const mean = strategy =>
   Math.round(
     CLIENT_PROJECTS.reduce((sum, project) => sum + project.pagespeed[strategy], 0) /
@@ -314,8 +218,7 @@ check(
   PORTFOLIO_AVERAGES.desktop === mean('desktop')
 )
 
-// A studio product left in the average would make the studio its own referee,
-// and the sentences quoting it all say "the client sites".
+// The pages quoting the average all say "the client sites".
 check(
   'a studio product is left out of the client average',
   !CLIENT_PROJECTS.some(project => project.kind === 'product')
@@ -323,12 +226,7 @@ check(
 
 check('a stored date renders as prose', formatMeasuredDate('2026-08-27') === 'August 27, 2026')
 
-/* ------------------------------------------------------------------------ *
- * 3. The pages that show a score still read it.
- * ------------------------------------------------------------------------ */
-
-// Each surface, and what its source has to reach for. `reads` is a figure taken
-// off an entry, `derives` an export it must not do the arithmetic of itself.
+// `reads` is a figure taken off an entry, `derives` an export the page must not recompute.
 const SURFACES = [
   {
     file: 'src/views/portfolio/PortfolioView.jsx',
@@ -362,13 +260,9 @@ const SURFACES = [
   },
 ]
 
-// An average written as a word rather than read from the data. This is the
-// exact sentence that was in three files, in the two shapes it was written in.
 const SPELLED_AVERAGE = /averages?\s+\d+\s+on\s+(mobile|desktop)/i
 
-// A stored date reaching a reader without going through the formatter. The
-// window is the call and its opening bracket, which is all that can sit between
-// the two when the date is being rendered rather than compared.
+// The lookbehind window covers only the formatter call's argument, so a comparison still matches.
 const RAW_DATE = /(?<!formatMeasuredDate\((?:[\w.]{0,40}))pagespeed\.measured/
 
 for (const surface of SURFACES) {
@@ -393,10 +287,7 @@ for (const surface of SURFACES) {
   }
 }
 
-// No page tells a reader how many clients there are. The scores are the claim;
-// a count is a number a reader holds against the business, and the owner asked
-// for it to be said nowhere. A page that prints the length of a client list is
-// printing that count, whatever the sentence around it says.
+// The owner wants the client count shown nowhere; printing a list's length prints it.
 const CLIENT_COUNT = /\b(?:CLIENT_PROJECTS|LOCAL_PORTFOLIO|PORTFOLIO_PROJECTS)\.length\b/
 for (const file of [
   'src/views/portfolio/PortfolioView.jsx',
@@ -409,8 +300,7 @@ for (const file of [
   check(`${file} prints no count of clients`, !CLIENT_COUNT.test(read(file)))
 }
 
-// The portfolio index's description is what a search result quotes, and it
-// promises the row shows a score. It is a promise the page has to keep.
+// Search results quote this description, which promises each row shows a score.
 {
   const source = read('src/views/portfolio/PortfolioView.jsx')
   const promises = /description="[^"]*PageSpeed score[^"]*"/.test(source)
@@ -419,8 +309,6 @@ for (const file of [
     !promises || (source.includes('pagespeed.mobile') && source.includes('pagespeed.desktop'))
   )
 }
-
-/* ------------------------------------------------------------------------ */
 
 await finish({ hint: 'the figures live in src/constants/portfolio/PortfolioConstants.js' })
 
