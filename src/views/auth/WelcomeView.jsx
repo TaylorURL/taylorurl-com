@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import ConsoleShell from '@components/account/ConsoleShell'
+import ConsoleShell from '@components/accounts/ConsoleShell'
 import Seo from '@components/seo/SEO'
 import Waiting from '@components/app-shell/Waiting'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'

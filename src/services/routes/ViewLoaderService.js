@@ -67,7 +67,7 @@ const loaders = {
         ResetPassword: () => import('@views/auth/ResetPasswordView'),
         // Gated with accounts: paying opens an account.
         Pay: () => import('@views/pay/PayView'),
-        SessionScope: () => import('@components/account/SessionScope'),
+        SessionScope: () => import('@components/accounts/SessionScope'),
       }
     : {}),
 }

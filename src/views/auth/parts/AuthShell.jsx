@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
-import ConsoleShell from '@components/account/ConsoleShell'
+import ConsoleShell from '@components/accounts/ConsoleShell'
 import { Container, Logo } from '@components/kit/Kit'
 import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import { FIELD_LABEL } from '@constants/themes/GroundConstants'
