@@ -1,20 +1,18 @@
 import { useMemo, useState } from 'react'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { usePaymentsFeed } from '@hooks/console/usePaymentsFeed'
 import { formatInstant } from '@lib/utils/time/ZoneUtility.js'
-import {
-  Area,
-  Badge,
-  ConsoleError,
-  ConsolePage,
-  EmptyRow,
-  Panel,
-  PanelBody,
-  PanelFoot,
-  SectionNotice,
-  SkeletonRows,
-  ViewNav,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { Badge } from '../../../../components/console/Badge'
+import { ConsoleError } from '../../../../components/console/ConsoleError'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { EmptyRow } from '../../../../components/console/EmptyRow'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { PanelFoot } from '../../../../components/console/PanelFoot'
+import { SectionNotice } from '../../../../components/console/SectionNotice'
+import { SkeletonRows } from '../../../../components/console/SkeletonRows'
+import { ViewNav } from '../../../../components/console/ViewNav'
 import { Figures } from '../../parts/Figures'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
 import {
@@ -246,7 +244,7 @@ function Payments({ payments, loading, area }) {
   )
 }
 
-export default function PaymentsPage() {
+export default function PaymentsView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const { data, error, loading } = usePaymentsFeed({

@@ -1,35 +1,6 @@
 /**
- * That the two faces still cover every character the site can set.
- *
- * The files under public/fonts are subsets - scripts/design/subset-fonts.py cuts the
- * upstream Geist builds down to the ranges this site uses, which is where half
- * the weight on the critical path went. The saving is real and so is the risk
- * that comes with it: a subset is a font with holes in it, and a character that
- * falls in one renders as a blank box. Nothing in a build catches that. The
- * page compiles, the tests pass, and a reader sees tofu in a heading.
- *
- * So the guarantee is made here instead of assumed. Every non-ASCII character
- * written anywhere the browser can reach - the components, the copy, the data
- * modules, the document - is read back out of the source tree on every run and
- * looked up in both fonts. A curly apostrophe typed into a new headline, a
- * middle dot in a new separator, an accent in a name added to the reviews:
- * each one either has a glyph in both files or fails here, naming itself and
- * the line it was written on.
- *
- * The ranges the subset carries beyond what the tree spells are checked too,
- * because most of the text on this site is not in the repository at all. Client
- * names, town names and review bodies arrive from the database at runtime, and
- * an accented surname is exactly the character nobody would think to look for.
- * Those ranges are the standing insurance against it, so a re-subset that drops
- * one fails here rather than on somebody's name.
- *
- * The variable axis and the layout features are checked last. The stylesheet
- * sets six weights off one file per family and turns on two stylistic sets, and
- * the figures throughout the site are tabular; a subset that flattened the axis
- * or dropped those features would still render every character and still be
- * wrong.
- *
- *     npm run check:font-coverage
+ * Fails if the subset fonts in public/fonts lack a glyph for any non-ASCII character in src, the
+ * insured ranges, the variable axis or the layout features. Run: npm run check:font-coverage
  */
 import { brotliDecompressSync } from 'node:zlib'
 import { readFileSync, statSync } from 'node:fs'
@@ -40,11 +11,7 @@ import { filesUnder } from '../harness/files.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 
-/*
- * The table tags a WOFF2 directory refers to by index rather than by name, in
- * the order the format numbers them. An entry flagged 63 spells its tag out
- * instead, which is the escape hatch for anything not on this list.
- */
+// WOFF2 table tags in the format's index order. An entry flagged 63 spells its tag out instead.
 const KNOWN_TAGS = [
   'cmap',
   'head',
@@ -123,13 +90,8 @@ function base128(buf, at) {
 }
 
 /**
- * The tables of a WOFF2 file, each as a slice of the decompressed stream.
- *
- * Only the directory is read from the container; the payload behind it is one
- * brotli stream holding every table end to end, so a table is found by adding
- * up the lengths of the ones the directory lists before it. A transformed table
- * occupies its transformed length there rather than its original one, which is
- * what makes glyf and loca land in the right place.
+ * A WOFF2 file's tables as slices of the one brotli stream, found by adding up the lengths before
+ * each. Transformed tables use their transformed length, which places glyf and loca correctly.
  */
 function woff2Tables(file) {
   const buf = readFileSync(file)
@@ -240,12 +202,7 @@ function featureTags(table) {
   return tags
 }
 
-/*
- * Where the browser can be handed a character. Everything under src is either
- * shipped markup, shipped copy or a data module the views read; the document
- * carries the shell around them. What lives outside these is build tooling and
- * server code, whose output is mail and JSON rather than a line set in Geist.
- */
+// Everything the browser can show is under src; the rest is tooling and server code.
 const SOURCE_DIRS = ['src']
 const SOURCE_FILES = ['index.html']
 const TEXT = /\.(jsx?|tsx?|css|html|json|md|svg)$/
@@ -259,12 +216,7 @@ function sourceFiles() {
   ]
 }
 
-/*
- * A comment is not copy. The box-drawing rules that head the sections of a
- * stylesheet and the dashes inside a docblock never reach a browser, and
- * holding the fonts to them would carry a hundred and sixty glyphs of box
- * drawing for the sake of a comment.
- */
+// Comments never reach the browser, so their box-drawing characters don't need glyphs.
 const stripComments = (text, file) =>
   file.endsWith('.css')
     ? text.replace(/\/\*[\s\S]*?\*\//g, ' ')
@@ -287,18 +239,8 @@ function writtenCharacters() {
   return found
 }
 
-/*
- * The ranges the subset carries whether or not the repository spells them.
- * Most of the words on this site arrive from the database, so the accented
- * letters, the punctuation and the currency marks are held as whole blocks
- * rather than as the handful of characters written down today.
- *
- * Each row names what the upstream builds actually draw in that block, which is
- * not the same as the block being full - Geist has no glyph for a soft hyphen
- * and stops short of a few Latin Extended-A letters. Counting against what the
- * upstream has is what makes this catch a range the subset dropped instead of
- * failing every run over letters that were never drawn.
- */
+// Whole blocks kept for text from the database (accented names, punctuation, currency). Counted
+// against what upstream Geist draws, which skips a few letters and the soft hyphen.
 const INSURED = [
   [0x0020, 0x007e, 'Basic Latin', 95, 95],
   [0x00a0, 0x00ff, 'Latin-1 Supplement', 95, 95],
@@ -310,11 +252,7 @@ const INSURED = [
   [0x2190, 0x21ff, 'Arrows', 21, 21],
 ]
 
-/*
- * Characters the upstream builds never had. Each already sets in whatever the
- * fallback stack reaches, and listing them here is what stops a later reader
- * from taking their absence for something the subset did.
- */
+// Characters upstream Geist never had; they render from the fallback fonts.
 const ABSENT_UPSTREAM = new Set([0x2318, 0x202f, 0x2060, 0x200b])
 
 const FACES = [
@@ -376,20 +314,11 @@ FACES.forEach(([file, family], face) => {
 
 checkedCharacters = written.size
 
-/*
- * Tabular figures are asked for throughout the site. The proportional face
- * carries them as a feature; the monospaced one sets every figure on the same
- * advance by construction and ships no tnum at all, so it is the sans that has
- * something to lose here.
- */
+// Only the sans can lose tabular figures; the mono face is fixed-width already.
 const sansGsub = featureTags(woff2Tables(path.join(ROOT, FACES[0][0])).get('GSUB'))
 check(sansGsub.has('tnum'), 'Geist lost tnum, so tabular-nums no longer aligns a column of figures')
 
-/*
- * A ceiling rather than a target. The point is to catch a re-subset that
- * quietly wrote the upstream build back over the top, which is the one failure
- * that leaves every character in place and still costs the page its first paint.
- */
+// A size ceiling that catches a re-subset that overwrote the file with the full upstream font.
 for (const [family, size] of sizes) {
   check(size < 48_000, `${family} is ${size} bytes, which is not a subset`)
 }

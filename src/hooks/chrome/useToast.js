@@ -1,7 +1,5 @@
-import { createContext, useContext } from 'react'
-
-/** Context carrying the `addToast` dispatcher provided by <ToastProvider>. */
-export const ToastContext = createContext(null)
+import { useContext } from 'react'
+import { ToastContext } from '@context/toasts/ToastContext'
 
 /**
  * @returns {(message: string, type?: 'success' | 'error', duration?: number) => void}

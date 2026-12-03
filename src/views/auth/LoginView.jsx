@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import ConsoleShell from '@components/account/ConsoleShell'
-import Seo from '@components/seo/SEO'
+import ConsoleShell from '@components/accounts/ConsoleShell'
+import SEO from '@components/seo/SEO'
 import Waiting from '@components/app-shell/Waiting'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
 import { useToast } from '@hooks/chrome/useToast'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import AuthShell, { Field } from './parts/AuthShell'
 import { AUTH_ASIDE, AUTH_LINK, AUTH_QUIET } from '../../constants/auth/AuthStyleConstants'
 import { nextScreen } from '../../utils/auth/AuthScreenUtility'
 
-export default function Login() {
+export default function LoginView() {
   const {
     session,
     checking,
@@ -66,7 +66,7 @@ export default function Login() {
     return (
       <>
         {exit}
-        <Seo
+        <SEO
           title="Sign In"
           description="Sign in to the TaylorURL console."
           path="/login"
@@ -83,7 +83,7 @@ export default function Login() {
     return (
       <>
         {exit}
-        <Seo
+        <SEO
           title="Two-Factor Authentication"
           description="Confirm the code from your authenticator app to open the TaylorURL console for your site."
           path="/login"
@@ -143,7 +143,7 @@ export default function Login() {
   return (
     <>
       {exit}
-      <Seo
+      <SEO
         title="Sign In"
         description="Sign in to the TaylorURL console for your site."
         path="/login"

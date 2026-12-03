@@ -1,6 +1,6 @@
 import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { CONTACT_METHODS } from '@constants/navigation/NavigationConstants'
-import { REPLY_QUESTIONS } from '@lib/constants/enquiry/QuestionConstants.js'
+import { REPLY_QUESTIONS } from '@lib/constants/enquiries/QuestionConstants.js'
 
 // A real radio group styled with `peer-`, so the browser handles keyboard use. The phone field
 // shows only when a call is wanted. Labels come from REPLY_QUESTIONS so the inbox notice matches.

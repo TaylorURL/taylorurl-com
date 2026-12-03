@@ -74,10 +74,8 @@ async function search(query, token) {
       'X-Goog-Api-Key': API_KEY,
       'X-Goog-FieldMask': FIELD_MASK,
     },
-    // A token stands for a query that was already asked, so everything beside
-    // it has to be the query that was asked: change the text or the page size
-    // on the way through and the endpoint refuses the token rather than
-    // answering a different search.
+    // A page token belongs to the exact query that made it, so the text and page size must stay
+    // the same, or the endpoint refuses the token.
     body: JSON.stringify({
       textQuery: query,
       pageSize: RESULTS_PER_PAGE,

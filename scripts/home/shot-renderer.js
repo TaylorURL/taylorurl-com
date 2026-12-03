@@ -1,17 +1,5 @@
-/**
- * The renderer the home page's committed shots are taken with, and the steps
- * either capture script takes around it.
- *
- * The screenshot service the rest of the site's shots come from never loads a
- * lazily-loaded image, so `status-board-shot.swift` runs each page through
- * WebKit instead. It is compiled on first use and the binary is left beside the
- * source, so a later run starts straight away and a run after the source has
- * changed compiles it again.
- *
- * Every shot is written the same way once it is taken - encoded by cwebp into
- * the folder the home page reads from - so a run is readied and a shot encoded
- * here rather than in each script that takes one.
- */
+// Renders the home page's shots through WebKit (`status-board-shot.swift`, built on first use),
+// because the screenshot service never loads lazy images, then encodes them with cwebp.
 import { execFile } from 'node:child_process'
 import { access, mkdir, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'

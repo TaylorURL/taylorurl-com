@@ -1,4 +1,4 @@
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
 import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
@@ -96,10 +96,10 @@ const QUESTIONS = [
 
 const RELATED = ['desktop-apps', 'online-tools', 'automation']
 
-export default function MobileApps() {
+export default function MobileAppsView() {
   return (
     <div>
-      <Seo
+      <SEO
         title="iOS and Android App Development in Baytown, TX"
         description="iOS and Android apps for Baytown, TX businesses: booking, ordering, loyalty, and tools for staff, wired to the website and published on both stores."
         path={PAGE_PATH}

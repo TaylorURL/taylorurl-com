@@ -19,10 +19,8 @@ export function stageIndex(id) {
 }
 
 /**
- * Runs a check, calling `onStage` as each stage finishes. The answer is
- * newline-delimited JSON: each line names a stage, and the last holds the
- * reading or a fault. A buffering proxy only loses the progress, not the result.
- *
+ * Runs a check, calling `onStage` as each stage finishes. The answer is one JSON line per stage,
+ * ending with the reading or a fault, so a buffering proxy loses only the progress.
  * @param {{site: string, email: string}} asked What the visitor typed.
  * @param {{onStage?: (id: string) => void, signal?: AbortSignal}} [options]
  * @returns {Promise<object>} The reading.

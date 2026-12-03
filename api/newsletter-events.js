@@ -1,8 +1,5 @@
-/**
- * Resend webhook for newsletter events (delivered, opened, clicked, bounced, spam). Accepts the URL
- * secret or a Svix signature. Bounces and spam reports suppress the address on every list.
- * Webhooks can arrive more than once, so repeats never change a count.
- */
+// Resend webhook for newsletter events. Bounces and spam reports block the address on every list,
+// and a repeated webhook never changes a count.
 
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { rawBody } from '../lib/utils/http/BodyUtility.js'

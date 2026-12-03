@@ -26,10 +26,8 @@ export const dropThread = () => held(store => store.removeItem(THREAD_KEY))
 let toldOnce = false
 
 /**
- * Logs, once per page, that no chat widget was drawn. A probe that answers
- * `{"up": false}` is a clean 200 that no monitor catches, so this is the only
- * signal. The error reporter wraps console.error and keeps it out of the visitor's console.
- *
+ * Logs once per page that no chat widget was drawn: an `{"up": false}` probe is a clean 200 that
+ * no monitor catches. The error reporter keeps it out of the visitor's console.
  * @param {string} why - What the door answered, in the report's own words.
  */
 function tellUsTheAssistantIsGone(why) {
@@ -38,9 +36,8 @@ function tellUsTheAssistantIsGone(why) {
   console.error(`Live chat: no assistant, so no widget was drawn. ${why}`)
 }
 
-// Gaps between retries (four asks in all). The home-hosted assistant drops off
-// for minutes at a time while still up. The first gap is past the endpoint's
-// 10 s cache of a no, so the retry gets a fresh answer.
+// Gaps between retries. The home-hosted assistant drops off for minutes at a time, and the first
+// gap outlasts the endpoint's 10 s cache of a no.
 export const ASK_GAPS_MS = [12000, 30000, 60000]
 
 const cancelled = () => Object.assign(new Error('The probe was cancelled.'), { name: 'AbortError' })

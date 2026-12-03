@@ -1,13 +1,11 @@
-import {
-  CallToAction,
-  Grid,
-  LinkCard,
-  PageIntro,
-  Section,
-  SectionHead,
-  WorkCard,
-} from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
+import { CallToAction } from '@components/kit/CallToAction'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import { WorkCard } from '@components/kit/WorkCard'
+import SEO from '@components/seo/SEO'
 import { detailOf, studyHref } from '@utils/portfolio/WorkUtility'
 import { AREAS } from '@constants/towns-and-trades/AreaConstants'
 import { LOCAL_PORTFOLIO } from '@constants/portfolio/PortfolioConstants'
@@ -20,7 +18,7 @@ const DESCRIPTION =
 // More trades than this and the card stops reading as a summary.
 const TRADES_ON_CARD = 3
 
-export default function Areas() {
+export default function AreasView() {
   const towns = AREAS.map(area => ({
     ...area,
     trades: area.trades
@@ -31,7 +29,7 @@ export default function Areas() {
 
   return (
     <>
-      <Seo
+      <SEO
         title="Service Areas: Baytown and Houston, TX"
         description={DESCRIPTION}
         path="/areas"

@@ -1,9 +1,5 @@
-/**
- * Speed Check: POST { site, email, campaign?, referrer? } streams NDJSON, one line per stage,
- * then the reading, because a report takes most of a minute. Uses the same scoring as outreach.
- * Rate limits are counted in the database, since one instance's memory is not a real limit.
- * Writes a speed_checks row before work starts, files a prospect and lead, and notifies the studio.
- */
+// Speed Check: POST { site, email } streams one NDJSON line per stage, since a report takes most
+// of a minute. Rate limits live in the database, because one instance's memory is not a limit.
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { readBody } from '../lib/utils/http/BodyUtility.js'
 import { countOf } from '../lib/services/db/RowService.js'

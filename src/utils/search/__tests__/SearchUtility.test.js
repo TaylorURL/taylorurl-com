@@ -1,6 +1,5 @@
-// Guards ranking (a weighted page must not appear unless it matches) and the data fields the index reads,
-// since a renamed field silently indexes `undefined`. Trades are not loaded here: that module needs JSX.
-// Run with: npm run check:site-search
+// Guards ranking and the fields the search index reads, since a renamed field silently indexes
+// `undefined`. Run: npm run check:site-search
 
 import path from 'node:path'
 import { registerHooks } from 'node:module'

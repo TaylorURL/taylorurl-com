@@ -1,36 +1,6 @@
 /**
- * Regenerates the reviewer marks in `public/images/reviews/`.
- *
- * A review card is stronger for showing the mark of the business that left it,
- * and every one of those businesses already publishes its mark as the icon its
- * own site loads. So the mark is taken from the site rather than drawn again
- * here, which means a client who rebrands only has to rebrand once.
- *
- * The site's declared icons are read out of its markup and the largest is
- * taken, falling back to `/apple-touch-icon.png` and then `/favicon.ico` for a
- * site that declares nothing. Sizes come from the `sizes` attribute where it is
- * given and from the file itself where it is not, because a site is free to
- * declare a size it does not serve.
- *
- * An icon is drawn for a tab and a home screen and usually carries a square of
- * ground for them. The card stands the mark on its own paper, so the square is
- * keyed off by `key-mark.py` before the file is placed. It is placed under a
- * name that ends in the hash of its bytes, and `review-marks.js` is rewritten
- * to say which name each site's mark is under. `/images/` is served immutable
- * for a year, so a mark written back under the name a browser already holds
- * would never be seen again by anyone who had seen the old one; the hash gives
- * a changed mark a new name and an unchanged one its old name, and the card
- * reads the manifest rather than guessing.
- *
- * Run it whenever a client changes their mark:
- *
- *   npm run capture:review-logos                      every reviewer
- *   npm run capture:review-logos -- tiretracker.app   only these display URLs
- *
- * The output is committed. A card that fetched a mark from the client's own
- * server on every page view would hand each visitor's address to three other
- * sites and lose the card whenever one of them was down. It needs macOS for
- * `sips` and Pillow for the keying.
+ * Saves each reviewer's site icon to `public/images/reviews/` under a hashed name, since /images/
+ * is cached for a year. `key-mark.py` removes the background. Needs macOS `sips` and Pillow.
  */
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -47,9 +17,7 @@ const MARKS = join(ROOT, 'public/images/reviews')
 const MANIFEST = join(ROOT, 'src/constants/reputation/ReviewMarkConstants.js')
 const KEY_MARK = join(ROOT, 'scripts/reviews/key-mark.py')
 
-// Twice the 44px the card draws the mark at, rounded up to the next icon size a
-// site is likely to actually serve. Anything larger is bytes a visitor pays for
-// and never sees.
+// Twice the 44px the card draws, rounded up to a common icon size.
 const EDGE = 96
 
 /** Every icon a page declares, largest first. */
@@ -61,9 +29,7 @@ function declaredIcons(html, origin) {
       const href = tag.match(/href=["']([^"']+)["']/i)?.[1]
       const declared = tag.match(/sizes=["'](\d+)x\d+["']/i)?.[1]
       if (!href) return null
-      // An apple-touch-icon that declares no size is 180, which is the size
-      // Apple asks for and the size sites serve. Reading it as nothing puts it
-      // behind a 48px favicon, and the tile then upscales the smaller file.
+      // An apple-touch-icon with no size is 180px, so it isn't ranked below a 48px favicon.
       const touch = /rel=["'][^"']*apple-touch-icon/i.test(tag)
       return { url: new URL(href, origin).href, size: Number(declared ?? (touch ? 180 : 0)) }
     })
@@ -71,13 +37,8 @@ function declaredIcons(html, origin) {
     .sort((first, second) => second.size - first.size)
 }
 
-/**
- * Writes the best icon a site serves to `out`, squared to the mark's size.
- *
- * Largest first, and the first candidate that both downloads and converts wins.
- * A site is free to declare an icon it does not serve, and free to serve one in
- * a format sips will not open, so a candidate is only proved by converting it.
- */
+// Saves the best icon a site serves to `out`. Largest first; a candidate counts only if it
+// downloads and converts.
 async function captureIcon(displayUrl, out, staged) {
   const origin = `https://${displayUrl}`
   const page = await fetch(origin, { redirect: 'follow' })

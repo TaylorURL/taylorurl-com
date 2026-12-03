@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ThumbsUp } from 'lucide-react'
 import ReviewStars from '@components/reviews/ReviewStars'
 import TrustpilotLogo from '@components/marks/TrustpilotLogo'
-import { reviewSourceInk, reviewSourceMark } from '@components/marks/ReviewMarks'
+import { reviewSourceInk, reviewSourceMark } from '@utils/reputation/ReviewSourceMarkUtility'
 import { CARD } from '@constants/kit/KitStyleConstants'
 import { retryImage, RETRY_ATTEMPTS } from '@utils/loading/RetryImageUtility'
 import { reviewLogoSrc, reviewSource } from '@constants/reputation/ReviewConstants'
@@ -96,15 +96,11 @@ function ClientAvatar({ name, business, displayUrl }) {
 }
 
 /**
- * One client review, shared by the home page and case studies so the two never drift.
- * It stretches to the row's height so cards in a row share one bottom edge.
- *
+ * One client review, shared by the home page and case studies so the two never drift. It stretches
+ * to the row's height so cards in a row line up at the bottom.
  * @param {object} props
- * @param {{displayUrl: string, name: string, business: string, quote: string,
- *   rating?: number, place?: string, source: string}} props.review An entry
- *   from `CLIENT_REVIEW_LIST`.
- * @param {string} [props.className] Passed to the figure, so the surface
- *   showing it decides its width.
+ * @param {object} props.review An entry from `CLIENT_REVIEW_LIST`.
+ * @param {string} [props.className] Passed to the figure, so the page showing it sets its width.
  */
 export default function ClientTestimonialCard({ review, className = '' }) {
   return (

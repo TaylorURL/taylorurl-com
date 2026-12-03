@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { useToast } from '@hooks/chrome/useToast'
 import { supabase } from '@services/supabase/SupabaseService'
 import { faultMessage } from '@utils/errors/FaultUtility'
@@ -40,7 +40,7 @@ async function adoptRecovery() {
   return Boolean(data.session)
 }
 
-export default function ResetPassword() {
+export default function ResetPasswordView() {
   const [stage, setStage] = useState('reading')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -91,7 +91,7 @@ export default function ResetPassword() {
   }
 
   const head = (
-    <Seo
+    <SEO
       title="Set a New Password"
       description="Set a new password on your TaylorURL console account from the link sent to your address."
       path="/reset-password"

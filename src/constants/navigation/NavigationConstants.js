@@ -7,32 +7,31 @@ import {
   SOFTWARE_SERVICES,
 } from '@constants/pages/ServiceConstants'
 import { SERVICE_MARKS } from '@constants/pages/ServiceMarkConstants'
-import { MarkFacebook, MarkInstagram } from '@components/marks/BrandMarks'
-import { REVIEW_SOURCE_MARKS } from '@components/marks/ReviewMarks'
-import { SERIES_MARKS } from '@components/marks/SeriesMarks'
+import { MarkFacebook } from '@components/marks/MarkFacebook'
+import { MarkInstagram } from '@components/marks/MarkInstagram'
+import { REVIEW_SOURCE_MARKS } from '@constants/reputation/ReviewSourceMarkConstants'
+import { SERIES_MARKS } from '@constants/marks/SeriesMarkConstants'
 import { FACEBOOK_PAGE_URL } from '@constants/reputation/FacebookConstants'
 import { reviewSource, reviewSourcesWith } from '@constants/reputation/ReviewConstants'
 import { TOOLS_INDEX } from '@constants/pages/ToolConstants'
 import { BLOG_SERIES } from '@constants/blog/BlogSeriesConstants'
-import {
-  MarkArea,
-  MarkCanvass,
-  MarkCurve,
-  MarkFrame,
-  MarkIndex,
-  MarkNow,
-  MarkPage,
-  MarkPanel,
-  MarkPulse,
-  MarkQuery,
-  MarkGauge,
-  MarkScan,
-  MarkSquare,
-  MarkStack,
-  MarkSteps,
-  MarkTalk,
-  MarkTrade,
-} from '@components/marks/Marks'
+import { MarkArea } from '@components/marks/MarkArea'
+import { MarkCanvass } from '@components/marks/MarkCanvass'
+import { MarkCurve } from '@components/marks/MarkCurve'
+import { MarkFrame } from '@components/marks/MarkFrame'
+import { MarkIndex } from '@components/marks/MarkIndex'
+import { MarkNow } from '@components/marks/MarkNow'
+import { MarkPage } from '@components/marks/MarkPage'
+import { MarkPanel } from '@components/marks/MarkPanel'
+import { MarkPulse } from '@components/marks/MarkPulse'
+import { MarkQuery } from '@components/marks/MarkQuery'
+import { MarkGauge } from '@components/marks/MarkGauge'
+import { MarkScan } from '@components/marks/MarkScan'
+import { MarkSquare } from '@components/marks/MarkSquare'
+import { MarkStack } from '@components/marks/MarkStack'
+import { MarkSteps } from '@components/marks/MarkSteps'
+import { MarkTalk } from '@components/marks/MarkTalk'
+import { MarkTrade } from '@components/marks/MarkTrade'
 
 // Numbers, because Framer cannot read CSS custom properties. Keep in step with --nav-easing, --nav-duration and --nav-duration-slow.
 export const NAV_EASE = [0.16, 1, 0.3, 1]
@@ -101,9 +100,8 @@ const studySlug = project =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-// No marks: one drawing repeated beside client names adds nothing.
-// Written against the build-time key so the bundler drops this data from the other site's chunk.
-// PortfolioConstants also marks its derivations pure; without both, all client data leaks into the second site.
+// No marks: one drawing repeated beside client names adds nothing. Written against the build-time
+// key, with PortfolioConstants marked pure, so client data stays out of the other site's chunk.
 const CASE_STUDY_ENTRIES = IS_SECOND_SITE
   ? []
   : FEATURED_STUDIES.map(({ displayUrl, summary }) => {
@@ -134,9 +132,8 @@ export const FACEBOOK_URL = FACEBOOK_PAGE_URL
 // Kept here, not in `@data`: Instagram holds no reviews, so nothing else has to match it.
 export const INSTAGRAM_URL = 'https://www.instagram.com/taylorwebdev/'
 
-// Built from the review registry; a network with no address for a column is dropped, not drawn as a dead link.
-// `summarised` drops row summaries where the column head already says it.
-// Written against the build-time key so the bundler drops this data from the other site's chunk.
+// Built from the review registry; a network with no address is dropped. `summarised` drops row
+// summaries the column head already says. Uses the build-time key so the other site drops it.
 const reviewColumn = (head, link, summarised) => ({
   head,
   items: IS_SECOND_SITE
@@ -172,9 +169,8 @@ const REVIEW_FEATURE = featureSource && {
     })),
 }
 
-// Column layout: `kind: 'tiles'` with `per` cards a row, `dense` for name-only rows, `span`/`rows` for grid placement.
-// Above `wideAt` px the `gridWide`, `spanWide`, `rowsWide` and `perWide` values apply. Cover photos are Unsplash, no credit required.
-// /start is left out because the bar's own button opens it.
+// `kind: 'tiles'` takes `per` cards a row; `dense`, `span` and `rows` place it, with `*Wide` values
+// above `wideAt` px. /start is left out because the bar's own button opens it.
 const STUDIO_NAV_GROUPS = [
   {
     key: 'services',

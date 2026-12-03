@@ -1,8 +1,5 @@
-/**
- * Re-sends the day's cold mail to STUDIO_INBOX as the businesses saw it, with the
- * open square removed and tracking/unsubscribe tokens set to `copy` so a copy never reports back.
- * Writes nothing, so no queue, cap or ledger counts a copy.
- */
+// Re-sends the day's cold mail to STUDIO_INBOX as the businesses saw it, with tracking set to
+// `copy` so a copy never reports back. Writes nothing.
 
 import { bearerOr401, methodsOr405, servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
 import { isScheduler } from '../../lib/utils/http/SchedulerUtility.js'

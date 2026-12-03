@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { useSession } from '@hooks/session/useSession'
+import { useSession } from '@hooks/sessions/useSession'
 import { useToast } from '@hooks/chrome/useToast'
 import { useCallList } from '@hooks/console/useCallList'
 import { usePlacePhotos } from '@hooks/console/usePlacePhotos'
@@ -27,15 +27,13 @@ import {
   statusWords,
   verificationOf,
 } from '@lib/utils/outreach/prospects/SocialUtility.js'
-import {
-  Area,
-  ConsolePage,
-  GoalBar,
-  Panel,
-  PanelBody,
-  SectionNotice,
-  SkeletonList,
-} from '../../../../components/console/ConsoleUI'
+import { Area } from '../../../../components/console/Area'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { GoalBar } from '../../../../components/console/GoalBar'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { SectionNotice } from '../../../../components/console/SectionNotice'
+import { SkeletonList } from '../../../../components/console/SkeletonList'
 import {
   BUTTON,
   CONTROL_H,
@@ -781,7 +779,7 @@ function Today({ today, loading }) {
   )
 }
 
-export default function CallListPage() {
+export default function CallListView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const list = useCallList({ token })

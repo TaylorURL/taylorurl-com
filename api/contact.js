@@ -5,7 +5,7 @@ import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { readBody } from '../lib/utils/http/BodyUtility.js'
 import { createClient } from '@supabase/supabase-js'
 import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
-import { questionsFor } from '../lib/constants/enquiry/QuestionConstants.js'
+import { questionsFor } from '../lib/constants/enquiries/QuestionConstants.js'
 import { markLead } from '../lib/services/leads/LeadRecordService.js'
 import {
   SOURCES,

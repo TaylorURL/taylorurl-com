@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { AlertTriangle, Check, Minus, Search } from 'lucide-react'
 import CheckProgress from '@components/conversion/CheckProgress'
 import CheckScope from '@components/conversion/CheckScope'
-import { Section, TextLink } from '@components/kit/Kit'
+import { Section } from '@components/kit/Section'
+import { TextLink } from '@components/kit/TextLink'
 import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
 import ToolEnquiry from './ToolEnquiry'
 import { enquiryLines, reportFor } from '@utils/tools/FindingsUtility'
@@ -13,7 +14,8 @@ import { faultFromResponse, faultMessage } from '@utils/errors/FaultUtility'
 import { FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { RUN_FAULT, toneOf } from '../../../utils/tools/BandUtility'
 import { useElapsed } from '../../../hooks/tools/useElapsed'
-import { ScoreRing, ToolHero } from './ToolParts'
+import { PageSpeedRing } from './PageSpeedRing'
+import { ToolHero } from './ToolHero'
 
 // Names the address, not the inner failure, because the address is what the visitor can fix.
 const NOT_READ = 'That address could not be read. Check the spelling and run it again.'
@@ -228,7 +230,7 @@ function Scores({ reading }) {
                   <div key={score.key}>
                     <dt className="sr-only">{score.label}</dt>
                     <dd className="flex items-center gap-3">
-                      <ScoreRing
+                      <PageSpeedRing
                         score={scored ? value : null}
                         stroke={toneOf(value).stroke}
                         size={44}

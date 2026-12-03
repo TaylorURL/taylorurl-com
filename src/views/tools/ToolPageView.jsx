@@ -1,29 +1,29 @@
 import { useParams } from 'react-router-dom'
-import Seo from '@components/seo/SEO'
-import { CallToAction } from '@components/kit/Kit'
+import SEO from '@components/seo/SEO'
+import { CallToAction } from '@components/kit/CallToAction'
 import { toolBySlug } from '@constants/pages/ToolConstants'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
-import NotFound from '../errors/NotFoundView'
+import NotFoundView from '../errors/NotFoundView'
 import GooglePresenceCheck from './parts/GooglePresenceCheck'
 import LogoCleaner from './parts/LogoCleaner'
-import QrCodeGenerator from './parts/QRCodeGenerator'
+import QRCodeGenerator from './parts/QRCodeGenerator'
 
 // A registry tool with no flow here has no page, which keeps half-built tools out of the navigation and sitemap.
 const FLOWS = {
   'google-presence-check': GooglePresenceCheck,
   'logo-background-remover': LogoCleaner,
-  'qr-code-generator': QrCodeGenerator,
+  'qr-code-generator': QRCodeGenerator,
 }
 
-export default function ToolPage() {
+export default function ToolPageView() {
   const { slug } = useParams()
   const tool = toolBySlug(slug)
   const Flow = tool && FLOWS[tool.slug]
-  if (!tool || !Flow) return <NotFound />
+  if (!tool || !Flow) return <NotFoundView />
 
   return (
     <div>
-      <Seo
+      <SEO
         title={tool.title}
         description={tool.description}
         path={tool.path}

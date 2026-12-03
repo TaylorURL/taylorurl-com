@@ -96,18 +96,15 @@ function reachable({ data, width, height }, background, near) {
 }
 
 /**
- * Lift the background out of an image.
+ * Removes the background from an image. `softness` sets the band that keeps a smooth edge, and
+ * `unmix` takes the background's colour out of edge pixels, which removes the halo.
  * @param {{ data: Uint8ClampedArray, width: number, height: number }} image
  * @param {object} [options]
- * @param {number[]} [options.background] - The colour to remove. Read off the
- *   border when it is not given.
- * @param {number} [options.tolerance] - How far from that colour still counts
- *   as background, 0 to 1.
- * @param {number} [options.softness] - How wide the band is between fully gone
- *   and fully kept, 0 to 1. The band is what carries an antialiased edge.
+ * @param {number[]} [options.background] - The colour to remove; read from the border if not given.
+ * @param {number} [options.tolerance] - How far from that colour still counts as background, 0-1.
+ * @param {number} [options.softness] - How wide the edge band is, 0 to 1.
  * @param {string} [options.reach] - `outside` or `everywhere`.
- * @param {boolean} [options.unmix] - Take the background's own contribution
- *   back out of a part-covered pixel's colour, which is what removes the halo.
+ * @param {boolean} [options.unmix] - Whether to remove the background's colour from edge pixels.
  * @returns {{ data: Uint8ClampedArray, width: number, height: number }} A new image.
  */
 export function cutout(image, options = {}) {

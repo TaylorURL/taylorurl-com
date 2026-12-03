@@ -1,12 +1,5 @@
-/**
- * A reply as the mailbox hands it to the watch job.
- *
- * Two checks run the job over a mailbox - one for the writes a reply makes and
- * one for the notice that puts it in front of a person - and both start from
- * the same reply to a letter the studio sent, and read the same report of a
- * letter that never arrived. What the mailbox holds arrives as a list rather
- * than over a socket, so nothing is read from a real mailbox.
- */
+// A reply as the mailbox hands it to the watch job, plus a bounce report, shared by both checks
+// that run the job. Nothing is read from a real mailbox.
 
 /**
  * One inbound message, shaped the way the mailbox reader hands them over. What

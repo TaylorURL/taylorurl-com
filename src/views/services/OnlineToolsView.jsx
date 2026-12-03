@@ -1,7 +1,9 @@
-import Seo from '@components/seo/SEO'
-import { TextLink } from '@components/kit/Kit'
+import SEO from '@components/seo/SEO'
+import { TextLink } from '@components/kit/TextLink'
 import { TYPE } from '@constants/kit/KitStyleConstants'
-import { ToolPaypal, ToolSquare, ToolStripe } from '@components/marks/ToolMarks'
+import { ToolPaypal } from '@components/marks/ToolPaypal'
+import { ToolSquare } from '@components/marks/ToolSquare'
+import { ToolStripe } from '@components/marks/ToolStripe'
 import { serves } from '@constants/navigation/NavigationConstants'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
@@ -131,10 +133,10 @@ const QUESTIONS = [
 
 const RELATED = ['new-website', 'ad-tracking', 'mobile-apps']
 
-export default function OnlineTools() {
+export default function OnlineToolsView() {
   return (
     <div>
-      <Seo
+      <SEO
         title="Online Booking and Ordering in Baytown, TX"
         description="Online booking, ordering ahead, and payment built into a small business website, with checkout through Stripe, Square, or PayPal, wired to the software you run."
         path={PAGE.path}

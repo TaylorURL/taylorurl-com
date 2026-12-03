@@ -128,9 +128,8 @@ async function superseded() {
 }
 
 /**
- * Reloads into the newer build. Callers opt in with `renews`, since reloading for a decorative chunk
- * throws away the reader's page. Shares the boundary's reload guard; once spent, throws so the boundary
- * draws an actionable screen instead of a fallback that never settles.
+ * Reloads into the newer build when the caller opts in with `renews`. Once the shared reload guard
+ * is spent it throws, so the boundary shows an actionable screen.
  * @param {unknown} reason - What the pass died of, thrown where no reload is left to take.
  * @returns {Promise<never>} A promise that never settles, where a reload is on its way.
  */
@@ -151,12 +150,16 @@ export function warm(factory) {
 }
 
 /**
- * `React.lazy` that retries a failed chunk at fresh addresses (350 ms, 700 ms, then `waitMs`), then
- * re-throws for the surrounding boundary.
- * @param {() => Promise<{ default: React.ComponentType }>} factory - Dynamic import of a module with a default component.
- * @param {{ retries?: number, delayMs?: number, waits?: number, waitMs?: number, after?: unknown, renews?: boolean }} [options] -
- *   `after` is an earlier pass's error (or a function returning one); given one, the plain address is skipped.
- *   `renews` false means a superseded build is left alone instead of reloading.
+ * `React.lazy` that retries a failed chunk at fresh addresses, then re-throws for the boundary.
+ * `after` is an earlier error (or a function returning one) and skips the plain address.
+ * @param {() => Promise<{ default: React.ComponentType }>} factory - Import of a default component.
+ * @param {object} [options]
+ * @param {number} [options.retries]
+ * @param {number} [options.delayMs]
+ * @param {number} [options.waits]
+ * @param {number} [options.waitMs]
+ * @param {unknown} [options.after]
+ * @param {boolean} [options.renews]
  * @returns {React.LazyExoticComponent} A lazy component with retry built in.
  */
 export function lazyWithRetry(

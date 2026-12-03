@@ -13,12 +13,8 @@ function pathNow() {
   }
 }
 
-/**
- * Posts an inquiry to `api/contact.js`. Resolves on success; on a non-2xx
- * answer throws an Error with a sentence fit to show the sender. The conversion
- * is reported here, the one place that knows the endpoint accepted it. Name,
- * email and phone go to the tag so the conversion can be matched to its click.
- */
+// Posts an inquiry to `api/contact.js`; a non-2xx throws an Error with a sentence fit for the
+// sender. The conversion is reported here, the one place that knows the endpoint accepted it.
 export async function submitEnquiry({
   form,
   name,

@@ -1,6 +1,5 @@
-// Resend inbound webhook for the lead relay: a studio reply to a relay address is filed in lead_messages,
-// then forwarded to the lead. Row first, send second, so a Resend retry never forwards twice.
-// Suppressed leads still get replies: those lists cover studio mail, not answers to their own enquiry.
+// Resend inbound webhook: a studio reply to a relay address is saved in lead_messages, then sent
+// on to the lead. Saving first means a Resend retry never forwards twice.
 
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { rawBody } from '../lib/utils/http/BodyUtility.js'

@@ -1,8 +1,5 @@
-/**
- * Counts a message as opened when its image is fetched. The token is per message, never the
- * unsubscribe token, since it travels in an image URL. Opens are a noisy lower bound: Apple
- * Mail prefetches, Gmail caches, and images-off readers never count.
- */
+// Counts a message as opened when its image loads. Opens are a rough lower bound: Apple Mail
+// preloads, Gmail caches, and readers with images off never count.
 
 import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
 import { connect } from '../../lib/services/db/DBClientService.js'

@@ -7,11 +7,8 @@ import { VIEW_KEYS as SECOND_SITE_VIEWS } from '../../../lib/constants/site/Tayl
 /** The second site has no console or sign-in. The router and the nav bar both read this so they agree. */
 export const HAS_ACCOUNTS = !IS_SECOND_SITE
 
-/**
- * Data, so the browser entry can pass lazy() views and the prerender eager ones.
- * `key` is the view's file name under `@views`. `account: true` routes are dropped
- * on a build without accounts.
- */
+// Plain data, so the browser can load views lazily and the prerender eagerly. `key` is the view's
+// file name under `@views`; `account: true` routes are dropped on builds without accounts.
 const ALL_ROUTES = [
   { key: 'Home', index: true },
   { key: 'About', path: 'about' },

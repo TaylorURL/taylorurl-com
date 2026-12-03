@@ -1,26 +1,5 @@
-// Renders one page to a PNG through WebKit, for `capture-status-board.js`.
-//
-// The screenshot service the portfolio captures use renders a page without ever
-// loading a lazily-loaded image, which is most of what the status board is: the
-// client marks beside the site names never appear in one of its shots. So this
-// asset is taken by a real engine instead, and WebKit is the one already on the
-// machine.
-//
-//   swiftc -O status-board-shot.swift -o status-board-shot
-//   ./status-board-shot --url https://www.taylorurl.com/console/status --out shot.png
-//
-// `--theme light|dark` picks the palette the page paints in. The setting is the
-// reader's own, kept in localStorage and read by a script in the page head, so
-// it is written there before the first navigation rather than asked for after
-// one.
-//
-// `--scale` multiplies the rasterised density, so a 1200x750 layout asked for at
-// 3 lands as 3600x2250 and survives being resized down to a committed asset.
-//
-// `--selector` frames the shot on one element instead of on the top of the page,
-// and `--pad` is the air left above it. The element is measured after the page
-// has settled, so the shot follows its subject down the page rather than holding
-// an offset that was right on the day it was written.
+// Renders a page to PNG with WebKit for `capture-status-board.js`; the screenshot service skips
+// lazy images. Options: --theme light|dark, --scale, --selector, --pad. Build with swiftc -O.
 
 import AppKit
 import Foundation
@@ -71,9 +50,7 @@ app.setActivationPolicy(.accessory)
 let frame = NSRect(x: 0, y: 0, width: width, height: height)
 let configuration = WKWebViewConfiguration()
 
-// Written at document start, so the pre-paint script in the page head reads the
-// asked-for setting on the first navigation and the page never paints light
-// before turning dark.
+// Set at document start so the page's own head script picks up the theme before first paint.
 configuration.userContentController.addUserScript(
     WKUserScript(
         source: """
@@ -87,9 +64,7 @@ configuration.userContentController.addUserScript(
 
 let web = WKWebView(frame: frame, configuration: configuration)
 
-// A view no window owns lays out at zero size, which prints a blank page. The
-// window it is given is parked past the edge of every screen, so hosting it
-// costs nothing anybody sees.
+// A view with no window lays out at zero size, so it gets a window parked off screen.
 let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
 window.contentView = web
 window.setFrameOrigin(NSPoint(x: -100_000, y: -100_000))
@@ -136,9 +111,7 @@ if !loaded.done { fail("the page did not finish loading inside 60s") }
 // The board fills from a fetch, so the render waits past the load event.
 wait(seconds: settle)
 
-// Nothing offscreen crosses an IntersectionObserver, so every element waiting on
-// one to fade in holds at zero opacity and the page prints blank. The entrance
-// animations are stood down rather than waited on, because no wait ends them.
+// Off screen, IntersectionObserver never fires, so entrance animations are turned off instead.
 let standDown = """
 (function () {
   const style = document.createElement('style')
@@ -170,11 +143,7 @@ wait(seconds: 10) { stoodDown }
 if text == 0 { fail("the page rendered no text") }
 wait(seconds: 1.5)
 
-// Where on the page the shot starts. Left alone it is the top, which is what a
-// page whose subject is the first thing on it wants. `--selector` is for the
-// rest: the artefact is named rather than measured, so the offset is whatever
-// the page currently puts it at and a shot cannot drift off its subject when
-// the copy above it gains a line.
+// Top of the shot: the page top, or the `--selector` element measured after the page settles.
 var top = 0.0
 if !selector.isEmpty {
     let find = """

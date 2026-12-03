@@ -1,8 +1,5 @@
-/**
- * Reads the outreach inboxes over IMAP for replies and hard bounces, files them, and forwards replies a person wrote.
- * Changes no flags; a message is recognized again by its stored Message-ID, so rerunning writes nothing twice.
- * Opt-outs are read from every reply first because the letter invites opting out by reply (CAN-SPAM).
- */
+// Reads the outreach inboxes for replies and hard bounces and files them; a stored Message-ID
+// stops repeats. Opt-outs are read from every reply first, since the letter invites them.
 
 import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
 import { ImapFlow } from 'imapflow'

@@ -1,21 +1,26 @@
 import { useParams } from 'react-router-dom'
-import { CallToAction, Grid, LinkCard, PageIntro, Section, SectionHead } from '@components/kit/Kit'
-import Seo from '@components/seo/SEO'
-import NotFound from '@views/errors/NotFoundView'
+import { CallToAction } from '@components/kit/CallToAction'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
+import SEO from '@components/seo/SEO'
+import NotFoundView from '@views/errors/NotFoundView'
 import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
 import { BLOG_SERIES_INDEX, findSeries } from '@constants/blog/BlogPostConstants'
 
-export default function BlogSeries() {
+export default function BlogSeriesView() {
   const { slug } = useParams()
   const series = findSeries(slug)
 
-  if (!series) return <NotFound />
+  if (!series) return <NotFoundView />
 
   const others = BLOG_SERIES_INDEX.filter(other => other.slug !== series.slug)
 
   return (
     <>
-      <Seo
+      <SEO
         title={`${series.name}: ${series.tagline}`}
         description={series.description}
         path={`/blog/series/${series.slug}`}

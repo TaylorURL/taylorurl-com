@@ -1,29 +1,6 @@
 /**
- * Checks the portfolio data against the sites it claims to show.
- *
- *   npm run audit:portfolio
- *
- * A portfolio row is the only page on this site whose truth lives somewhere
- * else: a client can rebrand, move to another platform, or let a domain lapse
- * without a commit landing here, and the row keeps describing whatever was
- * true the day it was written. This reads the live sites and reports where the
- * two have come apart.
- *
- * Per entry it confirms the URL still answers, that both committed captures
- * exist and are large enough to be real shots rather than blank frames, and it
- * prints the live title and meta description so a rebrand shows up next to the
- * recorded copy. It also names captures under `public/portfolio/` that no entry
- * points at any more, the outreach email's JPEG alongside the device shots.
- *
- * `scripts/portfolio/portfolio-sites.json` holds the domains deliberately absent from the
- * portfolio, each with the reason. Finding a newly launched site that belongs
- * in the portfolio needs the repository list, which this script has no
- * credentials for; the daily maintenance routine does that half and reads this
- * file to tell a deliberate omission from an oversight.
- *
- * Exits non-zero when anything failed, so it can gate a run. It reaches the
- * open internet and is therefore not part of CI, where an unrelated client's
- * outage would stop the build.
+ * Checks each portfolio entry against the live site: URL answers, captures exist and aren't blank,
+ * live title shown. Lists orphan captures. Not in CI, since it needs the internet.
  */
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -38,11 +15,7 @@ const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '../..')
 const PUBLIC_DIR = resolve(ROOT, 'public')
 const DEVICES = ['desktop', 'phone']
 
-// Every directory a retirement leaves files behind in, each with the extension
-// its own captures carry: the device shots a row and a study draw, and the
-// desktop JPEG the outreach email embeds. Sweeping only the first is what let a
-// removed entry's email capture sit unnoticed through two retirements, so both
-// are swept.
+// Every folder that holds captures, with the file type in each, so removed entries leave nothing.
 const CAPTURE_DIRS = [
   { dir: 'portfolio', ext: '.webp' },
   { dir: 'portfolio/email', ext: '.jpg' },
@@ -50,19 +23,12 @@ const CAPTURE_DIRS = [
 
 const REQUEST_TIMEOUT_MS = 30_000
 
-// A blank frame carries almost no detail, which shows up as bytes per pixel
-// rather than as bytes. The flat 10 KB floor belongs to the source PNG the
-// capture script downloads; carried over to the encoded WebP it failed a phone
-// shot of a dark landing page for compressing well rather than for being
-// empty. A painted page lands above 0.02 bytes per pixel and a solid fill an
-// order of magnitude below, so the threshold sits between them, with a flat
-// floor for frames too small for the ratio to mean anything.
+// A blank frame has few bytes per pixel. Real pages land above 0.02 and solid fills far below, so
+// the cutoff sits between, with a flat floor for tiny frames.
 const MIN_BYTES_PER_PIXEL = 0.008
 const MIN_CAPTURE_BYTES = 1500
 
-// Canvas size from a WebP header. The simple lossy and lossless chunks each
-// pack it their own way and VP8X carries it as three-byte minus-one fields;
-// anything else returns null, leaving only the flat floor to apply.
+// Canvas size from a WebP header (VP8, VP8L or VP8X); null for anything else.
 function webpDimensions(bytes) {
   if (bytes.length < 30) return null
   const tag = String.fromCharCode(...bytes.subarray(0, 4), ...bytes.subarray(8, 12))

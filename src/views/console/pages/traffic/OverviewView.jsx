@@ -1,21 +1,19 @@
-import { useConsole } from '../../../../context/console/ConsoleContext'
-import { TrafficChart } from '../../../../components/charts/Charts'
+import { useConsole } from '@hooks/console/useConsole'
+import { TrafficChart } from '../../../../components/charts/TrafficChart'
 import { fullCount } from '../../../../utils/analytics/AnalyticsFormatUtility'
 import { visitorGroups } from '../../../../utils/console/OnNowUtility'
 import { bySource, pageVisitors, topPages } from '../../../../utils/console/RankingUtility'
-import {
-  ConsolePage,
-  EmptyFill,
-  EmptyRow,
-  Panel,
-  PanelBody,
-  PanelFill,
-  RankedList,
-  SectionNotice,
-  SkeletonBox,
-  SkeletonList,
-  SkeletonRows,
-} from '../../../../components/console/ConsoleUI'
+import { ConsolePage } from '../../../../components/console/ConsolePage'
+import { EmptyFill } from '../../../../components/console/EmptyFill'
+import { EmptyRow } from '../../../../components/console/EmptyRow'
+import { Panel } from '../../../../components/console/Panel'
+import { PanelBody } from '../../../../components/console/PanelBody'
+import { PanelFill } from '../../../../components/console/PanelFill'
+import { RankedList } from '../../../../components/console/RankedList'
+import { SectionNotice } from '../../../../components/console/SectionNotice'
+import { SkeletonBox } from '../../../../components/console/SkeletonBox'
+import { SkeletonList } from '../../../../components/console/SkeletonList'
+import { SkeletonRows } from '../../../../components/console/SkeletonRows'
 import {
   CELL_END,
   CELL_TIGHT,
@@ -146,7 +144,7 @@ function YourSites({ area }) {
   )
 }
 
-export default function OverviewPage() {
+export default function OverviewView() {
   const { bulk, detail, knownSites, loading, overview, role, unreachable } = useConsole()
 
   // The frame already tells a client with no linked site; empty cards would repeat it.

@@ -1,9 +1,5 @@
-/**
- * Writes outreach messages, and sends them only when both switches are open:
- * sending_enabled in `outreach_settings` and OUTREACH_SEND_ARMED on the deployment.
- * With either off, the run drafts but never reaches the transport.
- * Writes nothing to `subscribers`: a cold message is not consent to the newsletter.
- */
+// Sends outreach only when sending_enabled is on in `outreach_settings` and OUTREACH_SEND_ARMED is
+// set; otherwise it drafts. Never writes to `subscribers`: a cold message is not consent.
 
 import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
 import { randomUUID } from 'node:crypto'
@@ -412,13 +408,12 @@ async function hold(db, prospect, holdout) {
 }
 
 /**
- * Hands one message to the mail server and returns its message id.
- * Address and mailbox are checked here so every route to the server is guarded; a Gmail refusal rests the studio mailbox.
+ * Hands one message to the mail server and returns its message id. Checks the address and mailbox
+ * here so every route is guarded; a Gmail refusal rests the studio mailbox.
  * @param {object} db A service-role client, which holds the domain cache.
  * @param {() => object} [transport] The mail client, built once per instance.
  * @throws {Undeliverable} Before the transport is touched, when the address fails.
- * @throws {MailboxClosed} Before the transport is touched, when the mailbox is
- *   resting or full.
+ * @throws {MailboxClosed} Before the transport is touched, when the mailbox is resting or full.
  */
 export async function deliver(db, message, from, unsubscribe, transport = mailer, thread = null) {
   await assertDeliverable(db, message.to_address)
@@ -516,13 +511,12 @@ async function warmShot(db, prospect, letter = null) {
 }
 
 /**
- * Files an address check on the prospect. Only a settled refusal moves the stage; the row is never removed.
- * A database without these columns keeps the refusal and only loses the record of it.
+ * Files an address check on the prospect; only a settled refusal moves the stage. Without these
+ * columns the refusal still holds and only its record is lost.
  * @param {object} db A service-role client.
  * @param {object} prospect Row from `outreach_prospects`.
  * @param {{verdict: string, reason: string|null}} check
- * @param {string} [waitsAt] Where an unsettled prospect belongs, when it has
- *   already been claimed and cannot be left where it stands.
+ * @param {string} [waitsAt] Where an unsettled prospect goes once it has already been claimed.
  */
 export async function markAddress(db, prospect, check, waitsAt) {
   const patch = {

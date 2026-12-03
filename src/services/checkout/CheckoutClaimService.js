@@ -1,13 +1,17 @@
 const ENDPOINT = '/api/checkout-claim'
 
 /**
- * The buyer from a finished checkout, plus a sign-in token when the one-use key is still valid.
- * Returns null on any failure instead of throwing, so a buyer who just paid never sees an error.
- * @param {string|null|undefined} sessionId Stripe's id, as it comes back in
- *   the return address.
+ * The buyer from a finished checkout, plus a sign-in token while the one-use key is valid. Returns
+ * null on any failure instead of throwing, so a buyer who just paid never sees an error.
+ * @param {string|null|undefined} sessionId Stripe's id, from the return address.
  * @param {string|null|undefined} claim The one-use key, from the same address.
- * @returns {Promise<{email: string|null, name: string|null, business: string|null,
- *   token: string|null, type: string|null}|null>}
+ * @returns {Promise<ClaimedBuyer|null>}
+ * @typedef {object} ClaimedBuyer
+ * @property {string|null} email
+ * @property {string|null} name
+ * @property {string|null} business
+ * @property {string|null} token
+ * @property {string|null} type
  */
 export async function claimCheckout(sessionId, claim) {
   if (!sessionId) return null

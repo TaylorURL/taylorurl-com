@@ -1,35 +1,10 @@
-/**
- * The database the outreach checks drive their jobs against.
- *
- * A Supabase query is a chain of calls that does nothing until it is awaited,
- * and what a check of these jobs has to know is which queries were made, of
- * which kind, against which table and under which filters - not what a real
- * table happened to hold. So every stand-in answers from a plan written beside
- * the case and keeps what it was asked, and nothing reaches a database.
- *
- * The stand-ins do not all keep the same record. A write check keeps what each
- * write carried, a queue check keeps the order a read asked for, and those live
- * beside the check that reads them. How a plan answers, the shapes a client
- * answers in and the client that keeps every filter are the same wherever they
- * are used, so they are here. So is the way the console endpoint's answer to a
- * refused write is read, since it words that answer the same way whichever
- * action was refused.
- */
+// A fake database for the outreach checks. Answers come from a plan beside each case, and every
+// query is recorded, since the checks are about which queries ran.
 import { ok } from '../harness/checks.js'
 
 /**
- * Answers a query from a plan.
- *
- * A plan is keyed by operation and table - `select:outreach_messages` - and an
- * entry is either one answer or a list of them. A list is served an element per
- * query, the last standing for any after it, which is how several reads of one
- * table in a single run are told apart, and how a case that cares about the
- * first read alone says only that. A query the plan does not name is answered
- * with no rows and no error.
- *
- * A stand-in that can tell which of a run's reads a query is passes that as the
- * role. An entry under `select:outreach_prospects:due` then answers that read,
- * and the plain key answers whatever the named keys leave over.
+ * Answers a query from a plan keyed like `select:outreach_messages`. A list serves one entry per
+ * query, the last repeating; a role key such as `:due` wins over the plain key. Unnamed: no rows.
  */
 export function answersFrom(plan) {
   const pending = new Map()
@@ -48,11 +23,8 @@ export function answersFrom(plan) {
 /** A refusal shaped the way a Supabase client reports one. */
 export const refused = what => ({ data: null, error: { message: what } })
 
-/**
- * Ends a case unless an answer to a refusal gives its reason in a sentence of
- * its own rather than in `what`, the words the refusal carried. The body is
- * drawn on a console screen, and the driver's words belong in the log.
- */
+// Fails the case unless a refusal's answer explains itself instead of echoing `what`, which
+// belongs in the log.
 export function answersInItsOwnWords(answer, what) {
   ok(!answer.body.error.includes(what), `the driver is not quoted: ${answer.body.error}`)
   ok(
@@ -64,11 +36,7 @@ export function answersInItsOwnWords(answer, what) {
 /** A page of rows, shaped the way a Supabase read answers with one. */
 export const rows = data => ({ data, error: null, count: data.length })
 
-/**
- * A storage bucket that already holds whatever capture it is asked for, so a
- * message that shows a business its own site is composed without a picture
- * being fetched.
- */
+// A bucket that already holds every capture, so no picture is fetched.
 export const captureOnFile = {
   from: () => ({
     list: async (_, { search }) => ({ data: [{ name: search }], error: null }),
@@ -78,19 +46,8 @@ export const captureOnFile = {
 }
 
 /**
- * A client that answers each query from a plan and keeps every query it was
- * asked, filters and all.
- *
- * Every filter is recorded rather than applied, because the filters are what
- * these checks are about: a write that reaches the right rows for the wrong
- * reason is the failure, and a stand-in that filtered its own fixtures would
- * answer correctly while the guard it is meant to prove was missing.
- *
- * A read's column list is recorded for the same reason and answered the same
- * way. The fixture is handed back whole whatever was asked for, so a column
- * the job forgot to select is a column the job still receives here, and the
- * behaviour that depends on it goes on working in the check long after it has
- * stopped working in production. The list is asserted instead.
+ * A client that answers from a plan and records every query. Filters and column lists are
+ * recorded, not applied, because they are what the checks assert.
  */
 export function stubDb(plan) {
   const queries = []

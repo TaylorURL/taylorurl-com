@@ -3,7 +3,7 @@ import { Check } from 'lucide-react'
 import ContactMethodChoice from '@components/conversion/ContactMethodChoice'
 import EnquirySend from '@components/conversion/EnquirySend'
 import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import { QUESTIONS } from '@lib/constants/enquiry/QuestionConstants.js'
+import { QUESTIONS } from '@lib/constants/enquiries/QuestionConstants.js'
 import { useToast } from '@hooks/chrome/useToast'
 import { useFormFields } from '@hooks/forms/useFormFields'
 import { faultMessage } from '@utils/errors/FaultUtility'
@@ -19,14 +19,11 @@ const NOT_SENT = 'That message did not send. Try it again in a moment.'
 const ASKED = QUESTIONS.tools
 
 /**
- * The inquiry form a tool ends on. The tool's findings ride along in the message and are shown above the button.
- *
+ * The inquiry form a tool ends on. The tool's findings go in the message and show above the button.
  * @param {object} props
- * @param {Array<{ label: string, value: string }>} props.summary - What the
- *   message carries besides the sender's own words.
+ * @param {Array<{ label: string, value: string }>} props.summary - Findings sent with the message.
  * @param {string} props.projectType - Which tool the inquiry came from.
- * @param {string} props.idPrefix - Prefix for the field ids, so a form on one
- *   tool cannot claim the ids of a form on another.
+ * @param {string} props.idPrefix - Prefix for field ids, so two tools' forms never share ids.
  * @param {string} [props.placeholder] - The prompt in the message field.
  */
 export default function ToolEnquiry({ summary, projectType, idPrefix, placeholder }) {

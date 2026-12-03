@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Band } from '@components/kit/Kit'
+import { Band } from '@components/kit/Band'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import { BLOG_POSTS } from '@constants/blog/BlogPostConstants'
 

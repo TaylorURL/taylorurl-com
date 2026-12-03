@@ -1,51 +1,6 @@
 #!/usr/bin/env python3
-"""Cut the two Geist faces down to the characters the site can actually set.
-
-Geist ships as a full multi-script variable build: Latin, Cyrillic, Vietnamese,
-box drawing, dingbats, and every stylistic set the typeface was drawn with. That
-is a hundred and forty kilobytes across the two files, and both of them sit on
-the critical path - the document names them so they are fetched beside the
-stylesheet, and the largest element on a phone is a line set in the mono face.
-Every kilobyte in there is a kilobyte the first paint waits on, and the site
-sets none of the scripts that make up most of them.
-
-So the files under public/fonts are subsets, and this is what makes them. Run it
-against a freshly downloaded upstream build; commit the result.
-
-    python3 scripts/design/subset-fonts.py <upstream-dir>
-    python3 scripts/design/subset-fonts.py <upstream-dir> --check
-
-What is kept, and why each part of it is kept:
-
-  Basic Latin, Latin-1 Supplement and Latin Extended-A cover the copy in the
-  repository and the names that arrive from the database at runtime. Client and
-  town names are not in the source tree, so the accented ranges are carried
-  whole rather than character by character - a surname is exactly the place a
-  missing glyph would surface, and exactly the place nobody would think to look.
-
-  Combining Diacritical Marks are carried so decomposed text sets correctly.
-  Precomposed text is the norm on the web, but text that has been through a
-  macOS filesystem is not, and a floating accent is as visible as a tofu.
-
-  General Punctuation carries the dashes, the curly quotes, the ellipsis and
-  the middle dot the copy is written with, plus the invisible spaces that
-  formatted dates and figures put between a number and its unit.
-
-  The layout features are the ones a browser can reach: the always-on set, the
-  kerning, the two stylistic sets the stylesheet turns on, the tabular figures
-  the tables and counters are set in, and the numeric and positional features
-  that ordinary `font-variant-numeric` can ask for. The nine stylistic sets
-  nothing declares are dropped, along with `aalt`, which no browser applies -
-  between them they were carrying about a third of the mono file.
-
-  fvar, gvar, HVAR, MVAR and STAT stay intact. These are variable fonts and the
-  site sets six weights off a single file per family; flattening them to a
-  static instance would trade the saving here for five more requests.
-
-scripts/design/check-font-coverage.js holds the result to all of that on every run of
-the test suite, so a re-subset that quietly drops a range fails there rather
-than in front of a reader.
-"""
+"""Cuts the two Geist fonts down to the characters and features the site uses, for a fast paint.
+Usage: subset-fonts.py <upstream-dir> [--check]; check-font-coverage.js guards the result."""
 
 import argparse
 import pathlib

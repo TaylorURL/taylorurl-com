@@ -1,11 +1,16 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CallToAction, Grid, LinkCard, PageIntro, Section, SectionHead } from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
 import { TYPE } from '@constants/kit/KitStyleConstants'
-import Seo from '@components/seo/SEO'
-import NotFound from '@views/errors/NotFoundView'
-import ShareBar from '@components/article/ShareBar'
-import ArticleBody from '@components/article/ArticleBody'
+import SEO from '@components/seo/SEO'
+import NotFoundView from '@views/errors/NotFoundView'
+import ShareBar from '@components/articles/ShareBar'
+import ArticleBody from '@components/articles/ArticleBody'
 import { BLOG_POSTS, findSeries, relatedPosts } from '@constants/blog/BlogPostConstants'
 import { articleFrame } from '@utils/blog/ArticleLayoutUtility'
 import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
@@ -28,7 +33,7 @@ function Article({ post }) {
 
   return (
     <>
-      <Seo
+      <SEO
         title={post.title}
         description={clampDescription(post.excerpt)}
         path={`/blog/${post.slug}`}
@@ -131,11 +136,11 @@ function Article({ post }) {
   )
 }
 
-export default function BlogPost() {
+export default function BlogPostView() {
   const { slug } = useParams()
   const post = BLOG_POSTS.find(entry => entry.slug === slug)
 
-  if (!post) return <NotFound />
+  if (!post) return <NotFoundView />
 
   // Keyed on slug so one article's state doesn't carry into the next.
 

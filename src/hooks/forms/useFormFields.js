@@ -1,12 +1,16 @@
 import { useState } from 'react'
 
 /**
- * Field values, field errors and a shared onChange for a short form.
- * Editing a field clears its error; rules run again on the next send.
- * @param {object|(() => object)} initial - The form as it opens, keyed by each
- *   field's `name`.
- * @returns {{ fields: object, setFields: Function, errors: object, setErrors: Function,
- *   change: (event: Event) => void }}
+ * Field values, field errors and a shared onChange for a short form. Editing a field clears its
+ * error; the rules run again on the next send.
+ * @param {object|(() => object)} initial - The starting values, keyed by each field's `name`.
+ * @returns {FormFields}
+ * @typedef {object} FormFields
+ * @property {object} fields
+ * @property {Function} setFields
+ * @property {object} errors
+ * @property {Function} setErrors
+ * @property {(event: Event) => void} change
  */
 export function useFormFields(initial) {
   const [fields, setFields] = useState(initial)

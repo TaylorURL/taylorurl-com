@@ -1,40 +1,5 @@
-/**
- * Every internal link on every built page goes somewhere this build serves.
- *
- * One tree builds two sites off one set of views, and the views were all
- * written for the studio. The studio serves `/start`, `/process`, `/portfolio`,
- * `/speed-check` and the console; the subsidiary serves nine pages and none of
- * those. Nothing about writing `<Link to="/portfolio">` says which sites have a
- * portfolio, the route table and the markup are two lists, and only one of them
- * decides what exists - so a link written once for the studio became a 404 in
- * the chrome of every page of the other site, on the home page, the services
- * page and all three service pages at once.
- *
- * That failure is invisible everywhere it could have been caught. It builds. It
- * lints. It prerenders. The page renders perfectly and the link is a normal
- * link. It only fails for a reader who clicks it, and only on one of the two
- * deployments, which is the one nobody has open.
- *
- * `vercel.json` carries no `rewrites`, so there is no SPA fallback catching a
- * cold load: a path with no file behind it is a 404 from the host, not a route
- * the router quietly picks up. That is what makes this exact rather than
- * approximate - a link is good if this build actually contains what it points
- * at, and there is no third answer.
- *
- * Three things count as served. A prerendered page, under either layout
- * `cleanUrls` accepts. A real file, which is how `/site.webmanifest` and
- * `/og.png` are links to something that exists. And a redirect in
- * `vercel.json`, which is the host answering before the filesystem is asked.
- *
- * Absolute links to this site's own origin are read too. A canonical or an
- * og:url pointing at a page that was never built is the same fault with a worse
- * blast radius, because the reader who finds it is a crawler.
- *
- * Runs as `postbuild`, against whichever site was just built.
- *
- *   npm run check:internal-links
- *   node scripts/site/check-internal-links.js --self-test
- */
+// Fails the build when an internal link on a built page points at nothing this site serves.
+// Served means a prerendered page, a real file, or a vercel.json redirect; there are no rewrites.
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, relative } from 'node:path'
@@ -51,11 +16,8 @@ const DIST = join(ROOT, 'dist')
 const HREF = /href="([^"]+)"/g
 
 /**
- * The link targets on these pages that nothing answers.
- *
- * Everything it needs is passed in rather than read off the disk, so the same
- * code the build runs is the code the self-test below can hand a page to.
- *
+ * The link targets on these pages that nothing answers. Everything is passed in so the self-test
+ * can run the same code.
  * @param {{route: string, html: string}[]} pages
  * @param {(target: string) => boolean} answers Whether anything serves it.
  * @param {string} origin This site's own, so absolute self-links are read too.
@@ -85,14 +47,8 @@ function deadLinks(pages, answers, origin) {
   return dead
 }
 
-/**
- * The check can fail.
- *
- * A link check that silently answers "served" to everything passes every build
- * and reads exactly like one that is working, which is the same shape as the
- * bug it exists to catch. So it is handed a page with one good link and one
- * dead one and has to come back with the dead one alone.
- */
+// Proves the check can fail: a page with one good link and one dead link must report only the
+// dead one, or a check that passes everything would look like it works.
 async function selfTest() {
   const served = new Set(['/', '/contact'])
   const pages = [
@@ -154,9 +110,8 @@ if (built.length === 0) {
 
 const served = new Set(built.map(page => page.route))
 
-// A redirect is the host answering before the filesystem is asked, so a link to
-// one is a link that lands. Read from vercel.json rather than restated here, so
-// removing a redirect surfaces the links that were relying on it.
+// A redirect counts as served. Read from vercel.json, so removing one surfaces the links that
+// relied on it.
 const { redirects = [] } = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'))
 for (const { source } of redirects) {
   if (!source.includes(':') && !source.includes('*')) served.add(source)

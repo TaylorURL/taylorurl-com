@@ -1,7 +1,7 @@
 import { HOW_IT_WORKS_STEPS } from '@constants/pages/HomeConstants'
 import { HOME } from '@constants/taylorwebsite/TaylorwebsiteHomeConstants'
 import { PORTFOLIO_PROJECTS } from '@constants/portfolio/PortfolioConstants'
-import { AccentGradient } from '@components/reactbits/ReactbitsKit'
+import { AccentGradient } from '@components/reactbits/AccentGradient'
 import PaletteShot from '@components/mockups/PaletteShot'
 import Reveal from '@components/page-bands/Reveal'
 import CaptureShot from './CaptureShot'

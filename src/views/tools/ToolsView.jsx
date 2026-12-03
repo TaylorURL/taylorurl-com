@@ -1,5 +1,10 @@
-import Seo from '@components/seo/SEO'
-import { CallToAction, Grid, LinkCard, PageIntro, Section, SectionHead } from '@components/kit/Kit'
+import SEO from '@components/seo/SEO'
+import { CallToAction } from '@components/kit/CallToAction'
+import { Grid } from '@components/kit/Grid'
+import { LinkCard } from '@components/kit/LinkCard'
+import { PageIntro } from '@components/kit/PageIntro'
+import { Section } from '@components/kit/Section'
+import { SectionHead } from '@components/kit/SectionHead'
 import { TOOLS_INDEX } from '@constants/pages/ToolConstants'
 import { NAV_GROUPS } from '@constants/navigation/NavigationConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
@@ -18,10 +23,10 @@ const CARDS = [
   ...TOOLS_INDEX.map(tool => ({ to: tool.path, title: tool.name, body: tool.summary })),
 ].filter(Boolean)
 
-export default function Tools() {
+export default function ToolsView() {
   return (
     <div>
-      <Seo
+      <SEO
         title="Free Tools for Local Businesses"
         description={DESCRIPTION}
         path="/tools"

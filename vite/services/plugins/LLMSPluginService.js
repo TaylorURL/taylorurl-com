@@ -75,11 +75,9 @@ function entryLine({ path, name, summary }) {
 }
 
 /**
- * Builds llms.txt from routes. Throws if a route has no name, an unknown group, or a duplicate path,
- * or if a section ends up empty, so no page can go missing from the file.
- *
- * @param {Array<object>} routes Every published route, each carrying `path`,
- *   `name`, `summary` and `group`.
+ * Builds llms.txt from routes. Throws on a route with no name, an unknown group, a duplicate path
+ * or an empty section, so no page can go missing from the file.
+ * @param {Array<object>} routes Every published route, with `path`, `name`, `summary`, `group`.
  * @returns {string} The file, ending in a newline.
  */
 export function llmsText(routes) {

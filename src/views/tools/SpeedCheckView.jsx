@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Gauge } from 'lucide-react'
 import CheckProgress from '@components/conversion/CheckProgress'
 import CheckScope from '@components/conversion/CheckScope'
-import { CallToAction, Section, StatPanel } from '@components/kit/Kit'
+import { CallToAction } from '@components/kit/CallToAction'
+import { Section } from '@components/kit/Section'
+import { StatPanel } from '@components/kit/StatPanel'
 import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import Seo from '@components/seo/SEO'
+import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { useToast } from '@hooks/chrome/useToast'
 import {
@@ -17,7 +19,8 @@ import { isValidEmail } from '@utils/forms/ValidationUtility'
 import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { BANDS, RUN_FAULT } from '../../utils/tools/BandUtility'
 import { useElapsed } from '../../hooks/tools/useElapsed'
-import { ScoreRing, ToolHero } from './parts/ToolParts'
+import { PageSpeedRing } from './parts/PageSpeedRing'
+import { ToolHero } from './parts/ToolHero'
 
 // The endpoint reads the same modules the rest of the site uses, so a score here matches a score quoted anywhere else.
 const STAGE_LABELS = STAGES.map(stage => stage.label)
@@ -177,7 +180,7 @@ function Reading({ reading }) {
           <p className="mt-1.5 break-all text-[17px] font-medium text-ink">{reading.host}</p>
 
           <div className="mt-7 flex items-center gap-5">
-            <ScoreRing score={reading.score} stroke={tone.stroke} size={84} width={6} />
+            <PageSpeedRing score={reading.score} stroke={tone.stroke} size={84} width={6} />
             <div>
               <span
                 className={`block text-[52px] font-semibold tabular-nums leading-none tracking-[-0.03em] ${tone.ink}`}
@@ -272,7 +275,7 @@ function Reading({ reading }) {
   )
 }
 
-export default function SpeedCheck() {
+export default function SpeedCheckView() {
   const toast = useToast()
   const [values, setValues] = useState({ site: '', email: '' })
   const [errors, setErrors] = useState({})
@@ -339,7 +342,7 @@ export default function SpeedCheck() {
 
   return (
     <div>
-      <Seo
+      <SEO
         title="Free Mobile Website Speed Check"
         description="Measure how your website loads on a phone. Google's own mobile PageSpeed reading, the band the score lands in, and a picture of the page as it loaded."
         path="/speed-check"

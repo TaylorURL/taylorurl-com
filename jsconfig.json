@@ -9,7 +9,6 @@
       "@constants/*": ["constants/*"],
       "@utils/*": ["utils/*"],
       "@services/*": ["services/*"],
-      "@models/*": ["models/*"],
       "@context/*": ["context/*"],
       "@app/*": ["*"],
       "@lib/*": ["../lib/*"]
