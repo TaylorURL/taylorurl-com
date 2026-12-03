@@ -1,45 +1,24 @@
 /**
- * Looks for a site of their own on the new businesses that are due, and reads
- * whatever it finds for an email address and a phone number.
- *
- * A company is due when the week of its schedule comes round (1, 3, 6 and 10
- * weeks after it was formed) or when the daily domain lists have just matched
- * its name. Each check tries the matched domains first and then the guesses;
- * see lib/new-business/sites.js for what counts as proof.
- *
- * Where a check lands:
- *
- *   - An email address: 'emailable', and the send job writes to it. Where the
- *     site gave a phone number as well, the company goes on the call list now
- *     through its row on outreach_prospects, without the address (see
- *     lib/new-business/mirror.js); the letter puts the address on later.
- *   - A phone number and no address: 'phone_only', and the company is put on
- *     the call list through its row on outreach_prospects.
- *   - Neither: still 'waiting', due at its next week, or 'gave_up' after its
- *     last.
- *
- * It also reads back what the inbox watcher has learned about the companies
- * already written to - a reply, a bounce or an opt-out lands on the mirror row
- * - and carries the stage across, so the console reads one answer.
+ * Cron job: looks for a website for each new business that is due (1, 3, 6 and 10 weeks after it
+ * formed, or right after a domain match) and pulls an email and phone from it.
  */
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { mapWithLimit } from '../../lib/outreach/runtime.js'
-import { mirror, mirroredStages, phoneRow } from '../../lib/new-business/mirror.js'
-import { runNewBusinessJob } from '../../lib/new-business/runtime.js'
-import { suppressed } from '../../lib/outreach/sending/queue.js'
-import { checkLead, nextCheckAt } from '../../lib/new-business/sites.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { mapWithLimit } from '../../lib/services/outreach/OutreachRuntimeService.js'
+import { mirror, mirroredStages, phoneRow } from '../../lib/services/new-business/MirrorService.js'
+import { runNewBusinessJob } from '../../lib/services/new-business/NewBusinessRuntimeService.js'
+import { suppressed } from '../../lib/services/outreach/sending/QueueService.js'
+import { checkLead, nextCheckAt } from '../../lib/services/new-business/SiteCheckService.js'
 
 export const config = { maxDuration: 300 }
 
-/** Companies one run checks. Most guesses fail at DNS in milliseconds. */
+// Large because most guessed domains fail at DNS in milliseconds.
 const BATCH = 300
 const CONCURRENCY = 16
 
-/** Stops starting checks with this much of the window left. */
+// Stops starting new checks with this much of the 300 s limit left.
 const STOP_BEFORE_MS = 45_000
 
-/** What the watcher's stage on a mirror row means on a lead. */
 const FROM_WATCHER = {
   replied: 'replied',
   unsubscribed: 'unsubscribed',
@@ -107,11 +86,8 @@ export async function work({ db, counts, now = new Date(), get = fetch, clock = 
         email: found.email,
         email_source: found.email_source,
       })
-      // A number as well puts the company on the call list now rather than
-      // after its letter. The mirror carries no address, so outreach's own
-      // sender never reads it; the letter is still this pipeline's to send.
-      // An address on the suppression list is somebody who asked the studio to
-      // stop, and the send job will mark the company so; it is not rung meanwhile.
+      // The call-list row has no email, so the outreach sender never writes to it.
+      // Suppressed addresses asked to be left alone, so they are not called either.
       if (found.phone || lead.phone) {
         const held = await suppressed(db, [String(found.email).toLowerCase()])
         if (!held.size) {

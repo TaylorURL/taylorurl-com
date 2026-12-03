@@ -1,46 +1,16 @@
 /**
- * The 5 PM recap of the day's outreach, delivered to the studio's own inbox.
- *
- * Every day at five in Texas one letter goes to the studio inbox: a single
- * table of what each chain sent today, how many of those letters were opened,
- * and who wrote back, with the first line of each person's reply under the
- * chain their business was written on. The figures and the layout are
- * lib/outreach/daily-report.js's.
- *
- * A day with nothing in it - nothing sent, nobody writing back and no failed
- * letter to note - sends nothing, since a table of noughts tells the studio
- * nothing it needs to open a letter for.
- *
- * The schedule asks at both 22:00 and 23:00 UTC, since five in Texas is one of
- * the two depending on the clocks, and only the run that lands on the five
- * o'clock hour sends. The other answers that it is not five yet, or not five
- * any more, and sends nothing.
- *
- * It leaves the way the studio's notices do, from the site's own address
- * through Resend (lib/mail/notice.js), so it is not a send against any outreach
- * address's day, not a message row and not a row in outreach_runs. Nothing is
- * written. Only the schedule may run it.
- *
- * A new business letter that failed is counted beside that chain only while
- * its lead has had no letter since, so a failure the next run put right drops
- * out of the recap rather than reading as a business missed.
- *
- * Under the day's count goes one line on the preview sites: of the businesses
- * that opened a preview sent this week, how many came to look, beside the same
- * for last week (lib/outreach/funnel.js, counted the way the Call List's
- * preview results are). It is a reading beside the day rather than part of
- * it, so it never makes an empty day worth a letter, and a read of it that
- * fails costs the recap that line and nothing else.
+ * Sends the 5 PM Texas recap of the day's outreach to the studio inbox. The schedule calls at
+ * 22:00 and 23:00 UTC because of daylight saving; only the 5 PM run sends, and an empty day sends nothing.
  */
 
-import { bearerOr401, methodsOr405, servedHereOr404 } from '../../lib/http/guard.js'
-import { isScheduler } from '../../lib/http/scheduler.js'
-import { connect } from '../../lib/db/clients.js'
-import { ownsSchedules } from '../../lib/site/current.js'
-import { readAll } from '../../lib/db/rows.js'
-import { sendNotice } from '../../lib/mail/notice.js'
-import { localDay } from '../../lib/outreach/sending/schedule.js'
-import { clockIn } from '../../lib/time/zone.js'
+import { bearerOr401, methodsOr405, servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { isScheduler } from '../../lib/utils/http/SchedulerUtility.js'
+import { connect } from '../../lib/services/db/DBClientService.js'
+import { ownsSchedules } from '../../lib/constants/site/CurrentSiteConstants.js'
+import { readAll } from '../../lib/services/db/RowService.js'
+import { sendNotice } from '../../lib/services/mail/NoticeService.js'
+import { localDay } from '../../lib/utils/outreach/sending/ScheduleUtility.js'
+import { clockIn } from '../../lib/utils/time/ZoneUtility.js'
 import {
   OTHER,
   chainOf,
@@ -48,28 +18,20 @@ import {
   renderRecap,
   tallyOf,
   windowOf,
-} from '../../lib/outreach/daily-report.js'
-import { CHAIN_REGISTRY } from '../../lib/outreach/variants.js'
-import { funnelOf, weeksLine } from '../../lib/outreach/funnel.js'
-import { readFunnel } from '../../lib/outreach/funnel-rows.js'
+} from '../../lib/utils/outreach/DailyReportUtility.js'
+import { CHAIN_REGISTRY } from '../../lib/utils/outreach/VariantUtility.js'
+import { funnelOf, weeksLine } from '../../lib/utils/outreach/FunnelUtility.js'
+import { readFunnel } from '../../lib/services/outreach/FunnelRowService.js'
 
-/**
- * The name of the chain a letter id belongs to, looked up in the registry the
- * chains derive, or null where the registry does not know the id - a letter
- * retired before the chains existed, whose messages this recap still counts.
- *
- * `chainOf` reads this in place of guessing from a word in the id.
- */
+/** Null for letters retired before the chain registry existed; the recap still counts them. */
 const chainNameOf = id => CHAIN_REGISTRY.chainOf(id)?.name ?? null
 
 export const config = { maxDuration: 60 }
 
-/** The hour in Texas the recap goes at. */
 export const RECAP_HOUR = 17
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY
 
-/** Rows of `table` whose `column` is one of `values`, read in runs. */
 async function rowsIn(db, table, select, column, values, narrow = query => query) {
   if (!values.length) return []
   const { rows } = await readAll(() =>
@@ -78,11 +40,7 @@ async function rowsIn(db, table, select, column, values, narrow = query => query
   return rows
 }
 
-/**
- * The chain each reply came back on: the draft preview where its business was
- * sent one, else the chain of the first cold letter it got, else the new
- * business chain where it is a new business, else none of the four.
- */
+/** Precedence: draft preview, then the first cold letter's chain, then new business, else other. */
 async function chainsOf(db, replies) {
   const ids = [...new Set(replies.map(reply => reply.prospect_id).filter(Boolean))]
   const froms = [...new Set(replies.map(reply => reply.from_address).filter(Boolean))]
@@ -121,7 +79,6 @@ async function chainsOf(db, replies) {
   })
 }
 
-/** One Central day's rows, in the shape `tallyOf` counts. */
 async function rowsOf(db, date) {
   const { from, to } = windowOf(date)
   const [outreach, newBusiness, failed, replies] = await Promise.all([
@@ -187,11 +144,7 @@ async function rowsOf(db, date) {
   }
 }
 
-/**
- * The preview line for the recap, or null where there is none to give: no
- * preview sent this week or last, or the read behind it failed. A failure is
- * logged and the recap goes without the line.
- */
+/** A failed read costs the recap this line only, never the whole letter. */
 async function previewsLine(db, now) {
   try {
     return weeksLine(funnelOf(await readFunnel(db), { now }))

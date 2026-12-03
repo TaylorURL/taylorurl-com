@@ -38,13 +38,13 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
-import { REVIEW_MARKS } from '../../src/app/data/reputation/review-marks.js'
-import { CLIENT_REVIEW_LIST } from '../../src/app/data/reputation/reviews.js'
+import { REVIEW_MARKS } from '../../src/constants/reputation/ReviewMarkConstants.js'
+import { CLIENT_REVIEW_LIST } from '../../src/constants/reputation/ReviewConstants.js'
 
 const run = promisify(execFile)
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const MARKS = join(ROOT, 'public/images/reviews')
-const MANIFEST = join(ROOT, 'src/app/data/reputation/review-marks.js')
+const MANIFEST = join(ROOT, 'src/constants/reputation/ReviewMarkConstants.js')
 const KEY_MARK = join(ROOT, 'scripts/reviews/key-mark.py')
 
 // Twice the 44px the card draws the mark at, rounded up to the next icon size a
@@ -134,14 +134,8 @@ function manifest(marks) {
     .sort()
     .map(site => `  '${site}': '${marks[site]}',`)
   return `/**
- * Written by \`npm run capture:review-logos\`, never by hand.
- *
- * Each reviewer's mark, by the site the review is about, under the name the
- * file is held at. The name ends in the hash of the file's own bytes because
- * \`/images/\` is served immutable for a year: a browser that has seen a mark
- * never asks for it again under the same name, so a recaptured mark has to
- * arrive under a new one, and the hash is what makes that happen without
- * anybody remembering to rename it.
+ * Written by \`npm run capture:review-logos\`. Names end in a content hash because
+ * \`/images/\` is cached immutable for a year.
  */
 export const REVIEW_MARKS = {
 ${lines.join('\n')}

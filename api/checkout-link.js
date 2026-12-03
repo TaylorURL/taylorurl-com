@@ -1,95 +1,33 @@
-/**
- * A checkout opened by hand, for a job that was quoted before it was sold.
- *
- * Every build is quoted per project. A prospect answers a reply, a number is
- * agreed in an email, and this is what charges that number without either of us
- * going near the Stripe dashboard. What comes back is a URL to paste into the
- * reply.
- *
- * It is the only door a project comes through. The webhook opens the project
- * off the session this makes, and the screen after a payment reads the same
- * session back to name the address that paid and spend the key that signs the
- * buyer in.
- *
- * The figures come from `pricing.js`, which holds the floor a link cannot be
- * written under. This endpoint can be told a different figure, so what it falls
- * back to when it is told none has to be read from that module rather than
- * typed here a second time.
- *
- * An override may only go up. A bigger build costs more than the floor; nothing
- * about a quote is ever a reason to charge less than it. Refusing below the
- * floor here means the worst an override can do, if this endpoint were ever
- * reached by somebody who should not have reached it, is overpay.
- *
- * Which is the other thing this file is: the only endpoint on the site that
- * takes a price from its caller. `authorizeAdmin` is what stands in front of
- * it, the same check the console's own endpoints use, and it is not optional
- * or bypassable by a shared secret. A public endpoint that accepts an amount
- * is a way to buy a thousand dollar site for a dollar.
- *
- * A request carrying `preview` is answered with the two figures and nothing
- * else. It exists because the figures a person reads before agreeing to a
- * charge have to be the ones this endpoint would charge, rather than a second
- * calculation of them made by whatever asked. Reading is not creating, and
- * that path returns before Stripe is reached at all.
- *
- * The session expires inside a day, because Stripe will not open one that
- * lives longer: `expires_at` may be anywhere from thirty minutes to twenty
- * four hours after creation and no further. A link is therefore something you
- * send and they act on, not something that sits in an inbox for a week. When
- * one lapses, open another; nothing is consumed by a session that expired.
- */
+// Opens a Stripe checkout for a quoted job, admin only: the one endpoint that takes a price from its caller.
+// Prices may only go up from the floor in PricingConstants. Stripe caps a session at 24 hours.
 
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { BUILD_PRICE_CENTS, MONTHLY_PRICE_CENTS } from '../src/app/data/checkout/pricing.js'
-import { authorizeAdmin, connect } from '../lib/db/clients.js'
-import { field } from '../lib/db/fields.js'
-import { usableEmail } from '../lib/leads/record.js'
-import { claimReturnUrl, mintClaim } from '../lib/stripe/claim.js'
-import { form, openSession } from '../lib/stripe/session.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import {
+  BUILD_PRICE_CENTS,
+  MONTHLY_PRICE_CENTS,
+} from '../src/constants/checkout/PricingConstants.js'
+import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
+import { field } from '../lib/utils/db/FieldUtility.js'
+import { usableEmail } from '../lib/services/leads/LeadRecordService.js'
+import { claimReturnUrl, mintClaim } from '../lib/utils/stripe/ClaimUtility.js'
+import { form, openSession } from '../lib/services/stripe/StripeSessionService.js'
 
 const SECRET_KEY = process.env.STRIPE_SECRET_KEY || ''
 const SITE_URL = process.env.SITE_URL || 'https://www.taylorurl.com'
 
-// The two products a session hangs its lines on. Named from the environment
-// because a product id belongs to one mode of the account, and the sandbox
-// keeps its own pair.
+// From the environment because product ids differ between live and sandbox.
 const BUILD_PRODUCT = process.env.STRIPE_PRODUCT_BUILD || ''
 const CARE_PRODUCT = process.env.STRIPE_PRODUCT_CARE || ''
 
-/**
- * How long a link lives, in seconds.
- *
- * Stripe's ceiling is twenty four hours after it creates the session, and the
- * clock that measures it is Stripe's rather than this one's. Asking for the
- * whole day from a machine running a few minutes fast is a request Stripe
- * refuses outright, so a few minutes are given back. The difference is
- * invisible to somebody being told the link is good until tomorrow, and it is
- * the difference between a link and an error.
- */
+/** Seconds. Stripe's 24-hour cap is on its clock, so 5 minutes are held back for clock drift. */
 const LINK_SECONDS = 24 * 60 * 60 - 300
 
-/**
- * The most either figure may be set to.
- *
- * Not a policy about what a build can cost. It is the guard against a zero
- * typed twice, which is the only way this endpoint can charge somebody an
- * amount nobody meant. The tool that calls it prints dollars back and waits to
- * be told to go ahead, and this is what stands behind that when the answer is
- * given too quickly.
- */
+/** Guards against an extra zero typed by mistake, not a pricing policy. */
 const BUILD_CEILING_CENTS = 5000000
 const MONTHLY_CEILING_CENTS = 500000
 
 /**
- * One quoted figure, or the reason it cannot stand.
- *
- * Absent is the ordinary case and answers with the floor, which is what a link
- * written with no override charges. Present has to be a whole number of cents
- * at or above that floor and under the ceiling; a decimal, a string of dollars,
- * or anything below the floor is refused by name rather than rounded into
- * something plausible.
- *
+ * One quoted figure: absent gives the floor; otherwise whole cents, at or above floor and at or below ceiling.
  * @param {unknown} value
  * @param {{floor: number, ceiling: number, what: string}} bounds
  * @returns {{cents: number, quoted: boolean}|{error: string}}
@@ -109,24 +47,8 @@ export function quotedCents(value, { floor, ceiling, what }) {
 }
 
 /**
- * The body sent to Stripe, which is the whole of what this endpoint decides.
- *
- * Split out from the handler so the suite can read the body without opening a
- * session. Everything a buyer meets is in here: what they are charged, where
- * they land afterwards, what the subscription is called in a year, and which
- * address the receipt goes to.
- *
- * The figures are written into metadata as well as into the line items. Stripe
- * puts the build and the first month into one total on a subscription session,
- * so the total the webhook is handed cannot be taken apart afterwards, and
- * without this the deposit recorded against the project would be whatever the
- * code guessed rather than what the card was charged.
- *
- * The key that signs the buyer in is minted here rather than passed in, so a
- * caller cannot open a checkout that a buyer comes back from with no way into
- * the account it made. Each call mints its own, which is why the suite reads
- * the body with it normalised out rather than expecting one string.
- *
+ * The Stripe session body. Figures also go in metadata because Stripe merges build and first month
+ * into one total. Mints a fresh claim key per call.
  * @param {object} quote
  * @returns {URLSearchParams}
  */
@@ -163,9 +85,7 @@ export function linkFields({
     'subscription_data[metadata][website]': website,
     'subscription_data[metadata][build_cents]': buildCents,
     'subscription_data[metadata][monthly_cents]': monthlyCents,
-    // Who agreed to what, on the object that is still there when nobody
-    // remembers the email. Written only for a quote, so an ordinary sale
-    // carries no note claiming somebody negotiated it.
+    // Written only for a quote, so an ordinary sale carries no quote note.
     'subscription_data[metadata][quoted_by]': quoted ? quotedBy : '',
     'subscription_data[metadata][quoted_at]': quoted ? quotedAt : '',
     'metadata[business_name]': business,
@@ -222,11 +142,7 @@ export default async function handler(request, response) {
   })
   if (monthly.error) return response.status(400).json({ error: monthly.error })
 
-  // A run that has not been confirmed asks what this would charge and stops.
-  // The figures have to be answered from here rather than worked out by
-  // whatever is calling, or the dollars somebody reads before saying go ahead
-  // are that caller's guess at the price and not the one the card would meet.
-  // Nothing is created, and nothing at Stripe is touched.
+  // Preview returns the exact figures this would charge, without touching Stripe.
   if (payload.preview === true) {
     return response.status(200).json({
       preview: true,
@@ -253,9 +169,7 @@ export default async function handler(request, response) {
   try {
     const { answer: created, session } = await openSession(fields, SECRET_KEY)
     if (!created.ok || !session.url) {
-      // Stripe's own message names the field it refused. This answers an admin
-      // rather than a buyer, and an admin can act on it, so it comes back
-      // rather than staying in the log alone.
+      // Stripe's message names the refused field; the caller is an admin who can act on it.
       const said = session?.error?.message || `Stripe answered ${created.status}.`
       console.error('checkout-link: Stripe refused the request', said)
       return response.status(502).json({ error: said })

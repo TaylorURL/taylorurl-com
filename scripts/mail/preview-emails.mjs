@@ -44,8 +44,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { FAMILIES, renderFamily } from '../../lib/mail/catalogue.js'
-import { renderIssueEmail } from '../../lib/mail/emailTemplate.js'
+import { FAMILIES, renderFamily } from '../../lib/utils/mail/MailCatalogueUtility.js'
+import { renderIssueEmail } from '../../lib/utils/mail/EmailTemplateUtility.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 

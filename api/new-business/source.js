@@ -1,36 +1,29 @@
 /**
- * Puts every company Texas has just registered on the new-business list, and
- * matches the companies on it against the domains registered each day.
- *
- * Once a day:
- *
- *   1. Reads the Comptroller's register for every company chartered since a
- *      week before the last day it saw, and files the ones not already on the
- *      list. See lib/new-business/filings.js for why it reads back.
- *   2. Reads the daily lists of newly registered domains and records, on each
- *      company still waiting to be found, any domain its name runs into. A
- *      company filed today is matched against the last LOOKBACK_DAYS of lists,
- *      since the register trails the filings and the domain is often bought
- *      first. A company already on the list is matched against the lists
- *      published since the last run. A match brings the company's next check
- *      forward to now, so the site is read while it is new.
- *
- * What it writes: `new_business_leads`, and the cursor on
- * `new_business_settings`.
+ * Daily cron: files every company Texas newly registered into `new_business_leads`, then matches
+ * waiting companies against new domain lists. A match moves the company's next site check to now.
  */
 
-import { readAll } from '../../lib/db/rows.js'
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { LOOKBACK_DAYS, daysBetween, listFor, matchesFor } from '../../lib/new-business/domains.js'
-import { PAGE_SIZE, filingsUrl, leadOf, readFrom } from '../../lib/new-business/filings.js'
-import { runNewBusinessJob } from '../../lib/new-business/runtime.js'
+import { readAll } from '../../lib/services/db/RowService.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import {
+  LOOKBACK_DAYS,
+  daysBetween,
+  listFor,
+  matchesFor,
+} from '../../lib/services/new-business/DomainService.js'
+import {
+  PAGE_SIZE,
+  filingsUrl,
+  leadOf,
+  readFrom,
+} from '../../lib/utils/new-business/FilingUtility.js'
+import { runNewBusinessJob } from '../../lib/services/new-business/NewBusinessRuntimeService.js'
 
 export const config = { maxDuration: 300 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const INSERT_CHUNK = 500
 
-/** Every register row chartered on or after a day. */
 async function filings(since, get) {
   const rows = []
   for (let offset = 0; ; offset += PAGE_SIZE) {
@@ -42,7 +35,6 @@ async function filings(since, get) {
   }
 }
 
-/** Which of these taxpayer numbers are already on the list. */
 async function known(db, numbers) {
   const on = new Set()
   for (let at = 0; at < numbers.length; at += INSERT_CHUNK) {
@@ -56,7 +48,6 @@ async function known(db, numbers) {
   return on
 }
 
-/** Files new leads and hands back what was filed, with ids. */
 async function file(db, leads) {
   const filed = []
   for (let at = 0; at < leads.length; at += INSERT_CHUNK) {
@@ -73,7 +64,6 @@ async function file(db, leads) {
   return filed
 }
 
-/** Records new matches on a lead and brings its check forward. */
 async function record(db, lead, domains, now) {
   const candidates = [...new Set([...(lead.candidates ?? []), ...domains])]
   if (candidates.length === (lead.candidates ?? []).length) return false
@@ -86,7 +76,7 @@ async function record(db, lead, domains, now) {
   return true
 }
 
-/** The day the last run that finished cleanly started, as YYYY-MM-DD, or null. */
+// Start day of the last clean run, as YYYY-MM-DD, or null.
 async function lastSourced(db) {
   const { data, error } = await db
     .from('new_business_runs')
@@ -119,8 +109,8 @@ export async function work({ db, settings, counts, now = new Date(), get = fetch
     return day && day <= now.toISOString().slice(0, 10) && (!max || day > max) ? day : max
   }, settings.source_cursor ?? null)
 
-  // The lists: every day back to the lookback for the companies filed now, and
-  // the days since the last run for the ones already waiting.
+  // New filings check the whole lookback, since the domain is often bought before the
+  // register shows the company. Older leads only check days since the last run.
   const yesterday = new Date(now.getTime() - DAY_MS).toISOString().slice(0, 10)
   const earliest = new Date(now.getTime() - LOOKBACK_DAYS * DAY_MS).toISOString().slice(0, 10)
   const lastRun = await lastSourced(db)

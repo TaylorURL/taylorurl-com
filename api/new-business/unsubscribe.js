@@ -1,19 +1,12 @@
 /**
- * Takes a new business off the list from the link in its email.
- *
- * The token on the link is the whole credential, the same as on every other
- * unsubscribe link the studio sends. The address goes on the shared
- * suppression list, so nothing the studio sends reaches it again, the lead is
- * marked 'unsubscribed', and so is its row on outreach_prospects where it has
- * one, so the call list drops it too. A GET lands on the site's own
- * unsubscribe page and a one-click POST from a mail client is answered in
- * JSON, both through lib/http/unsubscribe.js.
+ * Unsubscribe link for new-business emails. The token is the only credential. Adds the address
+ * to the shared suppression list and marks the lead and its call-list row unsubscribed.
  */
 
-import { connect } from '../../lib/db/clients.js'
-import { UUID_PATTERN } from '../../lib/db/fields.js'
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { answer, readToken } from '../../lib/http/unsubscribe.js'
+import { connect } from '../../lib/services/db/DBClientService.js'
+import { UUID_PATTERN } from '../../lib/utils/db/FieldUtility.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { answer, readToken } from '../../lib/utils/http/UnsubscribeUtility.js'
 
 async function retire(db, token) {
   const { data: lead, error } = await db

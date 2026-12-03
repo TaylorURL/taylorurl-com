@@ -1,16 +1,6 @@
-/**
- * Reverse proxy for the console's PageSpeed endpoint.
- *
- * The same shape every console proxy takes: it carries the caller's Supabase
- * session through and decides nothing itself. The one difference is the
- * ceiling. A measurement runs two real page loads on Google's hardware, so this
- * function is allowed minutes rather than the default seconds; a proxy that
- * timed out halfway would leave the reading written and the reader told it
- * failed.
- */
-
-import { bearerOr401, methodsOr405, servedHereOr404 } from '../lib/http/guard.js'
-import { proxyToEdge } from '../lib/http/proxy.js'
+// Runs two real page loads on Google's hardware, so it gets minutes, not seconds, to finish.
+import { bearerOr401, methodsOr405, servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { proxyToEdge } from '../lib/services/http/ProxyService.js'
 
 const UPSTREAM =
   process.env.SITE_SPEED_URL || 'https://gujgtjqqurildqurpffh.supabase.co/functions/v1/site-speed'

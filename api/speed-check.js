@@ -1,64 +1,25 @@
 /**
- * speed-check - the reading behind the Speed Check page.
- *
- *   POST { site, email, campaign?, referrer? }   the mobile PageSpeed reading of that address
- *
- * `campaign` is the tags the page is holding for this browser and `referrer` is
- * the page the visit came in from. Both are optional, and a body without them
- * is a reading with no source on it, which is what a visit typed in by hand is.
- *
- * The same report, the same three bands and the same sentence about what a
- * score means that the outreach pipeline works from: `lib/outreach/audit/pagespeed.js`
- * runs it, `lib/outreach/audit/bands.js` says what it means, and
- * `lib/outreach/audit/shot.js` takes the picture. A figure shown here and a figure
- * quoted in a message are the same figure, because nothing here composes one.
- *
- * The address is a stranger's, so `lib/http/target.js` refuses anything that is
- * not a name on the public internet before a request exists to point at it, and
- * the ceilings in `lib/speed-check/reading.js` are counted in the table rather
- * than in this instance's memory, since a ceiling one instance holds is not a
- * ceiling.
- *
- * The answer is streamed as newline-delimited JSON: a line per stage while the
- * work runs, then one line carrying the reading. A report takes most of a
- * minute and reports no progress of its own, so the alternative is a page that
- * looks dead for the whole of it. A proxy that buffers the stream costs the
- * stages and nothing else - the last line is the whole answer either way.
- *
- * What it writes: one row in `public.speed_checks`, opened before the work
- * starts so a run that dies still leaves the record of who asked and where they
- * arrived from, the frames of the test load in the bucket the capture already
- * lives in, and, once a reading comes back, one row in
- * `public.outreach_prospects` through
- * `lib/outreach/prospects/bridge.js`. An address given to get one answer is still not a
- * subscription: `public.subscribers` is where a subscription lives and nothing
- * here goes near it. The prospect is a lead, and it answers to every rule the
- * leads beside it answer to - the same suppression list, the same address
- * checks, the same held domains, the same unsubscribe token on the row - which
- * is what makes it a lead rather than a mailing list.
- *
- * What it sends: one notice to the studio inbox, once the reading is stored and
- * on the page. The page tells the sender their address is kept so a reply can
- * reach them, and a row in a table nobody opens does not keep that promise.
- * Nothing is sent to the sender: the reading is already in front of them.
+ * Speed Check: POST { site, email, campaign?, referrer? } streams NDJSON, one line per stage,
+ * then the reading, because a report takes most of a minute. Uses the same scoring as outreach.
+ * Rate limits are counted in the database, since one instance's memory is not a real limit.
+ * Writes a speed_checks row before work starts, files a prospect and lead, and notifies the studio.
  */
-
-import { servedHereOr404 } from '../lib/http/guard.js'
-import { readBody } from '../lib/http/body.js'
-import { countOf } from '../lib/db/rows.js'
-import { callerAddress, callerHash, callerWindow } from '../lib/http/rate.js'
-import { target } from '../lib/http/target.js'
-import { connect } from '../lib/db/clients.js'
-import { measure, reading } from '../lib/outreach/audit/pagespeed.js'
-import { bandOf } from '../lib/outreach/audit/bands.js'
-import { ensureShot } from '../lib/outreach/audit/shot.js'
-import { framesOf, keepFilmstrip } from '../lib/speed-check/filmstrip.js'
-import { suppressed } from '../lib/outreach/sending/queue.js'
-import { bridge } from '../lib/outreach/prospects/bridge.js'
-import { loadHeldDomains } from '../lib/outreach/prospects/exclusions.js'
-import { SOURCES, arrivalFrom, keepLead } from '../lib/leads/spine.js'
-import { replyAddressFor } from '../lib/leads/relay.js'
-import { sendNotice, notice } from '../lib/mail/notice.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
+import { readBody } from '../lib/utils/http/BodyUtility.js'
+import { countOf } from '../lib/services/db/RowService.js'
+import { callerAddress, callerHash, callerWindow } from '../lib/utils/http/RateUtility.js'
+import { target } from '../lib/utils/http/TargetUtility.js'
+import { connect } from '../lib/services/db/DBClientService.js'
+import { measure, reading } from '../lib/services/outreach/audit/PagespeedService.js'
+import { bandOf } from '../lib/utils/outreach/audit/BandUtility.js'
+import { ensureShot } from '../lib/services/outreach/audit/ShotService.js'
+import { framesOf, keepFilmstrip } from '../lib/services/speed-check/FilmstripService.js'
+import { suppressed } from '../lib/services/outreach/sending/QueueService.js'
+import { bridge } from '../lib/services/outreach/prospects/BridgeService.js'
+import { loadHeldDomains } from '../lib/utils/outreach/prospects/ExclusionUtility.js'
+import { SOURCES, arrivalFrom, keepLead } from '../lib/services/leads/LeadSpineService.js'
+import { replyAddressFor } from '../lib/utils/leads/RelayUtility.js'
+import { sendNotice, notice } from '../lib/services/mail/NoticeService.js'
 import {
   DAY_MS,
   HOUR_MS,
@@ -66,20 +27,16 @@ import {
   readEmail,
   readingFor,
   stillFresh,
-} from '../lib/speed-check/reading.js'
+} from '../lib/utils/speed-check/ReadingUtility.js'
 
-// A report runs two page loads on Google's hardware, a report Google failed on
-// its own side is taken again, and the capture renders one more, so the
-// invocation is given room for all of it and a little over.
+// Room for two Google page loads, one retry on a Google failure, and the screenshot.
 export const config = { maxDuration: 180 }
 
-/** What the reading is allowed, across however many reports it takes. */
+// Covers every report attempt, retries included.
 const REPORT_BUDGET_MS = 125_000
 
-/** How long the capture is given once the report is in. */
 const SHOT_BUDGET_MS = 25_000
 
-/** How long the address is given to answer at all. */
 const REACH_TIMEOUT_MS = 8000
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
@@ -87,12 +44,9 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
 const USER_AGENT =
   'Mozilla/5.0 (compatible; TaylorURLTools/1.0; +https://www.taylorurl.com/speed-check)'
 
-// The cheap refusal in front of the counted one. It costs no query and holds
-// for the length of one instance, which is enough to keep a script hammering
-// one connection from reaching the database at all.
+// In-memory limit in front of the database count, so a script never reaches the database.
 const BURST = callerWindow({ limit: 6, windowMs: 10 * 60 * 1000 })
 
-/** How many rows match, since a moment. */
 function countSince(db, from, narrow) {
   let query = db
     .from('speed_checks')
@@ -102,15 +56,7 @@ function countSince(db, from, narrow) {
   return countOf(query)
 }
 
-/**
- * Whether the address answers at all.
- *
- * Only a failure to reach the server counts against it. A site behind a bot
- * filter answers a request from here with a refusal and answers Google's with
- * the page, so reading a status code as a verdict would turn away the sites
- * most worth measuring. What this catches is a name that does not resolve and a
- * server that is not there, which is a report not worth spending.
- */
+// Any HTTP status counts as answering: bot filters refuse this request but still serve Google.
 async function answers(url) {
   try {
     const probe = await fetch(url, {
@@ -125,23 +71,11 @@ async function answers(url) {
   }
 }
 
-/** One line of the stream. */
 function say(response, payload) {
   response.write(`${JSON.stringify(payload)}\n`)
 }
 
-/**
- * The reading, measured.
- *
- * The capture is taken after the report rather than beside it, because the
- * report is the answer and the picture is the evidence beside it: a capture
- * that will not render leaves the picture out, and one that holds the
- * invocation open past the report costs the reader the answer they came for.
- *
- * The frames come out of the report itself, so storing them waits on nothing
- * but the bucket and runs beside the capture rather than after it. Either one
- * failing leaves its own piece out and nothing else.
- */
+// The screenshot runs after the report so a slow screenshot can never cost the visitor the score.
 async function takeReading(db, row, url, response) {
   say(response, { stage: 'measuring' })
   const report = await measure(url.toString(), { budgetMs: REPORT_BUDGET_MS })
@@ -168,21 +102,9 @@ async function takeReading(db, row, url, response) {
 }
 
 /**
- * The notice a finished check becomes.
- *
- * The sender's address rides on Reply-To, so answering the notice answers
- * them. The band is carried beside the score because the sentence the page
- * shows them is the band's, and an answer written without it would be written
- * against a different reading than the one they are looking at.
- *
- * Exported because the mail console draws every family the studio sends from
- * the code that sends it, and a sample retyped somewhere else is a sample that
- * stops being the message the moment either copy moves.
- *
+ * Builds the studio's notice for a finished check; Reply-To goes through the lead's relay address.
  * @param {object} check The row as it stands once the reading is written.
- * @param {{id: string}|null} [lead] The lead the sender became, whose relay
- *   address the header carries so a reply from any mailbox is filed and
- *   marked on its way to them. The body still names their own address.
+ * @param {{id: string}|null} [lead] The lead whose relay address goes in Reply-To.
  * @returns {{subject: string, text: string, html: string, replyTo: string}}
  */
 export function speedCheckNotice(check, lead = null) {
@@ -193,9 +115,7 @@ export function speedCheckNotice(check, lead = null) {
     ['Band', check.band || 'Not read'],
     ['On the suppression list', check.suppressed ? 'Yes' : 'No'],
   ]
-  // Named outright when there is one, because a reading that did not come back
-  // is the sender most worth writing to and the row alone would read as a
-  // check that simply scored nothing.
+  // Without this row a failed check would look like one that scored nothing.
   if (check.fault) rows.push(['Did not finish', check.fault])
 
   const drawn = notice({
@@ -209,22 +129,7 @@ export function speedCheckNotice(check, lead = null) {
   return { ...drawn, replyTo: replyAddressFor({ id: lead?.id, name: check.host }, check.email) }
 }
 
-/**
- * Puts a finished check in front of a person.
- *
- * Somebody who hands over an address to have their own site read is somebody
- * asking to be spoken to, and the page says as much. The reading is stored and
- * already on their screen by the time this runs, so a refusal here costs the
- * notice and never the record, and it is logged rather than raised for the
- * same reason: the sender has their answer and nothing is owed to the stream.
- *
- * Their address rides on Reply-To, so answering the notice answers them.
- *
- * A deployment with no mail key sends nothing, which is the state a preview
- * build runs in.
- *
- * @param {object} check The row as it stands once the reading is written.
- */
+// Logs failures instead of throwing: the reading is already stored and shown. No mail key sends nothing.
 async function announce(check, lead) {
   if (!RESEND_API_KEY) return
 
@@ -235,30 +140,7 @@ async function announce(check, lead) {
   }
 }
 
-/**
- * Files a finished check as a lead.
- *
- * Somebody who typed their own site into a form and waited most of a minute for
- * a number has named a problem about their own business at the moment they
- * cared enough to go looking. It is the one lead in this pipeline the business
- * named itself, and `lib/outreach/prospects/bridge.js` carries it into
- * `outreach_prospects` under the same suppression list, the same address rules
- * and the same held domains every other row in that table answers to.
- *
- * Only a reading that came back is worth carrying: a check that failed knows an
- * address and nothing about the site behind it, and the bridge refuses one
- * anyway rather than trusting a caller to.
- *
- * The visitor's reading is the priority and it is already on their screen by
- * the time this runs, so nothing here is allowed to reach them. The bridge
- * answers with a refusal rather than raising, and the wrap is here for the fault
- * it cannot answer for - a client that is gone, a module that would not load -
- * because a prospect the studio did not get is a cost to the studio and a
- * reading turned into an error is a cost to the person who asked for it.
- *
- * @param {object} db The service-role client the rest of the request used.
- * @param {object} check The row as it stands once the reading is written.
- */
+// Never throws: a lost prospect is better than turning the visitor's shown reading into an error.
 async function enlist(db, check) {
   try {
     await bridge(db, check)
@@ -282,8 +164,7 @@ export default async function handler(request, response) {
   }
   const { db } = clients
 
-  // The shape rules refuse to judge an address until the held list is in hand,
-  // and this reads a visitor's own address through them.
+  // The email checks refuse to run until the held-domain list is loaded.
   if (!(await loadHeldDomains(db))) {
     response.status(503).json({ error: 'The check is not available right now.' })
     return
@@ -311,10 +192,6 @@ export default async function handler(request, response) {
   const { url } = chosen
   const { email } = asked
   const host = url.hostname.toLowerCase()
-  // Where the visit came from, read once and filed twice: on the reading, which
-  // is what a count of readings by post is taken from, and on the lead, which
-  // keeps the first one a person ever arrived on. The page sends the campaign
-  // it is holding for this browser and the page the visit came in from.
   const arrival = arrivalFrom({ campaign: body.campaign, referrer: body.referrer })
   const caller = callerHash(address, process.env.SPEED_CHECK_PEPPER || process.env.CRON_SECRET)
   const now = Date.now()
@@ -335,8 +212,7 @@ export default async function handler(request, response) {
       return
     }
 
-    // A reading of this host taken recently stands in for a fresh one, which
-    // spends no quota on a question already answered.
+    // Reuse a recent reading of this host to save Google quota.
     const { data: recent } = await db
       .from('speed_checks')
       .select(
@@ -376,14 +252,7 @@ export default async function handler(request, response) {
     return
   }
 
-  // Somebody who typed their address in to have their own site measured is
-  // asking about their own site, which is the warmest question this business
-  // gets asked. The reading was being kept and the person asking was not.
-  //
-  // The door is the speed check whichever post sent them, because the door is
-  // what they did. Where they came from rides beside it, in the same campaign
-  // and referrer every other door files, so a lead off a Facebook post is a
-  // speed-check lead whose campaign names the post.
+  // Source is always the speed check; the post that sent them goes in campaign and referrer.
   const lead = await keepLead(
     {
       source: SOURCES.speedCheck,
@@ -397,8 +266,7 @@ export default async function handler(request, response) {
     db
   )
 
-  // Everything that could refuse the request has answered, so the status is
-  // settled and the rest of the answer can be written as it happens.
+  // Every refusal has been checked, so the status is final before streaming starts.
   response.status(200)
   response.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
   response.setHeader('Cache-Control', 'private, no-store')
@@ -446,13 +314,7 @@ export default async function handler(request, response) {
     const check = { ...opened, ...settled, id: row.id, created_at: row.created_at }
     say(response, { result: readingFor(check) })
 
-    // Before the stream closes, not after. The reading is already written to
-    // it, so the sender has their answer either way and the wait costs them
-    // nothing they can see - but the platform is free to stop the invocation
-    // the moment the response ends, and work left on the far side of that is
-    // work that sometimes happens. The lead goes first of the two, because it
-    // is a write on a client already in hand and the notice is a call to
-    // somebody else's server.
+    // Run before response.end(): the platform may stop the function once the response ends.
     await enlist(db, check)
     await announce(check, lead)
     response.end()
@@ -471,9 +333,6 @@ export default async function handler(request, response) {
         () => {},
         () => {}
       )
-    // A reading that did not come back is still somebody who asked for one and
-    // left an address to be answered at. They are the sender most worth
-    // writing to, since the page told them nothing useful.
     await announce({ ...opened, status: 'failed', fault }, lead)
     say(response, { fault: 'The reading did not come back. Try again in a few minutes.' })
     response.end()

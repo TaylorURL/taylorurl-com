@@ -1,26 +1,12 @@
 /**
- * The two switches that decide whether cold email goes out: the outreach
- * chains, and the letters to newly registered businesses.
- *
- * GET answers with both. POST sets either or both:
- *
- *   { cold: true | false, newBusiness: true | false }
- *
- * Each switch is the `sending_enabled` column on its own settings row, which is
- * what the send jobs read before every run, so a switch turned off here stops
- * the next run rather than the next deploy. Nothing else about either pipeline
- * is read or written.
- *
- * Both settings tables carry row-level security with no public policy, so the
- * reads and writes are made with the service role, and the service role never
- * leaves this function. The session is verified first and any role other than
- * admin is refused.
+ * The two cold-email on/off switches: outreach and new-business letters. GET reads both; POST takes
+ * `{ cold, newBusiness }` booleans. Send jobs read `sending_enabled` before every run.
+ * The tables block public access, so writes use the service role after an admin check.
  */
 
-import { authorizeAdmin, connect } from '../lib/db/clients.js'
-import { servedHereOr404 } from '../lib/http/guard.js'
+import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
+import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 
-/** Which switch each field names, and the row it lives on. */
 const SWITCHES = {
   cold: 'outreach_settings',
   newBusiness: 'new_business_settings',
@@ -29,7 +15,7 @@ const SWITCHES = {
 const UNREAD = 'The sending switches could not be read. Try again in a moment.'
 const UNSAVED = 'That switch could not be saved. Try again in a moment.'
 
-/** Both switches as they stand. A missing row is a pipeline that sends nothing. */
+// A missing row means that pipeline sends nothing.
 async function read(db) {
   const answers = await Promise.all(
     Object.values(SWITCHES).map(table =>
@@ -48,11 +34,7 @@ async function read(db) {
   return { status: 200, body }
 }
 
-/**
- * The switches named in the body, set. A field that is not a true or a false is
- * not a setting, and a body with no setting in it is refused rather than
- * answered as saved.
- */
+// Only true or false counts; a body with neither is refused, not reported as saved.
 async function save(db, body) {
   const asked = Object.keys(SWITCHES).filter(name => typeof body[name] === 'boolean')
   if (!asked.length) {

@@ -1,17 +1,17 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
-import feedPlugin from './vite/feed-plugin.js'
-import headOrderPlugin from './vite/head-order-plugin.js'
-import inlineScriptPlugin from './vite/inline-script-plugin.js'
-import llmsPlugin from './vite/llms-plugin.js'
-import sitemapPlugin from './vite/sitemap-plugin.js'
-import prerenderPlugin from './vite/prerender-plugin.js'
-import reviewSchemaPlugin from './vite/review-schema-plugin.js'
-import siteHeadPlugin from './vite/site-head-plugin.js'
-import siteStaticPlugin from './vite/site-static-plugin.js'
-import { SITE } from './lib/site/current.js'
-import { dayIn } from './lib/time/zone.js'
+import feedPlugin from './vite/services/plugins/FeedPluginService.js'
+import headOrderPlugin from './vite/services/plugins/HeadOrderPluginService.js'
+import inlineScriptPlugin from './vite/services/plugins/InlineScriptPluginService.js'
+import llmsPlugin from './vite/services/plugins/LLMSPluginService.js'
+import sitemapPlugin from './vite/services/plugins/SitemapPluginService.js'
+import prerenderPlugin from './vite/services/plugins/PrerenderPluginService.js'
+import reviewSchemaPlugin from './vite/services/plugins/ReviewSchemaPluginService.js'
+import siteHeadPlugin from './vite/services/plugins/SiteHeadPluginService.js'
+import siteStaticPlugin from './vite/services/plugins/SiteStaticPluginService.js'
+import { SITE } from './lib/constants/site/CurrentSiteConstants.js'
+import { dayIn } from './lib/utils/time/ZoneUtility.js'
 
 // The year the legal line at the foot of every page carries.
 //
@@ -28,7 +28,7 @@ import { dayIn } from './lib/time/zone.js'
 // Set on the environment as well as defined for the bundle, and for the same
 // reason `process.env.SITE` is: esbuild substitutes the literal into the
 // browser chunk, while the prerender's in-process SSR keeps a real environment
-// read, and this process is the one that renders it. `lib/time/built.js` is
+// read, and this process is the one that renders it. `lib/constants/time/BuiltConstants.js` is
 // what reads it.
 process.env.BUILD_YEAR = dayIn().slice(0, 4)
 
@@ -59,7 +59,7 @@ export default defineConfig({
   preview: { proxy: API_PROXY },
   // Which site this build is. One tree builds two deployments, and this is the
   // line that makes the key legal in a browser chunk: esbuild substitutes the
-  // literal, so the comparison in lib/site/current.js constant-folds and Rollup
+  // literal, so the comparison in lib/constants/site/CurrentSiteConstants.js constant-folds and Rollup
   // drops the record that lost. In a Vercel function and in the prerender's
   // in-process SSR the same expression stays a real environment read, and the
   // build container has SITE genuinely set either way.
@@ -89,14 +89,16 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@components': path.resolve(__dirname, 'src/app/components'),
-      '@reactbits': path.resolve(__dirname, 'src/app/components/reactbits'),
-      '@hooks': path.resolve(__dirname, 'src/app/hooks'),
-      '@views': path.resolve(__dirname, 'src/app/views'),
-      '@constants': path.resolve(__dirname, 'src/app/constants'),
-      '@data': path.resolve(__dirname, 'src/app/data'),
-      '@utils': path.resolve(__dirname, 'src/app/utils'),
-      '@app': path.resolve(__dirname, 'src/app'),
+      '@components': path.resolve(__dirname, 'src/components'),
+      '@reactbits': path.resolve(__dirname, 'src/components/reactbits'),
+      '@hooks': path.resolve(__dirname, 'src/hooks'),
+      '@views': path.resolve(__dirname, 'src/views'),
+      '@constants': path.resolve(__dirname, 'src/constants'),
+      '@utils': path.resolve(__dirname, 'src/utils'),
+      '@services': path.resolve(__dirname, 'src/services'),
+      '@models': path.resolve(__dirname, 'src/models'),
+      '@context': path.resolve(__dirname, 'src/context'),
+      '@app': path.resolve(__dirname, 'src'),
       '@lib': path.resolve(__dirname, 'lib'),
     },
   },
@@ -111,18 +113,7 @@ export default defineConfig({
     // prerender hands every one of them the same low priority the entry gets,
     // so none of them shares a phone's first second with the sheet or the two
     // faces behind it.
-    //
-    // The motion library used to be filtered out of this list, on the reading
-    // that a static import of the entry is fetched either way and the tag only
-    // decides when. It is not: the boot in `vite/prerender-plugin.js` holds the
-    // entry's `import()` until the document has finished parsing and two frames
-    // have gone by, and nothing asks for a dependency that carries no tag until
-    // that import instantiates the graph. Measured on the built site from a
-    // phone, the entry was in hand at 574ms and the motion chunk was not asked
-    // for until 2,468ms - a round trip the entry could not execute through, with
-    // the landed route's own chunk queued behind it and the page hydrating at
-    // 2,782ms. The tag is what lets it arrive in the same breath as the entry
-    // and sit in the cache until the boot wants it.
+    // The motion chunk keeps its tag because the boot delays the entry import, so an untagged chunk is fetched a round trip late.
     modulePreload: true,
     rollupOptions: {
       output: {

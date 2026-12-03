@@ -1,117 +1,16 @@
 /**
- * Finds the businesses the pipeline will look at, one slice of the map at a
- * time.
- *
- * What it does: pairs every town in `outreach_settings.towns` with every trade
- * in `outreach_settings.trades`, asks the Google Places API for
- * "<trade> in <town> TX", walks that search to the end of what the endpoint
- * will serve, and records what comes back as a prospect at stage 'found'. The
- * full grid is far more searching than one invocation has time for, so a run
- * takes QUERIES_PER_RUN pairs and the next run takes the next ones. Where it
- * starts is `outreach_settings.source_cursor`, which this job moves once it has
- * swept and wraps at the end of the grid, so the map is covered continuously
- * rather than once.
- *
- * Walking the search to its end is the difference between a sweep and a
- * sampling. The endpoint answers twenty at a time and carries a token for the
- * next twenty, three pages in all, and it orders those sixty by prominence -
- * which is very nearly an ordering by how good a website a business already
- * has. The twenty at the top are the businesses least likely to want anything
- * from a studio that builds websites, so reading one page spent an Enterprise
- * tier search on the part of the answer this pipeline had least use for and
- * threw the rest of it away. Reading all three costs a pair up to three
- * searches rather than one, which is what sets both the pairs a run takes and
- * the window it is given: six pairs with their pages is eighteen searches,
- * which is three minutes of waiting if every one of them sits on its timeout.
- * The grid still comes round inside a working week.
- *
- * The cursor moves at the end of a run rather than the start, which is what
- * makes a run that swept nothing cost nothing. Sourcing switched off, a
- * missing API key and every search in a slice failing all return before the
- * write, so the pairs that run would have taken are still in front of the next
- * one. Counting runs instead, which is what this did until 2026-08-29, walked
- * the starting point past thirty six pairs nothing had ever searched.
- *
- * The same ordering is why the loop watches the clock. A run killed at its
- * ceiling has filed rows and moved the cursor nowhere, so the next run takes
- * the same slice, meets the same slow pairs and dies in the same place - a
- * stall that reads from the run rows as ordinary work. So a run stops taking
- * pairs with a pair's worth of window still in hand and advances over the ones
- * it swept, which trades a slower sweep for one that cannot stop.
- *
- * What it reads: GOOGLE_PLACES_API_KEY, and the towns, trades, cursor and
- * sourcing_enabled switch out of `outreach_settings`.
- *
- * What it writes: `outreach_settings.source_cursor`, and
- * `outreach_prospects`, upserted on place_id. Every row it writes says where
- * it came from: `source` is 'places' and `source_ref` is the place id again,
- * so a row's identity is the pair whatever found it, and a source with no
- * place id at all files under the same two columns. The name, address, phone,
- * website, town, trade and Google category (`place_type`) of a business
- * already on file are refreshed from the search; its stage and its email are
- * not, because a prospect that has
- * been enriched, audited or written to is further along than a map result
- * knows and a search result must not walk it back.
- *
- * The review count is written twice over, and the two are not the same column.
- * `rating_count` is refreshed by every sweep like the name and the phone
- * number beside it. `rating_count_first` is written once, for a place id that
- * was not on file when the search came back, and never again: it is the
- * reading the business was filed at, so a later sweep rewriting it would leave
- * the two columns saying the same thing and the run of reviews between them
- * gone. What the pair together says is how many reviews a business has gained
- * since the sweep first filed it, which is the only honest way to tell a
- * business that opened recently from one nobody has got round to reviewing.
- * The column is not in every database this code runs against, so a run asks
- * once whether it is there and files without it where it is not, rather than
- * refusing to sweep the map over a figure nothing downstream requires.
- *
- * What stops it: sourcing_enabled being false, an empty town or trade list, a
- * missing API key, or every search in the slice failing. One or two failing
- * searches do not, since a single refused query says nothing about the rest.
- *
- * How often it looks is decided by what the sender needs rather than by the
- * cron alone. The cron fires every half hour, and a run reads the send queue
- * against its floor before it searches anything: under the floor it sweeps,
- * and at or above it the run holds unless the map has gone SWEEPS_EVERY
- * minutes without a pass, which is the cadence the cron used to fire at on its
- * own. A run that holds makes three reads and returns, so a queue that is
- * already fed costs nothing at Google, and one that has run short is searched
- * for four times as often. `sweepDue` is the decision, and the run's note in
- * `outreach_runs` says which way it went and on what figures.
- *
- * Google's text search carries a per-day quota of its own, set in the Cloud
- * console rather than here, and answers 429 once it is spent. A run that meets
- * it stops taking pairs, moves the cursor over what it swept and records what
- * Google said as its error; the runs after it read that row and hold until the
- * quota resets, which is midnight Pacific, rather than each spending a refused
- * request to learn the same thing. Until 2026-09-15 that was six failed runs
- * a night, and a sourcing that looked half broken from the ledger.
+ * Sweeps a slice of the town x trade grid through Google Places text search and files results as 'found' prospects.
+ * The cursor moves only after a slice is swept, so a run that returns early or dies costs nothing and repeats the slice.
  */
 
-import { columnMissing } from '../../lib/db/rows.js'
-import { queueFloorFor } from '../../lib/outreach/sending/limits.js'
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { runJob } from '../../lib/outreach/runtime.js'
+import { columnMissing } from '../../lib/services/db/RowService.js'
+import { queueFloorFor } from '../../lib/utils/outreach/sending/SendLimitUtility.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
 
 const PLACES_ENDPOINT = 'https://places.googleapis.com/v1/places:searchText'
-// A search is billed at the highest tier any field in the mask sits in, once
-// for the request rather than once per field. The phone number and the website
-// are both Enterprise fields and neither is going anywhere, so the tier is
-// already paid: the rating and its count sit in that same tier and ride along
-// for nothing, and businessStatus is a tier below them. Dropping the phone or
-// the website would leave the rating paying for the tier on its own, which is
-// the one edit here that would cost money rather than save it. The token that
-// carries the next page is named here too, and it is free: the mask governs the
-// whole answer rather than the places in it, so a token left out of it is a
-// token Google does not send, and a token asked for is not a place field and
-// moves the tier nowhere.
-//
-// primaryType is Google's own category for the place - "building_materials_store",
-// "wholesaler" - which is how the Call List tells a concrete supplier from the
-// concrete contractors it was searched among. It is a Pro field, two tiers
-// below the phone and the website, so on a request already billed at
-// Enterprise it costs nothing more.
+// Billed once at the highest tier in the mask. Phone and website are Enterprise, so rating, status and type ride free;
+// dropping phone or website would leave rating paying for Enterprise alone.
 const FIELD_MASK =
   'nextPageToken,places.id,places.displayName,places.formattedAddress,' +
   'places.nationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,' +
@@ -119,126 +18,42 @@ const FIELD_MASK =
 
 const API_KEY = process.env.GOOGLE_PLACES_API_KEY || ''
 
-/**
- * Pairs one run searches, which is what keeps it inside the function's window.
- *
- * How fast the grid is covered is set by how often a run sweeps rather than by
- * this number, and the two are worth reading together: the pairs a run takes,
- * times the sweeps in a day, is how much of the map a day sees, and everything
- * downstream is a share of that. A sweep slower than the sender empties what it
- * finds is a queue that runs dry between passes, which is why the sweeps come
- * every half hour while the queue is under its floor and every SWEEPS_EVERY
- * minutes once it is not - the whole grid inside a working week at the slower
- * pace, which is about as often as a map of small businesses has anything new
- * on it.
- *
- * It moves against PAGES_PER_QUERY rather than on its own. A pair is up to
- * three searches now where it was one, so six pairs is eighteen searches where
- * twelve pairs was twelve, and the half of the grid a run gives up buys three
- * times the businesses on every pair it keeps. Eighteen searches at the
- * timeout below is three minutes of waiting in the worst case, which is what
- * moved the window under `config` from one minute to five; raising this
- * without reading that number too is what walks a run past its window and past
- * the money.
- */
+/** Pairs per run. Each pair is up to PAGES_PER_QUERY searches; raise only with maxDuration and SEARCH_TIMEOUT_MS in mind. */
 const QUERIES_PER_RUN = 6
 
-/**
- * Pages one search reads before it stops, which is every page there is.
- *
- * The endpoint answers twenty at a time and carries a token for the next
- * twenty, and it stops handing tokens out after the third page: sixty results
- * is the whole of what a text search will ever say about a query. So this is
- * not a budget somebody chose and could raise, it is the shape of the answer,
- * and the loop that reads it stops on a missing token long before it counts to
- * three on most pairs.
- */
+/** Google stops issuing page tokens after the third page (60 results), so this is the API's limit, not a budget. */
 const PAGES_PER_QUERY = 3
 
-/** Results one page carries, and the most the Places API puts on one. */
+/** Places API maximum per page. */
 const RESULTS_PER_PAGE = 20
 
-/**
- * How often the cron fires, in minutes. vercel.json is the real cadence; this
- * is the same figure written where the decision can allow for it, since a pass
- * due at two hours has to be caught by the run that lands a few seconds past
- * the mark rather than the one half an hour later.
- */
+/** Minutes between cron runs; must match vercel.json. */
 const RUNS_EVERY = 30
 
-/**
- * Minutes the map goes between passes while the queue is above its floor.
- *
- * Two hours is what the cron fired at on its own before the decision moved
- * here, and it is kept as the floor under the sweep rather than dropped. The
- * grid still comes round inside a working week at that pace, and a queue that
- * reads full this morning was fed by the pass that ran while it did; stopping
- * the map altogether until it ran short would hand the sender a queue that
- * only ever fills after it has emptied.
- */
+/** Minutes between sweeps while the queue is above its floor. */
 export const SWEEPS_EVERY = 120
 
-/**
- * The zone Google's per-day quota is counted in, which is Google's own rather
- * than the recipients'. The quota resets at midnight there, so a run reads the
- * date of the refusal and the date now in this zone to know whether the two
- * are the same day.
- */
+/** Google's per-day quota resets at midnight in this zone. */
 const QUOTA_ZONE = 'America/Los_Angeles'
 
-/**
- * What the ledger note of a run that searched begins with. The next run finds
- * the last sweep by it, so it is the one word the note must not lose.
- */
+/** Prefix of a sweeping run's ledger note; history() finds the last sweep by it. */
 const SWEPT = 'Swept'
 const SEARCH_TIMEOUT_MS = 10_000
 
 /**
- * The run's window, which has to hold the searching rather than the median of
- * it.
- *
- * A pair's pages are read one after another, because a page is asked for with
- * the token the page before it handed back and there is no way to ask for the
- * third without the second. So the pages do not overlap and neither do the
- * pairs: the worst case is every search of every pair sitting on its timeout,
- * which is eighteen at ten seconds. A minute held that when a pair was one
- * search and holds a third of it now.
- *
- * What a window too small costs is not a slow run. `advance` is deliberately
- * the last thing a run does, so a run killed at the ceiling has filed its rows
- * and moved the cursor nowhere, and the next run takes the same slice and dies
- * the same way. Two slow pairs in one slice would pin the cursor there and the
- * rest of the grid would never be searched again - which reads from the run
- * rows as ordinary work, since every one of those runs filed businesses.
+ * Worst case is 18 sequential searches at the 10 s timeout. Too small a window makes a killed run repeat the same slice forever.
  */
 export const config = { maxDuration: 300 }
 
-/**
- * How late into that window a run will still start another pair.
- *
- * The window above is sized for the whole slice, so this never bites on a
- * healthy endpoint and is not there to ration anything. It is there because a
- * window is a promise the platform makes and a slow morning is not covered by
- * arithmetic: whatever is left in the slice, a run that stops taking pairs
- * with a pair's worth of window in hand reaches `advance` and moves the cursor
- * over the pairs it actually swept. A shortened slice is a slower sweep. A
- * killed run is a sweep that has stopped.
- */
+/** Stops starting pairs with one pair's worth of window left, so advance() always runs. */
 const LAST_PAIR_STARTS_MS = config.maxDuration * 1000 - PAGES_PER_QUERY * SEARCH_TIMEOUT_MS - 10_000
 
-/**
- * Where the next run picks the grid up. Called once this run's slice has been
- * searched, so a run that returned before that leaves the cursor where it was.
- *
- * updated_at is left alone deliberately. It records when somebody last changed
- * a setting, and a sweep every half hour moving it would bury that.
- */
+/** updated_at is left alone: it records the last manual settings change. */
 async function advance(db, cursor) {
   const { error } = await db.from('outreach_settings').update({ source_cursor: cursor }).eq('id', 1)
   if (error) throw new Error(error.message)
 }
 
-/** Every town and trade pair, in the order the two lists are held in. */
 function grid(settings) {
   const pairs = []
   for (const town of settings.towns) {
@@ -249,10 +64,7 @@ function grid(settings) {
   return pairs
 }
 
-/**
- * One page of a search, with the token for the page behind it, or a throw
- * carrying what Google said.
- */
+/** One page of results plus the next-page token; throws with Google's message on failure. */
 async function search(query, token) {
   const upstream = await fetch(PLACES_ENDPOINT, {
     method: 'POST',
@@ -287,24 +99,8 @@ async function search(query, token) {
 }
 
 /**
- * Every page of one search, read until the endpoint stops offering another.
- *
- * Google orders a text search by prominence, and prominence is close enough to
- * "already has a good website" that the first page is the page this pipeline
- * has the least use for. A run that read one page read the wrong twenty: the
- * businesses worth writing to are the ones ranked behind them, and until this
- * walked they were never filed at all.
- *
- * A page that fails is not a pair that failed. Only the first request going
- * nowhere means the query itself did, so that one is raised and the pair is
- * counted among the run's failures as it always was; a second or third page
- * that refuses ends the walk and keeps what is already in hand, which files a
- * pair's first twenty rather than nothing.
- *
- * The ids are held because the same listing can come back on two pages when
- * ranks shift between requests. A repeat would otherwise be both the row
- * `known()` says is new and the row it says is on file, stamping the count a
- * business was filed at and refreshing it in the same pass.
+ * Reads every page of one search. Only a first-page failure throws; a later one keeps what was read.
+ * Dedupes ids because ranks can shift between pages.
  */
 async function pages(query) {
   const found = []
@@ -329,40 +125,15 @@ async function pages(query) {
   return found
 }
 
-/** What this job writes into `source`, which is the name every row it files carries. */
+/** Value written to `source` on every row this job files. */
 export const SOURCE = 'places'
 
-/**
- * The state as it stands in a formatted address, with the zip it usually
- * carries and without the town it sometimes starts.
- *
- * 'Texas City' is why this is anchored at both ends. A part beginning with the
- * state's name is not the state where the town is called Texas City, and a
- * loose read of it would find the state in the town's own slot and take the
- * street address for the town.
- */
+/** Anchored at both ends so a town like "Texas City" is not read as the state. */
 const TEXAS = /^(?:tx|texas)(?:\s+\d{5}(?:-\d{4})?)?$/i
 
 /**
- * The town a listing sits in, read off the address Google printed for it
- * rather than off the search that turned it up.
- *
- * A text search is not bounded by the town it names. Baytown has on the order
- * of fifteen welding shops, so a search for welding in Baytown answers the
- * ones in Houston, Pasadena, Channelview and La Porte behind them, and reading
- * all three pages of that answer is what brings the far ones in. Filing those
- * under the town that was searched is not a rounding error in a column nobody
- * reads: the town is quoted back at the reader in the letter, as the search
- * they were found under and as the place a site was built near, and a shop in
- * west Houston told a studio built a site near it in Baytown has been handed
- * the one sentence in a cold letter it can disprove in a second. The same town
- * is also what a site has to name before `pageProves` will accept it as the
- * business's, and what the chain count reads to decide a host trades in three
- * towns rather than one.
- *
- * The pair's town is still the right thing to search for; it is only wrong on
- * the row. Where the address names nothing readable, the search's own town is
- * the best claim there is and stands.
+ * The town from the listing's address, not the searched town: searches return neighboring towns, and the town is quoted in letters.
+ * Falls back to the searched town when the address has none.
  */
 function townOf(address, searched) {
   const parts = String(address ?? '')
@@ -373,23 +144,8 @@ function townOf(address, searched) {
 }
 
 /**
- * One place as a prospect row, or null when it has no name to file it under.
- *
- * The rating, its count, the trading status and the category are read here
- * rather than off the business's own site, which is the point of them: they
- * say how big a business is, what kind it is and whether it is still open
- * before anything has been fetched, enriched or audited on its behalf. Google omits the review fields entirely
- * for a listing nobody has reviewed, so a null count on a row built here is a
- * listing with no reviews rather than a count of zero. The table also holds
- * rows filed before the mask carried these fields, where the same null means
- * nobody asked, and nothing on the row tells the two apart - which is why
- * `lib/outreach/prospects/youth.js` reads a null count as unread and never as young.
- *
- * The town on the row is the one the address names rather than the one the
- * search did. See `townOf`: the pair is what was asked for, and the listing is
- * what came back.
- *
- * Exported for the check that reads the row without a map to ask.
+ * One place as a prospect row, or null without an id or name.
+ * A null rating_count means no reviews, or a row filed before the mask carried it, so YouthUtility reads null as unknown.
  */
 export function prospect(place, town, trade) {
   const name = place?.displayName?.text?.trim()
@@ -411,14 +167,7 @@ export function prospect(place, town, trade) {
   }
 }
 
-/**
- * Whether the write-once first-count column is in the database.
- *
- * It is not in every database this code runs against, and a sweep that stopped
- * over that would stop the pipeline finding anybody at all for the sake of one
- * figure. So the run asks once, files the count where the column is there and
- * leaves it out where it is not. Any other refusal is a real one and is thrown.
- */
+/** Whether the optional rating_count_first column exists; it is missing in some databases. */
 async function firstCount(db) {
   const { error } = await db.from('outreach_prospects').select('rating_count_first').limit(1)
   if (!error) return true
@@ -427,15 +176,8 @@ async function firstCount(db) {
 }
 
 /**
- * Files a batch of prospects, upserted on place_id, and does nothing at all
- * where there is nothing to file.
- *
- * Every row in one call carries the same keys, so the conflict clause rewrites
- * the same columns for all of them and leaves stage and email alone: absent
- * from the payload means the default on the way in and untouched on the way
- * over. It is also why the rows a run is filing for the first time travel in a
- * call of their own - they carry a column that must not be rewritten on
- * anybody already on file, and one payload cannot both carry it and not.
+ * Upserts on place_id. Fields left out (stage, email) are not overwritten. New rows go in their own call
+ * because they carry rating_count_first, which must never be rewritten on existing rows.
  */
 async function save(db, rows) {
   if (!rows.length) return
@@ -443,14 +185,12 @@ async function save(db, rows) {
   if (error) throw new Error(error.message)
 }
 
-/** Which of these place ids are already on file. */
 async function known(db, ids) {
   const { data, error } = await db.from('outreach_prospects').select('place_id').in('place_id', ids)
   if (error) throw new Error(error.message)
   return new Set(data.map(row => row.place_id))
 }
 
-/** The calendar date an instant fell on where the quota is counted. */
 function quotaDay(at) {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: QUOTA_ZONE,
@@ -460,31 +200,14 @@ function quotaDay(at) {
   }).format(at instanceof Date ? at : new Date(at))
 }
 
-/**
- * Whether what Google said is the day's search quota being spent, rather than
- * one query being refused. A 429 alone is also what a burst over the per-minute
- * limit answers with, and that one clears by the next pair; only the per-day
- * limit is worth holding the rest of the day for.
- */
+/** True only for the per-day quota; a per-minute 429 clears by the next pair. */
 function quotaSpent(message) {
   return /\b429\b/.test(String(message ?? '')) && /per day/i.test(String(message ?? ''))
 }
 
 /**
- * What the sender needs, read as counts.
- *
- * The queue is the businesses standing ready to be written to. The console
- * reads it as the length of the planned queue, which costs the stored
- * PageSpeed report of every row; a stage count over the same rows is close
- * enough to hold against a floor and costs one head read. It is a little
- * generous, since the address rules and the held domains refuse some of what
- * the stages say is ready, and that is the right side to be generous on: a
- * sweep held for a queue that turns out shorter is the next run's to make up.
- *
- * The found count is the other half. Rows the enrichment has not settled yet
- * are supply already in hand, and a run that swept more with a floor's worth
- * of them waiting would be feeding a backlog rather than the queue. So a
- * shortage is only sourcing's to answer when both are under the floor.
+ * Queue and backlog counts against the floor. A stage count is used instead of the planned queue because it is cheap;
+ * it overcounts slightly, which is the safe side. Short only when both are under the floor.
  */
 async function demand(db, settings) {
   const floor = queueFloorFor(Number(settings.daily_cap))
@@ -503,16 +226,7 @@ async function demand(db, settings) {
   return { floor, queued, found, short: queued < floor && found < floor }
 }
 
-/**
- * What the ledger says about the runs before this one: when the map was last
- * swept, and whether the day's quota is already spent.
- *
- * The ledger is the state rather than a column on the settings row because
- * both facts are things a run wrote as it finished. A run that swept leaves a
- * note beginning SWEPT; a run the quota stopped leaves what Google said in its
- * error. Each is the latest of its kind, read on its own, so a night of holds
- * between the quota and the morning does not push either out of range.
- */
+/** Last sweep time and whether the day's quota was hit, read from the runs ledger. */
 async function history(db) {
   const [swept, failed] = await Promise.all([
     db
@@ -540,9 +254,7 @@ async function history(db) {
 }
 
 /**
- * Whether this run sweeps. A short queue always does; a fed one waits for the
- * map's own pass, allowed half a cron's cadence early so the run that lands
- * seconds past the mark takes it rather than the one after.
+ * A short queue always sweeps; otherwise sweep every SWEEPS_EVERY minutes, allowing half a cron interval early.
  *
  * @param {{short: boolean, sweptMinutesAgo: number|null}} state
  * @returns {boolean}
@@ -552,10 +264,8 @@ export function sweepDue({ short, sweptMinutesAgo }) {
   return sweptMinutesAgo === null || sweptMinutesAgo >= SWEEPS_EVERY - RUNS_EVERY / 2
 }
 
-/** A count, written the way the ledger note reads it. */
 const count = value => new Intl.NumberFormat('en-US').format(value)
 
-/** How the note describes the queue the decision was made on. */
 function standing({ queued, floor, found }) {
   return `${count(queued)} waiting against a floor of ${count(floor)}, ${count(found)} found and not yet enriched`
 }
@@ -568,8 +278,6 @@ export async function work({ db, settings, counts, clock = Date.now, now = new D
   if (!pairs.length) return { skipped: 'no towns or trades are configured' }
 
   const [need, ledger] = await Promise.all([demand(db, settings), history(db)])
-  // The day is Google's, so the refusal and the moment are both read in its
-  // zone. A refusal yesterday says nothing about today.
   if (ledger.quotaSpentAt && quotaDay(ledger.quotaSpentAt) === quotaDay(now)) {
     const reason = 'the Places search quota for the day is spent, and it resets at midnight Pacific'
     return { skipped: reason, note: `Held: ${reason}. ${standing(need)}.`, ...need }
@@ -584,10 +292,7 @@ export async function work({ db, settings, counts, clock = Date.now, now = new D
   }
 
   const width = Math.min(QUERIES_PER_RUN, pairs.length)
-  // Both lists are edited from the console, so the grid a cursor was written
-  // against is not always the grid it is read against. Taking it modulo the
-  // current length lands somewhere inside the new grid instead of past the end
-  // of it, and the sweep carries on from there.
+  // Towns and trades are edited from the console, so the stored cursor may be past the end of the current grid.
   const start = Number(settings.source_cursor)
   const offset = Number.isFinite(start) && start > 0 ? start % pairs.length : 0
   const slice = []
@@ -599,16 +304,13 @@ export async function work({ db, settings, counts, clock = Date.now, now = new D
   let taken = 0
   let quota = null
   for (const { town, trade } of slice) {
-    // The first pair always goes, so a run that has nothing but a slow
-    // endpoint still sweeps one pair and still moves the cursor past it.
+    // The first pair always runs, so even a slow endpoint advances the cursor.
     if (taken && clock() - began > LAST_PAIR_STARTS_MS) break
     let places
     try {
       places = await pages(`${trade} in ${town} TX`)
     } catch (cause) {
-      // The day's quota refuses every pair behind this one the same way, so
-      // the run stops here with the pair untaken: the cursor stays on it for
-      // the first run after the reset, and nothing else is spent finding out.
+      // The per-day quota will refuse every remaining pair; leave this one untaken so the cursor stays on it.
       if (quotaSpent(cause.message)) {
         quota = `${trade} in ${town}: ${cause.message}`
         break
@@ -628,10 +330,7 @@ export async function work({ db, settings, counts, clock = Date.now, now = new D
       rows.map(row => row.place_id)
     )
 
-    // The count a business is filed at is stamped on the rows this search is
-    // the first to see, and on nobody else, which is the whole of what makes
-    // it write-once. Where the column is absent, or where the search returned
-    // nothing new, every row travels in the one refreshing call instead.
+    // rating_count_first is stamped only on rows first seen in this search, which keeps it write-once.
     const filing = rows.filter(row => !already.has(row.place_id))
     const stamped = firsts
       ? filing.map(row => ({ ...row, rating_count_first: row.rating_count }))
@@ -644,16 +343,11 @@ export async function work({ db, settings, counts, clock = Date.now, now = new D
     counts.changed += filing.length
   }
 
-  // A quota met on the first pair is a run that searched nothing, and it is
-  // recorded as the failure it is so the runs behind it can read it. Met later
-  // it is a shortened sweep with the same error on its row, which those runs
-  // read the same way.
+  // Thrown so later runs can read the quota error from the ledger and hold.
   if (quota && !taken) throw new Error(quota)
   if (failures.length === taken) throw new Error(failures[0])
 
-  // Over the pairs this run actually reached rather than the pairs it was
-  // handed, so a run that stopped short leaves the ones it skipped for the
-  // next one instead of pinning the cursor where it started.
+  // Advance by pairs actually reached, so skipped pairs are next run's.
   const next = (offset + taken) % pairs.length
   await advance(db, next)
 

@@ -1,34 +1,12 @@
 /**
- * Files every business sued in federal court over its website's accessibility
- * in the last two weeks, so the pipeline writes to it while the suit is new.
- *
- * What it does: asks CourtListener for nature-of-suit 446 cases whose
- * complaint talks about a screen reader and a website, filed inside
- * LOOKBACK_DAYS. For each docket not already on file it asks the same search
- * for the words around the site's address in the complaint, reads the site out
- * of them, and looks at the site's home page once to see whether it is a
- * Shopify store. A store is filed as skipped with the reason said; everything
- * else is filed at stage 'found', where enrich finds an address on the site
- * and the sender writes to it with the letter written for a lawsuit. See
- * lib/outreach/prospects/lawsuits.js for why each read is the shape it is.
- *
- * What it reads: CourtListener's public search endpoint, which needs no
- * token, and COURTLISTENER_TOKEN where one is set, which only raises the rate
- * limit. The home page of each new defendant's site.
- *
- * What it writes: `outreach_prospects`, inserted on (source, source_ref) with
- * the case beside the business. A row already on file is left alone, since a
- * suit read again says nothing new and the row may be further along than a
- * search knows.
- *
- * What stops it: sourcing_enabled being false, the same switch the map
- * sweep reads, and the search itself failing.
+ * Files businesses sued in federal court over website accessibility in the last two weeks.
+ * Shopify stores are filed as skipped; a row already on file is left alone, since it may be further along.
  */
 
 import { promises as dns } from 'node:dns'
 
-import { servedHereOr404 } from '../../lib/http/guard.js'
-import { runJob } from '../../lib/outreach/runtime.js'
+import { servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
 import {
   BARE_DOMAIN_TERMS,
   LAWSUIT_SOURCE,
@@ -40,21 +18,17 @@ import {
   siteUrl,
   suitsUrl,
   websiteOfResult,
-} from '../../lib/outreach/prospects/lawsuits.js'
+} from '../../lib/utils/outreach/prospects/LawsuitUtility.js'
 
 const TOKEN = process.env.COURTLISTENER_TOKEN || ''
 
-/**
- * How far back a run looks. Two weeks is inside the window where a defendant
- * is still choosing who fixes the site, and a run every few hours reads the
- * same fortnight over, which is what makes a missed run cost nothing.
- */
+/** Overlapping two-week windows mean a missed run loses nothing. */
 const LOOKBACK_DAYS = 14
 
-/** Pages of search results a run reads, twenty suits to a page. */
+/** Twenty suits to a page. */
 const PAGES_MAX = 5
 
-/** New dockets one run looks into, since each costs a search and a page fetch. */
+/** Capped because each docket costs a search and a page fetch. */
 const NEW_PER_RUN = 25
 
 const FETCH_TIMEOUT_MS = 15_000
@@ -76,7 +50,6 @@ async function courtlistener(url) {
   return answer.json()
 }
 
-/** Every website suit filed since a day, newest first, up to PAGES_MAX pages. */
 async function suitsSince(day) {
   const suits = []
   let url = suitsUrl(day)
@@ -88,7 +61,6 @@ async function suitsSince(day) {
   return suits
 }
 
-/** The site a docket's complaint names, or null where the archive shows none. */
 async function siteOf(docketId) {
   for (const terms of [undefined, BARE_DOMAIN_TERMS]) {
     const body = await courtlistener(siteUrl(docketId, terms))
@@ -100,11 +72,7 @@ async function siteOf(docketId) {
   return null
 }
 
-/** The site's home page, or null where it would not answer. */
-/**
- * What a site's host and its www resolve to, for `isShopifyDns`. A lookup that
- * fails answers nothing, which reads as not Shopify, the same as before.
- */
+/** A failed lookup returns nothing, which reads as not Shopify. */
 async function resolved(site) {
   const host = new URL(site).hostname.replace(/^www\./, '')
   const settle = promise => promise.catch(() => [])
@@ -116,7 +84,6 @@ async function resolved(site) {
   return { cnames, addresses: [...apex, ...www] }
 }
 
-/** What a site answers at Shopify's cart path, or null where it would not answer. */
 async function cartOf(site) {
   try {
     const answer = await fetch(new URL('/cart.js', site), {
@@ -129,10 +96,7 @@ async function cartOf(site) {
   }
 }
 
-/**
- * Whether a site is a Shopify store, asked three ways since each can be turned
- * away on its own: the DNS, the cart, and the page.
- */
+/** Checked three ways because any one of them can be blocked on its own. */
 async function onShopify(site) {
   if (isShopifyDns(await resolved(site))) return true
   if (isShopifyCart(await cartOf(site))) return true
@@ -191,11 +155,7 @@ export async function work({ db, settings, counts, now = new Date() }) {
     }
     const row = prospectOfSuit(suit, site)
     if (!row) continue
-    // A suit whose complaint names no site the archive shows is still a
-    // business in need, but one the pipeline has no way to reach: enrich
-    // finds an address on a site, and without one it would guess a domain
-    // from the name with no town or phone to prove it by. It is filed so the
-    // console shows it and the next run does not ask again.
+    // No site means enrich has nowhere to find an address; filed anyway so the next run skips it.
     if (!site) {
       row.stage = 'unreachable'
       row.site_kind = 'none'

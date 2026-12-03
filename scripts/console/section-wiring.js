@@ -11,7 +11,7 @@
 import { same } from '../harness/checks.js'
 import { read } from '../harness/files.js'
 
-const SECTIONS = 'src/app/views/console/lib/sections.js'
+const SECTIONS = 'src/constants/console/ConsoleSectionConstants.js'
 
 /**
  * Every file that does not register a section, as a fault naming it. `id` is
@@ -21,9 +21,9 @@ const SECTIONS = 'src/app/views/console/lib/sections.js'
 export function unregistered({ id, key, called }) {
   const places = [
     [SECTIONS, `id: '${id}'`],
-    ['src/app/constants/routes.js', `key: '${key}', path: '${id}'`],
-    ['src/app/views.js', `${key}:`],
-    ['vite/site-routes.js', `'/console/${id}'`],
+    ['src/constants/routes/RouteConstants.js', `key: '${key}', path: '${id}'`],
+    ['src/services/routes/ViewLoaderService.js', `${key}:`],
+    ['vite/constants/routes/SiteRouteConstants.js', `'/console/${id}'`],
   ]
   return places
     .filter(([path, needle]) => !read(path).includes(needle))

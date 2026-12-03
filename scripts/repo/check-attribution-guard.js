@@ -1,22 +1,6 @@
 #!/usr/bin/env node
-/**
- * That the guard in front of the attribution gate actually holds.
- *
- *   npm run check:attribution-guard
- *
- * The shared check (ship/attribution.sh in TaylorURL/.github) refuses a commit
- * written under an AI identity or carrying attribution in its message. It runs
- * in CI, after the commit already exists. Two commits authored
- * `Claude <noreply@anthropic.com>` once reached a protected branch that way and
- * could not be taken back out.
- *
- * So the same rules are applied one step earlier, in `.githooks/`, where a
- * commit has not been written yet. This runs the hooks against commits that
- * should and should not be refused.
- *
- * The hooks run against a scratch repository rather than this one, so a check
- * of what git does is what git actually did, and nothing it commits is here.
- */
+// The CI attribution check only runs after a bad commit exists, so `.githooks/` refuses it first.
+// The hooks run in a scratch repo so nothing they commit lands here.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -27,12 +11,7 @@ import { cases, check, finish } from '../harness/checks.js'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const HOOKS = path.join(ROOT, '.githooks')
 
-/**
- * One commit attempted in a throwaway repository, and what came of it.
- *
- * @returns {{ok: boolean, message: string, output: string}} Whether git took
- *   it, and the message it ended up storing.
- */
+/** @returns {{ok: boolean, message: string, output: string}} Whether git took it, and the stored message. */
 function commitIn(repo, { name, email, message, file = 'a.txt', body = String(Math.random()) }) {
   writeFileSync(path.join(repo, file), body)
   const git = (...args) =>
@@ -64,10 +43,6 @@ const AGENT = { name: 'Claude', email: 'noreply@anthropic.com' }
 const repo = scratchRepo()
 
 try {
-  /* --------------------------------------------------------------------- *
-   * The identity a commit is written under.
-   * --------------------------------------------------------------------- */
-
   const byPerson = commitIn(repo, { ...HUMAN, message: 'Add a thing' })
   check('a person can commit', byPerson.ok)
 
@@ -96,10 +71,6 @@ try {
     message: 'Bump a dependency',
   })
   check('dependabot still commits', byDependabot.ok)
-
-  /* --------------------------------------------------------------------- *
-   * The trailers a harness appends after the message was written.
-   * --------------------------------------------------------------------- */
 
   const trailed = commitIn(repo, {
     ...HUMAN,

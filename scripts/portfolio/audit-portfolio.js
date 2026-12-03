@@ -32,7 +32,7 @@ import {
   PORTFOLIO_PROJECTS,
   portfolioEmailPreviewSrc,
   portfolioPreviewSrc,
-} from '../../src/app/data/portfolio.js'
+} from '../../src/constants/portfolio/PortfolioConstants.js'
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '../..')
 const PUBLIC_DIR = resolve(ROOT, 'public')

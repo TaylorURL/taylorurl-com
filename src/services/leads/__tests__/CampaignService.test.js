@@ -1,0 +1,887 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+
+import {
+  CAMPAIGN_FIELDS,
+  LOOKBACK_MS,
+  campaignHeld,
+  campaignIn,
+  rememberCampaign,
+} from '../CampaignService.js'
+import {
+  ADS_EVENT,
+  CALL_EVENT,
+  LEAD_EVENT,
+  PIXEL_CALL_EVENT,
+  PIXEL_LEAD_EVENT,
+  adsSendTo,
+  claimLead,
+  e164,
+  identityOf,
+  recordCall,
+  recordLead,
+  recordPageView,
+} from '../ConversionService.js'
+import {
+  campaignFrom,
+  describeArrival,
+  htmlBody,
+  recordAttribution,
+  referrerFrom,
+  textBody,
+} from '../../../../api/contact.js'
+import { QUESTIONS, questionsFor } from '../../../../lib/constants/enquiry/QuestionConstants.js'
+import { referrerHost } from '../../../../lib/services/leads/LeadRecordService.js'
+import { arrivalFrom, keepLead } from '../../../../lib/services/leads/LeadSpineService.js'
+import { escapeHtml } from '../../../../lib/utils/mail/EscapeUtility.js'
+import { campaignUrl } from '../../../../lib/utils/mail/EmailTemplateUtility.js'
+import { SITE } from '../../../../lib/constants/site/CurrentSiteConstants.js'
+import { cases, check, finish, same } from '../../../../scripts/harness/checks.js'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
+
+// No network: an unstubbed call would wait for a timeout and pass falsely.
+const OFFLINE = () => {
+  throw new Error('a check reached the network')
+}
+globalThis.fetch = OFFLINE
+
+const TOKEN = '5f3a1c9e-2b44-4a0d-9f11-8c2b7de6a301'
+const OTHER_TOKEN = '9b70c412-6d18-4e3f-8a05-1c4de92f77b1'
+const UNSUB = '11111111-1111-4111-8111-111111111111'
+
+const OUTREACH_SEARCH = `?utm_source=outreach&utm_medium=email&utm_campaign=cold&utm_content=${TOKEN}`
+
+// An untagged arrival from Google's search partners, known only by referrer.
+const REFERRER = 'https://syndicatedsearch.goog/'
+
+function store({ refuse = false } = {}) {
+  const held = new Map()
+  return {
+    getItem: key => (held.has(key) ? held.get(key) : null),
+    setItem(key, value) {
+      if (refuse) throw new Error('the store is full')
+      held.set(key, value)
+    },
+  }
+}
+
+function fakeDb(answer) {
+  const writes = []
+  const from = table => {
+    const state = { table, op: 'select', values: null, args: [] }
+    const step = name =>
+      function step(...args) {
+        state.args.push([name, ...args])
+        return chain
+      }
+    const chain = {
+      select: step('select'),
+      eq: step('eq'),
+      in: step('in'),
+      not: step('not'),
+      order: step('order'),
+      limit: step('limit'),
+      insert(values) {
+        state.op = 'insert'
+        state.values = values
+        return chain
+      },
+      update(values) {
+        state.op = 'update'
+        state.values = values
+        return chain
+      },
+      then(resolve, reject) {
+        if (state.op !== 'select') writes.push(state)
+        return Promise.resolve(answer(state)).then(resolve, reject)
+      },
+    }
+    return chain
+  }
+  return { db: { from }, writes }
+}
+
+check('a tagged arrival is remembered', () => {
+  const held = store()
+  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 1000 })
+  const found = campaignHeld({ store: held, now: 2000 })
+  same(found.utm_source, 'outreach', 'source')
+  same(found.utm_medium, 'email', 'medium')
+  same(found.utm_campaign, 'cold', 'campaign')
+  same(found.utm_content, TOKEN, 'content')
+})
+
+check('an untagged page leaves the campaign where it is', () => {
+  const held = store()
+  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 1000 })
+  rememberCampaign('', { store: held, now: 2000 })
+  rememberCampaign('?page=2', { store: held, now: 3000 })
+  same(campaignHeld({ store: held, now: 4000 })?.utm_content, TOKEN, 'content')
+})
+
+check('the newest tagged arrival replaces the one before it', () => {
+  const held = store()
+  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 1000 })
+  rememberCampaign(`?utm_source=outreach&utm_content=${OTHER_TOKEN}`, { store: held, now: 2000 })
+  // The newest tagged arrival wins.
+  same(campaignHeld({ store: held, now: 3000 })?.utm_content, OTHER_TOKEN, 'content')
+})
+
+check('a campaign older than the lookback is not credited', () => {
+  const held = store()
+  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 0 })
+  same(campaignHeld({ store: held, now: LOOKBACK_MS - 1 })?.utm_content, TOKEN, 'inside')
+  same(campaignHeld({ store: held, now: LOOKBACK_MS + 1 }), null, 'outside')
+})
+
+check('a clock that ran backwards is not read as a fresh arrival', () => {
+  const held = store()
+  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 10_000 })
+  same(campaignHeld({ store: held, now: 5_000 }), null, 'held')
+})
+
+check('a store that refuses costs the visit its campaign and nothing else', () => {
+  const refusing = store({ refuse: true })
+  same(rememberCampaign(OUTREACH_SEARCH, { store: refusing, now: 1000 }), null, 'written')
+  same(campaignHeld({ store: refusing, now: 1000 }), null, 'held')
+  same(rememberCampaign(OUTREACH_SEARCH, { store: null }), null, 'with no store at all')
+  same(campaignHeld({ store: null }), null, 'read with no store at all')
+})
+
+check('a tag longer than its limit is cut, and its line breaks come out', () => {
+  const long = 'a'.repeat(400)
+  same(campaignIn(`?utm_source=news&utm_campaign=${long}`).utm_campaign.length, 200, 'length')
+  same(campaignIn('?utm_source=one%0Atwo').utm_source, 'one two', 'source')
+})
+
+check('a medium with no source is not a campaign', () => {
+  same(campaignIn('?utm_medium=email&utm_campaign=cold'), null, 'campaign')
+  same(campaignIn(''), null, 'from nothing')
+  same(campaignIn('?utm_source=%20%20'), null, 'from blank')
+})
+
+check('a stored value that is not a campaign is not read as one', () => {
+  const held = store()
+  held.setItem('tu_campaign', 'not json')
+  same(campaignHeld({ store: held, now: 1 }), null, 'from broken json')
+  held.setItem('tu_campaign', JSON.stringify({ utm_source: 'outreach' }))
+  same(campaignHeld({ store: held, now: 1 }), null, 'with no stamp')
+})
+
+check('the lead event carries the held campaign', () => {
+  const fired = []
+  const params = recordLead('start', {
+    held: campaignIn(OUTREACH_SEARCH),
+    tag: (...args) => fired.push(args),
+  })
+  same(fired[0][0], 'event', 'call kind')
+  same(fired[0][1], LEAD_EVENT, 'event name')
+  same(fired[0][2].form, 'start', 'form')
+  same(fired[0][2].campaign_source, 'outreach', 'source')
+  same(fired[0][2].campaign_content, TOKEN, 'content')
+  same(params.campaign_name, 'cold', 'campaign name')
+})
+
+check('an untagged visitor still reports the lead', () => {
+  const fired = []
+  recordLead('contact', { held: null, tag: (...args) => fired.push(args) })
+  same(fired[0][1], LEAD_EVENT, 'event name')
+  same(fired[0][2].campaign_source, '', 'source')
+})
+
+check('the lead is reported to the pixel as one of its standard events', () => {
+  const fired = []
+  recordLead('start', {
+    held: campaignIn(OUTREACH_SEARCH),
+    tag: undefined,
+    pixel: (...args) => fired.push(args),
+  })
+  same(fired.length, 1, 'events')
+  same(fired[0][0], 'track', 'call kind')
+  same(fired[0][1], PIXEL_LEAD_EVENT, 'event name')
+  same(fired[0][2].content_name, 'start', 'form')
+  // Meta matches by its own click ID, so the campaign goes only to Google.
+  same(Object.keys(fired[0][2]).join(', '), 'content_name', 'parameters')
+})
+
+check('a page where neither tag loaded reports nothing and does not raise', () => {
+  same(recordLead('contact', { held: null, tag: undefined, pixel: undefined }), null, 'reported')
+})
+
+check('a navigation after the first is reported to the pixel', () => {
+  const fired = []
+  same(recordPageView({ pixel: (...args) => fired.push(args) }), true, 'reported')
+  same(fired.length, 1, 'events')
+  same(fired[0][0], 'track', 'call kind')
+  same(fired[0][1], 'PageView', 'event name')
+  same(recordPageView({ pixel: undefined }), false, 'with no pixel on the page')
+})
+
+check('the ad account is told beside the property, naming one action', () => {
+  const fired = []
+  recordLead('contact', { held: null, tag: (...args) => fired.push(args) })
+  const ads = fired.filter(call => call[1] === ADS_EVENT)
+  same(ads.length, 1, 'conversions')
+  same(ads[0][2].send_to, SITE.adsLeadSendTo, 'action')
+  // Analytics first, so a refused Ads call cannot lose it.
+  same(fired[0][1], LEAD_EVENT, 'first event')
+  // The account reads `send_to` and has no column for the campaign fields.
+  same(Object.keys(ads[0][2]).join(', '), 'send_to', 'parameters')
+})
+
+check('every form is filed against the one lead action', () => {
+  for (const form of ['contact', 'start', 'tools']) {
+    same(adsSendTo(form), SITE.adsLeadSendTo, `${form} action`)
+  }
+})
+
+check('a site with no ad account is told nothing', () => {
+  const fired = []
+  const none = { adsLeadSendTo: null, adsCallSendTo: null }
+  recordLead('contact', { held: null, site: none, tag: (...args) => fired.push(args) })
+  recordCall('nav', { held: null, site: none, tag: (...args) => fired.push(args) })
+  same(fired.filter(call => call[1] === ADS_EVENT).length, 0, 'conversions')
+  same(adsSendTo('contact', none), null, 'lead action')
+})
+
+check('every action names the one account', () => {
+  const account = `${SITE.adsId}/`
+  for (const [what, sendTo] of Object.entries({
+    lead: SITE.adsLeadSendTo,
+    call: SITE.adsCallSendTo,
+  })) {
+    same(sendTo.startsWith(account), true, `${what} account`)
+    same(sendTo.slice(account.length).length > 0, true, `${what} label`)
+  }
+})
+
+check('a tap on the number is its own event, not a lead', () => {
+  const fired = []
+  const pixeled = []
+  same(
+    recordCall('nav', {
+      held: campaignIn(OUTREACH_SEARCH),
+      tag: (...args) => fired.push(args),
+      pixel: (...args) => pixeled.push(args),
+    }),
+    true,
+    'reported'
+  )
+  same(fired[0][1], CALL_EVENT, 'event name')
+  same(fired[0][2].where, 'nav', 'place')
+  same(fired[0][2].campaign_content, TOKEN, 'content')
+  same(fired[0][2].form, undefined, 'form')
+  same(fired[1][2].send_to, SITE.adsCallSendTo, 'action')
+  same(pixeled[0][1], PIXEL_CALL_EVENT, 'pixel event name')
+  same(recordCall('nav', { tag: undefined, pixel: undefined }), false, 'with no tag on the page')
+})
+
+check('who converted is set before the conversion, and only where a form holds it', () => {
+  const fired = []
+  recordLead('contact', {
+    held: null,
+    person: { name: 'Ada Lovelace', email: ' ADA@Example.COM ', phone: '(936) 391-1956' },
+    tag: (...args) => fired.push(args),
+  })
+  const set = fired.findIndex(call => call[0] === 'set')
+  same(set > -1, true, 'identity')
+  same(set < fired.findIndex(call => call[1] === ADS_EVENT), true, 'set before the conversion')
+  same(fired[set][1], 'user_data', 'what is set')
+  same(fired[set][2].email, 'ada@example.com', 'email')
+  same(fired[set][2].phone_number, '+19363911956', 'phone')
+  same(fired[set][2].address.last_name, 'Lovelace', 'surname')
+
+  const without = []
+  recordLead('contact', { held: null, tag: (...args) => without.push(args) })
+  same(without.filter(call => call[0] === 'set').length, 0, 'identity with nothing to send')
+})
+
+check('an identity carries only the fields a form actually holds', () => {
+  // The checkout has a business name, not a person's, so no name is sent.
+  same(identityOf({ email: 'a@b.com' }).address, undefined, 'address')
+  same(identityOf({ email: 'a@b.com' }).phone_number, undefined, 'phone')
+  same(identityOf({ name: 'Ada', email: 'a@b.com' }).address, undefined, 'a single name')
+  same(identityOf({ phone: '9363911956' }), null, 'with no email')
+  same(identityOf(null), null, 'with no person at all')
+})
+
+check('a number Google could not read is left out rather than guessed at', () => {
+  same(e164('936-391-1956'), '+19363911956', 'ten digits')
+  same(e164('+1 (936) 391-1956'), '+19363911956', 'eleven beginning with a one')
+  for (const wrong of ['', '  ', '5551234', '+44 20 7946 0958', 'call me', null, undefined]) {
+    same(e164(wrong), null, `from ${JSON.stringify(wrong)}`)
+  }
+})
+
+check('a delivered enquiry reports one conversion and carries its campaign', async () => {
+  const sent = []
+  const fired = []
+  const pixeled = []
+  globalThis.localStorage = store()
+  globalThis.location = { pathname: '/start', search: OUTREACH_SEARCH }
+  globalThis.gtag = (...args) => fired.push(args)
+  globalThis.fbq = (...args) => pixeled.push(args)
+  rememberCampaign(OUTREACH_SEARCH, { store: globalThis.localStorage })
+  globalThis.fetch = async (url, init) => {
+    sent.push({ url, body: JSON.parse(init.body) })
+    return { ok: true }
+  }
+  try {
+    const { submitEnquiry } = await import('../EnquiryService.js')
+    await submitEnquiry({ form: 'start', name: 'Ada', email: 'a@b.com', message: 'hello there' })
+    same(sent.length, 1, 'requests')
+    same(sent[0].url, '/api/contact', 'endpoint')
+    same(sent[0].body.form, 'start', 'form')
+    same(sent[0].body.path, '/start', 'path')
+    same(sent[0].body.campaign.utm_content, TOKEN, 'content')
+    same(fired[0][1], LEAD_EVENT, 'event name')
+    same(pixeled.length, 1, 'pixel conversions')
+    same(pixeled[0][1], PIXEL_LEAD_EVENT, 'pixel event name')
+  } finally {
+    globalThis.fetch = OFFLINE
+  }
+})
+
+check('the enquiry hands over who wrote in', async () => {
+  // Missing `person` breaks nothing visible, only Ads matching; only this catches it.
+  for (const [form, sent, expected] of [
+    [
+      'contact',
+      { name: 'Ada Lovelace', email: 'ada@example.com', phone: '936-391-1956' },
+      { email: 'ada@example.com', phone_number: '+19363911956', last_name: 'Lovelace' },
+    ],
+    // Phone is optional on most forms; none is made up.
+    [
+      'start',
+      { name: 'Ada Lovelace', email: 'ada@example.com' },
+      { email: 'ada@example.com', phone_number: undefined, last_name: 'Lovelace' },
+    ],
+  ]) {
+    const fired = []
+    globalThis.localStorage = store()
+    globalThis.location = { pathname: '/contact', search: '', host: 'www.taylorurl.com' }
+    globalThis.document = { referrer: '' }
+    globalThis.gtag = (...args) => fired.push(args)
+    globalThis.fetch = async () => ({ ok: true })
+    try {
+      const { submitEnquiry } = await import('../EnquiryService.js')
+      await submitEnquiry({ form, message: 'hello there', ...sent })
+      const set = fired.find(call => call[0] === 'set' && call[1] === 'user_data')
+      same(Boolean(set), true, `${form} identity`)
+      same(set?.[2].email, expected.email, `${form} email`)
+      same(set?.[2].phone_number, expected.phone_number, `${form} phone`)
+      same(set?.[2].address?.last_name, expected.last_name, `${form} surname`)
+    } finally {
+      globalThis.fetch = OFFLINE
+    }
+  }
+})
+
+check('an untagged enquiry carries the page it came in from', async () => {
+  const sent = []
+  globalThis.localStorage = store()
+  globalThis.location = { pathname: '/contact', search: '', host: 'www.taylorurl.com' }
+  globalThis.document = { referrer: REFERRER }
+  globalThis.fetch = async (url, init) => {
+    sent.push(JSON.parse(init.body))
+    return { ok: true }
+  }
+  try {
+    const { submitEnquiry } = await import('../EnquiryService.js')
+    await submitEnquiry({ form: 'contact', name: 'Ada', email: 'a@b.com', message: 'hello there' })
+    same(sent[0].campaign, null, 'campaign')
+    same(sent[0].referrer, REFERRER, 'referrer')
+
+    // A same-site referrer is not a source.
+    globalThis.document = { referrer: 'https://www.taylorurl.com/portfolio' }
+    await submitEnquiry({ form: 'contact', name: 'Ada', email: 'a@b.com', message: 'hello there' })
+    same(sent[1].referrer, '', 'from this site')
+
+    globalThis.document = { referrer: '' }
+    await submitEnquiry({ form: 'contact', name: 'Ada', email: 'a@b.com', message: 'hello there' })
+    same(sent[2].referrer, '', 'from nowhere')
+  } finally {
+    globalThis.fetch = OFFLINE
+    delete globalThis.document
+  }
+})
+
+check('a refused enquiry reports no conversion', async () => {
+  const fired = []
+  const pixeled = []
+  globalThis.gtag = (...args) => fired.push(args)
+  globalThis.fbq = (...args) => pixeled.push(args)
+  globalThis.fetch = async () => ({ ok: false, json: async () => ({ error: 'no' }) })
+  try {
+    const { submitEnquiry } = await import('../EnquiryService.js')
+    let raised = null
+    try {
+      await submitEnquiry({ form: 'contact', name: 'Ada', email: 'a@b.com', message: 'hello' })
+    } catch (cause) {
+      raised = cause
+    }
+    same(Boolean(raised), true, 'the caller was told')
+    // A refused form is not a lead.
+    same(fired.length, 0, 'conversions')
+    same(pixeled.length, 0, 'pixel conversions')
+  } finally {
+    globalThis.fetch = OFFLINE
+    delete globalThis.gtag
+    delete globalThis.fbq
+  }
+})
+
+check('an outreach tag that is not a message token is dropped', () => {
+  // Joined against outreach_messages, so it must look like a message token.
+  const found = campaignFrom({ utm_source: 'outreach', utm_content: 'owner@example.com' })
+  same(found.utm_source, 'outreach', 'source')
+  same(found.utm_content, '', 'content')
+  same(
+    campaignFrom({ utm_source: 'outreach', utm_content: TOKEN }).utm_content,
+    TOKEN,
+    'a real one'
+  )
+})
+
+check('a tag under another source is kept as it stands', () => {
+  same(
+    campaignFrom({ utm_source: 'newsletter', utm_content: 'week-12-header' }).utm_content,
+    'week-12-header',
+    'content'
+  )
+})
+
+check('a body with no source files no campaign', () => {
+  same(campaignFrom({ utm_medium: 'email' }), null, 'campaign')
+  same(campaignFrom(null), null, 'from nothing')
+  same(campaignFrom('outreach'), null, 'from a string')
+})
+
+check('the inbox line names where a lead came from', () => {
+  same(describeArrival({}), 'Direct', 'with nothing at all')
+  const campaign = campaignFrom({
+    utm_source: 'outreach',
+    utm_medium: 'email',
+    utm_campaign: 'cold',
+    utm_content: TOKEN,
+  })
+  same(describeArrival({ campaign }), `outreach / email / cold - tag ${TOKEN}`, 'with a campaign')
+})
+
+check('an untagged lead names the page it came in from', () => {
+  // Most arrivals have no tags; the referrer keeps them from reading as Direct.
+  same(describeArrival({ referrer: REFERRER }), REFERRER, 'with a referrer')
+  same(describeArrival({ referrer: '' }), 'Direct', 'with neither')
+  // Tags beat the referrer.
+  const campaign = campaignFrom({ utm_source: 'newsletter' })
+  same(describeArrival({ campaign, referrer: REFERRER }), 'newsletter', 'with both')
+})
+
+check('a referrer is taken only in the shape a referrer has', () => {
+  same(referrerFrom(REFERRER), REFERRER, 'an address')
+  same(referrerFrom('javascript:alert(1)'), '', 'a script')
+  same(referrerFrom('Call 555-0142 about your domain'), '', 'a sentence')
+  same(referrerFrom(undefined), '', 'nothing')
+  same(referrerFrom(`https://example.com/${'a'.repeat(400)}`).length, 300, 'longer than its limit')
+})
+
+check('a delivered enquiry is filed with its campaign and nothing about the sender', async () => {
+  const { db, writes } = fakeDb(() => ({ error: null }))
+  const filed = await recordAttribution(
+    {
+      form: 'contact',
+      path: '/contact',
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      message: 'hello there',
+      campaign: campaignFrom({ utm_source: 'outreach', utm_content: TOKEN }),
+    },
+    db
+  )
+  same(filed, true, 'filed')
+  same(writes.length, 1, 'writes')
+  same(writes[0].table, 'enquiry_attribution', 'table')
+  same(writes[0].values.utm_content, TOKEN, 'content')
+  same(writes[0].values.form, 'contact', 'form')
+  // The row names no sender, so a leak exposes no one.
+  const allowed = new Set(['form', 'path', ...CAMPAIGN_FIELDS])
+  same(
+    Object.keys(writes[0].values)
+      .filter(key => !allowed.has(key))
+      .join(', '),
+    '',
+    'fields filed beyond the campaign and the form'
+  )
+})
+
+check('the page a visit came in from reaches the notice and not the table', async () => {
+  // The table has no referrer column; it goes only to the inbox.
+  const { db, writes } = fakeDb(() => ({ error: null }))
+  await recordAttribution(
+    { form: 'contact', path: '/contact', campaign: null, referrer: REFERRER },
+    db
+  )
+  same(Object.keys(writes[0].values).includes('referrer'), false, 'filed')
+  same(
+    JSON.stringify(writes[0].values).includes('syndicatedsearch'),
+    false,
+    'filed under another name'
+  )
+})
+
+check('a deployment with no database key files nothing and raises nothing', async () => {
+  same(await recordAttribution({ form: 'contact', campaign: null }, null), false, 'filed')
+})
+
+check('a refused write is read rather than ignored', async () => {
+  const said = []
+  const spoke = console.error
+  console.error = (...args) => said.push(args.join(' '))
+  try {
+    const { db } = fakeDb(() => ({ error: { message: 'permission denied' } }))
+    // The enquiry is already delivered, so this failure is logged, not thrown.
+    same(await recordAttribution({ form: 'contact', campaign: null }, db), false, 'filed')
+    same(said.length, 1, 'lines logged')
+    same(said[0].includes('permission denied'), true, `the reason survives: ${said[0]}`)
+  } finally {
+    console.error = spoke
+  }
+})
+
+function enquiry(fields = {}) {
+  return {
+    name: 'Dana Whitfield',
+    email: 'dana@example.com',
+    company: 'Bayside Karting',
+    projectType: 'A new website',
+    contactMethod: 'phone',
+    phone: '555-0142',
+    message: 'We need somewhere people can book a party.',
+    form: 'contact',
+    path: '/contact',
+    campaign: null,
+    referrer: '',
+    ...fields,
+  }
+}
+
+check('every answer in the notice carries the question that produced it', () => {
+  // Labels must match the form's actual question.
+  const text = textBody(enquiry())
+  const html = htmlBody(enquiry())
+  const lines = text.split('\n')
+  for (const question of Object.values(QUESTIONS.contact)) {
+    same(
+      lines.some(row => row.startsWith(question)),
+      true,
+      `the text half asks ${question}`
+    )
+    same(html.includes(`>${question}</td>`), true, `the laid-out half asks ${question}`)
+  }
+  same(text.includes('How should I get back to you? Phone call'), true, 'how to answer')
+  same(text.includes('What the site has to do:'), true, 'the written answer has its question')
+  same(text.includes('Message:'), false, 'the label that named no question is gone')
+})
+
+check('the notice reads the form its enquiry came off', () => {
+  const off = enquiry({ form: 'tools', company: '', projectType: 'Google Presence Check' })
+  const text = textBody(off)
+  // Tools never ask for a business name, so no empty row is shown.
+  same(text.includes('What you need:'), true, 'the question the tool asked')
+  same(text.includes('Business name:'), false, 'a question it never asked')
+  same(text.includes('Which tool: Google Presence Check'), true, 'what the tool named itself')
+  same(textBody(enquiry({ form: 'nonsense' })).includes('Business name:'), true, 'an older form')
+})
+
+check('the notice names an untagged arrival', () => {
+  same(textBody(enquiry({ referrer: REFERRER })).includes(`Came from: ${REFERRER}`), true, 'source')
+  same(textBody(enquiry()).includes('Came from: Direct'), true, 'with nothing to name')
+  // A stranger's address is shown as plain text, not a link.
+  same(htmlBody(enquiry({ referrer: REFERRER })).includes(`href="${REFERRER}`), false, 'as a link')
+})
+
+check('the written answer reaches the inbox exactly as it was typed', () => {
+  // The sender's text is kept as written.
+  const typed = 'we we need a a site\n\n  that that books partys  '
+  const carried = enquiry({ message: typed })
+  same(textBody(carried).endsWith(typed), true, `the text half:\n${textBody(carried)}`)
+  same(htmlBody(carried).includes(escapeHtml(typed)), true, 'the laid-out half')
+})
+
+check('a form renders its labels from the questions the notice reports', () => {
+  // Form labels and the notice read from one shared set so they cannot drift.
+  const views = [
+    'src/views/company/ContactView.jsx',
+    'src/views/tools/parts/ToolEnquiry.jsx',
+    'src/views/start/StartView.jsx',
+    'src/components/conversion/ContactMethodChoice.jsx',
+  ]
+  let found = 0
+  for (const path of views) {
+    const source = readFileSync(join(ROOT, path), 'utf8')
+    for (const [, , inner] of source.matchAll(/<(label|legend)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+      const said = inner.trim()
+      // Choice tiles wrap their own radio, so they are not field labels.
+      if (said.includes('<')) continue
+      found += 1
+      const shared = /^\{(ASKED|REPLY_QUESTIONS)\.\w+\}$/.test(said)
+      // The Start page's website question has no field, so its label is one shared constant.
+      const alone = said.match(/^\{([A-Z][A-Z_]*)\}$/)
+      const rides = alone ? source.includes(`\${${alone[1]}}:`) : false
+      same(shared || rides, true, `${path}: ${said}`)
+    }
+  }
+  same(found, 19, 'labels read')
+  same(questionsFor('contact').message, 'What the site has to do', 'the contact page still asks it')
+})
+
+async function reconcile(rows, message = {}) {
+  const held = { id: 'm1', track_token: TOKEN, clicked_at: null, enquired_at: null, ...message }
+  const { db, writes } = fakeDb(state => {
+    if (state.table === 'outreach_messages' && state.op === 'select') {
+      return { data: [held], error: null }
+    }
+    if (state.table === 'analytics_events') return { data: [], error: null }
+    if (state.table === 'enquiry_attribution') return { data: rows, error: null }
+    return { error: null }
+  })
+  process.env.OUTREACH_SMTP_USER = 'sender@example.com'
+  process.env.OUTREACH_SMTP_PASSWORD = 'secret'
+  const { work } = await import('../../../../api/outreach/watch.js')
+  const counts = { examined: 0, changed: 0 }
+  const result = await work({ db, counts, read: async () => [] })
+  return { result, writes, counts }
+}
+
+check('an enquiry on a message token marks the message', async () => {
+  const { result, writes } = await reconcile([
+    { utm_content: TOKEN, created_at: '2026-08-29T10:00:00.000Z' },
+  ])
+  same(result.enquiries, 1, 'enquiries')
+  const written = writes.find(row => row.table === 'outreach_messages')
+  same(written.values.enquired_at, '2026-08-29T10:00:00.000Z', 'enquired_at')
+  same(written.values.enquiry_count, 1, 'count')
+  same(written.args.at(-1)[1], 'id', 'the update is keyed on the message')
+})
+
+check('the first enquiry is kept and the count is what was seen', async () => {
+  const { writes } = await reconcile(
+    [
+      { utm_content: TOKEN, created_at: '2026-08-29T12:00:00.000Z' },
+      { utm_content: TOKEN, created_at: '2026-08-28T09:00:00.000Z' },
+      { utm_content: TOKEN, created_at: '2026-08-29T18:00:00.000Z' },
+    ],
+    { enquired_at: '2026-08-27T08:00:00.000Z' }
+  )
+  const written = writes.find(row => row.table === 'outreach_messages')
+  same(written.values.enquired_at, '2026-08-27T08:00:00.000Z', 'the first is held')
+  same(written.values.last_enquiry_at, '2026-08-29T18:00:00.000Z', 'the last moves')
+  same(written.values.enquiry_count, 3, 'count')
+})
+
+check('an enquiry against another message is not credited to this one', async () => {
+  const { result, writes } = await reconcile([
+    { utm_content: OTHER_TOKEN, created_at: '2026-08-29T10:00:00.000Z' },
+  ])
+  same(result.enquiries, 0, 'enquiries')
+  same(writes.filter(row => row.table === 'outreach_messages').length, 0, 'messages written')
+})
+
+check('a quiet mailbox still reads what the site saw', async () => {
+  // Site readings run even when the mailbox is empty.
+  const { result, counts } = await reconcile([
+    { utm_content: TOKEN, created_at: '2026-08-29T10:00:00.000Z' },
+  ])
+  same(result.read, 0, 'messages read')
+  same(result.enquiries, 1, 'enquiries')
+  same(counts.changed, 1, 'changed')
+})
+
+check('the outreach link still carries all four tags', async () => {
+  process.env.OUTREACH_POSTAL_ADDRESS = '1 Example St, Baytown TX 77520'
+  const { compose } = await import('../../../../api/outreach/send.js')
+  const prospect = {
+    id: 'p1',
+    name: 'Bayou Roofing',
+    town: 'Baytown',
+    trade: 'roofing',
+    website: 'https://example.com',
+    site_kind: 'own',
+    audit_score: 41,
+    email: 'owner@example.com',
+    unsub_token: UNSUB,
+  }
+  const { text, html } = compose(prospect, null, TOKEN)
+  // Tags live in the HTML link's href so the signature reads as typed by hand.
+  const link = html.match(/https?:\/\/\S*?[?&]utm_[^"'\s]*/)?.[0] ?? ''
+  same(Boolean(link), true, `no tagged link in the laid-out half:\n${html}`)
+  for (const tag of ['utm_source=outreach', 'utm_medium=email', 'utm_campaign=cold']) {
+    same(link.includes(tag), true, `the laid-out half carries ${tag}`)
+  }
+  same(html.includes(`utm_content=${TOKEN}`), true, 'the laid-out half carries the message token')
+  // The plain-text version shows the bare address.
+  same(text.includes('www.taylorurl.com'), true, `no studio address in the text half:\n${text}`)
+  // The unsubscribe token and the attribution tag must differ: one acts on a row, one is logged.
+  same(html.includes(`utm_content=${UNSUB}`), false, 'the tag is not the unsubscribe credential')
+})
+
+check('a newsletter link is still tagged, and one already tagged is left alone', () => {
+  const site = 'https://www.taylorurl.com'
+  const tagged = campaignUrl(`${site}/blog`, 'week-12', site)
+  same(tagged.includes('utm_source=newsletter'), true, 'source')
+  same(tagged.includes('utm_campaign=week-12'), true, 'campaign')
+  const already = `${site}/blog?utm_source=outreach`
+  same(campaignUrl(already, 'week-12', site), already, 'a link that was already tagged')
+  const away = 'https://elsewhere.example/x'
+  same(campaignUrl(away, 'week-12', site), away, 'another host')
+})
+
+check('every enquiry form names itself', () => {
+  // An unnamed form would be counted as the contact page.
+  const views = [
+    'src/views/company/ContactView.jsx',
+    'src/views/tools/parts/ToolEnquiry.jsx',
+    'src/views/start/StartView.jsx',
+  ]
+  let found = 0
+  for (const path of views) {
+    const source = readFileSync(join(ROOT, path), 'utf8')
+    for (const at of source.matchAll(/submitEnquiry\(/g)) {
+      found += 1
+      const call = source.slice(at.index, at.index + 260)
+      same(/\bform:\s*'(contact|start|tools)'/.test(call), true, `${path} names its form`)
+    }
+  }
+  same(found, views.length, 'call sites')
+})
+
+check('one visitor sending the same form twice is one lead', () => {
+  // A retried send is one conversion.
+  const held = store()
+  const seen = new Set()
+  const claims = []
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    claims.push(claimLead('start', 'owner@example.com', { store: held, here: seen }))
+  }
+  same(claims.filter(Boolean).length, 1, 'claims across five sends')
+})
+
+check('a different form under the same address still counts', () => {
+  // Two different forms are two conversions.
+  const held = store()
+  const seen = new Set()
+  same(claimLead('start', 'owner@example.com', { store: held, here: seen }), true, 'the start page')
+  same(claimLead('contact', 'owner@example.com', { store: held, here: seen }), true, 'contact page')
+})
+
+check('an address is claimed case-insensitively and without its padding', () => {
+  const held = store()
+  const seen = new Set()
+  same(claimLead('start', 'Owner@Example.com ', { store: held, here: seen }), true, 'as typed')
+  same(claimLead('start', 'owner@example.com', { store: held, here: seen }), false, 'as stored')
+})
+
+check('a browser refusing its session store still reports once', () => {
+  // Safari with cookies blocked throws on write; memory covers the visit.
+  const refusing = store({ refuse: true })
+  const seen = new Set()
+  same(claimLead('start', 'owner@example.com', { store: refusing, here: seen }), true, 'first')
+  same(claimLead('start', 'owner@example.com', { store: refusing, here: seen }), false, 'second')
+})
+
+check('an empty address claims nothing', () => {
+  const held = store()
+  const seen = new Set()
+  same(claimLead('start', '', { store: held, here: seen }), false, 'blank')
+  same(claimLead('start', '   ', { store: held, here: seen }), false, 'spaces')
+})
+
+const POST = { utm_source: 'fb', utm_medium: 'social', utm_campaign: 'speed-check-week-42' }
+
+function leadDb() {
+  const calls = []
+  const db = {
+    async rpc(name, args) {
+      calls.push({ name, args })
+      return { data: { ok: true, lead_id: 'lead-1', fresh: true }, error: null }
+    },
+  }
+  return { db, calls }
+}
+
+check('a referrer is kept as its host and nothing after it', () => {
+  // Only the referrer's site is kept: its path can hold a search query.
+  same(
+    referrerHost('https://m.facebook.com/story.php?story_fbid=1&id=2'),
+    'm.facebook.com',
+    'a post'
+  )
+  same(referrerHost(REFERRER), 'syndicatedsearch.goog', 'a search partner')
+  same(
+    referrerHost('HTTPS://WWW.Google.COM./search?q=roofer'),
+    'www.google.com',
+    'cased and dotted'
+  )
+  same(referrerHost('l.facebook.com'), 'l.facebook.com', 'a host already reduced')
+  same(referrerHost('javascript:alert(1)'), null, 'a script')
+  same(referrerHost('ftp://files.example.com/'), null, 'not a page')
+  same(referrerHost('Call 555-0142 about your domain'), null, 'a sentence')
+  same(referrerHost('localhost'), null, 'no real host')
+  same(referrerHost(''), null, 'nothing')
+  same(referrerHost(undefined), null, 'not a string')
+})
+
+check('a tagged arrival files its tags and no referrer', () => {
+  // Tags beat the referrer page.
+  const arrival = arrivalFrom({ campaign: POST, referrer: 'https://m.facebook.com/' })
+  same(JSON.stringify(arrival.campaign), JSON.stringify(POST), 'campaign')
+  same(arrival.referrer, null, 'referrer')
+})
+
+check('an untagged arrival files the host it came in from', () => {
+  const arrival = arrivalFrom({ campaign: null, referrer: 'https://l.facebook.com/l.php?u=x' })
+  same(arrival.campaign, null, 'campaign')
+  same(arrival.referrer, 'l.facebook.com', 'referrer')
+  // A held campaign that is all blanks is no campaign, so the referrer stands.
+  const blank = arrivalFrom({ campaign: { utm_source: '', utm_medium: '' }, referrer: REFERRER })
+  same(blank.campaign, null, 'blank tags')
+  same(blank.referrer, 'syndicatedsearch.goog', 'referrer beside blank tags')
+  same(JSON.stringify(arrivalFrom()), '{"campaign":null,"referrer":null}', 'a visit typed in')
+})
+
+check('a lead off a post is filed with the post', async () => {
+  const { db, calls } = leadDb()
+  const kept = await keepLead(
+    { source: 'speed-check', email: 'owner@example.com', campaign: POST, referrer: REFERRER },
+    db
+  )
+  same(kept.id, 'lead-1', 'the lead')
+  same(calls[0].name, 'lead_record', 'function')
+  same(calls[0].args.p_source, 'speed-check', 'the door is what they did')
+  same(calls[0].args.p_campaign.utm_source, 'fb', 'source')
+  same(calls[0].args.p_campaign.utm_campaign, 'speed-check-week-42', 'campaign')
+  same(calls[0].args.p_referrer, null, 'referrer')
+})
+
+check('an untagged lead is filed with the host it came in from', async () => {
+  const { db, calls } = leadDb()
+  await keepLead({ source: 'tools', email: 'owner@example.com', referrer: REFERRER }, db)
+  same(calls[0].args.p_campaign, null, 'campaign')
+  same(calls[0].args.p_referrer, 'syndicatedsearch.goog', 'referrer')
+})
+
+check('the enquiry door hands the lead the page the visit came in from', () => {
+  const text = readFileSync(join(ROOT, 'api/contact.js'), 'utf8')
+  const call = text.slice(text.indexOf('const lead = await keepLead({'))
+  same(call.slice(0, call.indexOf('})')).includes('referrer: enquiry.referrer'), true, 'referrer')
+})
+
+await finish()
+
+console.log(
+  `lead attribution: all ${cases.length} cases pass - the campaign is held for ` +
+    `${LOOKBACK_MS / 86_400_000} days, every form reports ${LEAD_EVENT} and one action in ` +
+    'the ad account, and an enquiry reaches the message that produced it'
+)
