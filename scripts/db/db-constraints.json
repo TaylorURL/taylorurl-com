@@ -2,6 +2,13 @@
   "note": "Taken from the live schema. Refresh with: npm run refresh:db-constraints",
   "schema": "public",
   "columns": {
+    "analytics_people": {
+      "kind": {
+        "constraint": "analytics_people_kind_check",
+        "allows": ["visitor", "ip"],
+        "definition": "CHECK ((kind = ANY (ARRAY['visitor'::text, 'ip'::text])))"
+      }
+    },
     "enquiry_attribution": {
       "form": {
         "constraint": "enquiry_attribution_form_check",
@@ -225,9 +232,10 @@
           "ramp",
           "lawsuits",
           "previews",
-          "texts"
+          "texts",
+          "triggers"
         ],
-        "definition": "CHECK ((job = ANY (ARRAY['source'::text, 'enrich'::text, 'audit'::text, 'send'::text, 'watch'::text, 'ramp'::text, 'lawsuits'::text, 'previews'::text, 'texts'::text])))"
+        "definition": "CHECK ((job = ANY (ARRAY['source'::text, 'enrich'::text, 'audit'::text, 'send'::text, 'watch'::text, 'ramp'::text, 'lawsuits'::text, 'previews'::text, 'texts'::text, 'triggers'::text])))"
       }
     },
     "outreach_social_actions": {
