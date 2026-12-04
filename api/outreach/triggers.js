@@ -20,6 +20,25 @@ export const config = { maxDuration: 300 }
 /** Sweep budget, kept under maxDuration so the writes still have time. */
 const SWEEP_BUDGET_MS = 230_000
 
+/**
+ * `work` raced against `ms`. A trigger that fetches a page per business is bounded by nothing the
+ * run controls, so without this one slow sweep runs past maxDuration and the whole invocation is
+ * killed with the run row still open: the job records a start and never a finish.
+ */
+async function within(ms, what, work) {
+  let timer = null
+  try {
+    return await Promise.race([
+      work(),
+      new Promise((_, refuse) => {
+        timer = setTimeout(() => refuse(new Error(`${what} ran past its share of the run`)), ms)
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export default async function handler(request, response) {
   if (!servedHereOr404(request, response)) return
   await runJob({
@@ -53,17 +72,20 @@ export default async function handler(request, response) {
       const began = Date.now()
       const swept = []
       const notes = []
-      for (const trigger of triggersFor(async () => offered)) {
-        if (Date.now() - began > SWEEP_BUDGET_MS) {
+      for (const trigger of triggersFor(async () => offered, { budgetMs: SWEEP_BUDGET_MS })) {
+        const left = SWEEP_BUDGET_MS - (Date.now() - began)
+        if (left <= 0) {
           notes.push(`${trigger.chain} was not reached before the run ran out of time`)
           continue
         }
         try {
-          const found = await trigger.source.find({ now: new Date() })
+          const found = await within(Math.min(trigger.budgetMs, left), trigger.chain, () =>
+            trigger.source.find({ now: new Date() })
+          )
           swept.push({ chain: trigger.chain, found })
           notes.push(`${trigger.chain} matched ${found.length}`)
         } catch (cause) {
-          // One failing trigger must not stop the others.
+          // One failing or overrunning trigger must not stop the others, or take the run down.
           swept.push({ chain: trigger.chain, found: [] })
           notes.push(`${trigger.chain} failed: ${String(cause?.message ?? cause).slice(0, 120)}`)
         }
