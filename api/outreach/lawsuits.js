@@ -20,6 +20,7 @@ import {
   websiteOfResult,
 } from '../../lib/utils/outreach/prospects/LawsuitUtility.js'
 
+/** Required since CourtListener closed anonymous access to the v4 search endpoint. */
 const TOKEN = process.env.COURTLISTENER_TOKEN || ''
 
 /** Overlapping two-week windows mean a missed run loses nothing. */
@@ -36,6 +37,14 @@ const FETCH_TIMEOUT_MS = 15_000
 export const config = { maxDuration: 300 }
 
 async function courtlistener(url) {
+  // CourtListener's v4 search endpoint used to answer without a token and no longer does: it refuses
+  // an unauthenticated read outright. Saying so here beats five pages of the same refusal.
+  if (!TOKEN) {
+    throw new Error(
+      'courtlistener needs an API token: set COURTLISTENER_TOKEN on the deployment. ' +
+        'The v4 search endpoint no longer answers an unauthenticated read.'
+    )
+  }
   const answer = await fetch(url, {
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     headers: {
