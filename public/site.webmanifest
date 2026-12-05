@@ -1,0 +1,23 @@
+{
+  "name": "TaylorURL LLC",
+  "short_name": "TaylorURL",
+  "description": "Custom websites for shops, restaurants, trades, and independent pros around Baytown and Houston.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f6f5",
+  "theme_color": "#f6f6f5",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/TaylorURL-Logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
