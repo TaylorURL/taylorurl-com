@@ -31,6 +31,12 @@ const POLL_DELAY_MS = 8000
 const MIN_IMAGE_BYTES = 10_000
 const RENDER_ATTEMPTS = 3
 
+// thum.io sits behind a proxy that answers 502 or 503 for a second while a render worker is
+// recycling, and it rate-limits a burst. One of those used to abandon every attempt left and fail
+// the whole run on an otherwise healthy site, so they are retried on the same footing as a spinner.
+// A 4xx other than 408 or 429 is the request itself being wrong and is not worth repeating.
+const isTransientStatus = status => status >= 500 || status === 408 || status === 429
+
 const RUN_STAMP = Date.now()
 
 // thum.io's desktop render is taller than the page's 16:10 frame, so it is cropped at encode time.
@@ -56,11 +62,26 @@ function pngDimensions(bytes) {
 }
 
 async function fetchScreenshot(project, device) {
+  let lastTransient = null
   for (let render = 0; render < RENDER_ATTEMPTS; render++) {
     const url = `${portfolioScreenshotServiceUrl(project, device)}?_capture=${RUN_STAMP}-${render}`
     for (let poll = 0; poll < POLL_ATTEMPTS; poll++) {
-      const response = await fetch(url)
-      if (!response.ok) throw new Error(`thum.io responded ${response.status}`)
+      let response
+      try {
+        response = await fetch(url)
+      } catch (error) {
+        lastTransient = error.message
+        await wait(POLL_DELAY_MS)
+        continue
+      }
+      if (!response.ok) {
+        if (!isTransientStatus(response.status)) {
+          throw new Error(`thum.io responded ${response.status}`)
+        }
+        lastTransient = `thum.io responded ${response.status}`
+        await wait(POLL_DELAY_MS)
+        continue
+      }
       const bytes = new Uint8Array(await response.arrayBuffer())
       if (isSpinnerGif(bytes)) {
         await wait(POLL_DELAY_MS)
@@ -70,7 +91,11 @@ async function fetchScreenshot(project, device) {
       break
     }
   }
-  throw new Error('no usable render — every attempt was a spinner or a near-blank frame')
+  throw new Error(
+    lastTransient === null
+      ? 'no usable render — every attempt was a spinner or a near-blank frame'
+      : `no usable render — the last attempt failed with: ${lastTransient}`
+  )
 }
 
 async function capture(project, device) {
