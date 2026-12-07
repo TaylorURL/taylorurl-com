@@ -15,7 +15,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Baytown, Texas',
     description:
       'Five-minute heats, indoor bounce houses, and a party room that seats sixty. The prices sit on one page and the tickets go through a checkout, so a parent planning Saturday can book without calling.',
-    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-06' },
+    pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2026-12-07' },
     hasStudy: true,
   },
   {
@@ -44,7 +44,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Dickinson, Texas',
     description:
       'Two five-acre gated waterfront yards on the upper Texas Gulf Coast, let by the month with the shore crew already on them. Monochrome, with the rate and the phone number on every screen, because a phone on one bar out on a dock is what the site has to load on.',
-    pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2026-12-06' },
+    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-07' },
     hasStudy: true,
   },
   {
@@ -88,7 +88,7 @@ export const PORTFOLIO_PROJECTS = [
     alsoIn: ['Houston'],
     description:
       'Recordkeeping for commercial tire shops, built here rather than for a client. A technician logs tire positions, DOT codes, tread depths, photos, and a signature at the roadside, and the fleet customer reads that history in a portal instead of asking for it.',
-    pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2026-12-06' },
+    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-07' },
     hasStudy: true,
   },
   {
@@ -146,7 +146,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Liberty, Texas',
     description:
       'Fades taken to skin, beard shaping cut to match the head, and straight razor shaves, on Main Street in Liberty since 2018. Tuesday through Thursday is by appointment and Friday is the walk-in day, which is the one thing most callers are ringing to find out.',
-    pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2026-12-05' },
+    pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2026-12-07' },
     hasStudy: true,
   },
   {
@@ -176,7 +176,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Daisetta, Texas',
     description:
       'Two half-days in Daisetta for kids five to twelve, with no tryouts and no bench. A parent registers, orders the shirts, and pays without being made to create a login first, then signs in later to follow it.',
-    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-06' },
+    pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2026-12-07' },
     hasStudy: true,
   },
   {
@@ -192,7 +192,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Baytown, Texas',
     description:
       'Every mixer, tractor, and trailer a concrete producer owns, plus the operators running them and the plant figures they produce, behind one sign-in. The public side of the site is the door and nothing else.',
-    pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2026-12-06' },
+    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-07' },
     hasStudy: true,
   },
 ]
