@@ -264,6 +264,49 @@ async function takeBack(db, prospect, report, reason) {
   if (reset.error) throw new Error(reset.error.message)
 }
 
+/** Room for the server's own words on the run row, which has a page for the whole message. */
+const SAID_LIMIT = 300
+
+/**
+ * What the mail server itself said, as imapflow kept it.
+ *
+ * imapflow answers every NO and BAD with a bare `Error('Command failed')` and holds the server's
+ * words on `responseText`, `response` and `serverResponseCode` instead, so the message is the one
+ * part of the error that says nothing. `response` is a string on a refused login and the parsed
+ * reply elsewhere, so only a string is read from it.
+ */
+function saidBy(cause) {
+  const code = cause?.serverResponseCode ? `[${cause.serverResponseCode}] ` : ''
+  const words = [cause?.responseText, cause?.response, cause?.message].find(
+    text => typeof text === 'string' && text.trim()
+  )
+  return `${code}${String(words ?? 'the server gave no reason').trim()}`.slice(0, SAID_LIMIT)
+}
+
+/**
+ * One mailbox this job could not read, carrying what the server said.
+ *
+ * It is its own kind for the reason `SenderShut` is in send.js: the error imapflow throws names
+ * neither the mailbox nor the reason, so `Command failed` was all that reached
+ * `outreach_runs.error` and nothing downstream could tell a refused login from a dropped
+ * connection. A refused login is called out, because it is the one failure here that waits on a
+ * person rather than on the next run.
+ */
+export class InboxUnread extends Error {
+  constructor(user, cause) {
+    const said = saidBy(cause)
+    super(
+      cause?.authenticationFailed
+        ? `the ${user} inbox refused the IMAP login: ${said}. Issue a new Google app password for it and set OUTREACH_SMTP_PASSWORD to it.`
+        : `the ${user} inbox could not be read: ${said}`
+    )
+    this.name = 'InboxUnread'
+    this.user = user
+    this.said = said
+    this.loginRefused = cause?.authenticationFailed === true
+  }
+}
+
 /** Reads the studio inbox (a failure fails the run) and each sending mailbox (a failure is logged and skipped). */
 async function readMailboxes() {
   const messages = await readMailbox({ user: USER, pass: PASSWORD })
@@ -271,7 +314,7 @@ async function readMailboxes() {
     try {
       messages.push(...(await readMailbox(login)))
     } catch (cause) {
-      console.error('outreach watch: %s could not be read: %s', login.user, cause?.message)
+      console.error('outreach watch: %s', cause?.message)
     }
   }
   return messages
@@ -287,6 +330,16 @@ async function readMailbox(auth) {
     emitLogs: false,
   })
 
+  try {
+    return await readOpenMailbox(client)
+  } catch (cause) {
+    // Nothing else holds this client, and a connection refused at the login was never logged out of.
+    client.close?.()
+    throw new InboxUnread(auth.user, cause)
+  }
+}
+
+async function readOpenMailbox(client) {
   await client.connect()
   const lock = await client.getMailboxLock(MAILBOX)
   try {
