@@ -2,7 +2,7 @@
 // Cron fires at both UTC hours 9 AM Central can fall on; the billing_reminders unique (customer, day) row stops a second letter.
 
 import { holdsSite } from '../lib/utils/billing/OverdueUtility.js'
-import { connect } from '../lib/services/db/DBClientService.js'
+import { runJob } from '../lib/services/outreach/OutreachRuntimeService.js'
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { isScheduler } from '../lib/utils/http/SchedulerUtility.js'
 import { sendNotice } from '../lib/services/mail/NoticeService.js'
@@ -120,11 +120,52 @@ export async function remind({ db, list, send, now }) {
   return outcome
 }
 
+/**
+ * One run of the reminders, with the run row `runJob` opens around it. A cron hour that is not the
+ * sending hour still leaves a row, so a week with no letters is told apart from a week that never ran.
+ */
+export async function work({ db, counts }, now = new Date()) {
+  if (!isSendingTime(now)) {
+    const clock = clockIn(now)
+    return {
+      due: false,
+      note: `It is ${clock.weekday} ${clock.hour}:00 in Texas, not Monday at nine or later, so no reminders were due.`,
+    }
+  }
+  if (!SECRET_KEY || !RESEND_API_KEY) {
+    return { status: 503, error: 'billing reminders not configured' }
+  }
+
+  const outcome = await remind({
+    db,
+    list: (path, query) => stripeList(path, SECRET_KEY, query),
+    send: ({ subject, text, html }, email) =>
+      sendNotice({ subject, text, html, replyTo: REMINDER_REPLY_TO }, RESEND_API_KEY, {
+        from: REMINDER_FROM,
+        to: [email],
+        urgent: false,
+      }),
+    now,
+  })
+  counts.examined = outcome.sent.length + outcome.already.length + outcome.failed.length
+  counts.changed = outcome.sent.length
+
+  return {
+    due: true,
+    ...outcome,
+    // Without this flag, a failed run looks the same as a quiet one.
+    needsAttention: outcome.failed.length > 0 || !outcome.complete,
+    note: `${outcome.sent.length} reminder(s) sent, ${outcome.already.length} already sent today, ${outcome.failed.length} failed${outcome.complete ? '' : '; Stripe\u2019s open invoices were not read to the end'}.`,
+  }
+}
+
 export default async function handler(request, response) {
   if (!servedHereOr404(request, response)) return
   // Both projects register every cron (vercel.json is read before the build); only one acts.
   if (!ownsSchedules()) return response.status(204).end()
 
+  // The reminders are the schedule's alone, so this is answered before `runJob`, which would
+  // otherwise let an admin send them by hand.
   if (!isScheduler(request.headers.authorization)) {
     response.status(401).json({ error: 'not authorized' })
     return
@@ -134,40 +175,6 @@ export default async function handler(request, response) {
     response.status(405).json({ error: 'GET or POST only' })
     return
   }
-  response.setHeader('Cache-Control', 'private, no-store')
 
-  const now = new Date()
-  if (!isSendingTime(now)) {
-    response.status(200).json({ due: false })
-    return
-  }
-
-  const clients = connect()
-  if (!clients || !SECRET_KEY || !RESEND_API_KEY) {
-    response.status(503).json({ error: 'billing reminders not configured' })
-    return
-  }
-
-  try {
-    const outcome = await remind({
-      db: clients.db,
-      list: (path, query) => stripeList(path, SECRET_KEY, query),
-      send: ({ subject, text, html }, email) =>
-        sendNotice({ subject, text, html, replyTo: REMINDER_REPLY_TO }, RESEND_API_KEY, {
-          from: REMINDER_FROM,
-          to: [email],
-          urgent: false,
-        }),
-      now,
-    })
-    response.status(200).json({
-      due: true,
-      ...outcome,
-      // Without this flag, a failed run looks the same as a quiet one.
-      needsAttention: outcome.failed.length > 0 || !outcome.complete,
-    })
-  } catch (cause) {
-    console.error('billing-reminders: %s', cause.message)
-    response.status(502).json({ error: 'the reminders could not be sent' })
-  }
+  await runJob({ request, response, job: 'billing-reminders', work })
 }

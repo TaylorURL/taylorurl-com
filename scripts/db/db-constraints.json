@@ -233,9 +233,11 @@
           "lawsuits",
           "previews",
           "texts",
-          "triggers"
+          "triggers",
+          "daily-report",
+          "billing-reminders"
         ],
-        "definition": "CHECK ((job = ANY (ARRAY['source'::text, 'enrich'::text, 'audit'::text, 'send'::text, 'watch'::text, 'ramp'::text, 'lawsuits'::text, 'previews'::text, 'texts'::text, 'triggers'::text])))"
+        "definition": "CHECK ((job = ANY (ARRAY['source'::text, 'enrich'::text, 'audit'::text, 'send'::text, 'watch'::text, 'ramp'::text, 'lawsuits'::text, 'previews'::text, 'texts'::text, 'triggers'::text, 'daily-report'::text, 'billing-reminders'::text])))"
       }
     },
     "outreach_social_actions": {
