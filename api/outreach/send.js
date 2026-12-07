@@ -408,12 +408,28 @@ async function hold(db, prospect, holdout) {
 }
 
 /**
+ * One sending address Gmail refused, shut for the rest of this run. It is its own kind because
+ * the plain Error it used to be carried none of nodemailer's fields, so `mailboxRefusalOf` could
+ * no longer read it back and a caller had to treat a refused login as an unexplained fault.
+ */
+export class SenderShut extends Error {
+  constructor(address, refusal) {
+    super(`${address} was refused by Gmail (${refusal.kind}), shut for this run`)
+    this.name = 'SenderShut'
+    this.address = address
+    this.kind = refusal.kind
+    this.said = refusal.said
+  }
+}
+
+/**
  * Hands one message to the mail server and returns its message id. Checks the address and mailbox
  * here so every route is guarded; a Gmail refusal rests the studio mailbox.
  * @param {object} db A service-role client, which holds the domain cache.
  * @param {() => object} [transport] The mail client, built once per instance.
  * @throws {Undeliverable} Before the transport is touched, when the address fails.
  * @throws {MailboxClosed} Before the transport is touched, when the mailbox is resting or full.
+ * @throws {SenderShut} When Gmail refused this address itself, which shuts it for the run.
  */
 export async function deliver(db, message, from, unsubscribe, transport = mailer, thread = null) {
   await assertDeliverable(db, message.to_address)
@@ -447,7 +463,7 @@ export async function deliver(db, message, from, unsubscribe, transport = mailer
     const refusal = mailboxRefusalOf(cause)
     if (!refusal) throw cause
     from.today = from.daily ?? from.today
-    throw new Error(`${from.address} was refused by Gmail (${refusal.kind}), shut for this run`)
+    throw new SenderShut(from.address, refusal)
   }
   if (studioSender(from)) noteCarried(db)
   return field(sent?.messageId, 500)
