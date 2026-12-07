@@ -5,8 +5,8 @@
 
 import { bearerOr401, methodsOr405, servedHereOr404 } from '../../lib/utils/http/GuardUtility.js'
 import { isScheduler } from '../../lib/utils/http/SchedulerUtility.js'
-import { connect } from '../../lib/services/db/DBClientService.js'
 import { ownsSchedules } from '../../lib/constants/site/CurrentSiteConstants.js'
+import { runJob } from '../../lib/services/outreach/OutreachRuntimeService.js'
 import { readAll } from '../../lib/services/db/RowService.js'
 import { sendNotice } from '../../lib/services/mail/NoticeService.js'
 import { localDay } from '../../lib/utils/outreach/sending/ScheduleUtility.js'
@@ -174,6 +174,8 @@ export async function work({ db, counts, now = new Date() }, post = sendNotice) 
 
 export default async function handler(request, response) {
   if (!servedHereOr404(request, response)) return
+  // The recap is the schedule's alone, so the three refusals below are answered before `runJob`,
+  // which would otherwise let an admin open a run row by hand.
   if (!ownsSchedules()) return response.status(204).end()
   const authorization = bearerOr401(request, response)
   if (!authorization) return
@@ -181,18 +183,5 @@ export default async function handler(request, response) {
   if (!isScheduler(authorization)) {
     return response.status(403).json({ error: 'Only the schedule sends the recap.' })
   }
-  const connected = connect()
-  if (!connected) return response.status(503).json({ error: 'The recap has no database keys.' })
-
-  response.setHeader('Cache-Control', 'private, no-store')
-  const counts = { examined: 0, changed: 0 }
-  try {
-    const detail = await work({ db: connected.db, counts })
-    console.log('outreach recap: %s', detail.note)
-    response.status(200).json({ ...counts, ...detail })
-  } catch (cause) {
-    const message = cause?.message || String(cause)
-    console.error('outreach recap: %s', message)
-    response.status(502).json({ ...counts, error: 'the recap did not go' })
-  }
+  await runJob({ request, response, job: 'daily-report', work })
 }
