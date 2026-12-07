@@ -30,7 +30,7 @@ import {
 import { proofNow } from '../../lib/services/outreach/ProofService.js'
 import { preview as PREVIEW_CHAIN_MANIFEST } from '../../lib/constants/outreach/chains/ChainConstants.js'
 import { LAWSUIT_SOURCE } from '../../lib/utils/outreach/prospects/LawsuitUtility.js'
-import { deliver, markAddress, readRoster } from './send.js'
+import { SenderShut, deliver, markAddress, readRoster } from './send.js'
 import {
   noteSent,
   pickSender,
@@ -123,6 +123,14 @@ async function sendOne(db, settings, site, prospect, nth = -1, thread = null) {
     // Deleted, not left 'drafted': the cold queue would read it as a reviewed draft.
     if (cause instanceof MailboxClosed) {
       await db.from('outreach_messages').delete().eq('id', message.id).eq('status', 'drafted')
+      throw cause
+    }
+    // An address Gmail shut for the run has not failed this letter: the same words go from a later
+    // run, so the draft comes down rather than being filed as a failed send.
+    if (cause instanceof SenderShut) {
+      await db.from('outreach_messages').delete().eq('id', message.id).eq('status', 'drafted')
+      // A mail server refusal ends the catch-up for every sender.
+      if (catchUpOf(settings).active) await endCatchUp(db, cause.message.slice(0, 300))
       throw cause
     }
     await db
@@ -322,7 +330,7 @@ async function followUps(db, settings, counts) {
     }
   } catch (cause) {
     // Every later letter would be refused too, so the rest stay due for the next run.
-    const stop = mailboxStopOf(cause)
+    const stop = stopOf(cause)
     if (!stop) throw cause
     return { ...resting(stop), note: [...done, `stopped: ${stop}`].join('; ') }
   }
@@ -350,7 +358,7 @@ async function firstLetters(db, settings, counts) {
       const answer = await sendFirst(db, settings, slug, one)
       done.push(answer.note || answer.error)
     } catch (cause) {
-      const stop = mailboxStopOf(cause)
+      const stop = stopOf(cause)
       if (!stop) throw cause
       done.push(`stopped: ${stop}`)
       return { done, stopped: stop }
@@ -369,6 +377,13 @@ function inHours(now = new Date()) {
 
 /** 503 tells the routine to retry later instead of filing the preview as broken. */
 const resting = reason => ({ status: 503, skipped: reason })
+
+/**
+ * Why this run rests, or null when the error is a fault of the job's own: the mailbox turned the
+ * letter away, or Gmail shut the address it was going from. Both wait for a later run, so neither
+ * belongs in the run's error column, where Job Watch reads it as a broken job.
+ */
+const stopOf = cause => (cause instanceof SenderShut ? cause.message : mailboxStopOf(cause))
 
 function slugOf(request) {
   const slug = String(request.body?.slug ?? '')
@@ -397,7 +412,7 @@ export async function work({ db, settings, counts, request }) {
     try {
       return await sendFirst(db, settings, slug, counts)
     } catch (cause) {
-      const stop = mailboxStopOf(cause)
+      const stop = stopOf(cause)
       if (!stop) throw cause
       return { ...resting(stop), note: `${slug} was not sent: ${stop}` }
     }
