@@ -9,7 +9,7 @@ import { field } from '../../lib/utils/db/FieldUtility.js'
 import { readAutoReply, readOptOut } from '../../lib/utils/outreach/sending/ReplyUtility.js'
 import { SOURCES, SPINE, keepLead } from '../../lib/services/leads/LeadSpineService.js'
 import { sendNotice, notice } from '../../lib/services/mail/NoticeService.js'
-import { ownLogins } from '../../lib/utils/outreach/sending/SenderUtility.js'
+import { loginKeyOf, ownLogins } from '../../lib/utils/outreach/sending/SenderUtility.js'
 
 const IMAP_HOST = process.env.OUTREACH_IMAP_HOST || 'imap.gmail.com'
 const IMAP_PORT = Number(process.env.OUTREACH_IMAP_PORT || 993)
@@ -293,11 +293,11 @@ function saidBy(cause) {
  * person rather than on the next run.
  */
 export class InboxUnread extends Error {
-  constructor(user, cause) {
+  constructor(user, cause, key = 'OUTREACH_SMTP_PASSWORD') {
     const said = saidBy(cause)
     super(
       cause?.authenticationFailed
-        ? `the ${user} inbox refused the IMAP login: ${said}. Issue a new Google app password for it and set OUTREACH_SMTP_PASSWORD to it.`
+        ? `the ${user} inbox refused the IMAP login: ${said}. Issue a new Google app password for it and set ${key} to it.`
         : `the ${user} inbox could not be read: ${said}`
     )
     this.name = 'InboxUnread'
@@ -307,20 +307,44 @@ export class InboxUnread extends Error {
   }
 }
 
-/** Reads the studio inbox (a failure fails the run) and each sending mailbox (a failure is logged and skipped). */
-async function readMailboxes() {
+/**
+ * Reads the studio inbox (a failure fails the run at once) and each sending mailbox. A sending
+ * mailbox that cannot be read is skipped so the others are still filed, and goes on `unread`.
+ *
+ * @param {InboxUnread[]} [unread] Collects each sending mailbox this pass could not read.
+ */
+async function readMailboxes(unread = []) {
   const messages = await readMailbox({ user: USER, pass: PASSWORD })
   for (const login of ownLogins()) {
     try {
-      messages.push(...(await readMailbox(login)))
+      messages.push(...(await readMailbox(login, loginKeyOf(login.user))))
     } catch (cause) {
-      console.error('outreach watch: %s', cause?.message)
+      const failure =
+        cause instanceof InboxUnread
+          ? cause
+          : new InboxUnread(login.user, cause, loginKeyOf(login.user))
+      console.error('outreach watch: %s', failure.message)
+      unread.push(failure)
     }
   }
   return messages
 }
 
-async function readMailbox(auth) {
+/**
+ * The run's error when a sending mailbox could not be read, else null. An opt-out a business sent
+ * to that mailbox is not filed while it stays unread, so the business could be written to again;
+ * the run fails on every pass until it reads, which is what the failure notice and Job Watch see.
+ *
+ * @param {InboxUnread[]} unread
+ * @returns {string|null}
+ */
+export function unreadError(unread) {
+  if (!unread.length) return null
+  const said = unread.map(failure => failure.message).join('; ')
+  return `${unread.length} sending inbox${unread.length === 1 ? '' : 'es'} could not be read, so opt-outs sent there are not filed: ${said}`
+}
+
+async function readMailbox(auth, key) {
   const client = new ImapFlow({
     host: IMAP_HOST,
     port: IMAP_PORT,
@@ -335,7 +359,7 @@ async function readMailbox(auth) {
   } catch (cause) {
     // Nothing else holds this client, and a connection refused at the login was never logged out of.
     client.close?.()
-    throw new InboxUnread(auth.user, cause)
+    throw new InboxUnread(auth.user, cause, key)
   }
 }
 
@@ -618,15 +642,19 @@ async function forward(message, prospect) {
  * @param {object} run
  * @param {object} run.db A service-role client.
  * @param {{examined: number, changed: number}} run.counts Raised as it goes.
- * @param {() => Promise<object[]>} [run.read] Where the messages come from.
+ * @param {(unread: InboxUnread[]) => Promise<object[]>} [run.read] Where the messages come from;
+ *   it adds each sending mailbox it could not read to `unread`, which fails the run once the rest is filed.
  */
 export async function work({ db, counts, read = readMailboxes }) {
   if (!USER || !PASSWORD) {
     return { error: 'OUTREACH_SMTP_USER or OUTREACH_SMTP_PASSWORD is not set' }
   }
 
-  const messages = await read()
-  if (!messages.length) return { read: 0, ...(await reconcileReach(db, counts)) }
+  const unread = []
+  const messages = await read(unread)
+  const blind = unreadError(unread)
+  const unfiled = blind ? { error: blind, unread: unread.map(failure => failure.user) } : {}
+  if (!messages.length) return { read: 0, ...(await reconcileReach(db, counts)), ...unfiled }
 
   const recorded = await alreadyRecorded(
     db,
@@ -848,7 +876,7 @@ export async function work({ db, counts, read = readMailboxes }) {
 
   const reach = await reconcileReach(db, counts)
 
-  return { read: messages.length, fresh: fresh.length, ...reach, ...tally }
+  return { read: messages.length, fresh: fresh.length, ...reach, ...tally, ...unfiled }
 }
 
 export default async function handler(request, response) {
