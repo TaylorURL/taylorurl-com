@@ -308,13 +308,20 @@ export class InboxUnread extends Error {
 }
 
 /**
- * Reads the studio inbox (a failure fails the run at once) and each sending mailbox. A sending
- * mailbox that cannot be read is skipped so the others are still filed, and goes on `unread`.
+ * Reads the studio inbox and each sending mailbox. One that cannot be read is skipped so the others
+ * are still filed, and goes on `unread`, which fails the run once the rest is filed.
  *
- * @param {InboxUnread[]} [unread] Collects each sending mailbox this pass could not read.
+ * @param {InboxUnread[]} [unread] Collects each inbox this pass could not read.
  */
 async function readMailboxes(unread = []) {
-  const messages = await readMailbox({ user: USER, pass: PASSWORD })
+  const messages = []
+  try {
+    messages.push(...(await readMailbox({ user: USER, pass: PASSWORD })))
+  } catch (cause) {
+    const failure = cause instanceof InboxUnread ? cause : new InboxUnread(USER, cause)
+    console.error('outreach watch: %s', failure.message)
+    unread.push(failure)
+  }
   for (const login of ownLogins()) {
     try {
       messages.push(...(await readMailbox(login, loginKeyOf(login.user))))
@@ -331,9 +338,9 @@ async function readMailboxes(unread = []) {
 }
 
 /**
- * The run's error when a sending mailbox could not be read, else null. An opt-out a business sent
- * to that mailbox is not filed while it stays unread, so the business could be written to again;
- * the run fails on every pass until it reads, which is what the failure notice and Job Watch see.
+ * The run's error when an inbox could not be read, else null. An opt-out a business sent to that
+ * inbox is not filed while it stays unread, so the business could be written to again; the run
+ * fails on every pass until it reads, which is what the failure notice and Job Watch see.
  *
  * @param {InboxUnread[]} unread
  * @returns {string|null}
@@ -341,7 +348,7 @@ async function readMailboxes(unread = []) {
 export function unreadError(unread) {
   if (!unread.length) return null
   const said = unread.map(failure => failure.message).join('; ')
-  return `${unread.length} sending inbox${unread.length === 1 ? '' : 'es'} could not be read, so opt-outs sent there are not filed: ${said}`
+  return `${unread.length} inbox${unread.length === 1 ? '' : 'es'} could not be read, so opt-outs sent there are not filed: ${said}`
 }
 
 async function readMailbox(auth, key) {
@@ -643,7 +650,7 @@ async function forward(message, prospect) {
  * @param {object} run.db A service-role client.
  * @param {{examined: number, changed: number}} run.counts Raised as it goes.
  * @param {(unread: InboxUnread[]) => Promise<object[]>} [run.read] Where the messages come from;
- *   it adds each sending mailbox it could not read to `unread`, which fails the run once the rest is filed.
+ *   it adds each inbox it could not read to `unread`, which fails the run once the rest is filed.
  */
 export async function work({ db, counts, read = readMailboxes }) {
   if (!USER || !PASSWORD) {
