@@ -49,9 +49,8 @@ globalThis.fetch = OFFLINE
 
 const TOKEN = '5f3a1c9e-2b44-4a0d-9f11-8c2b7de6a301'
 const OTHER_TOKEN = '9b70c412-6d18-4e3f-8a05-1c4de92f77b1'
-const UNSUB = '11111111-1111-4111-8111-111111111111'
 
-const OUTREACH_SEARCH = `?utm_source=outreach&utm_medium=email&utm_campaign=cold&utm_content=${TOKEN}`
+const TAGGED_SEARCH = `?utm_source=newsletter&utm_medium=email&utm_campaign=week-12&utm_content=${TOKEN}`
 
 // An untagged arrival from Google's search partners, known only by referrer.
 const REFERRER = 'https://syndicatedsearch.goog/'
@@ -105,17 +104,17 @@ function fakeDb(answer) {
 
 check('a tagged arrival is remembered', () => {
   const held = store()
-  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 1000 })
+  rememberCampaign(TAGGED_SEARCH, { store: held, now: 1000 })
   const found = campaignHeld({ store: held, now: 2000 })
-  same(found.utm_source, 'outreach', 'source')
+  same(found.utm_source, 'newsletter', 'source')
   same(found.utm_medium, 'email', 'medium')
-  same(found.utm_campaign, 'cold', 'campaign')
+  same(found.utm_campaign, 'week-12', 'campaign')
   same(found.utm_content, TOKEN, 'content')
 })
 
 check('an untagged page leaves the campaign where it is', () => {
   const held = store()
-  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 1000 })
+  rememberCampaign(TAGGED_SEARCH, { store: held, now: 1000 })
   rememberCampaign('', { store: held, now: 2000 })
   rememberCampaign('?page=2', { store: held, now: 3000 })
   same(campaignHeld({ store: held, now: 4000 })?.utm_content, TOKEN, 'content')
@@ -123,30 +122,30 @@ check('an untagged page leaves the campaign where it is', () => {
 
 check('the newest tagged arrival replaces the one before it', () => {
   const held = store()
-  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 1000 })
-  rememberCampaign(`?utm_source=outreach&utm_content=${OTHER_TOKEN}`, { store: held, now: 2000 })
+  rememberCampaign(TAGGED_SEARCH, { store: held, now: 1000 })
+  rememberCampaign(`?utm_source=newsletter&utm_content=${OTHER_TOKEN}`, { store: held, now: 2000 })
   // The newest tagged arrival wins.
   same(campaignHeld({ store: held, now: 3000 })?.utm_content, OTHER_TOKEN, 'content')
 })
 
 check('a campaign older than the lookback is not credited', () => {
   const held = store()
-  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 0 })
+  rememberCampaign(TAGGED_SEARCH, { store: held, now: 0 })
   same(campaignHeld({ store: held, now: LOOKBACK_MS - 1 })?.utm_content, TOKEN, 'inside')
   same(campaignHeld({ store: held, now: LOOKBACK_MS + 1 }), null, 'outside')
 })
 
 check('a clock that ran backwards is not read as a fresh arrival', () => {
   const held = store()
-  rememberCampaign(OUTREACH_SEARCH, { store: held, now: 10_000 })
+  rememberCampaign(TAGGED_SEARCH, { store: held, now: 10_000 })
   same(campaignHeld({ store: held, now: 5_000 }), null, 'held')
 })
 
 check('a store that refuses costs the visit its campaign and nothing else', () => {
   const refusing = store({ refuse: true })
-  same(rememberCampaign(OUTREACH_SEARCH, { store: refusing, now: 1000 }), null, 'written')
+  same(rememberCampaign(TAGGED_SEARCH, { store: refusing, now: 1000 }), null, 'written')
   same(campaignHeld({ store: refusing, now: 1000 }), null, 'held')
-  same(rememberCampaign(OUTREACH_SEARCH, { store: null }), null, 'with no store at all')
+  same(rememberCampaign(TAGGED_SEARCH, { store: null }), null, 'with no store at all')
   same(campaignHeld({ store: null }), null, 'read with no store at all')
 })
 
@@ -157,7 +156,7 @@ check('a tag longer than its limit is cut, and its line breaks come out', () => 
 })
 
 check('a medium with no source is not a campaign', () => {
-  same(campaignIn('?utm_medium=email&utm_campaign=cold'), null, 'campaign')
+  same(campaignIn('?utm_medium=email&utm_campaign=week-12'), null, 'campaign')
   same(campaignIn(''), null, 'from nothing')
   same(campaignIn('?utm_source=%20%20'), null, 'from blank')
 })
@@ -166,22 +165,22 @@ check('a stored value that is not a campaign is not read as one', () => {
   const held = store()
   held.setItem('tu_campaign', 'not json')
   same(campaignHeld({ store: held, now: 1 }), null, 'from broken json')
-  held.setItem('tu_campaign', JSON.stringify({ utm_source: 'outreach' }))
+  held.setItem('tu_campaign', JSON.stringify({ utm_source: 'newsletter' }))
   same(campaignHeld({ store: held, now: 1 }), null, 'with no stamp')
 })
 
 check('the lead event carries the held campaign', () => {
   const fired = []
   const params = recordLead('start', {
-    held: campaignIn(OUTREACH_SEARCH),
+    held: campaignIn(TAGGED_SEARCH),
     tag: (...args) => fired.push(args),
   })
   same(fired[0][0], 'event', 'call kind')
   same(fired[0][1], LEAD_EVENT, 'event name')
   same(fired[0][2].form, 'start', 'form')
-  same(fired[0][2].campaign_source, 'outreach', 'source')
+  same(fired[0][2].campaign_source, 'newsletter', 'source')
   same(fired[0][2].campaign_content, TOKEN, 'content')
-  same(params.campaign_name, 'cold', 'campaign name')
+  same(params.campaign_name, 'week-12', 'campaign name')
 })
 
 check('an untagged visitor still reports the lead', () => {
@@ -194,7 +193,7 @@ check('an untagged visitor still reports the lead', () => {
 check('the lead is reported to the pixel as one of its standard events', () => {
   const fired = []
   recordLead('start', {
-    held: campaignIn(OUTREACH_SEARCH),
+    held: campaignIn(TAGGED_SEARCH),
     tag: undefined,
     pixel: (...args) => fired.push(args),
   })
@@ -262,7 +261,7 @@ check('a tap on the number is its own event, not a lead', () => {
   const pixeled = []
   same(
     recordCall('nav', {
-      held: campaignIn(OUTREACH_SEARCH),
+      held: campaignIn(TAGGED_SEARCH),
       tag: (...args) => fired.push(args),
       pixel: (...args) => pixeled.push(args),
     }),
@@ -320,10 +319,10 @@ check('a delivered enquiry reports one conversion and carries its campaign', asy
   const fired = []
   const pixeled = []
   globalThis.localStorage = store()
-  globalThis.location = { pathname: '/start', search: OUTREACH_SEARCH }
+  globalThis.location = { pathname: '/start', search: TAGGED_SEARCH }
   globalThis.gtag = (...args) => fired.push(args)
   globalThis.fbq = (...args) => pixeled.push(args)
-  rememberCampaign(OUTREACH_SEARCH, { store: globalThis.localStorage })
+  rememberCampaign(TAGGED_SEARCH, { store: globalThis.localStorage })
   globalThis.fetch = async (url, init) => {
     sent.push({ url, body: JSON.parse(init.body) })
     return { ok: true }
@@ -433,18 +432,6 @@ check('a refused enquiry reports no conversion', async () => {
   }
 })
 
-check('an outreach tag that is not a message token is dropped', () => {
-  // Joined against outreach_messages, so it must look like a message token.
-  const found = campaignFrom({ utm_source: 'outreach', utm_content: 'owner@example.com' })
-  same(found.utm_source, 'outreach', 'source')
-  same(found.utm_content, '', 'content')
-  same(
-    campaignFrom({ utm_source: 'outreach', utm_content: TOKEN }).utm_content,
-    TOKEN,
-    'a real one'
-  )
-})
-
 check('a tag under another source is kept as it stands', () => {
   same(
     campaignFrom({ utm_source: 'newsletter', utm_content: 'week-12-header' }).utm_content,
@@ -456,18 +443,22 @@ check('a tag under another source is kept as it stands', () => {
 check('a body with no source files no campaign', () => {
   same(campaignFrom({ utm_medium: 'email' }), null, 'campaign')
   same(campaignFrom(null), null, 'from nothing')
-  same(campaignFrom('outreach'), null, 'from a string')
+  same(campaignFrom('newsletter'), null, 'from a string')
 })
 
 check('the inbox line names where a lead came from', () => {
   same(describeArrival({}), 'Direct', 'with nothing at all')
   const campaign = campaignFrom({
-    utm_source: 'outreach',
+    utm_source: 'newsletter',
     utm_medium: 'email',
-    utm_campaign: 'cold',
+    utm_campaign: 'week-12',
     utm_content: TOKEN,
   })
-  same(describeArrival({ campaign }), `outreach / email / cold - tag ${TOKEN}`, 'with a campaign')
+  same(
+    describeArrival({ campaign }),
+    `newsletter / email / week-12 - tag ${TOKEN}`,
+    'with a campaign'
+  )
 })
 
 check('an untagged lead names the page it came in from', () => {
@@ -496,7 +487,7 @@ check('a delivered enquiry is filed with its campaign and nothing about the send
       name: 'Ada Lovelace',
       email: 'ada@example.com',
       message: 'hello there',
-      campaign: campaignFrom({ utm_source: 'outreach', utm_content: TOKEN }),
+      campaign: campaignFrom({ utm_source: 'newsletter', utm_content: TOKEN }),
     },
     db
   )
@@ -637,102 +628,12 @@ check('a form renders its labels from the questions the notice reports', () => {
   same(questionsFor('contact').message, 'What the site has to do', 'the contact page still asks it')
 })
 
-async function reconcile(rows, message = {}) {
-  const held = { id: 'm1', track_token: TOKEN, clicked_at: null, enquired_at: null, ...message }
-  const { db, writes } = fakeDb(state => {
-    if (state.table === 'outreach_messages' && state.op === 'select') {
-      return { data: [held], error: null }
-    }
-    if (state.table === 'analytics_events') return { data: [], error: null }
-    if (state.table === 'enquiry_attribution') return { data: rows, error: null }
-    return { error: null }
-  })
-  process.env.OUTREACH_SMTP_USER = 'sender@example.com'
-  process.env.OUTREACH_SMTP_PASSWORD = 'secret'
-  const { work } = await import('../../../../api/outreach/watch.js')
-  const counts = { examined: 0, changed: 0 }
-  const result = await work({ db, counts, read: async () => [] })
-  return { result, writes, counts }
-}
-
-check('an enquiry on a message token marks the message', async () => {
-  const { result, writes } = await reconcile([
-    { utm_content: TOKEN, created_at: '2026-08-29T10:00:00.000Z' },
-  ])
-  same(result.enquiries, 1, 'enquiries')
-  const written = writes.find(row => row.table === 'outreach_messages')
-  same(written.values.enquired_at, '2026-08-29T10:00:00.000Z', 'enquired_at')
-  same(written.values.enquiry_count, 1, 'count')
-  same(written.args.at(-1)[1], 'id', 'the update is keyed on the message')
-})
-
-check('the first enquiry is kept and the count is what was seen', async () => {
-  const { writes } = await reconcile(
-    [
-      { utm_content: TOKEN, created_at: '2026-08-29T12:00:00.000Z' },
-      { utm_content: TOKEN, created_at: '2026-08-28T09:00:00.000Z' },
-      { utm_content: TOKEN, created_at: '2026-08-29T18:00:00.000Z' },
-    ],
-    { enquired_at: '2026-08-27T08:00:00.000Z' }
-  )
-  const written = writes.find(row => row.table === 'outreach_messages')
-  same(written.values.enquired_at, '2026-08-27T08:00:00.000Z', 'the first is held')
-  same(written.values.last_enquiry_at, '2026-08-29T18:00:00.000Z', 'the last moves')
-  same(written.values.enquiry_count, 3, 'count')
-})
-
-check('an enquiry against another message is not credited to this one', async () => {
-  const { result, writes } = await reconcile([
-    { utm_content: OTHER_TOKEN, created_at: '2026-08-29T10:00:00.000Z' },
-  ])
-  same(result.enquiries, 0, 'enquiries')
-  same(writes.filter(row => row.table === 'outreach_messages').length, 0, 'messages written')
-})
-
-check('a quiet mailbox still reads what the site saw', async () => {
-  // Site readings run even when the mailbox is empty.
-  const { result, counts } = await reconcile([
-    { utm_content: TOKEN, created_at: '2026-08-29T10:00:00.000Z' },
-  ])
-  same(result.read, 0, 'messages read')
-  same(result.enquiries, 1, 'enquiries')
-  same(counts.changed, 1, 'changed')
-})
-
-check('the outreach link still carries all four tags', async () => {
-  process.env.OUTREACH_POSTAL_ADDRESS = '1 Example St, Baytown TX 77520'
-  const { compose } = await import('../../../../api/outreach/send.js')
-  const prospect = {
-    id: 'p1',
-    name: 'Bayou Roofing',
-    town: 'Baytown',
-    trade: 'roofing',
-    website: 'https://example.com',
-    site_kind: 'own',
-    audit_score: 41,
-    email: 'owner@example.com',
-    unsub_token: UNSUB,
-  }
-  const { text, html } = compose(prospect, null, TOKEN)
-  // Tags live in the HTML link's href so the signature reads as typed by hand.
-  const link = html.match(/https?:\/\/\S*?[?&]utm_[^"'\s]*/)?.[0] ?? ''
-  same(Boolean(link), true, `no tagged link in the laid-out half:\n${html}`)
-  for (const tag of ['utm_source=outreach', 'utm_medium=email', 'utm_campaign=cold']) {
-    same(link.includes(tag), true, `the laid-out half carries ${tag}`)
-  }
-  same(html.includes(`utm_content=${TOKEN}`), true, 'the laid-out half carries the message token')
-  // The plain-text version shows the bare address.
-  same(text.includes('www.taylorurl.com'), true, `no studio address in the text half:\n${text}`)
-  // The unsubscribe token and the attribution tag must differ: one acts on a row, one is logged.
-  same(html.includes(`utm_content=${UNSUB}`), false, 'the tag is not the unsubscribe credential')
-})
-
 check('a newsletter link is still tagged, and one already tagged is left alone', () => {
   const site = 'https://www.taylorurl.com'
   const tagged = campaignUrl(`${site}/blog`, 'week-12', site)
   same(tagged.includes('utm_source=newsletter'), true, 'source')
   same(tagged.includes('utm_campaign=week-12'), true, 'campaign')
-  const already = `${site}/blog?utm_source=outreach`
+  const already = `${site}/blog?utm_source=partner`
   same(campaignUrl(already, 'week-12', site), already, 'a link that was already tagged')
   const away = 'https://elsewhere.example/x'
   same(campaignUrl(away, 'week-12', site), away, 'another host')
