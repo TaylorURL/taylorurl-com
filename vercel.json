@@ -51,22 +51,17 @@
     },
     {
       "source": "/staff",
-      "destination": "/console/calls",
-      "permanent": true
-    },
-    {
-      "source": "/staff/calls",
-      "destination": "/console/calls",
+      "destination": "/console",
       "permanent": true
     },
     {
       "source": "/staff/management",
-      "destination": "/console/calls",
+      "destination": "/console",
       "permanent": true
     },
     {
       "source": "/staff/resources",
-      "destination": "/console/calls",
+      "destination": "/console",
       "permanent": true
     },
     {
@@ -86,12 +81,7 @@
     },
     {
       "source": "/console/staff",
-      "destination": "/console/calls",
-      "permanent": true
-    },
-    {
-      "source": "/console/outreach",
-      "destination": "/console/inbox",
+      "destination": "/console",
       "permanent": true
     },
     {
@@ -253,6 +243,16 @@
       "source": "/tools/sunday",
       "destination": "/tools",
       "permanent": true
+    },
+    {
+      "source": "/api/outreach/unsubscribe",
+      "destination": "/unsubscribe?state=done",
+      "permanent": false
+    },
+    {
+      "source": "/api/new-business/unsubscribe",
+      "destination": "/unsubscribe?state=done",
+      "permanent": false
     }
   ],
   "rewrites": [

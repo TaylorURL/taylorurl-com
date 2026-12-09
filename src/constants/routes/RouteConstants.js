@@ -45,8 +45,8 @@ const ALL_ROUTES = [
   { key: 'Welcome', path: 'welcome', session: true, account: true },
   // Proposal QR landing page. One client's prices: keep it noindex and out of the sitemap.
   { key: 'Pay', path: 'pay', account: true },
-  // Not account-only: api/lead-unsubscribe.js and api/outreach/unsubscribe.js redirect
-  // here, and an unsubscribe link must never 404.
+  // Not account-only: api/lead-unsubscribe.js and the old unsubscribe links in vercel.json
+  // redirect here, and an unsubscribe link must never 404.
   { key: 'Unsubscribe', path: 'unsubscribe' },
   { key: 'ForgotPassword', path: 'forgot-password', account: true },
   { key: 'ResetPassword', path: 'reset-password', account: true },
@@ -61,7 +61,6 @@ const ALL_ROUTES = [
       { key: 'ConsoleVitals', path: 'vitals' },
       { key: 'ConsoleStatus', path: 'status' },
       { key: 'ConsoleInbox', path: 'inbox' },
-      { key: 'ConsoleCalls', path: 'calls' },
       { key: 'ConsolePayments', path: 'payments' },
       { key: 'ConsoleAdmin', path: 'admin' },
       { key: 'ConsoleServer', path: 'server' },

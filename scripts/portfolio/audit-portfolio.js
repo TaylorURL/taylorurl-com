@@ -7,7 +7,6 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   PORTFOLIO_PROJECTS,
-  portfolioEmailPreviewSrc,
   portfolioPreviewSrc,
 } from '../../src/constants/portfolio/PortfolioConstants.js'
 
@@ -16,10 +15,7 @@ const PUBLIC_DIR = resolve(ROOT, 'public')
 const DEVICES = ['desktop', 'phone']
 
 // Every folder that holds captures, with the file type in each, so removed entries leave nothing.
-const CAPTURE_DIRS = [
-  { dir: 'portfolio', ext: '.webp' },
-  { dir: 'portfolio/email', ext: '.jpg' },
-]
+const CAPTURE_DIRS = [{ dir: 'portfolio', ext: '.webp' }]
 
 const REQUEST_TIMEOUT_MS = 30_000
 
@@ -109,10 +105,9 @@ async function auditEntry(project) {
 
 async function orphanedCaptures() {
   const expected = new Set(
-    PORTFOLIO_PROJECTS.flatMap(project => [
-      ...DEVICES.map(device => portfolioPreviewSrc(project, device)),
-      portfolioEmailPreviewSrc(project),
-    ])
+    PORTFOLIO_PROJECTS.flatMap(project =>
+      DEVICES.map(device => portfolioPreviewSrc(project, device))
+    )
   )
   const found = await Promise.all(
     CAPTURE_DIRS.map(async ({ dir, ext }) => {

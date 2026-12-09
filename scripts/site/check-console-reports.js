@@ -638,7 +638,7 @@ check(
 
 // WebKit reports a request killed by hiding the page as `TypeError: Load failed`, the same as a dead
 // endpoint, so the reporter checks whether the page was away during the request.
-const DESK = '/api/calls-admin'
+const DESK = '/api/leads-admin'
 
 const watched = collector()
 await watched.asks(DESK).loses()
@@ -648,7 +648,7 @@ check(
     'reporter has gone quiet on the failures somebody is actually sitting in front of'
 )
 check(
-  /Load failed fetching \/api\/calls-admin/.test((watched.posted[0] || {}).message || ''),
+  /Load failed fetching \/api\/leads-admin/.test((watched.posted[0] || {}).message || ''),
   'a failed request was filed without saying what failed or where, which is the whole content ' +
     'of a network report'
 )

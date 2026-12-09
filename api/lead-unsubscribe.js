@@ -1,5 +1,5 @@
 // Lead unsubscribe link: unsub_token is the only credential. Adds a suppression row, which stops the
-// newsletter and outreach too. Behaves like api/outreach/unsubscribe.js so both links act the same.
+// newsletter too.
 
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { answer, readToken } from '../lib/utils/http/UnsubscribeUtility.js'

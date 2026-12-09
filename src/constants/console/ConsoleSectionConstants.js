@@ -1,5 +1,4 @@
 import { MarkAccess } from '@components/marks/MarkAccess'
-import { MarkDial } from '@components/marks/MarkDial'
 import { MarkDials } from '@components/marks/MarkDials'
 import { MarkGauge } from '@components/marks/MarkGauge'
 import { MarkIndex } from '@components/marks/MarkIndex'
@@ -49,28 +48,13 @@ export const SECTIONS = [
     path: 'inbox',
     label: 'Inbox',
     admin: true,
-    // Replies are people, not site activity, so the strip, window and site chooser do not apply.
+    // Enquiries are people, not site activity, so the strip, window and site chooser do not apply.
     account: true,
     scope: false,
     figures: false,
-    description: 'Everybody who wrote back to an email, and every enquiry, with the conversation.',
+    description: 'Every enquiry, with the conversation.',
     title: 'Inbox - Console',
-    meta: 'Every person who answered an outreach email, and every enquiry from the site, the ads and the phone, newest first, with the conversation and the way to answer it.',
-  },
-  {
-    id: 'calls',
-    mark: MarkDial,
-    group: 'Studio',
-    path: 'calls',
-    label: 'Call List',
-    admin: true,
-    // A business to call has no site or time window, so the strip and choosers do not apply.
-    account: true,
-    scope: false,
-    figures: false,
-    description: 'The businesses worth ringing, callbacks first, and the result of every call.',
-    title: 'Call List - Console',
-    meta: 'The businesses worth calling, with the callbacks that are due first and the reason each one is on the list, and the record of every call placed.',
+    meta: 'Every enquiry from the site and the ads, newest first, with the conversation and the way to answer it.',
   },
   {
     id: 'payments',

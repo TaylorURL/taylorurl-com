@@ -888,7 +888,7 @@ function sheetAttempts({ superseded = false, reloadedAt = null } = {}) {
       },
     },
     location: {
-      pathname: '/console/calls',
+      pathname: '/console/inbox',
       reload: () => {
         reloads += 1
       },
@@ -1007,7 +1007,7 @@ check(
   'a sheet a deploy deleted files a fault against an address no build still has, on top of the reload that recovers the reader'
 )
 check(
-  moved.probed.length === 1 && /^\/console\/calls\?build=/.test(moved.probed[0]),
+  moved.probed.length === 1 && /^\/console\/inbox\?build=/.test(moved.probed[0]),
   'the build probe asks at the address that just failed rather than the document, or asks at one the browser already has an answer for'
 )
 check(

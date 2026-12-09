@@ -4,7 +4,6 @@
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { readBody } from '../lib/utils/http/BodyUtility.js'
 import { createClient } from '@supabase/supabase-js'
-import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
 import { questionsFor } from '../lib/constants/enquiries/QuestionConstants.js'
 import { markLead } from '../lib/services/leads/LeadRecordService.js'
 import {
@@ -52,9 +51,6 @@ const LIMITS = {
 const FORMS = new Set(['contact', 'start', 'tools'])
 const DEFAULT_FORM = 'contact'
 
-// Under this source, utm_content must be a message token (UUID); it is joined against outreach_messages.
-const TAGGED_SOURCE = 'outreach'
-
 // A fixed set: the reply channel decides how the enquiry is answered.
 const CONTACT_METHODS = new Set(['either', 'email', 'phone'])
 const DEFAULT_CONTACT_METHOD = 'either'
@@ -80,7 +76,6 @@ export function campaignFrom(campaign) {
   const found = {}
   for (const field of CAMPAIGN_FIELDS) found[field] = line(campaign[field], LIMITS.tag)
   found.utm_source = source
-  if (source === TAGGED_SOURCE && !UUID_PATTERN.test(found.utm_content)) found.utm_content = ''
   return found
 }
 

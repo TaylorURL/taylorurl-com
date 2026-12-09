@@ -27,7 +27,7 @@ const PATHS = [
   ['/console', false],
   ['/console/', false],
   ['/console/live', false],
-  ['/console/outreach', false],
+  ['/console/inbox', false],
   ['/console/pages', false],
   ['/console/status', false],
   ['/console/status/anything', false],

@@ -30,4 +30,4 @@ The repo is public. Put no Stripe id, customer mailbox or suppressed domain in s
 ## Other files
 
 - `Payments.md`: read before touching checkout, proposals, Stripe, site status, client files, console identity or visitor counting.
-- `Outreach.md`: read before touching the chat assistant, outreach sending or the Call List.
+- `Chat.md`: read before touching the chat assistant.

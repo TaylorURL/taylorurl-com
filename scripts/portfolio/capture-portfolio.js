@@ -10,7 +10,6 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import {
   PORTFOLIO_PROJECTS,
-  portfolioEmailPreviewSrc,
   portfolioPreviewSrc,
   portfolioScreenshotServiceUrl,
 } from '../../src/constants/portfolio/PortfolioConstants.js'
@@ -41,10 +40,6 @@ const RUN_STAMP = Date.now()
 
 // thum.io's desktop render is taller than the page's 16:10 frame, so it is cropped at encode time.
 const DESKTOP_STAGE_RATIO = 10 / 16
-
-// Twice the 542px the email draws it at, for retina screens.
-const EMAIL_JPEG_WIDTH = 1084
-const EMAIL_JPEG_QUALITY = 62
 
 const isSpinnerGif = bytes =>
   bytes.length >= 4 &&
@@ -104,7 +99,6 @@ async function capture(project, device) {
   const outputPath = join(PUBLIC_DIR, portfolioPreviewSrc(project, device))
 
   const cwebpArgs = ['-q', '82', '-m', '6']
-  let crop = null
   if (device === 'desktop') {
     const dimensions = pngDimensions(bytes)
     if (dimensions) {
@@ -112,7 +106,6 @@ async function capture(project, device) {
         dimensions.height,
         Math.round(dimensions.width * DESKTOP_STAGE_RATIO)
       )
-      crop = { width: dimensions.width, height: cropHeight }
       cwebpArgs.push('-crop', '0', '0', String(dimensions.width), String(cropHeight))
     }
   }
@@ -120,24 +113,8 @@ async function capture(project, device) {
   try {
     await writeFile(tempPath, bytes)
     await run('cwebp', [...cwebpArgs, tempPath, '-o', outputPath])
-    if (device === 'desktop') await captureForEmail(project, tempPath, crop)
   } finally {
     await rm(tempPath, { force: true })
-  }
-}
-
-// The desktop capture as a JPEG for outreach email, made from the same bytes as the WebP. Needs
-// macOS `sips`; without it the JPEG is left as is with a warning.
-async function captureForEmail(project, sourcePath, crop) {
-  const outputPath = join(PUBLIC_DIR, portfolioEmailPreviewSrc(project))
-  const arguments_ = ['-s', 'format', 'jpeg', '-s', 'formatOptions', String(EMAIL_JPEG_QUALITY)]
-  if (crop) arguments_.push('-c', String(crop.height), String(crop.width))
-  arguments_.push('-Z', String(EMAIL_JPEG_WIDTH), sourcePath, '--out', outputPath)
-
-  try {
-    await run('sips', arguments_)
-  } catch {
-    console.warn(`  email JPEG not written for ${project.displayUrl} — sips is unavailable`)
   }
 }
 
@@ -149,7 +126,6 @@ async function main() {
   }
 
   await mkdir(join(PUBLIC_DIR, 'portfolio'), { recursive: true })
-  await mkdir(join(PUBLIC_DIR, 'portfolio', 'email'), { recursive: true })
 
   const requested = new Set(process.argv.slice(2))
   const selected = PORTFOLIO_PROJECTS.filter(

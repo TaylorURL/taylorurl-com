@@ -18,7 +18,6 @@ import { PanelFoot } from '../../../../components/console/PanelFoot'
 import { SkeletonBar } from '../../../../components/console/SkeletonBar'
 import { ViewNav } from '../../../../components/console/ViewNav'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
-import { useConsole } from '@hooks/console/useConsole'
 import {
   BUTTON,
   CONTROL_H,
@@ -133,93 +132,6 @@ const SETTINGS_VIEWS = [
   { key: 'sessions', label: 'Sessions' },
   { key: 'close', label: 'Close Account' },
 ]
-
-const ADMIN_VIEWS = [
-  ...SETTINGS_VIEWS.slice(0, 3),
-  { key: 'sending', label: 'Email Sending' },
-  SETTINGS_VIEWS[3],
-]
-
-const SENDING = [
-  { key: 'cold', label: 'Cold Emails' },
-  { key: 'newBusiness', label: 'New Business Emails' },
-]
-
-// Each send job reads its switch before every run, so turning one off stops the next run.
-function SendingPanel({ token }) {
-  const toast = useToast()
-  const [state, setState] = useState(null)
-  const [saving, setSaving] = useState(null)
-
-  useEffect(() => {
-    if (!token) return undefined
-    let live = true
-    fetch('/api/outreach-admin', { headers: { Authorization: `Bearer ${token}` } })
-      .then(async response => {
-        const payload = await response.json().catch(() => ({}))
-        if (!live) return
-        if (response.ok) setState(payload)
-        else
-          toast(
-            faultFromResponse(response, payload, 'The sending switches could not be read.'),
-            'error'
-          )
-      })
-      .catch(
-        () => live && toast('The outreach service did not answer. Try again shortly.', 'error')
-      )
-    return () => {
-      live = false
-    }
-  }, [token, toast])
-
-  const flip = useCallback(
-    async key => {
-      if (!token || !state) return
-      setSaving(key)
-      try {
-        const response = await fetch('/api/outreach-admin', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ [key]: !state[key] }),
-        })
-        const payload = await response.json().catch(() => ({}))
-        if (response.ok) setState(payload)
-        else toast(faultFromResponse(response, payload, 'That switch was not saved.'), 'error')
-      } catch {
-        toast('The outreach service did not answer. Try again shortly.', 'error')
-      } finally {
-        setSaving(null)
-      }
-    },
-    [state, toast, token]
-  )
-
-  return (
-    <Panel title="Email Sending" area="sending">
-      <PanelBody className="flex flex-col gap-1 py-2">
-        {SENDING.map(({ key, label }) => (
-          <div key={key} className="flex items-center justify-between gap-4 px-5 py-2.5">
-            <span className="text-[13px] text-ink-paper">{label}</span>
-            {state ? (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={state[key] === true}
-                aria-label={label}
-                className="console-toggle"
-                disabled={saving !== null}
-                onClick={() => flip(key)}
-              />
-            ) : (
-              <SkeletonBar className="w-8" />
-            )}
-          </div>
-        ))}
-      </PanelBody>
-    </Panel>
-  )
-}
 
 export default function SettingsView() {
   const { session, email, userId, signOut, signOutEverywhere } = useSession()
@@ -346,14 +258,12 @@ export default function SettingsView() {
   }, [navigate, session, signOut, toast])
 
   const armed = typedAddress.trim().toLowerCase() === (email ?? '').toLowerCase() && Boolean(email)
-  const { role } = useConsole()
-  const views = role === 'admin' ? ADMIN_VIEWS : SETTINGS_VIEWS
-  const [view, go] = useViewKey(views)
+  const [view, go] = useViewKey(SETTINGS_VIEWS)
 
   return (
     <ConsolePage areas={['nav', 'board']} rows="auto minmax(0,1fr)">
       <Area area="nav">
-        <ViewNav views={views} current={view} onPick={go} label="Account views" />
+        <ViewNav views={SETTINGS_VIEWS} current={view} onPick={go} label="Account views" />
       </Area>
 
       {view === 'profile' ? (
@@ -677,12 +587,6 @@ export default function SettingsView() {
               </PanelFoot>
             )}
           </Panel>
-        </Board>
-      ) : null}
-
-      {view === 'sending' ? (
-        <Board area="board" areas={['sending']} cols={HALVES} rows={ROW}>
-          <SendingPanel token={session?.access_token ?? null} />
         </Board>
       ) : null}
 

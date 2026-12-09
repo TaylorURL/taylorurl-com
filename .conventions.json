@@ -5,6 +5,6 @@
   "names": ["Trenton", "Trent", "Taylor"],
   "keep": ["api"],
   "keepWhy": {
-    "api": "Vercel serves each file under api/ at the URL its path spells. Those URLs are called by the crons in vercel.json's own schedule on Vercel, by Stripe's webhook, by unsubscribe and tracking links in mail already sent, and by client deployments that post to /api/notify. None of those callers live in this repo, so the paths cannot move in one commit."
+    "api": "Vercel serves each file under api/ at the URL its path spells. Those URLs are called by the crons in vercel.json's own schedule on Vercel, by Stripe's webhook, by unsubscribe links in mail already sent, and by client deployments that post to /api/notify. None of those callers live in this repo, so the paths cannot move in one commit."
   }
 }
