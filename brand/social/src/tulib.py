@@ -54,10 +54,6 @@ class Canvas:
             self.d.rectangle(box, fill=fill, outline=outline,
                              width=max(1, round(width * SS)))
 
-    def line(self, x1, y1, x2, y2, fill, width=1):
-        self.d.line([x1 * SS, y1 * SS, x2 * SS, y2 * SS], fill=fill,
-                    width=max(1, round(width * SS)))
-
     def rule(self, x, y, w, color=INK, alpha=0.12, width=1):
         """A hairline. Under a pixel wide it is drawn as alpha, not as nothing."""
         self.d.rectangle([x * SS, y * SS, (x + w) * SS - 1,
