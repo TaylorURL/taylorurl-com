@@ -1157,9 +1157,7 @@
     font-size: clamp(1.3rem, 1.95vw, 1.6rem);
   }
 
-  /* The larger section step. It shrinks on phones, where the gap is paid twice against a short
-     screen. */
-
+  /* A section step that shrinks on phones, where the gap is paid twice against a short screen. */
   .section-y-lg {
     @apply py-16 sm:py-36;
   }
