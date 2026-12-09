@@ -2,7 +2,7 @@
 // Cron fires at both UTC hours 9 AM Central can fall on; the billing_reminders unique (customer, day) row stops a second letter.
 
 import { holdsSite } from '../lib/utils/billing/OverdueUtility.js'
-import { runJob } from '../lib/services/outreach/OutreachRuntimeService.js'
+import { runJob } from '../lib/services/jobs/JobRuntimeService.js'
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { isScheduler } from '../lib/utils/http/SchedulerUtility.js'
 import { sendNotice } from '../lib/services/mail/NoticeService.js'
@@ -176,5 +176,5 @@ export default async function handler(request, response) {
     return
   }
 
-  await runJob({ request, response, job: 'billing-reminders', work })
+  await runJob({ request, response, table: 'outreach_runs', job: 'billing-reminders', work })
 }
