@@ -173,14 +173,6 @@
   /* The steps above fall under 2:1 on a light card. This one passes 4.5:1 on paper, so a
      three-band figure does not read as one colour and two guesses. */
   --warn-on-paper: #8a5300;
-  /* In the order a breakdown assigns them; the first two are the accent, so ours is largest. */
-  --series-1: var(--accent);
-  --series-2: var(--accent-hi);
-  --series-3: #8b5cf6;
-  --series-4: #f59e0b;
-  --series-5: #10b981;
-  --series-6: #ec4899;
-  --series-7: #64748b;
   /* The easing the whole site moves on, as tokens rather than as a curve
      retyped at each call site. Matches the Tailwind `ease-out-soft` pair. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -576,11 +568,6 @@
     --good: #0f7350;
     --good-fill: #047857;
     --good-wash: rgba(4, 120, 87, 0.1);
-    --series-3: #7c3aed;
-    --series-4: #b45309;
-    --series-5: #047857;
-    --series-6: #be185d;
-    --series-7: #475569;
     /* The whole frame retunes from these four values. One inset for both the bar and the cards, so
        headings line up with the cards under them. */
     --console-rail-w: 14rem;
@@ -641,11 +628,6 @@
     --good: #34d399;
     --good-fill: #10b981;
     --good-wash: rgba(16, 185, 129, 0.1);
-    --series-3: #8b5cf6;
-    --series-4: #f59e0b;
-    --series-5: #10b981;
-    --series-6: #ec4899;
-    --series-7: #64748b;
     --console-rail-bg: #181817;
     --console-bar-bg: var(--bg);
     --console-card-bg: #1b1b1a;

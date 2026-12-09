@@ -175,13 +175,6 @@ const FLOORS = [
   ['--good-fill', 3, 'a state dot'],
   ['--warn-fill', 3, 'a state dot'],
   ['--danger-fill', 3, 'a state dot'],
-  ['--series-1', 3, 'a chart segment'],
-  ['--series-2', 3, 'a chart segment'],
-  ['--series-3', 3, 'a chart segment'],
-  ['--series-4', 3, 'a chart segment'],
-  ['--series-5', 3, 'a chart segment'],
-  ['--series-6', 3, 'a chart segment'],
-  ['--series-7', 3, 'a chart segment'],
 ]
 
 check('every channel clears its floor on both settings, not just on one', () => {
