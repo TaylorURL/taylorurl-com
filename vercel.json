@@ -85,18 +85,8 @@
       "permanent": true
     },
     {
-      "source": "/console/calls",
-      "destination": "/console",
-      "permanent": true
-    },
-    {
       "source": "/console/staff",
       "destination": "/console",
-      "permanent": true
-    },
-    {
-      "source": "/console/outreach",
-      "destination": "/console/inbox",
       "permanent": true
     },
     {
