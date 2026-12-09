@@ -646,30 +646,6 @@
   }
 }
 
-/* A progress line and bar on the page ground, not a card. No transition: it redraws on each
-   saved call, and sliding each time would be distracting. */
-.console-goal {
-  @apply flex min-w-0 flex-col gap-2;
-}
-
-.console-goal-label {
-  @apply text-[14px] font-medium tabular-nums;
-  color: var(--paper-ink);
-}
-
-.console-goal-bar {
-  @apply relative h-2 overflow-hidden;
-  border-radius: 4px;
-  background-color: color-mix(in srgb, var(--paper-ink-soft) 12%, transparent);
-}
-
-.console-goal-fill {
-  @apply absolute bottom-0 left-0 top-0;
-  width: var(--to);
-  border-radius: 4px;
-  background-color: var(--accent);
-}
-
 /* ── The views inside a section ───────────────────────────────────────── */
 
 /* Tabs on the page ground with one rule under them, not a card. They wrap instead of scrolling,
@@ -2217,56 +2193,6 @@
 .console-side-body {
   @apply min-h-0 flex-1 overflow-y-auto;
   overscroll-behavior: contain;
-}
-
-/* A toggle is on when it takes the accent. The slider is the browser's own range control,
-   recoloured. */
-.console-toggle {
-  @apply relative inline-flex h-[18px] w-[32px] flex-shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150 ease-out-soft;
-  border-color: var(--paper-hairline-strong);
-  background-color: var(--paper-field);
-}
-
-.console-toggle::after {
-  content: '';
-  @apply absolute left-[2px] h-[12px] w-[12px] rounded-full transition-transform duration-150 ease-out-soft;
-  background-color: var(--paper-ink-faint);
-}
-
-/* The pill is 18px tall; a pseudo-element widens the tap area over the row's padding. */
-.console-toggle::before {
-  content: '';
-  @apply absolute -inset-x-1.5 -inset-y-3;
-}
-
-.console-toggle:hover {
-  border-color: var(--accent);
-}
-
-.console-toggle[aria-checked='true'] {
-  border-color: var(--accent-fill);
-  background-color: var(--accent-fill);
-}
-
-.console-toggle[aria-checked='true']::after {
-  transform: translateX(14px);
-  background-color: var(--on-accent);
-}
-
-.console-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.console-toggle:disabled {
-  opacity: 0.5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .console-toggle,
-  .console-toggle::after {
-    transition-duration: var(--motion-off);
-  }
 }
 
 @keyframes console-side-in {
