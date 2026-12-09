@@ -876,10 +876,6 @@
     background-color: var(--accent);
   }
 
-  .border-accent {
-    border-color: var(--accent);
-  }
-
   .text-ink {
     color: var(--ink);
   }
