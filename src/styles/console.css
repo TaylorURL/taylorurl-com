@@ -5,50 +5,36 @@
    and time pickers in view. Controls share one press, hover, focus and touch style. */
 .console-frame a,
 .console-frame button,
-.console-frame select,
-.console-side a,
-.console-side button,
-.console-side select {
+.console-frame select {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
 .console-frame a,
 .console-frame button,
-.console-frame select,
-.console-side a,
-.console-side button,
-.console-side select {
+.console-frame select {
   cursor: pointer;
 }
 
 .console-frame button:disabled,
-.console-frame select:disabled,
-.console-side button:disabled,
-.console-side select:disabled {
+.console-frame select:disabled {
   cursor: not-allowed;
 }
 
 /* Press answers for every control in here, including the links, rather than
    only the ones with a class of their own. */
 .console-frame a:active,
-.console-frame button:active,
-.console-side a:active,
-.console-side button:active {
+.console-frame button:active {
   transform: scale(0.98);
 }
 
-.console-frame a:hover,
-.console-side a:hover {
+.console-frame a:hover {
   color: var(--accent);
 }
 
 .console-frame a:focus-visible,
 .console-frame button:focus-visible,
-.console-frame select:focus-visible,
-.console-side a:focus-visible,
-.console-side button:focus-visible,
-.console-side select:focus-visible {
+.console-frame select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
   transition: none;
@@ -2141,79 +2127,6 @@
 
   .console-signin:active {
     transform: none;
-  }
-}
-
-/* Settings open in a full-height panel on the right, behind a button, so a long list never
-   pushes its last control off the screen. */
-.console-side {
-  @apply scrim fixed inset-0 flex justify-end;
-  z-index: var(--z-modal);
-}
-
-.console-side-card {
-  @apply flex h-full w-full max-w-[28rem] flex-col overflow-hidden;
-  border-left: 1px solid var(--paper-hairline-strong);
-  background-color: var(--console-card-bg);
-  box-shadow: var(--console-float-shadow);
-  animation: console-side-in 0.28s var(--ease-out-soft);
-}
-
-.console-side-card header {
-  @apply flex flex-shrink-0 items-center justify-between gap-4 px-5 py-3;
-  border-bottom: 1px solid var(--paper-hairline);
-}
-
-.console-side-card header h2 {
-  @apply text-[13px] font-semibold tracking-tight;
-  color: var(--paper-ink);
-}
-
-.console-side-card header p {
-  @apply text-[12px];
-  color: var(--paper-ink-faint);
-}
-
-/* Styled on its own so the note doesn't run together with the aside next to it. */
-.console-side-card header .console-card-note {
-  @apply text-[13px] leading-snug;
-  color: var(--paper-ink-mute);
-}
-
-.console-side-card header button {
-  @apply flex h-7 w-7 items-center justify-center rounded-[var(--r-tiny)] transition-colors duration-150 ease-out-soft;
-  color: var(--paper-ink-faint);
-}
-
-.console-side-card header button:hover {
-  color: var(--paper-ink);
-}
-
-/* Only the body scrolls, and its scroll stays inside the panel. */
-.console-side-body {
-  @apply min-h-0 flex-1 overflow-y-auto;
-  overscroll-behavior: contain;
-}
-
-@keyframes console-side-in {
-  from {
-    transform: translateX(1.5rem);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .console-side-card {
-    animation: none;
-  }
-
-  .console-side-card header button {
-    transition-duration: var(--motion-off);
   }
 }
 
