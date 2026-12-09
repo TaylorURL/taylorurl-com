@@ -176,5 +176,5 @@ export default async function handler(request, response) {
     return
   }
 
-  await runJob({ request, response, table: 'outreach_runs', job: 'billing-reminders', work })
+  await runJob({ request, response, job: 'billing-reminders', work })
 }
