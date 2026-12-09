@@ -147,7 +147,7 @@ function Placeholder({ className = '' }) {
 }
 
 // Sized from the last visit so the card does not jump when the rows land.
-function PlaceholderRows({ rows, height, lastHeight, lines = 2 }) {
+function PlaceholderRows({ rows, height, lastHeight }) {
   return Array.from({ length: rows }).map((_, row) => (
     <li
       key={row}
@@ -156,7 +156,7 @@ function PlaceholderRows({ rows, height, lastHeight, lines = 2 }) {
       aria-hidden="true"
     >
       <Placeholder className="h-4 w-full max-w-[11rem]" />
-      {lines > 1 && <Placeholder className="mt-2.5 h-4 w-full" />}
+      <Placeholder className="mt-2.5 h-4 w-full" />
     </li>
   ))
 }
