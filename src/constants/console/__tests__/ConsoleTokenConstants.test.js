@@ -1,5 +1,5 @@
-// Checks the console uses only palette tokens, so it works in light and dark mode. Letter previews
-// and two-factor codes stay on white on purpose.
+// Checks the console uses only palette tokens, so it works in light and dark mode. Two-factor codes
+// stay on white on purpose.
 
 import { readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
@@ -17,7 +17,6 @@ const LAYER = 'src/styles/console.css'
 
 // A rule outside this list may not name a colour at all.
 const FIXED = {
-  '.console-letter': 'mail written for an inbox, previewed as it will arrive',
   '.console-qr': 'a code read by a camera rather than by the reader',
 }
 
@@ -63,7 +62,7 @@ check('no console file names a colour of its own', () => {
   same(named.join('\n'), '', `colours named outside the palette\n${named.join('\n')}\n`)
 })
 
-check('every colour fixed on purpose is one of the two that are meant to be', () => {
+check('the one colour fixed on purpose, the QR code, is still drawn', () => {
   const css = readFileSync(join(ROOT, LAYER), 'utf8')
   for (const [selector, why] of Object.entries(FIXED)) {
     same(css.includes(`${selector} {`), true, `${selector} is still drawn (${why})`)

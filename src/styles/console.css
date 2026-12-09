@@ -1972,13 +1972,6 @@
   color: var(--accent-hi);
 }
 
-/* A letter preview stays white whatever the setting: mail is written for white paper. The
-   colour scheme is pinned too, or the frame inherits the console's dark default. */
-.console-letter {
-  background-color: #ffffff;
-  color-scheme: light;
-}
-
 /* Always white: a dark code on a dark ground can't be scanned by a phone camera. */
 .console-qr {
   background-color: #ffffff;
