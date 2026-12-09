@@ -1,6 +1,6 @@
-import { bandOf } from '@lib/utils/outreach/audit/BandUtility.js'
+import { bandOf } from '@lib/utils/speed-check/BandUtility.js'
 
-// Cut-offs come from `bandOf`, shared with the outreach audit and speed-check endpoint, so bands agree everywhere.
+// Cut-offs come from `bandOf`, shared with the speed-check endpoint, so bands agree everywhere.
 export const BANDS = {
   poor: { label: 'Poor', ink: 'text-[color:var(--danger)]', stroke: 'var(--danger)' },
   fair: { label: 'Needs improvement', ink: 'text-[color:var(--warn)]', stroke: 'var(--warn)' },
