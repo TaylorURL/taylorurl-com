@@ -258,6 +258,16 @@
       "source": "/tools/sunday",
       "destination": "/tools",
       "permanent": true
+    },
+    {
+      "source": "/api/outreach/unsubscribe",
+      "destination": "/unsubscribe?state=done",
+      "permanent": false
+    },
+    {
+      "source": "/api/new-business/unsubscribe",
+      "destination": "/unsubscribe?state=done",
+      "permanent": false
     }
   ],
   "rewrites": [
