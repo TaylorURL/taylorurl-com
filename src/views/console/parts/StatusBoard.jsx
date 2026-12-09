@@ -118,12 +118,12 @@ function stripDays(days) {
 }
 
 // Pinned to the right edge so a narrow phone keeps the most recent days.
-function UptimeStrip({ days, className = '' }) {
+function UptimeStrip({ days }) {
   const shown = stripDays(days)
   if (!shown.length) return null
   return (
     <div
-      className={`flex h-4 w-fit max-w-full items-stretch justify-end gap-[2px] overflow-hidden ${className}`}
+      className={`flex h-4 w-fit max-w-full items-stretch justify-end gap-[2px] overflow-hidden`}
       aria-hidden="true"
     >
       {shown.map(day => (
