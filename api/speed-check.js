@@ -6,13 +6,12 @@ import { countOf } from '../lib/services/db/RowService.js'
 import { callerAddress, callerHash, callerWindow } from '../lib/utils/http/RateUtility.js'
 import { target } from '../lib/utils/http/TargetUtility.js'
 import { connect } from '../lib/services/db/DBClientService.js'
-import { measure, reading } from '../lib/services/outreach/audit/PagespeedService.js'
-import { bandOf } from '../lib/utils/outreach/audit/BandUtility.js'
-import { ensureShot } from '../lib/services/outreach/audit/ShotService.js'
+import { measure, reading } from '../lib/services/speed-check/PagespeedService.js'
+import { bandOf } from '../lib/utils/speed-check/BandUtility.js'
+import { ensureShot } from '../lib/services/speed-check/ShotService.js'
 import { framesOf, keepFilmstrip } from '../lib/services/speed-check/FilmstripService.js'
-import { suppressed } from '../lib/services/outreach/sending/QueueService.js'
+import { isSuppressed } from '../lib/services/speed-check/SuppressionService.js'
 import { bridge } from '../lib/services/outreach/prospects/BridgeService.js'
-import { loadHeldDomains } from '../lib/utils/outreach/prospects/ExclusionUtility.js'
 import { SOURCES, arrivalFrom, keepLead } from '../lib/services/leads/LeadSpineService.js'
 import { replyAddressFor } from '../lib/utils/leads/RelayUtility.js'
 import { sendNotice, notice } from '../lib/services/mail/NoticeService.js'
@@ -160,12 +159,6 @@ export default async function handler(request, response) {
   }
   const { db } = clients
 
-  // The email checks refuse to run until the held-domain list is loaded.
-  if (!(await loadHeldDomains(db))) {
-    response.status(503).json({ error: 'The check is not available right now.' })
-    return
-  }
-
   const address = callerAddress(request)
   if (!BURST.allows(address)) {
     response.setHeader('Retry-After', String(BURST.windowMs / 1000))
@@ -225,7 +218,7 @@ export default async function handler(request, response) {
     return
   }
 
-  const held = await suppressed(db, [email]).catch(() => new Set())
+  const held = await isSuppressed(db, email).catch(() => false)
 
   const opened = {
     email,
@@ -233,7 +226,7 @@ export default async function handler(request, response) {
     host,
     status: 'running',
     caller_hash: caller,
-    suppressed: held.has(email),
+    suppressed: held,
     campaign: arrival.campaign,
     referrer: arrival.referrer,
   }
