@@ -51,8 +51,8 @@ const MARKS = {
   dismissed: 'dismissed_at',
 }
 
-// Old call logs stay in the table but out of the Inbox.
-const INBOX_SOURCES = new Set(Object.values(SOURCES).filter(source => source !== SOURCES.call))
+// A row whose source is no longer named in SOURCES stays in the table but out of the Inbox.
+const INBOX_SOURCES = new Set(Object.values(SOURCES))
 
 /** Whether a lead belongs in the Inbox: someone who wrote in through one of the site's doors. */
 export function inInbox(lead) {
