@@ -139,14 +139,6 @@ export default function ConsoleFrame() {
   const signedInRole = overview.data?.role
   const { preview, enterPreview, leavePreview } = usePreviewClient(signedInRole)
 
-  // Preview sites on *.taylorurl.com read this cookie and skip counting staff visits.
-  useEffect(() => {
-    if (signedInRole !== 'admin') return
-    if (!window.location.hostname.endsWith('taylorurl.com')) return
-    document.cookie =
-      'tu_staff=1; domain=.taylorurl.com; path=/; max-age=315360000; samesite=lax; secure'
-  }, [signedInRole])
-
   // Nothing is set when nothing is stored, so a first visit skips a second render.
   useEffect(() => {
     setAdopted(true)
