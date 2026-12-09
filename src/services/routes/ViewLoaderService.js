@@ -44,7 +44,7 @@ const loaders = {
         BlogPost: () => import('@views/blog/BlogPostView'),
         BlogSeries: () => import('@views/blog/BlogSeriesView'),
         FAQ: () => import('@views/companies/FAQView'),
-        // Target of `api/lead-unsubscribe.js` and `api/outreach/unsubscribe.js`.
+        // Target of `api/lead-unsubscribe.js` and the old unsubscribe links in `vercel.json`.
         Unsubscribe: () => import('@views/subscriptions/UnsubscribeView'),
       }),
   NotFound: () => import('@views/errors/NotFoundView'),
@@ -55,7 +55,6 @@ const loaders = {
         ConsoleVitals: () => import('@views/console/pages/health/VitalsView'),
         ConsoleStatus: () => import('@views/console/pages/health/StatusView'),
         ConsoleInbox: () => import('@views/console/pages/inbox/InboxView'),
-        ConsoleCalls: () => import('@views/console/pages/calls/CallListView'),
         ConsolePayments: () => import('@views/console/pages/studio/PaymentsView'),
         ConsoleAdmin: () => import('@views/console/pages/studio/AdminView'),
         ConsoleServer: () => import('@views/console/pages/health/ServerView'),

@@ -1,5 +1,5 @@
 /**
- * Console Inbox API: lists people who wrote in (automated replies left out), reads one
+ * Console Inbox API: lists people who wrote in, reads one
  * conversation, marks a lead, and sends one reply. Sends take a single lead id, never a list.
  */
 
@@ -12,8 +12,6 @@ import { SOURCES, SPINE } from '../lib/services/leads/LeadSpineService.js'
 import { deliverable, suppressed, usableEmail } from '../lib/services/leads/LeadRecordService.js'
 import { TEMPLATE_LIMITS, unfilled } from '../lib/utils/leads/TemplateUtility.js'
 import { leadLetter } from '../lib/utils/leads/LeadLetterUtility.js'
-import { newText } from '../lib/utils/outreach/sending/ReplyUtility.js'
-import { isAutomated } from '../lib/utils/outreach/DailyReportUtility.js'
 import { INBOX, sendNotice } from '../lib/services/mail/NoticeService.js'
 import { BIO_NAME } from '../lib/utils/mail/BioUtility.js'
 
@@ -23,16 +21,6 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
 const LIST_ROWS = 500
 
 const THREAD_ROWS = 100
-
-// Keeps the query URL a sane length.
-const PROSPECT_BATCH = 100
-
-// Characters of reply text kept per row.
-const SAID_LIMIT = 1200
-
-// The line a phone's mail app adds under what was typed.
-const SIGN_OFF =
-  /^(?:get outlook for (?:ios|android)|sent from my (?:iphone|ipad|android|phone|galaxy))\b.*$/i
 
 const TEMPLATES = 'lead_templates'
 const MESSAGES = 'lead_messages'
@@ -54,7 +42,6 @@ const COLUMNS = [
   'first_seen',
   'last_seen',
   'contacted_at',
-  'replied_at',
   'unsubscribed_at',
   'dismissed_at',
 ].join(', ')
@@ -64,69 +51,12 @@ const MARKS = {
   dismissed: 'dismissed_at',
 }
 
-function prospectOf(lead) {
-  return lead?.source === SOURCES.outreachReply ? uuid(lead.source_ref) : null
-}
+// A row whose source is no longer named in SOURCES stays in the table but out of the Inbox.
+const INBOX_SOURCES = new Set(Object.values(SOURCES))
 
-/** Returns the typed part of a reply (no quoted copy or phone sign-off), or null. */
-export function ownWords(body) {
-  const text = newText(body)
-    .split('\n')
-    .map(line => line.trimEnd())
-    .filter(line => !SIGN_OFF.test(line.trim()))
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-  return text ? text.slice(0, SAID_LIMIT) : null
-}
-
-// Rechecks with the current filter: older rows keep the verdict they were filed under.
-function written(row) {
-  if (row.direction !== 'inbound') return true
-  return !isAutomated({ intent: row.intent, subject: row.subject, body: row.body_text })
-}
-
-// The spine's excerpt is often the quoted letter, so the newest person-written reply is read
-// instead. A prospect in `heard` but not in `said` only got machine replies.
-async function lastWords(db, leads) {
-  const prospects = [...new Set(leads.map(prospectOf).filter(Boolean))]
-  const said = new Map()
-  const heard = new Set()
-  for (let at = 0; at < prospects.length; at += PROSPECT_BATCH) {
-    const { data, error } = await db
-      .from('outreach_messages')
-      .select('prospect_id, direction, intent, subject, body_text, sent_at, created_at')
-      .eq('direction', 'inbound')
-      .eq('status', 'received')
-      .in('prospect_id', prospects.slice(at, at + PROSPECT_BATCH))
-      .order('created_at', { ascending: false })
-    if (error) {
-      if (tableMissing(error)) return { said, heard }
-      throw error
-    }
-    for (const row of data || []) {
-      heard.add(row.prospect_id)
-      if (said.has(row.prospect_id) || !written(row)) continue
-      said.set(row.prospect_id, {
-        at: row.sent_at || row.created_at,
-        text: ownWords(row.body_text),
-      })
-    }
-  }
-  return { said, heard }
-}
-
-/**
- * Whether a lead belongs in the Inbox. Replies filed before the mailbox kept a copy are judged
- * on the row's excerpt. Calls belong to the Call List.
- */
-export function inInbox(lead, { said, heard }) {
-  if (lead.source === SOURCES.call) return false
-  if (lead.source !== SOURCES.outreachReply) return true
-  const prospect = prospectOf(lead)
-  if (said.has(prospect)) return true
-  if (heard.has(prospect)) return false
-  return Boolean(lead.note) && !isAutomated({ intent: null, subject: null, body: lead.note })
+/** Whether a lead belongs in the Inbox: someone who wrote in through one of the site's doors. */
+export function inInbox(lead) {
+  return INBOX_SOURCES.has(lead?.source)
 }
 
 // A missing table returns no templates rather than failing the whole Inbox.
@@ -158,17 +88,14 @@ async function read(db, response) {
   }
 
   const rows = data || []
-  const [words, templates] = await Promise.all([lastWords(db, rows), readTemplates(db)])
-  const leads = rows.filter(lead => inInbox(lead, words))
+  const templates = await readTemplates(db)
+  const leads = rows.filter(inInbox)
 
   response.setHeader('Cache-Control', 'private, no-store')
   return response.status(200).json({
     leads: leads.map(({ brief, ...lead }) => ({
       ...lead,
-      said:
-        lead.source === SOURCES.outreachReply
-          ? (words.said.get(prospectOf(lead)) ?? null)
-          : { at: lead.last_seen || lead.first_seen, text: enquiryText({ ...lead, brief }) },
+      said: { at: lead.last_seen || lead.first_seen, text: enquiryText({ ...lead, brief }) },
     })),
     complete: rows.length < LIST_ROWS,
     templates,
@@ -185,70 +112,6 @@ function sentEntry(row) {
     body: row.body,
     by: row.sent_by || null,
   }
-}
-
-// Drafts, refused letters and bounces are left out: the prospect never read them.
-async function outreachThread(db, prospectId) {
-  const { data, error } = await db
-    .from('outreach_messages')
-    .select('id, direction, intent, subject, body_text, sent_at, created_at')
-    .eq('prospect_id', prospectId)
-    .in('status', ['sent', 'received'])
-    .order('created_at', { ascending: true })
-    .limit(THREAD_ROWS)
-  if (error) {
-    if (tableMissing(error)) return []
-    throw error
-  }
-  return (data || []).filter(written).map(row => {
-    const theirs = row.direction === 'inbound'
-    return {
-      id: `mail-${row.id}`,
-      from: theirs ? 'them' : 'us',
-      kind: 'mail',
-      at: row.sent_at || row.created_at,
-      subject: row.subject,
-      body: theirs ? ownWords(row.body_text) || '' : row.body_text || '',
-    }
-  })
-}
-
-// New-business letters live in their own table; without them the thread would open on a reply
-// to a letter it never showed.
-async function newBusinessLetters(db, prospectId) {
-  const { data: companies, error } = await db
-    .from('new_business_leads')
-    .select('id')
-    .eq('prospect_id', prospectId)
-    .limit(5)
-  if (error) {
-    if (tableMissing(error)) return []
-    throw error
-  }
-  if (!companies?.length) return []
-
-  const { data, error: letterFault } = await db
-    .from('new_business_messages')
-    .select('id, subject, body_text, sent_at')
-    .in(
-      'lead_id',
-      companies.map(row => row.id)
-    )
-    .eq('status', 'sent')
-    .order('sent_at', { ascending: true })
-    .limit(THREAD_ROWS)
-  if (letterFault) {
-    if (tableMissing(letterFault)) return []
-    throw letterFault
-  }
-  return (data || []).map(row => ({
-    id: `new-business-${row.id}`,
-    from: 'us',
-    kind: 'mail',
-    at: row.sent_at,
-    subject: row.subject,
-    body: row.body_text || '',
-  }))
 }
 
 async function sentFromHere(db, leadId) {
@@ -298,7 +161,7 @@ const at = entry => (entry.at ? new Date(entry.at).getTime() : 0)
 async function readConversation(db, leadId, response) {
   const { data: lead, error } = await db
     .from(SPINE)
-    .select('id, source, source_ref, note, brief, first_seen, last_seen')
+    .select('id, note, brief, first_seen, last_seen')
     .eq('id', leadId)
     .maybeSingle()
   if (error) {
@@ -307,19 +170,11 @@ async function readConversation(db, leadId, response) {
   }
   if (!lead) return response.status(404).json({ error: 'That lead is not in the record.' })
 
-  const prospectId = prospectOf(lead)
-  const [mail, letters, sent] = await Promise.all([
-    prospectId ? outreachThread(db, prospectId) : [],
-    prospectId ? newBusinessLetters(db, prospectId) : [],
-    sentFromHere(db, leadId),
-  ])
-
-  // Rows older than the mailbox copy only have the excerpt, so show that instead.
-  const theirs = mail.some(entry => entry.from === 'them') ? [] : enquiryEntry(lead)
+  const sent = await sentFromHere(db, leadId)
 
   response.setHeader('Cache-Control', 'private, no-store')
   return response.status(200).json({
-    conversation: [...theirs, ...mail, ...letters, ...sent].sort((a, b) => at(a) - at(b)),
+    conversation: [...enquiryEntry(lead), ...sent].sort((a, b) => at(a) - at(b)),
   })
 }
 

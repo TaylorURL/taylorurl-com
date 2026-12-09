@@ -71,7 +71,7 @@ check('a store holding one bare id is read as a scope of one', () => {
 const ids = rows => rows.map(section => section.id).join(',')
 
 const CLIENT = ['overview', 'vitals', 'status']
-const STUDIO = ['inbox', 'calls', 'payments', 'admin', 'server']
+const STUDIO = ['inbox', 'payments', 'admin', 'server']
 
 check('a client is offered Overview, Speed and Status', () => {
   same(ids(menuSections({ signedIn: true, role: 'client' })), CLIENT.join(','), 'menu')

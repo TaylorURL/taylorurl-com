@@ -16,7 +16,6 @@ const SCANNED = [
   'src/views/console/pages/health',
   'src/views/console/pages/traffic',
   'src/views/console/pages/inbox',
-  'src/views/console/pages/calls',
   'src/views/console/pages/studio',
 ]
 
@@ -133,7 +132,7 @@ check('every table body holds placeholder rows', () => {
 check('every counted aside waits for the count', () => {
   const faults = []
   for (const { name, text } of sources) {
-    for (const tag of [...openTags(text, 'Panel'), ...openTags(text, 'SidePanel')]) {
+    for (const tag of openTags(text, 'Panel')) {
       const aside = tag.match(/aside=\{([\s\S]*?)\}\s*(?:\n|[a-zA-Z]|\/?>)/)
       if (!aside) continue
       const counted = aside[1].replace(/\b\w+\(([^)]*)\)/g, (whole, argument) =>

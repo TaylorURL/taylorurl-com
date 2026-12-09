@@ -77,16 +77,6 @@ export async function raised(run) {
   }
 }
 
-/** The reason `run` refused, or null when it did not refuse. */
-export async function refusal(run) {
-  try {
-    await run()
-  } catch (cause) {
-    return cause.message
-  }
-  return null
-}
-
 /** Runs `run` with `console.error` muted, so expected error logs don't clutter a passing run. */
 export async function quietly(run) {
   const held = console.error

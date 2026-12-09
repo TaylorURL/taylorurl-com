@@ -294,7 +294,6 @@ const STUDIO_PRERENDER_ROUTES = [
   '/console',
   '/console/vitals',
   '/console/inbox',
-  '/console/calls',
   '/console/payments',
   '/console/admin',
   '/console/server',
