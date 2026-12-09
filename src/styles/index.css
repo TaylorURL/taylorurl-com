@@ -65,7 +65,8 @@
   --paper-ink-soft: rgba(20, 20, 19, 0.72);
   --paper-ink-mute: rgba(20, 20, 19, 0.62);
   --paper-ink-faint: rgba(20, 20, 19, 0.57);
-  /* 2.21:1, below AA: decoration only (watermark numerals, town names), never meaningful text. */
+  /* 2.21:1, below AA: decoration only (crumb marks, empty stars, hover borders), never meaningful
+     text. */
   --paper-ink-ghost: rgba(20, 20, 19, 0.35);
   --paper-hairline: rgba(20, 20, 19, 0.1);
   --paper-hairline-strong: rgba(20, 20, 19, 0.14);
@@ -1132,7 +1133,7 @@
   }
 
   /* The six heading sizes. Each clamp reaches its ceiling near 1320px, where the rail is full,
-     so every heading stops growing at once. Drawn type (watermarks) sizes itself. */
+     so every heading stops growing at once. */
   .display-1 {
     font-size: clamp(2.4rem, 6.05vw, 5rem);
   }
