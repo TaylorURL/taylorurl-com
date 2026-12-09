@@ -177,8 +177,8 @@
      retyped at each call site. Matches the Tailwind `ease-out-soft` pair. */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-soft: cubic-bezier(0.77, 0, 0.175, 1);
-  /* Slower than section controls: a page-wide surface at control speed reads as a flinch.
-     Every nav transition uses this token, so reduced motion can stop the whole bar here. */
+  /* Slower than section controls. The console's figure tiles, chart readout and share bars move
+     on this token, so reduced motion stops them all here. */
   --nav-duration: 240ms;
   /* The washes a surface takes when the pointer is over it. Named here so a
      hover tint is one decision rather than a literal at every call site. */
@@ -922,7 +922,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Reduced motion stops every nav transition here, at the one token they all share. */
+  /* Reduced motion stops every transition on --nav-duration here. */
   :root {
     --nav-duration: 0s;
   }
