@@ -51,7 +51,7 @@ const MARKS = {
   dismissed: 'dismissed_at',
 }
 
-// Calls were logged here by the retired Call List; those rows stay out of the Inbox.
+// Old call logs stay in the table but out of the Inbox.
 const INBOX_SOURCES = new Set(Object.values(SOURCES).filter(source => source !== SOURCES.call))
 
 /** Whether a lead belongs in the Inbox: someone who wrote in through one of the site's doors. */
