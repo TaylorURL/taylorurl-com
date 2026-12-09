@@ -14,7 +14,6 @@ import { PanelBody } from '../../../../components/console/PanelBody'
 import { PanelFoot } from '../../../../components/console/PanelFoot'
 import { SectionNotice } from '../../../../components/console/SectionNotice'
 import { SkeletonList } from '../../../../components/console/SkeletonList'
-import { ViewNav } from '../../../../components/console/ViewNav'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
 import {
   BUTTON,
@@ -26,7 +25,6 @@ import {
 
 // Every source the database can hold is listed, spelled as the database spells it, so old rows still get a name.
 const DOORS = new Map([
-  ['outreach-reply', 'Reply to a letter'],
   ['contact', 'Contact form'],
   ['tools', 'Tools enquiry'],
   ['speed-check', 'Speed check'],
@@ -37,12 +35,7 @@ const DOORS = new Map([
 
 const doorName = source => DOORS.get(source) || source
 
-const REPLY_DOOR = 'outreach-reply'
-
-const VIEWS = [
-  { key: 'replies', label: 'Replies' },
-  { key: 'enquiries', label: 'Enquiries' },
-]
+const VIEWS = [{ key: 'enquiries', label: 'Enquiries' }]
 
 const time = value => (value ? new Date(value).getTime() : 0)
 
@@ -60,12 +53,11 @@ function words(lead) {
   return note || null
 }
 
-// `contacted_at` is stamped by every answer. A reply to a letter arrives with `contacted_at` and
-// `replied_at` stamped together, so a real answer must be newer than both.
+// `contacted_at` is stamped by every answer, so a lead is handled once that is newer than their last message.
 function handled(lead) {
   const answered = time(lead.contacted_at)
   if (!answered) return false
-  return answered >= time(lead.last_seen) && answered > time(lead.replied_at)
+  return answered >= time(lead.last_seen)
 }
 
 function standing(lead) {
@@ -101,10 +93,10 @@ function siteHref(value) {
   return /^https?:\/\//i.test(value) ? value : `https://${value}`
 }
 
-function InboxRow({ lead, open, door, onOpen }) {
+function InboxRow({ lead, open, onOpen }) {
   const state = standing(lead)
   const said = words(lead)
-  const tags = [door ? doorName(lead.source) : null, state].filter(Boolean)
+  const tags = [doorName(lead.source), state].filter(Boolean)
   return (
     <li>
       <button
@@ -394,11 +386,8 @@ export default function InboxView() {
   const templates = useMemo(() => data?.templates || [], [data])
 
   const inView = useMemo(
-    () =>
-      (data?.leads || [])
-        .filter(lead => (lead.source === REPLY_DOOR) === (view === 'replies'))
-        .sort((a, b) => time(heardAt(b)) - time(heardAt(a))),
-    [data, view]
+    () => [...(data?.leads || [])].sort((a, b) => time(heardAt(b)) - time(heardAt(a))),
+    [data]
   )
 
   // The open lead stays listed after Not Interested, so Put Back is still in reach after a misclick.
@@ -417,20 +406,11 @@ export default function InboxView() {
 
   if (error && !data) return <SectionNotice>{error}</SectionNotice>
 
-  const empty =
-    view === 'replies' ? 'Nobody has written back yet.' : 'Nobody has sent an enquiry yet.'
-
   return (
     <ConsolePage areas={['views', 'work']} rows="auto minmax(0,1fr)">
       <Area area="views">
         <ConsoleError>{error}</ConsoleError>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <ViewNav
-            views={VIEWS}
-            current={view}
-            onPick={next => go(next, { lead: null })}
-            label="Inbox views"
-          />
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {hidden && (
             <button
               type="button"
@@ -447,7 +427,7 @@ export default function InboxView() {
       <ConsoleSplit
         area="work"
         list={
-          <Panel title={view === 'replies' ? 'Replies' : 'Enquiries'} loading={loading}>
+          <Panel title="Enquiries" loading={loading}>
             <PanelBody>
               {loading ? (
                 <SkeletonList rows={6} />
@@ -457,7 +437,6 @@ export default function InboxView() {
                     <InboxRow
                       key={lead.id}
                       lead={lead}
-                      door={view === 'enquiries'}
                       open={lead.id === openId}
                       onOpen={() => go(view, { lead: lead.id })}
                     />
@@ -465,7 +444,11 @@ export default function InboxView() {
                 </ul>
               ) : (
                 <div className="grid justify-items-center gap-3 px-5 py-10 text-center text-[13px] text-paper-soft">
-                  <p>{hidden ? 'Everybody here is marked Not Interested.' : empty}</p>
+                  <p>
+                    {hidden
+                      ? 'Everybody here is marked Not Interested.'
+                      : 'Nobody has sent an enquiry yet.'}
+                  </p>
                   {hidden && (
                     <button type="button" className={QUIET} onClick={() => setShowDismissed(true)}>
                       Show Not Interested
