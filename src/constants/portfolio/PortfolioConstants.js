@@ -263,16 +263,6 @@ export function portfolioPreviewSrc(project, device) {
   return `/portfolio/${project.displayUrl.replace(/\./g, '-')}-${device}.webp`
 }
 
-/**
- * JPEG copy for emails, because Outlook on Windows can't show WebP.
- *
- * @param {{ displayUrl: string }} project Entry from `PORTFOLIO_PROJECTS`.
- * @returns {string} Root-relative URL, e.g. `/portfolio/email/smyrnatools-com-desktop.jpg`.
- */
-export function portfolioEmailPreviewSrc(project) {
-  return `/portfolio/email/${project.displayUrl.replace(/\./g, '-')}-desktop.jpg`
-}
-
 // thum.io ignores `crop` and breaks on `maxAge`. `width` with `wait` gives a 1200px square,
 // the largest render that waits long enough for slow pages; the capture script crops it to 16:10.
 const SCREENSHOT_SERVICE_PREFIX = {

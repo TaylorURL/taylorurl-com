@@ -14,8 +14,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const RESEND_ENDPOINT = 'https://api.resend.com/emails'
 const FROM = 'TaylorURL <newsletter@taylorurl.com>'
 
-// The subject a preview arrives under, so a copy of a cold message sitting in
-// the studio's own inbox cannot be mistaken for one a prospect received.
+// The subject a preview arrives under, so a sample sitting in the studio's own
+// inbox cannot be mistaken for a message somebody actually received.
 const SUBJECT_PREFIX = '[Preview] '
 
 // The origin every image in a message is served from once it has landed.
@@ -59,7 +59,10 @@ function issuePreviews(issue) {
   return ['client', 'prospect'].map(audience => {
     const drawn = renderIssueEmail({
       issue,
-      subscriber: { unsub_token: 'preview', source: audience === 'client' ? 'client' : 'outreach' },
+      subscriber: {
+        unsub_token: 'preview',
+        source: audience === 'client' ? 'client' : 'taylorurl',
+      },
       unsubscribeEndpoint: 'https://www.taylorurl.com/unsubscribe',
     })
     return {
