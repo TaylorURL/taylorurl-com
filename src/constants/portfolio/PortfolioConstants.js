@@ -29,7 +29,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Pasadena, Texas',
     description:
       'A hundred business cards or a ten-foot vinyl banner, off five different presses in one Pasadena shop. Customers upload the artwork, approve the proof, and follow the job through the pipeline the floor runs on.',
-    pagespeed: { mobile: 100, desktop: 99, runs: 3, measured: '2026-12-08' },
+    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-09' },
     hasStudy: true,
   },
   {
@@ -192,7 +192,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Baytown, Texas',
     description:
       'Every mixer, tractor, and trailer a concrete producer owns, plus the operators running them and the plant figures they produce, behind one sign-in. The public side of the site is the door and nothing else.',
-    pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2026-12-08' },
+    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-09' },
     hasStudy: true,
   },
 ]
