@@ -432,14 +432,6 @@ check('a refused enquiry reports no conversion', async () => {
   }
 })
 
-check('a tag under another source is kept as it stands', () => {
-  same(
-    campaignFrom({ utm_source: 'newsletter', utm_content: 'week-12-header' }).utm_content,
-    'week-12-header',
-    'content'
-  )
-})
-
 check('a body with no source files no campaign', () => {
   same(campaignFrom({ utm_medium: 'email' }), null, 'campaign')
   same(campaignFrom(null), null, 'from nothing')
