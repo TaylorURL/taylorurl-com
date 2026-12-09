@@ -30,17 +30,6 @@ export const COUNT_AXIS = {
 /** Off: charts re-read their data on a timer, and animating every read would never let them sit still. */
 export const ANIMATE = false
 
-/** One bar weight, so charts on one screen match. */
-export const BAR_SIZE = 11
-
-// The second slot is the accent's hover step, so it is held to the end, away from the accent.
-const SERIES_ORDER = [1, 3, 4, 5, 6, 7, 2]
-const SERIES_COLORS = SERIES_ORDER.map(step => `var(--series-${step})`)
-
-export function seriesColor(index) {
-  return SERIES_COLORS[index % SERIES_COLORS.length]
-}
-
 /** With `fill` the chart fills its card; without it, the token's fixed height (phones). */
 export function frame(fill, height) {
   return fill ? { className: 'h-full min-h-0 w-full' } : { style: { height } }

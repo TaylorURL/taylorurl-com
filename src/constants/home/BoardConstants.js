@@ -1,15 +1,10 @@
 import { CLIENT_PROJECTS, PORTFOLIO_AVERAGES } from '@constants/portfolio/PortfolioConstants'
 import { CLIENT_REVIEW_LIST, reviewSource } from '@constants/reputation/ReviewConstants'
-import { BIO_NAME, BIO_TITLE } from '@lib/utils/mail/BioUtility.js'
 
 /* Kept apart from `./parts` so that file exports only components, which lets the dev server hot-swap it. */
 
-/** Who a reader is dealing with, as the bio every message already carries says it. */
-export const PERSON = { name: BIO_NAME, title: BIO_TITLE }
-
 /** Read off the portfolio so a stale literal never quotes a score it no longer holds. */
 export const MOBILE_SPEED = PORTFOLIO_AVERAGES.mobile
-export const DESKTOP_SPEED = PORTFOLIO_AVERAGES.desktop
 
 /** What the monthly pays for, as the FAQ lists it. */
 export const MONTHLY = [

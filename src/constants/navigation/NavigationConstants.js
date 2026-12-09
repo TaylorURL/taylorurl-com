@@ -412,9 +412,6 @@ export const COMPANY_PHONE_HREF = SITE.phoneHref
 // A service area with no street line, since visitors cannot be met. Matches the schema in `index.html`.
 export const COMPANY_LOCATION = SITE.location
 
-// The registered Houston mailing address. Null on a site with none; the footer then prints nothing.
-export const COMPANY_MAILING_ADDRESS = SITE.mailingAddress
-
 export const CONTACT_METHODS = [
   { value: 'either', label: 'Either Is Fine' },
   { value: 'email', label: 'Email Me' },
@@ -424,9 +421,6 @@ export const CONTACT_METHODS = [
 export const DEFAULT_CONTACT_METHOD = 'either'
 
 export const BRAND_NAME = SITE.brandName
-
-// `BRAND_NAME` is the legal name for policies and search results; this one is for plain copy.
-export const BRAND_SHORT_NAME = SITE.shortName
 
 // Only accounts that exist. Google Business Profile is left out until its listing is public; its mark is already wired.
 export const SOCIAL_LINKS = [

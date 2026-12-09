@@ -66,12 +66,3 @@ export function groupsWith(trades) {
     trades: group.trades.map(id => trades.find(trade => trade.id === id)).filter(Boolean),
   }))
 }
-
-/**
- * @param {string} slug An industry slug.
- * @returns {object | null} The group holding it, or null for a slug no group
- *   names.
- */
-export function groupForIndustry(slug) {
-  return INDUSTRY_GROUPS.find(group => group.trades.includes(slug)) || null
-}
