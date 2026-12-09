@@ -16,13 +16,6 @@
         "definition": "CHECK ((form = ANY (ARRAY['contact'::text, 'start'::text, 'tools'::text])))"
       }
     },
-    "fb_preview_requests": {
-      "status": {
-        "constraint": "fb_preview_requests_status_check",
-        "allows": ["new", "building", "ready", "failed"],
-        "definition": "CHECK ((status = ANY (ARRAY['new'::text, 'building'::text, 'ready'::text, 'failed'::text])))"
-      }
-    },
     "gd_matches": {
       "status": {
         "constraint": "gd_matches_status_check",
@@ -37,20 +30,18 @@
         "definition": "CHECK ((kind = ANY (ARRAY['silo'::text, 'interceptor'::text, 'radar'::text, 'dome'::text])))"
       }
     },
+    "job_runs": {
+      "job": {
+        "constraint": "job_runs_job_check",
+        "allows": ["billing-reminders"],
+        "definition": "CHECK ((job = 'billing-reminders'::text))"
+      }
+    },
     "leads": {
       "source": {
         "constraint": "leads_source_check",
-        "allows": [
-          "configurator",
-          "payment",
-          "contact",
-          "tools",
-          "speed-check",
-          "ad",
-          "outreach-reply",
-          "call"
-        ],
-        "definition": "CHECK ((source = ANY (ARRAY['configurator'::text, 'payment'::text, 'contact'::text, 'tools'::text, 'speed-check'::text, 'ad'::text, 'outreach-reply'::text, 'call'::text])))"
+        "allows": ["configurator", "payment", "contact", "tools", "speed-check", "ad"],
+        "definition": "CHECK ((source = ANY (ARRAY['configurator'::text, 'payment'::text, 'contact'::text, 'tools'::text, 'speed-check'::text, 'ad'::text])))"
       }
     },
     "live_chat_messages": {
@@ -63,42 +54,6 @@
         "constraint": "live_chat_messages_verdict_check",
         "allows": ["clear", "watch", "refuse"],
         "definition": "CHECK ((verdict = ANY (ARRAY['clear'::text, 'watch'::text, 'refuse'::text])))"
-      }
-    },
-    "new_business_leads": {
-      "site_found_by": {
-        "constraint": "new_business_leads_site_found_by_check",
-        "allows": ["new-domain", "guess"],
-        "definition": "CHECK ((site_found_by = ANY (ARRAY['new-domain'::text, 'guess'::text])))"
-      },
-      "stage": {
-        "constraint": "new_business_leads_stage_check",
-        "allows": [
-          "waiting",
-          "emailable",
-          "phone_only",
-          "contacted",
-          "replied",
-          "unsubscribed",
-          "bounced",
-          "undeliverable",
-          "gave_up"
-        ],
-        "definition": "CHECK ((stage = ANY (ARRAY['waiting'::text, 'emailable'::text, 'phone_only'::text, 'contacted'::text, 'replied'::text, 'unsubscribed'::text, 'bounced'::text, 'undeliverable'::text, 'gave_up'::text])))"
-      }
-    },
-    "new_business_messages": {
-      "status": {
-        "constraint": "new_business_messages_status_check",
-        "allows": ["sent", "failed"],
-        "definition": "CHECK ((status = ANY (ARRAY['sent'::text, 'failed'::text])))"
-      }
-    },
-    "new_business_runs": {
-      "job": {
-        "constraint": "new_business_runs_job_check",
-        "allows": ["source", "check", "send"],
-        "definition": "CHECK ((job = ANY (ARRAY['source'::text, 'check'::text, 'send'::text])))"
       }
     },
     "newsletter_issues": {
@@ -127,220 +82,6 @@
         "constraint": "notify_recipients_min_severity_check",
         "allows": ["info", "warning", "urgent"],
         "definition": "CHECK ((min_severity = ANY (ARRAY['info'::text, 'warning'::text, 'urgent'::text])))"
-      }
-    },
-    "outreach_call_prefs": {
-      "density": {
-        "constraint": "outreach_call_prefs_density_check",
-        "allows": ["roomy", "tight"],
-        "definition": "CHECK (((density IS NULL) OR (density = ANY (ARRAY['roomy'::text, 'tight'::text]))))"
-      },
-      "sort": {
-        "constraint": "outreach_call_prefs_sort_check",
-        "allows": ["best", "waited", "reviews", "newest"],
-        "definition": "CHECK (((sort IS NULL) OR (sort = ANY (ARRAY['best'::text, 'waited'::text, 'reviews'::text, 'newest'::text]))))"
-      }
-    },
-    "outreach_calls": {
-      "outcome": {
-        "constraint": "outreach_calls_outcome_check",
-        "allows": [
-          "no_answer",
-          "voicemail",
-          "gatekeeper",
-          "spoke",
-          "callback",
-          "audit_booked",
-          "not_interested",
-          "wrong_number",
-          "booked",
-          "bad_lead",
-          "pipeline"
-        ],
-        "definition": "CHECK ((outcome = ANY (ARRAY['no_answer'::text, 'voicemail'::text, 'gatekeeper'::text, 'spoke'::text, 'callback'::text, 'audit_booked'::text, 'not_interested'::text, 'wrong_number'::text, 'booked'::text, 'bad_lead'::text, 'pipeline'::text])))"
-      }
-    },
-    "outreach_domains": {
-      "verdict": {
-        "constraint": "outreach_domains_verdict_check",
-        "allows": ["deliverable", "undeliverable", "unknown"],
-        "definition": "CHECK ((verdict = ANY (ARRAY['deliverable'::text, 'undeliverable'::text, 'unknown'::text])))"
-      }
-    },
-    "outreach_messages": {
-      "direction": {
-        "constraint": "outreach_messages_direction_check",
-        "allows": ["outbound", "inbound"],
-        "definition": "CHECK ((direction = ANY (ARRAY['outbound'::text, 'inbound'::text])))"
-      },
-      "intent": {
-        "constraint": "outreach_messages_intent_check",
-        "allows": ["opt_out", "auto_reply"],
-        "definition": "CHECK (((intent IS NULL) OR (intent = ANY (ARRAY['opt_out'::text, 'auto_reply'::text]))))"
-      },
-      "status": {
-        "constraint": "outreach_messages_status_check",
-        "allows": ["drafted", "sent", "failed", "bounced", "received"],
-        "definition": "CHECK ((status = ANY (ARRAY['drafted'::text, 'sent'::text, 'failed'::text, 'bounced'::text, 'received'::text])))"
-      }
-    },
-    "outreach_prospect_facebook_pages": {
-      "verification": {
-        "constraint": "outreach_prospect_facebook_pages_verification_check",
-        "allows": ["verified", "source_linked", "hold", "rejected"],
-        "definition": "CHECK ((verification = ANY (ARRAY['verified'::text, 'source_linked'::text, 'hold'::text, 'rejected'::text])))"
-      }
-    },
-    "outreach_prospects": {
-      "email_verdict": {
-        "constraint": "outreach_prospects_email_verdict_check",
-        "allows": ["deliverable", "undeliverable", "unknown"],
-        "definition": "CHECK ((email_verdict = ANY (ARRAY['deliverable'::text, 'undeliverable'::text, 'unknown'::text])))"
-      },
-      "site_kind": {
-        "constraint": "outreach_prospects_site_kind_check",
-        "allows": ["own", "social", "none"],
-        "definition": "CHECK ((site_kind = ANY (ARRAY['own'::text, 'social'::text, 'none'::text])))"
-      },
-      "stage": {
-        "constraint": "outreach_prospects_stage_check",
-        "allows": [
-          "found",
-          "enriched",
-          "audited",
-          "queued",
-          "contacted",
-          "replied",
-          "unsubscribed",
-          "bounced",
-          "unreachable",
-          "undeliverable",
-          "skipped"
-        ],
-        "definition": "CHECK ((stage = ANY (ARRAY['found'::text, 'enriched'::text, 'audited'::text, 'queued'::text, 'contacted'::text, 'replied'::text, 'unsubscribed'::text, 'bounced'::text, 'unreachable'::text, 'undeliverable'::text, 'skipped'::text])))"
-      }
-    },
-    "outreach_runs": {
-      "job": {
-        "constraint": "outreach_runs_job_check",
-        "allows": [
-          "source",
-          "enrich",
-          "audit",
-          "send",
-          "watch",
-          "ramp",
-          "lawsuits",
-          "previews",
-          "texts",
-          "triggers",
-          "daily-report",
-          "billing-reminders"
-        ],
-        "definition": "CHECK ((job = ANY (ARRAY['source'::text, 'enrich'::text, 'audit'::text, 'send'::text, 'watch'::text, 'ramp'::text, 'lawsuits'::text, 'previews'::text, 'texts'::text, 'triggers'::text, 'daily-report'::text, 'billing-reminders'::text])))"
-      }
-    },
-    "outreach_social_actions": {
-      "action_type": {
-        "constraint": "outreach_social_actions_action_type_check",
-        "allows": ["comment", "reply", "dm", "group_post", "page_post", "reaction", "follow"],
-        "definition": "CHECK ((action_type = ANY (ARRAY['comment'::text, 'reply'::text, 'dm'::text, 'group_post'::text, 'page_post'::text, 'reaction'::text, 'follow'::text])))"
-      },
-      "direction": {
-        "constraint": "outreach_social_actions_direction_check",
-        "allows": ["outbound", "inbound"],
-        "definition": "CHECK ((direction = ANY (ARRAY['outbound'::text, 'inbound'::text])))"
-      },
-      "interest": {
-        "constraint": "outreach_social_actions_interest_check",
-        "allows": ["purchase", "conversation", "courtesy"],
-        "definition": "CHECK ((interest = ANY (ARRAY['purchase'::text, 'conversation'::text, 'courtesy'::text])))"
-      },
-      "platform": {
-        "constraint": "outreach_social_actions_platform_check",
-        "allows": ["facebook"],
-        "definition": "CHECK ((platform = ANY (ARRAY['facebook'::text])))"
-      },
-      "status": {
-        "constraint": "outreach_social_actions_status_check",
-        "allows": ["confirmed", "pending", "attempted", "failed"],
-        "definition": "CHECK ((status = ANY (ARRAY['confirmed'::text, 'pending'::text, 'attempted'::text, 'failed'::text])))"
-      }
-    },
-    "outreach_texts": {
-      "direction": {
-        "constraint": "outreach_texts_direction_check",
-        "allows": ["outbound", "inbound"],
-        "definition": "CHECK ((direction = ANY (ARRAY['outbound'::text, 'inbound'::text])))"
-      },
-      "status": {
-        "constraint": "outreach_texts_status_check",
-        "allows": ["drafted", "sent", "delivered", "undelivered", "failed", "received"],
-        "definition": "CHECK ((status = ANY (ARRAY['drafted'::text, 'sent'::text, 'delivered'::text, 'undelivered'::text, 'failed'::text, 'received'::text])))"
-      }
-    },
-    "outreach_variants": {
-      "status": {
-        "constraint": "outreach_variants_status_check",
-        "allows": ["live", "paused", "draft"],
-        "definition": "CHECK ((status = ANY (ARRAY['live'::text, 'paused'::text, 'draft'::text])))"
-      }
-    },
-    "preview_events": {
-      "type": {
-        "constraint": "preview_events_type_check",
-        "allows": [
-          "page",
-          "scroll",
-          "section",
-          "click",
-          "hover",
-          "rage",
-          "dead",
-          "focus",
-          "blur",
-          "submit",
-          "idle",
-          "hidden",
-          "end"
-        ],
-        "definition": "CHECK ((type = ANY (ARRAY['page'::text, 'scroll'::text, 'section'::text, 'click'::text, 'hover'::text, 'rage'::text, 'dead'::text, 'focus'::text, 'blur'::text, 'submit'::text, 'idle'::text, 'hidden'::text, 'end'::text])))"
-      }
-    },
-    "preview_sites": {
-      "channel": {
-        "constraint": "preview_sites_channel_check",
-        "allows": ["email", "text"],
-        "definition": "CHECK ((channel = ANY (ARRAY['email'::text, 'text'::text])))"
-      },
-      "industry": {
-        "constraint": "preview_sites_industry_check",
-        "allows": [
-          "plumbing",
-          "barber",
-          "realestate",
-          "roofing",
-          "hvac",
-          "flooring",
-          "salon",
-          "fitness",
-          "printing",
-          "autorepair",
-          "professional",
-          "restaurant",
-          "recreation",
-          "health",
-          "outdoor",
-          "industrial"
-        ],
-        "definition": "CHECK ((industry = ANY (ARRAY['plumbing'::text, 'barber'::text, 'realestate'::text, 'roofing'::text, 'hvac'::text, 'flooring'::text, 'salon'::text, 'fitness'::text, 'printing'::text, 'autorepair'::text, 'professional'::text, 'restaurant'::text, 'recreation'::text, 'health'::text, 'outdoor'::text, 'industrial'::text])))"
-      }
-    },
-    "preview_views": {
-      "why": {
-        "constraint": "preview_views_why_check",
-        "allows": ["counted", "studio", "automated", "scanner", "too_soon"],
-        "definition": "CHECK ((why = ANY (ARRAY['counted'::text, 'studio'::text, 'automated'::text, 'scanner'::text, 'too_soon'::text])))"
       }
     },
     "profiles": {
@@ -644,36 +385,9 @@
         "allows": ["unsubscribed", "bounced", "complained", "manual"],
         "definition": "CHECK ((reason = ANY (ARRAY['unsubscribed'::text, 'bounced'::text, 'complained'::text, 'manual'::text])))"
       }
-    },
-    "text_suppression": {
-      "reason": {
-        "constraint": "text_suppression_reason_check",
-        "allows": ["stop", "replied", "undeliverable", "finished", "manual"],
-        "definition": "CHECK ((reason = ANY (ARRAY['stop'::text, 'replied'::text, 'undeliverable'::text, 'finished'::text, 'manual'::text])))"
-      }
     }
   },
   "unread": [
-    {
-      "table": "call_trade_metrics",
-      "constraint": "call_trade_metrics_avg_sales_check",
-      "definition": "CHECK (((avg_sales IS NULL) OR (avg_sales >= (0)::numeric)))"
-    },
-    {
-      "table": "call_trade_metrics",
-      "constraint": "call_trade_metrics_firms_no_staff_check",
-      "definition": "CHECK ((firms_no_staff >= 0))"
-    },
-    {
-      "table": "call_trade_metrics",
-      "constraint": "call_trade_metrics_firms_with_staff_check",
-      "definition": "CHECK ((firms_with_staff >= 0))"
-    },
-    {
-      "table": "call_trade_metrics",
-      "constraint": "call_trade_metrics_solo_share_check",
-      "definition": "CHECK (((solo_share >= (0)::numeric) AND (solo_share <= (1)::numeric)))"
-    },
     {
       "table": "client_sites",
       "constraint": "client_sites_domain_check",
@@ -703,101 +417,6 @@
       "table": "lead_templates",
       "constraint": "lead_templates_subject_check",
       "definition": "CHECK (((char_length(subject) >= 1) AND (char_length(subject) <= 200)))"
-    },
-    {
-      "table": "new_business_settings",
-      "constraint": "new_business_settings_daily_cap_check",
-      "definition": "CHECK (((daily_cap >= 0) AND (daily_cap <= 500)))"
-    },
-    {
-      "table": "new_business_settings",
-      "constraint": "new_business_settings_id_check",
-      "definition": "CHECK ((id = 1))"
-    },
-    {
-      "table": "outreach_call_presence",
-      "constraint": "outreach_call_presence_phone_has_a_start",
-      "definition": "CHECK (((prospect_id IS NULL) = (on_phone_since IS NULL)))"
-    },
-    {
-      "table": "outreach_messages",
-      "constraint": "outreach_messages_outbound_has_prospect",
-      "definition": "CHECK (((direction = 'inbound'::text) OR (prospect_id IS NOT NULL)))"
-    },
-    {
-      "table": "outreach_prospect_facebook_pages",
-      "constraint": "outreach_prospect_facebook_pages_verified_on_a_day",
-      "definition": "CHECK (((verification <> 'verified'::text) OR (verified_at IS NOT NULL)))"
-    },
-    {
-      "table": "outreach_prospects",
-      "constraint": "outreach_prospects_assignment_has_a_start",
-      "definition": "CHECK (((assigned_to IS NULL) = (assigned_at IS NULL)))"
-    },
-    {
-      "table": "outreach_prospects",
-      "constraint": "outreach_prospects_audit_email_is_whole",
-      "definition": "CHECK (((audit_emailed_at IS NULL) = (audit_emailed_to IS NULL)))"
-    },
-    {
-      "table": "outreach_prospects",
-      "constraint": "outreach_prospects_officer_count_check",
-      "definition": "CHECK (((officer_count IS NULL) OR (officer_count >= 0)))"
-    },
-    {
-      "table": "outreach_settings",
-      "constraint": "outreach_settings_daily_cap_check",
-      "definition": "CHECK ((daily_cap >= 0))"
-    },
-    {
-      "table": "outreach_settings",
-      "constraint": "outreach_settings_id_check",
-      "definition": "CHECK ((id = 1))"
-    },
-    {
-      "table": "outreach_settings",
-      "constraint": "outreach_settings_ramp_floor_check",
-      "definition": "CHECK (((ramp_floor >= 0) AND (ramp_floor <= 40)))"
-    },
-    {
-      "table": "outreach_settings",
-      "constraint": "outreach_settings_text_daily_cap_check",
-      "definition": "CHECK (((text_daily_cap >= 0) AND (text_daily_cap <= 200)))"
-    },
-    {
-      "table": "outreach_social_actions",
-      "constraint": "outreach_social_actions_interest_is_inbound",
-      "definition": "CHECK (((interest IS NULL) OR (direction = 'inbound'::text)))"
-    },
-    {
-      "table": "outreach_social_actions",
-      "constraint": "outreach_social_actions_says_what_was_said",
-      "definition": "CHECK (((action_type <> ALL (ARRAY['comment'::text, 'reply'::text, 'dm'::text, 'group_post'::text, 'page_post'::text])) OR (COALESCE(btrim(exact_text), ''::text) <> ''::text) OR (COALESCE(btrim(summary), ''::text) <> ''::text)))"
-    },
-    {
-      "table": "outreach_texts",
-      "constraint": "outreach_texts_check",
-      "definition": "CHECK (((direction = 'inbound'::text) OR (prospect_id IS NOT NULL)))"
-    },
-    {
-      "table": "outreach_texts",
-      "constraint": "outreach_texts_phone_check",
-      "definition": "CHECK ((phone ~ '^\\+1[0-9]{10}$'::text))"
-    },
-    {
-      "table": "outreach_texts",
-      "constraint": "outreach_texts_step_check",
-      "definition": "CHECK (((step IS NULL) OR ((step >= 0) AND (step <= 2))))"
-    },
-    {
-      "table": "outreach_variants",
-      "constraint": "outreach_variants_weight_check",
-      "definition": "CHECK (((weight >= 0) AND (weight <= 100)))"
-    },
-    {
-      "table": "preview_sites",
-      "constraint": "preview_sites_slug_check",
-      "definition": "CHECK ((slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'::text))"
     },
     {
       "table": "project_onboarding",
@@ -855,11 +474,6 @@
       "definition": "CHECK (((source <> 'site'::text) OR ((relation IS NOT NULL) AND (recommend IS NOT NULL))))"
     },
     {
-      "table": "subscribers",
-      "constraint": "subscribers_outreach_stamp_check",
-      "definition": "CHECK (((source <> 'outreach'::text) OR (status <> 'subscribed'::text) OR (consent_at IS NOT NULL)))"
-    },
-    {
       "table": "sunday_memories",
       "constraint": "sunday_memories_confidence_check",
       "definition": "CHECK (((confidence >= (0)::numeric) AND (confidence <= (1)::numeric)))"
@@ -878,11 +492,6 @@
       "table": "sunday_tasks",
       "constraint": "sunday_tasks_fire_minute_range",
       "definition": "CHECK (((fire_minute >= 0) AND (fire_minute <= 59)))"
-    },
-    {
-      "table": "text_suppression",
-      "constraint": "text_suppression_phone_check",
-      "definition": "CHECK ((phone ~ '^\\+1[0-9]{10}$'::text))"
     }
   ]
 }
