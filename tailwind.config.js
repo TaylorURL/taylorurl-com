@@ -59,7 +59,6 @@ export default {
         'in-out-soft': 'var(--ease-in-out-soft)',
       },
       animation: {
-        // Same curve and 0.25s as page changes, so new rows and new pages move alike.
         'fade-in-up': 'fadeInUp 0.25s var(--ease-out-soft) forwards',
         marquee: 'marquee 28s linear infinite',
         // How long the home page shows each review; the bar under the quotes fills over this.

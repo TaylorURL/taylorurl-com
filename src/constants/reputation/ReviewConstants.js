@@ -141,11 +141,6 @@ export const CLIENT_REVIEW_LIST = /*#__PURE__*/ Object.entries(CLIENT_REVIEWS).m
   })
 )
 
-/** Marked pure for the same reason as CLIENT_REVIEW_LIST. */
-export const QUOTED_SOURCES = /*#__PURE__*/ REVIEW_SOURCES.filter(source =>
-  CLIENT_REVIEW_LIST.some(review => review.source === source.key)
-)
-
 /**
  * @param {string} displayUrl The site the review would be about.
  * @returns {object | null} The review with `place`, or null when there is none.

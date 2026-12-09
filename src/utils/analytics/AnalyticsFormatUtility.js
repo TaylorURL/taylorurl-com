@@ -43,9 +43,3 @@ export function bucketTitle(value, grain) {
   const hour = date.getHours() % 12 || 12
   return `${day}, ${hour}:00 ${date.getHours() >= 12 ? 'PM' : 'AM'}`
 }
-
-/** `12a`, `1p` — the x axis of the hour-of-day chart, where a tick has no room. */
-export function hourLabel(hour) {
-  const h = hour % 12 || 12
-  return `${h}${hour >= 12 ? 'p' : 'a'}`
-}

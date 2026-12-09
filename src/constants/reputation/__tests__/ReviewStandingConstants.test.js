@@ -2,7 +2,7 @@
  * Fails the build when a hand-read rating is past its age cap or shows a claim
  * the network never made. Offline. Run: npm run check:review-standings
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { BBB_SEAL_SRC, bbbAccredited } from '../BBBConstants.js'
 import { GOOGLE_PLACE_ID, GOOGLE_PROFILE_URL } from '../GoogleConstants.js'
 import { REVIEW_SOURCES, reviewSource } from '../ReviewConstants.js'
@@ -113,18 +113,6 @@ const expected = REVIEW_SOURCES.filter(source => standingShows(REVIEW_STANDINGS[
 )
 if (showing.join(',') !== expected.join(',')) {
   fail(`the rail would draw ${showing.join(', ')} rather than ${expected.join(', ')}`)
-}
-
-// A network's colours or mark copied into the badge would drift from the registry.
-const badge = readFileSync(
-  new URL('../../../components/reviews/ReviewStandingBadge.jsx', import.meta.url),
-  'utf8'
-)
-for (const name of ['reviewSource', 'reviewSourceFill', 'reviewSourceMark']) {
-  if (!badge.includes(name)) fail(`the badge no longer reads ${name} from the shared registry`)
-}
-if (/'(bbb|google|yelp|facebook)'/.test(badge)) {
-  fail('the badge names a network of its own rather than drawing whatever it is handed')
 }
 
 await finish()

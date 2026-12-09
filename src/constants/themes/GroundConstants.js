@@ -49,10 +49,6 @@ export const GROUNDS = {
   },
 }
 
-/** Turned inward: the cell sits in a clipping shell that would cut an outer ring in half. */
-export const CELL_FOCUS =
-  'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2'
-
 /** Shared by every form on paper so they all match in size. */
 export const FIELD_LABEL = 'mb-2 block text-[14px] font-medium leading-[1.4] text-ink-soft'
 

@@ -32,13 +32,3 @@ export function reviewSourceStarInk(key) {
   const drawing = REVIEW_SOURCE_DRAWING[key]
   return drawing?.stars ?? drawing?.ink ?? 'var(--accent)'
 }
-
-/**
- * The colour a filled button in a network's name is set in.
- *
- * @param {string} key A `REVIEW_SOURCES` key.
- * @returns {string} A CSS colour that carries white type.
- */
-export function reviewSourceFill(key) {
-  return REVIEW_SOURCE_DRAWING[key]?.fill ?? 'var(--accent)'
-}

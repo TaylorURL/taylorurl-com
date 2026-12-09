@@ -6,7 +6,6 @@ export function Band({ children, className = '', label, last = false }) {
       className={`wa-section wa-band ${last ? '' : 'rounded-b-[25px]'} bg-[var(--tint)] pb-[96px] pt-14 sm:py-[96px] ${className}`
         .replace(/\s+/g, ' ')
         .trim()}
-      data-reveal
     >
       {children}
     </section>

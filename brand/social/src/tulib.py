@@ -11,8 +11,6 @@ PAPER = (240, 238, 230)
 INK = (20, 20, 19)
 BLUE = (26, 78, 216)
 BLUE_BRIGHT = (92, 140, 255)
-NIGHT = (38, 38, 36)
-NIGHT_INK = (240, 238, 230)
 SLAB = (31, 30, 29)
 SLAB_INK = (240, 238, 230)
 
@@ -56,17 +54,10 @@ class Canvas:
             self.d.rectangle(box, fill=fill, outline=outline,
                              width=max(1, round(width * SS)))
 
-    def line(self, x1, y1, x2, y2, fill, width=1):
-        self.d.line([x1 * SS, y1 * SS, x2 * SS, y2 * SS], fill=fill,
-                    width=max(1, round(width * SS)))
-
     def rule(self, x, y, w, color=INK, alpha=0.12, width=1):
         """A hairline. Under a pixel wide it is drawn as alpha, not as nothing."""
         self.d.rectangle([x * SS, y * SS, (x + w) * SS - 1,
                           y * SS + max(1, round(width * SS)) - 1], fill=ink(color, alpha))
-
-    def dot(self, cx, cy, r, fill):
-        self.d.ellipse([(cx - r) * SS, (cy - r) * SS, (cx + r) * SS, (cy + r) * SS], fill=fill)
 
     def measure(self, s, f, tracking=0.0):
         """Advance width of a string, including the tracking `text` will apply."""
@@ -103,25 +94,6 @@ class Canvas:
             px += tracking * f.size / SS
         return total
 
-    def wrap(self, s, f, width, tracking=0.0):
-        lines, line = [], ""
-        for word in s.split():
-            trial = f"{line} {word}".strip()
-            if self.measure(trial, f, tracking) <= width or not line:
-                line = trial
-            else:
-                lines.append(line)
-                line = word
-        if line:
-            lines.append(line)
-        return lines
-
-    def paragraph(self, x, y, s, f, width, leading, fill=INK, tracking=0.0, anchor="ls"):
-        lines = self.wrap(s, f, width, tracking)
-        for i, line in enumerate(lines):
-            self.text(x, y + i * leading, line, f, fill=fill, tracking=tracking, anchor=anchor)
-        return y + (len(lines) - 1) * leading
-
     def grid(self, step, color=INK, alpha=0.045, origin=(0, 0)):
         """The drawing-sheet grid the site runs behind its sections."""
         x = origin[0]
@@ -136,26 +108,6 @@ class Canvas:
     def rule_v(self, x, y, h, color=INK, alpha=0.12, width=1):
         self.d.rectangle([x * SS, y * SS, x * SS + max(1, round(width * SS)) - 1,
                           (y + h) * SS - 1], fill=ink(color, alpha))
-
-    def ticks(self, m, length, color=INK, alpha=0.28, width=2):
-        """Corner registration marks. A sheet off a job, not a card."""
-        w, h = self.w, self.h
-        c = ink(color, alpha)
-        for (x, y, dx, dy) in ((m, m, 1, 1), (w - m, m, -1, 1),
-                               (m, h - m, 1, -1), (w - m, h - m, -1, -1)):
-            self.line(x, y, x + dx * length, y, c, width)
-            self.line(x, y, x, y + dy * length, c, width)
-
-    def eyebrow(self, x, y, s, size, color=INK, alpha=0.55, bullet=BLUE, tracking=0.16):
-        """Square bullet, then mono caps. The site's own section label."""
-        f = font(size, "medium", mono=True)
-        cx = x
-        if bullet:
-            side = size * 0.42
-            self.rect(cx, y - side, side, side, fill=bullet)
-            cx += side + size * 0.62
-        self.text(cx, y, s.upper(), f, fill=ink(color, alpha), tracking=tracking)
-        return cx
 
     def wordmark(self, x, y, height, color=BLUE, anchor="l"):
         """The wordmark, cropped and recoloured. `y` is the baseline; the y descends below it."""
@@ -174,44 +126,6 @@ class Canvas:
         out = self.im.resize((self.w, self.h), Image.LANCZOS)
         out.save(path, "PNG", optimize=True)
         return path
-
-
-class Sheet:
-    """The shared frame for every image. Sizes are multiples of `u` so 9:16 and 1:1 keep margins."""
-
-    def __init__(self, w, h, dark=False, label="TaylorURL LLC · Baytown, TX",
-                 url="taylorurl.com", accent=None, grid=True):
-        self.u = u = min(w, h) / 1080
-        self.dark = dark
-        self.ground = NIGHT if dark else PAPER
-        self.ink = NIGHT_INK if dark else INK
-        self.accent = accent or (BLUE_BRIGHT if dark else BLUE)
-        self.c = c = Canvas(w, h, self.ground)
-        self.w, self.h = w, h
-        self.m = m = round(96 * u)
-
-        if grid:
-            c.grid(round(60 * u), self.ink, 0.09 if dark else 0.045)
-        c.ticks(round(56 * u), round(26 * u), self.ink, 0.34 if dark else 0.28, 2 * u)
-
-        c.eyebrow(m, round(170 * u), label, 21 * u, self.ink,
-                  0.62 if dark else 0.55, self.accent)
-        c.rule(m, round(206 * u), w - m * 2, self.ink, 0.16 if dark else 0.13)
-
-        c.rule(m, h - round(180 * u), w - m * 2, self.ink, 0.16 if dark else 0.13)
-        c.wordmark(m, h - round(110 * u), round(40 * u), self.accent)
-        c.text(w - m, h - round(110 * u), url, font(23 * u, "regular", mono=True),
-               fill=ink(self.ink, 0.52), tracking=0.03, anchor="rs")
-
-        self.top = round(206 * u)
-        self.bottom = h - round(180 * u)
-
-    @property
-    def mid(self):
-        return (self.top + self.bottom) / 2
-
-    def save(self, path):
-        return self.c.save(path)
 
 
 _mark_cache = {}

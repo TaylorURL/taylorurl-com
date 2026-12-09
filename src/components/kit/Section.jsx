@@ -12,12 +12,7 @@ export function Section({
 }) {
   const space = tight ? 'py-10 sm:py-12' : 'py-16 sm:py-20 lg:py-[96px]'
   return (
-    <section
-      id={id}
-      aria-label={label}
-      className={`wa-section ${space} ${className}`.trim()}
-      data-reveal
-    >
+    <section id={id} aria-label={label} className={`wa-section ${space} ${className}`.trim()}>
       <Container narrow={narrow} className={inner}>
         {children}
       </Container>
