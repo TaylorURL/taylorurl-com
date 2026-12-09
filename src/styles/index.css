@@ -45,19 +45,15 @@
 :root {
   /* The field: white, a warm grey for a band that stands apart, a blue for the thing to press. */
   --paper: #f3f2ed;
-  /* Older names for the card ground and the hairline, kept pointing at the
-     refined set below so nothing that still says them goes light. */
-  --band: #1b1b1a;
+  /* An older name for the hairline, kept pointing at the refined set below so nothing that
+     still says it goes light. */
   --line: rgba(244, 243, 238, 0.09);
   /* The palette for a dark-only site: near-black ground, cards one step up, warm white type,
      one blue to press, a lighter blue for links, and green for a site that is up. */
   --card: #1b1b1a;
   --card-hi: #222220;
   --edge: rgba(244, 243, 238, 0.09);
-  --edge-strong: rgba(244, 243, 238, 0.15);
   --text: #f4f3ee;
-  --text-soft: rgba(244, 243, 238, 0.66);
-  --text-mute: rgba(244, 243, 238, 0.48);
   --blue: #3b6bff;
   --blue-hi: #5580ff;
   --link: #8aa6ff;
@@ -96,7 +92,6 @@
   --surface-1: #ffffff;
   --surface-2: #e9e7df;
   --wash-ink: var(--wash-paper);
-  --rule-ink-fine: var(--rule-paper-fine);
   /* A shadow on a light ground carries far less ink than on a dark one, or it reads as dirt. */
   --lift: 0 30px 70px -30px rgba(20, 20, 19, 0.22);
   --rule-under: inset 0 -1px 0 var(--paper-hairline);
@@ -114,12 +109,6 @@
   --raise-hi:
     0 0 0 1px var(--paper-hairline-strong), 0 2px 4px rgb(20 20 19 / 5%),
     0 14px 32px -14px rgb(20 20 19 / 16%);
-  /* The moving highlight a shiny label sweeps, and the ground and edge a glare
-     sits on. All three follow the ground rather than the brand. */
-  --shine-base: var(--ink-mute);
-  --shine-sweep: rgba(20, 20, 19, 0.92);
-  --glare-ground: #f3f2ed;
-  --glare-edge: rgba(20, 20, 19, 0.2);
 
   /* One accent hue, one step per ground: --accent-bright for dark, --accent-lo for light. Both pass
      AA for 12-13px labels, and each ground scope sets --accent to the right one. */
@@ -136,16 +125,11 @@
   --accent-fill: #2b64f0;
   /* Hover darkens a filled button: lightening reads as the button fading out. */
   --accent-fill-hi: #2054d8;
-  /* The lightest accent step, for a sweep over the brand blue. */
-  --accent-pale: #9dbcff;
   /* The ink that sits on the accent, which is the one colour that does not
      follow the ground: a filled accent is the same blue everywhere. */
   --on-accent: #ffffff;
   /* The one content width: the full grid. */
   --width-page: 1280px;
-  /* The ink on a tile that stays white whatever the setting is, which is what a
-     third-party logo drawn for a light ground needs behind it. */
-  --on-white: #0a0a0a;
   /* Trustpilot's two greens. The bright one (2.3:1 on paper) only fills star tiles; type and
      filled buttons take the dark one, which passes AA on either ground. */
   --tp-star: #00b67a;
@@ -187,12 +171,10 @@
   /* Not the accent: the accent says look here, and a healthy figure never needs looking at. */
   --good: #34d399;
   --good-fill: #10b981;
-  --good-edge: rgba(16, 185, 129, 0.4);
   --good-wash: rgba(16, 185, 129, 0.1);
-  /* The steps above fall under 2:1 on a light card. These pass 4.5:1 on paper, so a three-band
-     figure does not read as one colour and two guesses. */
+  /* The steps above fall under 2:1 on a light card. This one passes 4.5:1 on paper, so a
+     three-band figure does not read as one colour and two guesses. */
   --warn-on-paper: #8a5300;
-  --good-on-paper: #0f7350;
   /* In the order a breakdown assigns them; the first two are the accent, so ours is largest. */
   --series-1: var(--accent);
   --series-2: var(--accent-hi);
@@ -234,11 +216,6 @@
   --float:
     0 1px 2px rgba(16, 30, 66, 0.1), 0 10px 24px -8px rgba(16, 30, 66, 0.16),
     0 28px 56px -24px rgba(16, 30, 66, 0.2);
-  /* The nearer object of a layered pair, which sits closer to the eye and so
-     throws a tighter, darker contact shadow than the sheet behind it. */
-  --float-near:
-    0 2px 4px rgba(16, 30, 66, 0.14), 0 14px 28px -8px rgba(16, 30, 66, 0.2),
-    0 34px 64px -28px rgba(16, 30, 66, 0.24);
   /* One dim and one blur for every layer. The ink is opaque so a Tailwind slash modifier can set
      its alpha. */
   --scrim: rgba(0, 0, 0, 0.55);
@@ -308,9 +285,6 @@
   --raise-hi:
     0 0 0 1px var(--paper-hairline-strong), 0 2px 4px rgb(0 0 0 / 45%),
     0 14px 32px -14px rgb(0 0 0 / 70%);
-  --shine-sweep: rgba(240, 238, 230, 0.95);
-  --glare-ground: #141413;
-  --glare-edge: rgba(240, 238, 230, 0.2);
   /* #3d76ff is 3.78 on the charcoal, under AA for 12-13px labels. #5c8cff is 4.80 on the paper and
      5.27 on the slab, #709aff 5.60. A near-black scope still takes the :root pair. */
   --accent-bright: #5c8cff;
@@ -323,7 +297,6 @@
      take the dark ground's weight instead. */
   --danger-on-paper: var(--danger);
   --warn-on-paper: var(--warn);
-  --good-on-paper: var(--good);
   --danger-ink-on-wash: var(--danger);
   --danger-hairline: var(--danger-edge);
   --danger-wash: rgba(239, 68, 68, 0.12);
@@ -343,7 +316,6 @@
   --surface-1: #262624;
   --surface-2: #2c2b29;
   --wash-ink: rgb(240 238 230 / 0.05);
-  --rule-ink-fine: rgba(240, 238, 230, 0.04);
   --lift: 0 30px 80px -30px rgba(0, 0, 0, 0.55);
   /* Cards in a slab stay light, so only the lift is restated, against the slab's hairline. */
   --edge: 0 0 0 1px var(--hairline);
@@ -351,9 +323,6 @@
     0 0 0 1px var(--hairline), 0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px -14px rgb(0 0 0 / 55%);
   --raise-hi:
     0 0 0 1px var(--hairline-strong), 0 2px 4px rgb(0 0 0 / 45%), 0 16px 36px -16px rgb(0 0 0 / 65%);
-  --shine-sweep: #f0eee6;
-  --glare-ground: #1f1e1d;
-  --glare-edge: rgba(240, 238, 230, 0.2);
   --accent: var(--accent-bright);
   --accent-hi: var(--accent-hi-bright);
   --accent-loud: var(--accent-hi-bright);
@@ -390,7 +359,6 @@
   --surface-1: #ffffff;
   --surface-2: #f1f1ef;
   --wash-ink: var(--wash-paper);
-  --rule-ink-fine: var(--rule-paper-fine);
   --lift: 0 30px 70px -30px rgba(10, 10, 10, 0.28);
   /* Dark-setting shadows read as dirt on a white sheet, so the sheet restates every shadow and the
      plane's ground. */
@@ -407,9 +375,6 @@
   --bbb-blue: #015a75;
   /* A sheet is always white, the ground these colours were cut for, so nothing is held back. */
   --brand-shape-hold: 100%;
-  --shine-sweep: rgba(10, 10, 10, 0.92);
-  --glare-ground: #ffffff;
-  --glare-edge: rgba(10, 10, 10, 0.2);
   --accent: var(--accent-lo);
   --accent-hi: var(--accent-deep);
   --accent-loud: var(--accent-lo);
@@ -419,7 +384,6 @@
   --danger-hairline: #fca5a5;
   --danger-wash: #fef2f2;
   --warn-on-paper: #8a5300;
-  --good-on-paper: #0f7350;
 }
 
 @layer base {
@@ -594,22 +558,16 @@
     --surface-1: #faf9f5;
     --surface-2: #edebe2;
     --wash-ink: var(--wash-paper);
-    --rule-ink-fine: var(--rule-paper-fine);
     --lift: 0 18px 44px -26px rgba(20, 20, 19, 0.28);
     --accent: var(--accent-lo);
     --accent-hi: var(--accent-deep);
     --accent-loud: var(--accent-lo);
     --mark-invert: 0;
-    --shine-base: var(--ink-mute);
-    --shine-sweep: rgba(20, 20, 19, 0.92);
-    --glare-ground: #faf9f5;
-    --glare-edge: rgba(20, 20, 19, 0.2);
     --danger: #cf1f1f;
     --danger-fill: #dc2626;
     --danger-edge: rgba(207, 31, 31, 0.5);
     --danger-on-paper: #cf1f1f;
     --warn-on-paper: var(--warn);
-    --good-on-paper: var(--good);
     --danger-ink-on-wash: #b91c1c;
     --danger-hairline: #f0a3a3;
     --danger-wash: #fef2f2;
@@ -619,7 +577,6 @@
     --warn-wash: rgba(180, 83, 9, 0.1);
     --good: #0f7350;
     --good-fill: #047857;
-    --good-edge: rgba(15, 115, 80, 0.4);
     --good-wash: rgba(4, 120, 87, 0.1);
     --series-3: #7c3aed;
     --series-4: #b45309;
@@ -669,9 +626,6 @@
     --accent-hi: var(--accent-hi-bright);
     --accent-loud: var(--accent-hi-bright);
     --mark-invert: 1;
-    --shine-sweep: rgba(240, 238, 230, 0.95);
-    --glare-ground: #141413;
-    --glare-edge: rgba(240, 238, 230, 0.2);
     --danger: #f87171;
     --danger-fill: #ef4444;
     --danger-edge: rgba(239, 68, 68, 0.6);
@@ -679,7 +633,6 @@
        light panel take the dark ground's weight instead. */
     --danger-on-paper: var(--danger);
     --warn-on-paper: var(--warn);
-    --good-on-paper: var(--good);
     --danger-ink-on-wash: var(--danger);
     --danger-hairline: var(--danger-edge);
     --danger-wash: rgba(239, 68, 68, 0.12);
@@ -689,7 +642,6 @@
     --warn-wash: rgba(245, 158, 11, 0.1);
     --good: #34d399;
     --good-fill: #10b981;
-    --good-edge: rgba(16, 185, 129, 0.4);
     --good-wash: rgba(16, 185, 129, 0.1);
     --series-3: #8b5cf6;
     --series-4: #f59e0b;
@@ -1352,8 +1304,6 @@
 :root {
   --wa-curve: cubic-bezier(0.2, 0, 0, 1);
   --wa-swing: cubic-bezier(0.66, 0, 0.34, 1);
-  --wa-fade: 330ms ease-out;
-  --wa-ease: var(--wa-curve);
 }
 
 .wa-header {
