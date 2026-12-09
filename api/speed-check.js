@@ -11,7 +11,6 @@ import { bandOf } from '../lib/utils/speed-check/BandUtility.js'
 import { ensureShot } from '../lib/services/speed-check/ShotService.js'
 import { framesOf, keepFilmstrip } from '../lib/services/speed-check/FilmstripService.js'
 import { isSuppressed } from '../lib/services/speed-check/SuppressionService.js'
-import { bridge } from '../lib/services/outreach/prospects/BridgeService.js'
 import { SOURCES, arrivalFrom, keepLead } from '../lib/services/leads/LeadSpineService.js'
 import { replyAddressFor } from '../lib/utils/leads/RelayUtility.js'
 import { sendNotice, notice } from '../lib/services/mail/NoticeService.js'
@@ -132,15 +131,6 @@ async function announce(check, lead) {
     await sendNotice(speedCheckNotice(check, lead), RESEND_API_KEY)
   } catch (cause) {
     console.error('speed-check: notifying: %s', cause.message)
-  }
-}
-
-// Never throws: a lost prospect is better than turning the visitor's shown reading into an error.
-async function enlist(db, check) {
-  try {
-    await bridge(db, check)
-  } catch (cause) {
-    console.error('speed-check: filing: %s', cause?.message)
   }
 }
 
@@ -304,7 +294,6 @@ export default async function handler(request, response) {
     say(response, { result: readingFor(check) })
 
     // Run before response.end(): the platform may stop the function once the response ends.
-    await enlist(db, check)
     await announce(check, lead)
     response.end()
   } catch (cause) {
