@@ -55,11 +55,6 @@
       "permanent": true
     },
     {
-      "source": "/staff/calls",
-      "destination": "/console",
-      "permanent": true
-    },
-    {
       "source": "/staff/management",
       "destination": "/console",
       "permanent": true
