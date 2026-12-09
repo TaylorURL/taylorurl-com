@@ -33,12 +33,6 @@ import { MarkSteps } from '@components/marks/MarkSteps'
 import { MarkTalk } from '@components/marks/MarkTalk'
 import { MarkTrade } from '@components/marks/MarkTrade'
 
-// Numbers, because Framer cannot read CSS custom properties. Keep in step with --nav-easing, --nav-duration and --nav-duration-slow.
-export const NAV_EASE = [0.16, 1, 0.3, 1]
-export const NAV_DURATION = 0.24
-export const NAV_DURATION_SLOW = 0.3
-export const NAV_DRAWER_DURATION = 0.42
-
 // Keyed by slug so a renamed tool keeps its mark.
 const TOOL_MARKS = {
   'google-presence-check': MarkGauge,
@@ -418,9 +412,6 @@ export const COMPANY_PHONE_HREF = SITE.phoneHref
 // A service area with no street line, since visitors cannot be met. Matches the schema in `index.html`.
 export const COMPANY_LOCATION = SITE.location
 
-// The registered Houston mailing address. Null on a site with none; the footer then prints nothing.
-export const COMPANY_MAILING_ADDRESS = SITE.mailingAddress
-
 export const CONTACT_METHODS = [
   { value: 'either', label: 'Either Is Fine' },
   { value: 'email', label: 'Email Me' },
@@ -430,9 +421,6 @@ export const CONTACT_METHODS = [
 export const DEFAULT_CONTACT_METHOD = 'either'
 
 export const BRAND_NAME = SITE.brandName
-
-// `BRAND_NAME` is the legal name for policies and search results; this one is for plain copy.
-export const BRAND_SHORT_NAME = SITE.shortName
 
 // Only accounts that exist. Google Business Profile is left out until its listing is public; its mark is already wired.
 export const SOCIAL_LINKS = [

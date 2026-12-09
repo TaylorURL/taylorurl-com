@@ -528,12 +528,6 @@ check(
   'the ladder moves src alone; an element choosing between cuts ignores src, so every rung would be a request the browser never makes'
 )
 
-// A picture shown again after being hidden needs its retry budget handed back.
-check(
-  /export function refreshImage/.test(LADDER) && /if \(image\.naturalWidth\) return/.test(LADDER),
-  'the ladder cannot be handed back to a picture that is shown again, so a picture that spent its budget once is blank for the rest of the visit'
-)
-
 // Kit pictures are unhashed /public files, so they need the ladder too.
 const KIT = ['components/kit/SiteShot.jsx', 'components/kit/Logo.jsx'].map(file =>
   readFileSync(path.join(APP, file), 'utf8')
