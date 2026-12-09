@@ -108,17 +108,3 @@ function retriedSet(value, token) {
     .filter(Boolean)
     .join(', ')
 }
-
-/**
- * Resets a re-shown picture's retries and points it back at its own address, since nav covers stay
- * mounted after their sheet closes. A picture that has drawn is left alone.
- * @param {HTMLImageElement | null | undefined} image - The picture being shown again.
- * @param {string} address - The address the markup draws it from.
- */
-export function refreshImage(image, address) {
-  if (!image || !address) return
-  if (image.naturalWidth) return
-  image.setAttribute('data-retry', String(RETRY_ATTEMPTS))
-  if (image.getAttribute('src') === address) return
-  image.src = address
-}
