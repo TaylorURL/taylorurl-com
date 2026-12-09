@@ -51,22 +51,22 @@
     },
     {
       "source": "/staff",
-      "destination": "/console/calls",
+      "destination": "/console",
       "permanent": true
     },
     {
       "source": "/staff/calls",
-      "destination": "/console/calls",
+      "destination": "/console",
       "permanent": true
     },
     {
       "source": "/staff/management",
-      "destination": "/console/calls",
+      "destination": "/console",
       "permanent": true
     },
     {
       "source": "/staff/resources",
-      "destination": "/console/calls",
+      "destination": "/console",
       "permanent": true
     },
     {
@@ -85,8 +85,13 @@
       "permanent": true
     },
     {
+      "source": "/console/calls",
+      "destination": "/console",
+      "permanent": true
+    },
+    {
       "source": "/console/staff",
-      "destination": "/console/calls",
+      "destination": "/console",
       "permanent": true
     },
     {
