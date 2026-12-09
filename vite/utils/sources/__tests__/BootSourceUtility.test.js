@@ -888,7 +888,7 @@ function sheetAttempts({ superseded = false, reloadedAt = null } = {}) {
       },
     },
     location: {
-      pathname: '/console/calls',
+      pathname: '/console/inbox',
       reload: () => {
         reloads += 1
       },
