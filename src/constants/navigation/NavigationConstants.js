@@ -33,12 +33,6 @@ import { MarkSteps } from '@components/marks/MarkSteps'
 import { MarkTalk } from '@components/marks/MarkTalk'
 import { MarkTrade } from '@components/marks/MarkTrade'
 
-// Numbers, because Framer cannot read CSS custom properties. Keep in step with --nav-easing, --nav-duration and --nav-duration-slow.
-export const NAV_EASE = [0.16, 1, 0.3, 1]
-export const NAV_DURATION = 0.24
-export const NAV_DURATION_SLOW = 0.3
-export const NAV_DRAWER_DURATION = 0.42
-
 // Keyed by slug so a renamed tool keeps its mark.
 const TOOL_MARKS = {
   'google-presence-check': MarkGauge,
