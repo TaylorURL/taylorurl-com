@@ -4,10 +4,7 @@ import { Container } from './Container'
 /** A large centered statement with client quotes in speech bubbles around it. */
 export function Statement({ children, bubbles = [] }) {
   return (
-    <section
-      className="wa-section wa-statement relative overflow-hidden py-[120px] sm:py-[180px] lg:py-[240px]"
-      data-reveal
-    >
+    <section className="wa-section wa-statement relative overflow-hidden py-[120px] sm:py-[180px] lg:py-[240px]">
       <ul className="wa-bubbles pointer-events-none absolute inset-0" aria-hidden="true">
         {bubbles.map((text, index) => (
           <li
