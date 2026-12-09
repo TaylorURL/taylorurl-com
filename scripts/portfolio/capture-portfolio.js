@@ -30,10 +30,8 @@ const POLL_DELAY_MS = 8000
 const MIN_IMAGE_BYTES = 10_000
 const RENDER_ATTEMPTS = 3
 
-// thum.io sits behind a proxy that answers 502 or 503 for a second while a render worker is
-// recycling, and it rate-limits a burst. One of those used to abandon every attempt left and fail
-// the whole run on an otherwise healthy site, so they are retried on the same footing as a spinner.
-// A 4xx other than 408 or 429 is the request itself being wrong and is not worth repeating.
+// thum.io's proxy answers 502 or 503 for a second while a render worker recycles, and rate-limits
+// a burst: both retry like a spinner, or one fails the run. Other 4xx than 408/429: bad request.
 const isTransientStatus = status => status >= 500 || status === 408 || status === 429
 
 const RUN_STAMP = Date.now()
