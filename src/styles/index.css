@@ -120,9 +120,6 @@
   --shine-sweep: rgba(20, 20, 19, 0.92);
   --glare-ground: #f3f2ed;
   --glare-edge: rgba(20, 20, 19, 0.2);
-  /* The light a card carries under the pointer. */
-  --spotlight: rgba(47, 107, 255, 0.16);
-  --spotlight-soft: rgba(47, 107, 255, 0.1);
 
   /* One accent hue, one step per ground: --accent-bright for dark, --accent-lo for light. Both pass
      AA for 12-13px labels, and each ground scope sets --accent to the right one. */
@@ -144,10 +141,8 @@
   /* The ink that sits on the accent, which is the one colour that does not
      follow the ground: a filled accent is the same blue everywhere. */
   --on-accent: #ffffff;
-  /* The only three content widths: the full grid, one column with no side matter, and prose. */
+  /* The one content width: the full grid. */
   --width-page: 1280px;
-  --width-column: 1080px;
-  --width-reading: 820px;
   /* The ink on a tile that stays white whatever the setting is, which is what a
      third-party logo drawn for a light ground needs behind it. */
   --on-white: #0a0a0a;
@@ -252,13 +247,6 @@
   /* What a duration becomes when the reader has asked for less motion: short
      enough to be instant, long enough that transition events still fire. */
   --motion-off: 0.01ms;
-  /* Shapes of the drawn devices, separate from the site's four radii and the spacing scale. */
-  --device-shell: 2.25rem;
-  --device-screen: 1.85rem;
-  --device-bezel: 6px;
-  --device-window: 14px;
-  /* The object's own colour, so it holds under either setting. */
-  --device-body: #101114;
   /* Every stacking decision names one of these, never a bare number. */
   --z-raised: 10;
   --z-sticky: 20;
@@ -323,8 +311,6 @@
   --shine-sweep: rgba(240, 238, 230, 0.95);
   --glare-ground: #141413;
   --glare-edge: rgba(240, 238, 230, 0.2);
-  --spotlight: rgba(47, 107, 255, 0.2);
-  --spotlight-soft: rgba(47, 107, 255, 0.12);
   /* #3d76ff is 3.78 on the charcoal, under AA for 12-13px labels. #5c8cff is 4.80 on the paper and
      5.27 on the slab, #709aff 5.60. A near-black scope still takes the :root pair. */
   --accent-bright: #5c8cff;
@@ -368,8 +354,6 @@
   --shine-sweep: #f0eee6;
   --glare-ground: #1f1e1d;
   --glare-edge: rgba(240, 238, 230, 0.2);
-  --spotlight: rgba(47, 107, 255, 0.2);
-  --spotlight-soft: rgba(47, 107, 255, 0.12);
   --accent: var(--accent-bright);
   --accent-hi: var(--accent-hi-bright);
   --accent-loud: var(--accent-hi-bright);
@@ -426,8 +410,6 @@
   --shine-sweep: rgba(10, 10, 10, 0.92);
   --glare-ground: #ffffff;
   --glare-edge: rgba(10, 10, 10, 0.2);
-  --spotlight: rgba(47, 107, 255, 0.16);
-  --spotlight-soft: rgba(47, 107, 255, 0.1);
   --accent: var(--accent-lo);
   --accent-hi: var(--accent-deep);
   --accent-loud: var(--accent-lo);
@@ -622,8 +604,6 @@
     --shine-sweep: rgba(20, 20, 19, 0.92);
     --glare-ground: #faf9f5;
     --glare-edge: rgba(20, 20, 19, 0.2);
-    --spotlight: rgba(47, 107, 255, 0.16);
-    --spotlight-soft: rgba(47, 107, 255, 0.1);
     --danger: #cf1f1f;
     --danger-fill: #dc2626;
     --danger-edge: rgba(207, 31, 31, 0.5);
@@ -692,8 +672,6 @@
     --shine-sweep: rgba(240, 238, 230, 0.95);
     --glare-ground: #141413;
     --glare-edge: rgba(240, 238, 230, 0.2);
-    --spotlight: rgba(47, 107, 255, 0.2);
-    --spotlight-soft: rgba(47, 107, 255, 0.12);
     --danger: #f87171;
     --danger-fill: #ef4444;
     --danger-edge: rgba(239, 68, 68, 0.6);
@@ -931,39 +909,15 @@
     background-color: var(--accent-fill-hi);
   }
 
-  .device-window {
-    border-radius: var(--device-window);
-  }
-
-  .device-shell {
-    border-radius: var(--device-shell);
-  }
-
-  .device-screen {
-    border-radius: var(--device-screen);
-  }
-
   /* Each width names a token, so the site's measure is one edit. */
   .container-rail {
     @apply mx-auto w-full max-w-[var(--width-page)] px-6 sm:px-10 lg:px-16;
-  }
-
-  .container-rail-tight {
-    @apply mx-auto w-full max-w-[var(--width-column)] px-6 sm:px-10 lg:px-16;
-  }
-
-  .container-rail-prose {
-    @apply mx-auto w-full max-w-[var(--width-reading)] px-6 sm:px-10;
   }
 }
 
 @layer utilities {
   .text-accent {
     color: var(--accent);
-  }
-
-  .text-accent-hi {
-    color: var(--accent-hi);
   }
 
   .bg-accent {
@@ -988,10 +942,6 @@
 
   .text-ink-faint {
     color: var(--ink-faint);
-  }
-
-  .text-ink-ghost {
-    color: var(--ink-ghost);
   }
 
   .text-ink-paper {
@@ -1022,10 +972,6 @@
     background-color: var(--surface-1);
   }
 
-  .bg-surface-2 {
-    background-color: var(--surface-2);
-  }
-
   .border-hair {
     border-color: var(--hairline);
   }
@@ -1042,48 +988,8 @@
     border-color: var(--paper-hairline-strong);
   }
 
-  .bg-hair {
-    background-color: var(--hairline);
-  }
-
-  .bg-hair-paper {
-    background-color: var(--paper-hairline);
-  }
-
-  .divide-hair-paper > :not([hidden]) ~ :not([hidden]) {
-    border-color: var(--paper-hairline);
-  }
-
-  .via-hair-strong {
-    --tw-gradient-to: rgb(255 255 255 / 0);
-    --tw-gradient-stops: var(--tw-gradient-from), var(--hairline-strong), var(--tw-gradient-to);
-  }
-
   .ring-accent {
     --tw-ring-color: var(--accent);
-  }
-
-  /* The pointer writes --spot-x and --spot-y; hover and focus show it, so React never redraws. */
-  .spotlight-card {
-    --spot-x: 50%;
-    --spot-y: 50%;
-  }
-
-  .spotlight-card-glow {
-    background: radial-gradient(
-      circle at var(--spot-x) var(--spot-y),
-      var(--spotlight-color, var(--spotlight)),
-      transparent 80%
-    );
-    @apply transition-opacity duration-300 ease-in-out-soft;
-    opacity: var(--spot-opacity, 0);
-  }
-
-  .accent-underline {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    background-size: 100% 1px;
   }
 }
 
@@ -1147,49 +1053,6 @@
 }
 
 @layer components {
-  /* Staggers the top sections in reading order. Targets grandchildren because a view returns one
-     element with its sections inside. */
-  .page-arrive > * > * {
-    animation: page-arrive 420ms var(--ease-out-soft) both;
-  }
-
-  .page-arrive > * > *:nth-child(2) {
-    animation-delay: 60ms;
-  }
-
-  .page-arrive > * > *:nth-child(3) {
-    animation-delay: 120ms;
-  }
-
-  .page-arrive > * > *:nth-child(4) {
-    animation-delay: 180ms;
-  }
-
-  .page-arrive > * > *:nth-child(n + 5) {
-    animation-delay: 220ms;
-  }
-
-  /* Motion only, no fade: the prerendered page is already painted, and an element first painted
-     at zero opacity is skipped as the largest paint. */
-  @keyframes page-arrive {
-    from {
-      transform: translate3d(0, 14px, 0);
-    }
-    to {
-      transform: none;
-    }
-  }
-
-  /* Movement is what reduced motion asks to be spared, and a section held back
-     from a page is worse than one that simply is there, so it is simply there. */
-  @media (prefers-reduced-motion: reduce) {
-    .page-arrive > * > * {
-      animation: none;
-    }
-  }
-}
-
-@layer components {
   /* A lifted card: one ring and two soft shadows in box-shadow, so the edge costs no layout.
      `.card-lift` is the feature card; `.panel` is one step down. */
   .card-lift {
@@ -1200,91 +1063,6 @@
 
   .card-lift:hover {
     box-shadow: var(--raise-hi);
-  }
-
-  /* `.review-card` adds no style; it is the hook the rail below uses to reach the cards. */
-
-  /* The scrollbar is hidden because the dots show position. Padded and pulled back by the ring's
-     width so the scroller does not clip the card rings; snap padding matches. */
-  .review-rail {
-    --rail-room: 4px;
-    margin-top: calc(-1 * var(--rail-room));
-    margin-right: calc(-1 * var(--rail-room));
-    margin-left: calc(-1 * var(--rail-room));
-    padding-top: var(--rail-room);
-    padding-right: var(--rail-room);
-    padding-left: var(--rail-room);
-    scrollbar-width: none;
-    scroll-padding-left: var(--rail-room);
-  }
-
-  .review-rail::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Every card stretches to the row's height so the captions share one line. */
-  .review-rail > * {
-    align-self: stretch;
-  }
-
-  /* Room under each card for its 8px shadow, which the scroller would otherwise clip. */
-  .review-rail .review-card {
-    margin-bottom: 8px;
-  }
-
-  /* Hovering anywhere on a work card zooms its capture inside the frame. A media query, not
-     `group-hover`, because a tap on a phone would leave the hover stuck. */
-  @media (hover: hover) and (pointer: fine) {
-    .work-card:hover .work-capture {
-      transform: scale(1.03);
-    }
-  }
-
-  /* The blanket rule shortens durations but not transforms, so the crop would jump; it holds. */
-  @media (prefers-reduced-motion: reduce) {
-    .work-card:hover .work-capture {
-      transform: none;
-    }
-  }
-
-  /* The rail sits on paper, so its controls take the paper palette rather than
-     the page ink, which on the dark setting is the wrong end of the scale. */
-  .review-rail-step {
-    @apply flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--r-control)] transition-colors duration-200 ease-out-soft;
-    box-shadow: 0 0 0 1px var(--paper-hairline-strong);
-    color: var(--paper-ink-soft);
-  }
-
-  .review-rail-step:hover:not(:disabled) {
-    background-color: var(--wash-paper);
-    color: var(--ink-paper);
-  }
-
-  .review-rail-step:disabled {
-    cursor: default;
-    opacity: 0.35;
-  }
-
-  /* A dot is four pixels of drawing, so the press is opened to the forty-four a
-     thumb needs without the drawing growing to meet it. */
-  .review-rail-dot {
-    @apply relative h-1.5 w-1.5 cursor-pointer rounded-full transition-colors duration-200 ease-out-soft;
-    background-color: var(--paper-ink-ghost);
-  }
-
-  .review-rail-dot::before {
-    content: '';
-    position: absolute;
-    inset: -19px -7px;
-  }
-
-  .review-rail-dot:hover {
-    background-color: var(--paper-ink-mute);
-  }
-
-  .review-rail-dot[data-on] {
-    @apply w-5;
-    background-color: var(--accent);
   }
 
   .panel {
@@ -1404,30 +1182,6 @@
     background-color: var(--surface-2);
   }
 
-  /* Names paper roles outright: a light panel inside a slab would otherwise get a dark key. */
-  .btn-secondary-paper {
-    background-color: var(--paper-field);
-    color: var(--paper-ink);
-    box-shadow:
-      0 0 0 1px var(--paper-hairline-strong),
-      0 1px 2px rgb(20 20 19 / 5%);
-  }
-
-  .btn-secondary-paper:hover {
-    background-color: var(--wash-paper);
-  }
-
-  /* An action with no ground at all, for a third choice that should not read
-     as a third button. */
-  .btn-quiet {
-    color: var(--ink-soft);
-  }
-
-  .btn-quiet:hover {
-    background-color: var(--wash-ink);
-    color: var(--ink);
-  }
-
   .btn:disabled,
   .btn[aria-disabled='true'] {
     @apply cursor-not-allowed opacity-60;
@@ -1475,35 +1229,11 @@
     font-size: clamp(1.3rem, 1.95vw, 1.6rem);
   }
 
-  /* Type used as a shape (the towns in the footer, the 404 numeral), sized to the shape, not the
-     scale. */
-  .watermark-set {
-    font-size: clamp(1.75rem, 4.2vw, 3.25rem);
-  }
-
-  .watermark-numeral {
-    font-size: clamp(5rem, 16vw, 12rem);
-  }
-
-  /* A page takes one rhythm and keeps it; only the hero and closing call differ. The larger step
-     shrinks on phones, where the gap is paid twice against a short screen. */
-  .section-y {
-    @apply py-20 sm:py-28;
-  }
+  /* The larger section step. It shrinks on phones, where the gap is paid twice against a short
+     screen. */
 
   .section-y-lg {
     @apply py-16 sm:py-36;
-  }
-
-  /* Shares the filter chip's geometry and changes only colour. */
-  .chip-static {
-    @apply chip min-h-0 cursor-default py-1 text-[12px] active:scale-100;
-  }
-
-  .chip-accent {
-    background-color: color-mix(in srgb, var(--accent) 8%, transparent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
-    color: var(--accent);
   }
 
   /* The ring lives in box-shadow so it thickens without moving text. States set the ring and halo
@@ -1599,99 +1329,6 @@
   @media (prefers-reduced-motion: reduce) {
     .btn:active {
       transform: none;
-    }
-  }
-
-  /* Scaling a cell would pull the grid's rules apart, so its contents take the press instead. */
-  .cell-press {
-    transition: transform 120ms var(--ease-out-soft);
-  }
-
-  a:active > .cell-press,
-  button:not(:disabled):active > .cell-press {
-    transform: scale(0.98);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    a:active > .cell-press,
-    button:not(:disabled):active > .cell-press {
-      transform: none;
-    }
-  }
-
-  /* The form fades, then its width closes so the panel grows. A width, not `fr`: Safari does not
-     animate `fr`. Stacked, it is max-height from `--check-form-height`, which `CheckStage` sets. */
-  .check-stage {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-    transition: gap 480ms var(--ease-in-out-soft);
-  }
-
-  /* The gap waits on the fade going out, and leads it coming back. */
-  .check-stage[data-running='true'] {
-    gap: 0;
-    transition-delay: 160ms;
-  }
-
-  /* A flex item refuses to shrink past the widest thing inside it unless it is
-     told it may, so a column eased to zero needs this to arrive. */
-  .check-stage > .check-stage-form {
-    min-width: 0;
-    transition:
-      opacity 200ms var(--ease-out-soft) 460ms,
-      max-height 480ms var(--ease-in-out-soft),
-      width 480ms var(--ease-in-out-soft);
-  }
-
-  .check-stage[data-running='true'] > .check-stage-form {
-    opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
-    /* opacity, max-height, width - in the order stated above. */
-    transition-delay: 0s, 160ms, 160ms;
-  }
-
-  .check-stage > .check-stage-panel {
-    min-width: 0;
-    flex: 1 1 0;
-  }
-
-  @media (max-width: 1023.98px) {
-    .check-stage > .check-stage-form {
-      max-height: var(--check-form-height, none);
-    }
-
-    .check-stage[data-running='true'] > .check-stage-form {
-      max-height: 0;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .check-stage {
-      flex-direction: row;
-      gap: 4rem;
-    }
-
-    /* What `1.1fr 1fr` over a 4rem gap resolves to, written as the length it
-       resolves to. */
-    .check-stage > .check-stage-form {
-      width: calc((100% - 4rem) * 1.1 / 2.1);
-      flex: none;
-    }
-
-    .check-stage[data-running='true'] > .check-stage-form {
-      width: 0;
-    }
-  }
-
-  /* The blanket rule keeps delays, which would hold the form off the page; this clears them. */
-  @media (prefers-reduced-motion: reduce) {
-    .check-stage,
-    .check-stage > .check-stage-form,
-    .check-stage[data-running='true'],
-    .check-stage[data-running='true'] > .check-stage-form {
-      transition-delay: 0s;
     }
   }
 }
@@ -1972,15 +1609,6 @@ a.wa-link {
 }
 .wa-icon:hover {
   background-color: rgb(244 243 238 / 8%);
-}
-.wa-icon-call {
-  height: 32px;
-  width: 32px;
-  background-color: var(--blue);
-  color: #fff;
-}
-.wa-icon-call:hover {
-  background-color: var(--blue-hi);
 }
 @media (max-width: 1176px) {
   .wa-actions {
@@ -2268,57 +1896,6 @@ a.wa-link {
   background-color: #fff;
   color: #0d1638;
 }
-.wa-btn-sm {
-  max-height: 48px;
-  padding: 14px 24px;
-}
-
-/* The pills under their older names, which a few pages still use. */
-.wa-pill {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 50px;
-  transition:
-    color 0.33s linear 0.5s,
-    border-color 0.5s ease-out 0.5s,
-    background-color 0.33s linear 0.5s;
-}
-.wa-pill::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  left: -26px;
-  right: -26px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background-color: var(--ink);
-  transform: translateY(67px);
-  transition: transform 1s var(--wa-swing);
-  pointer-events: none;
-}
-.wa-pill:hover::after {
-  transform: translateY(0) scale(1.5);
-}
-.wa-pill-primary {
-  border: 1px solid var(--blue);
-  background-color: var(--blue);
-  color: #fff;
-}
-.wa-pill-outline {
-  border: 1px solid var(--ink);
-  color: var(--ink);
-}
-.wa-pill-primary:hover,
-.wa-pill-outline:hover {
-  border-color: var(--ink);
-  background-color: var(--ink);
-  color: var(--paper);
-}
-.wa-chev {
-  flex-shrink: 0;
-}
 
 /* An always-on 2px underline; the words darken on hover. */
 .wa-textlink {
@@ -2383,14 +1960,6 @@ a.wa-link {
   margin: 0;
   border-radius: 0;
   background: none;
-}
-/* whatsapp.com's frosted panel over its first screen ("Create an account"):
-   black at 40% with an 18px blur and 28px corners. */
-.wa-glass {
-  border-radius: 28px;
-  background-color: rgb(0 0 0 / 40%);
-  -webkit-backdrop-filter: blur(17.8px);
-  backdrop-filter: blur(17.8px);
 }
 
 /* The closing ask: whatsapp.com's bands of colour, in the brand blue. */
@@ -2585,8 +2154,6 @@ a.wa-link {
   .wa-burger span,
   .wa-btn,
   .wa-btn::after,
-  .wa-pill,
-  .wa-pill::after,
   .wa-social,
   .wa-social::after {
     transition: none !important;

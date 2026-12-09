@@ -105,7 +105,7 @@ function ClientAvatar({ name, business, displayUrl }) {
 export default function ClientTestimonialCard({ review, className = '' }) {
   return (
     <figure
-      className={`review-card ${CARD} relative flex flex-1 flex-col gap-5 overflow-hidden p-6 sm:p-8 ${className}`.trim()}
+      className={`${CARD} relative flex flex-1 flex-col gap-5 overflow-hidden p-6 sm:p-8 ${className}`.trim()}
       data-source={review.source}
       style={{ '--review-ink': reviewSourceInk(review.source) }}
     >
