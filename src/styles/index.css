@@ -75,9 +75,6 @@
   --paper-field: #ffffff;
   --wash-paper: rgb(20 20 19 / 0.05);
   --wash-paper-strong: rgb(20 20 19 / 0.1);
-  /* The blueprint rule, at the two weights the field takes. */
-  --rule-paper: rgba(20, 20, 19, 0.05);
-  --rule-paper-fine: rgba(20, 20, 19, 0.03);
 
   /* Ground roles. A section with data-ground restates the whole set for its subtree, so a dark
      slab can hold light ink inside a light page. */
@@ -265,8 +262,6 @@
   --paper-field: #1b1b1a;
   --wash-paper: rgb(240 238 230 / 0.05);
   --wash-paper-strong: rgb(240 238 230 / 0.1);
-  --rule-paper: rgba(240, 238, 230, 0.05);
-  --rule-paper-fine: rgba(240, 238, 230, 0.03);
   --surface-1: #1b1b1a;
   --surface-2: #222220;
   --lift: 0 30px 80px -30px rgba(0, 0, 0, 0.75);
@@ -337,8 +332,6 @@
   --paper-field: #ffffff;
   --wash-paper: rgb(10 10 10 / 0.05);
   --wash-paper-strong: rgb(10 10 10 / 0.1);
-  --rule-paper: rgba(10, 10, 10, 0.05);
-  --rule-paper-fine: rgba(10, 10, 10, 0.03);
   --bg: var(--paper);
   --ink: var(--paper-ink);
   --ink-soft: var(--paper-ink-soft);
@@ -527,8 +520,6 @@
     --paper-field: #faf9f5;
     --wash-paper: rgba(68, 63, 55, 0.04);
     --wash-paper-strong: rgba(68, 63, 55, 0.08);
-    --rule-paper: rgba(68, 63, 55, 0.05);
-    --rule-paper-fine: rgba(68, 63, 55, 0.03);
     /* Every console surface takes this one hairline ring and the faintest shadow, so they read as
        one material. */
     --console-radius: 10px;
@@ -602,8 +593,6 @@
     --paper-field: #262624;
     --wash-paper: rgb(240 238 230 / 0.05);
     --wash-paper-strong: rgb(240 238 230 / 0.1);
-    --rule-paper: rgba(240, 238, 230, 0.05);
-    --rule-paper-fine: rgba(240, 238, 230, 0.03);
     --bg: #141413;
     --surface-1: #222220;
     --surface-2: #262624;
