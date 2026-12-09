@@ -130,8 +130,8 @@
   --on-accent: #ffffff;
   /* The one content width: the full grid. */
   --width-page: 1280px;
-  /* Trustpilot's two greens. The bright one (2.3:1 on paper) only fills star tiles; type and
-     filled buttons take the dark one, which passes AA on either ground. */
+  /* Trustpilot's two greens. The bright one (2.3:1 on paper) only fills star tiles; type takes
+     the dark one, which passes AA on either ground. */
   --tp-star: #00b67a;
   --tp-ink: #005128;
   --google-blue: #4285f4;
@@ -139,10 +139,8 @@
   --li-blue: #0a66c2;
   /* Instagram's single-ink magenta. Shape only: 3.5:1 on paper is too low for type. */
   --ig-magenta: #e4405f;
-  --tp-fill: #005128;
   /* BBB's blue passes AA for type and white ink. Google's star gold (1.5:1) is a shape only. */
   --bbb-blue: #015a75;
-  --bbb-fill: #015a75;
   --google-gold: color-mix(in srgb, #fbbc04 var(--brand-shape-hold), var(--paper));
 
   /* How much of a brand colour a shape (star, tile, card bar) keeps. Steps cut for paper are too
