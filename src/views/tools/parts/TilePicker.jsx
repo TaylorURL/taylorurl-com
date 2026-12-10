@@ -2,7 +2,6 @@ import { FIELD_LABEL } from '@constants/themes/GroundConstants'
 
 // Written out in full: the stylesheet is built by scanning this file and never sees classes built at runtime.
 const COLUMNS = {
-  1: '',
   2: 'sm:grid-cols-2',
   3: 'sm:grid-cols-3',
 }
@@ -16,21 +15,13 @@ const COLUMNS = {
  * @param {string} props.current - The id of the one picked.
  * @param {(id: string) => void} props.onPick - Picks an option by its id.
  * @param {(option: object) => string} [props.describe] - A short note under an option's name.
- * @param {1 | 2 | 3} [props.columns] - Columns from the small breakpoint up.
+ * @param {2 | 3} props.columns - Columns from the small breakpoint up.
  */
-export default function TilePicker({
-  name,
-  legend,
-  options,
-  current,
-  onPick,
-  describe,
-  columns = 2,
-}) {
+export default function TilePicker({ name, legend, options, current, onPick, describe, columns }) {
   return (
     <fieldset>
       <legend className={FIELD_LABEL}>{legend}</legend>
-      <div className={`grid gap-2.5 ${COLUMNS[columns] ?? COLUMNS[2]}`}>
+      <div className={`grid gap-2.5 ${COLUMNS[columns]}`}>
         {options.map(option => (
           <label key={option.id} className="relative block cursor-pointer">
             <input
