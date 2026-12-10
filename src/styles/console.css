@@ -873,11 +873,6 @@
   padding-bottom: calc(var(--open-h) + var(--open-gap));
 }
 
-.figures-note {
-  @apply text-[12px];
-  color: var(--paper-ink-faint);
-}
-
 /* ---- the promoted figure ---- */
 
 .figures-lede {

@@ -289,7 +289,7 @@ function Tile({ figure, onPromote, hold }) {
   )
 }
 
-export function Figures({ figures, pinned, busy, note }) {
+export function Figures({ figures, pinned, busy }) {
   const shown = useMemo(() => figures.filter(Boolean), [figures])
   const [picked, setPicked] = useState(null)
   const reduced = useReducedMotion()
@@ -363,7 +363,6 @@ export function Figures({ figures, pinned, busy, note }) {
 
   return (
     <m.div {...fadeInUp} className="figures" aria-busy={busy}>
-      {note && <p className="figures-note">{note}</p>}
       <Lede figure={lede} promoted={lede.key} hold={ledeRef} reduced={reduced} />
       {rest.length > 0 && (
         <div className="figures-support" style={{ '--cols': cols }}>
