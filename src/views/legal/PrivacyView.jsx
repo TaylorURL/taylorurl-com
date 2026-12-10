@@ -114,7 +114,6 @@ const STUDIO = {
   title: 'Privacy Policy',
   description:
     'What is collected here and on the sites we build, what it is used for, who else sees it, and how to have it removed.',
-  eyebrow: 'Privacy',
   effectiveDate: 'September 5, 2026',
   appliesTo: 'Visitors, clients, and the customers of sites we build',
   summary: [

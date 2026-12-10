@@ -174,7 +174,6 @@ const STUDIO = {
   title: 'Terms of Service',
   description:
     'The arrangement between you and us: what we build, what it costs, who owns what, and how either of us can end it.',
-  eyebrow: 'Terms',
   effectiveDate: 'September 4, 2026',
   appliesTo: 'Clients and visitors to taylorurl.com',
   summary: [
