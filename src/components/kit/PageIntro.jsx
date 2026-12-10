@@ -6,16 +6,7 @@ import { Actions } from './Actions'
  * The top of a page: one big rounded card with the headline, a sentence and the two pills,
  * and `media` beside it on a wide screen (under it on a phone).
  */
-export function PageIntro({
-  title,
-  lead,
-  actions = true,
-  note,
-  media,
-  size = 'page',
-  children,
-  className = '',
-}) {
+export function PageIntro({ title, lead, actions = true, media, size = 'page', className = '' }) {
   return (
     <section className={`wa-hero px-4 pt-4 lg:px-8 lg:pt-8 ${className}`.trim()}>
       <div
@@ -38,8 +29,6 @@ export function PageIntro({
             {actions && (
               <Actions className={`mt-8 ${media ? '' : 'sm:justify-center'}`} place="intro" />
             )}
-            {note && <p className={`${TYPE.small} mt-5`}>{note}</p>}
-            {children}
           </div>
           {media && <div className="wa-hero-media min-w-0">{media}</div>}
         </Container>
