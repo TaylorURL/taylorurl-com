@@ -188,7 +188,6 @@ const STUDIO = {
     'We do not guarantee search rankings, and nobody honestly can. We guarantee the work.',
     'Complaints are acknowledged in one business day and answered within five.',
   ],
-  introText: undefined,
   sections: SECTIONS,
 }
 
