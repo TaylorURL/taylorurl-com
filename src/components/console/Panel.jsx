@@ -2,11 +2,10 @@ import { m } from 'framer-motion'
 import { fadeInUp } from '@constants/animations/AnimationConstants'
 import { SkeletonBar } from './SkeletonBar'
 
-/** A console card: a head with `title`, `aside`, `tools` and `note`, then the children. */
+/** A console card: a head with `title`, `aside` and `note`, then the children. */
 export function Panel({
   title,
   aside,
-  tools,
   note,
   children,
   className = '',
@@ -24,9 +23,8 @@ export function Panel({
     >
       <header className="console-card-head">
         <h2>{title}</h2>
-        {/* While loading, the aside shows a placeholder so it never reads as an empty count.
-            `tools` are controls and show from the first frame. */}
-        {(loading || aside || tools) && (
+        {/* While loading, the aside shows a placeholder so it never reads as an empty count. */}
+        {(loading || aside) && (
           <div className="flex min-w-0 items-center gap-3">
             {loading ? (
               <p>
@@ -35,7 +33,6 @@ export function Panel({
             ) : (
               aside && <p>{aside}</p>
             )}
-            {tools}
           </div>
         )}
         {note && <p className="console-card-note">{note}</p>}
