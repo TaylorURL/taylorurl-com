@@ -4,9 +4,7 @@ import { browserStore } from '@utils/storage/StorageUtility'
 
 // Lets an admin see the console as a client sees it. Nothing here fetches, and the session stays the admin's.
 
-// Same string on purpose: leaving sweeps the flag and every sample record written under the prefix.
 const FLAG_KEY = 'taylorurl_console_preview'
-const PREVIEW_PREFIX = 'taylorurl_console_preview'
 
 const FLAG = 'preview'
 const FLAG_ON = 'client'
@@ -36,17 +34,11 @@ function holdPreview() {
   }
 }
 
-// Keys are enumerated by prefix, so sample records this file does not know of are cleared too.
 function dropPreview() {
   const held = store()
   if (!held) return
   try {
-    const doomed = []
-    for (let at = 0; at < held.length; at += 1) {
-      const key = held.key(at)
-      if (key && key.startsWith(PREVIEW_PREFIX)) doomed.push(key)
-    }
-    for (const key of doomed) held.removeItem(key)
+    held.removeItem(FLAG_KEY)
   } catch {
     // A store that cannot be read never entered a preview.
   }
@@ -88,13 +80,11 @@ export function usePreviewClient(signedInRole) {
   // On while the role loads, so an admin's reload does not flash the studio menu.
   const preview = held && (signedInRole === 'admin' || signedInRole === undefined)
 
-  // No navigation: the console already routes a client with an unfinished build.
   const enterPreview = useCallback(() => {
     holdPreview()
     setHeld(true)
   }, [])
 
-  // Goes to /console: the client-only pages are empty for an admin.
   const leavePreview = useCallback(() => {
     dropPreview()
     setHeld(false)

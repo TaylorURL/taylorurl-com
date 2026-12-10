@@ -6,11 +6,10 @@ import { TextLink } from './TextLink'
  * A two-column feature row: headline, paragraph and link on one side, a picture on the other.
  * `flip` swaps sides, `accent` colors one headline word blue, `deep` sets it on a full-width white slab.
  */
-export function FeatureRow({ title, accent, body, link, media, flip = false, deep = false, id }) {
+export function FeatureRow({ title, accent, body, link, media, flip = false, deep = false }) {
   const words = accent && title.includes(accent) ? title.split(accent) : null
   return (
     <section
-      id={id}
       // On the dark site, a deep row is a white slab with dark ink.
       data-ground={deep ? 'paper' : undefined}
       className={`wa-section ${deep ? 'wa-slab bg-[var(--paper)] text-ink' : ''} py-14 sm:py-20 lg:flex lg:min-h-[810px] lg:items-center lg:py-[76px]`}

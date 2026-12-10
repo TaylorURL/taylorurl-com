@@ -15,27 +15,17 @@ function reachInto(rating, index) {
  * @param {number} [props.rating] The score out of five, drawn to the half star.
  * @param {string} [props.source] A `REVIEW_SOURCES` key.
  * @param {number} [props.size] The height of one star in pixels.
- * @param {string} [props.className] Passed to the row.
  */
-export default function ReviewStars({
-  rating = 5,
-  source = 'trustpilot',
-  size = 22,
-  className = '',
-}) {
+export default function ReviewStars({ rating = 5, source = 'trustpilot', size = 22 }) {
   if (source === 'trustpilot') {
-    return <TrustpilotStars rating={rating} size={size} className={className} />
+    return <TrustpilotStars rating={rating} size={size} />
   }
 
   const ink = reviewSourceStarInk(source)
   const label = reviewSource(source)?.label ?? 'this listing'
 
   return (
-    <div
-      className={`flex gap-[3px] ${className}`}
-      role="img"
-      aria-label={`Rated ${rating} out of 5 on ${label}`}
-    >
+    <div className="flex gap-[3px]" role="img" aria-label={`Rated ${rating} out of 5 on ${label}`}>
       {Array.from({ length: 5 }).map((_, index) => (
         <span
           key={index}

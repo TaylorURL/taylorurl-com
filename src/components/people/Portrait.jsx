@@ -15,7 +15,7 @@ const SRC_SET = WIDTHS.map(width => `/images/trenton-taylor-photo-${width}.webp 
  * The owner's photograph, drawn whole with the retry ladder. `size` is its height.
  * Pass an empty `alt` when the name is beside it, so it is not read twice.
  */
-export default function Portrait({ size = 80, alt = BIO_NAME, eager = false, className = '' }) {
+export default function Portrait({ size = 80, alt = BIO_NAME, eager = false }) {
   const width = Math.round((size * PHOTO.width) / PHOTO.height)
   return (
     <img
@@ -28,7 +28,7 @@ export default function Portrait({ size = 80, alt = BIO_NAME, eager = false, cla
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       style={{ width, height: size }}
-      className={`border-hair-paper-strong shrink-0 rounded-md border object-cover ${className}`}
+      className="border-hair-paper-strong shrink-0 rounded-md border object-cover"
       {...retryable()}
     />
   )

@@ -17,7 +17,6 @@ export const PRIVACY = {
   title: 'Privacy Policy',
   description:
     'What this site collects, what it is used for, who else sees it, and how to have it removed.',
-  eyebrow: 'Privacy',
   effectiveDate: EFFECTIVE,
   appliesTo: 'Visitors to this site and the companies we work for',
 
@@ -150,7 +149,6 @@ export const TERMS = {
   title: 'Terms of Service',
   description:
     'The arrangement between you and us: what we build, how it is quoted, who owns what, and how either of us can end it.',
-  eyebrow: 'Terms',
   effectiveDate: EFFECTIVE,
   appliesTo: 'Clients and visitors to this site',
 
