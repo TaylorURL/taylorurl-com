@@ -832,11 +832,6 @@
   color: var(--paper-ink-mute);
 }
 
-.console-stat-dot {
-  @apply inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full;
-  background-color: var(--accent);
-}
-
 .console-stat-value {
   @apply min-h-[30px] text-[28px] font-semibold tabular-nums leading-none tracking-tight;
   color: var(--paper-ink);
