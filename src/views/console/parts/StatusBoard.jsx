@@ -177,11 +177,11 @@ function Quiet({ children }) {
 }
 
 // At desk width the page is screen height, so the card body scrolls inside the card.
-function Card({ area, title, aside, className = '', children, foot }) {
+function Card({ area, title, aside, children, foot }) {
   return (
     <section
       aria-label={title}
-      className={`${CARD} flex min-h-0 flex-col ${className}`}
+      className={`${CARD} flex min-h-0 flex-col`}
       style={area ? { '--area': area } : undefined}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 pb-2 pt-5 sm:px-6">
