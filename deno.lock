@@ -1,0 +1,36 @@
+{
+  "version": "5",
+  "remote": {
+    "https://esm.sh/@supabase/supabase-js@2.106.2": "239a7bd494d2521e29f1b25f00b2dfb595a6b8eb4694543db239073eaecf8d32"
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@eslint/js@^9.33.0",
+        "npm:@supabase/supabase-js@^2.112.3",
+        "npm:@types/react-dom@^19.1.7",
+        "npm:@types/react@^19.1.10",
+        "npm:@vitejs/plugin-react@5",
+        "npm:autoprefixer@^10.4.24",
+        "npm:beasties@~0.4.3",
+        "npm:dompurify@^3.4.14",
+        "npm:eslint-plugin-react-hooks@^5.2.0",
+        "npm:eslint-plugin-react-refresh@~0.4.20",
+        "npm:eslint@^9.33.0",
+        "npm:framer-motion@^12.29.2",
+        "npm:globals@^16.3.0",
+        "npm:lucide-react@0.468",
+        "npm:postcss@^8.5.26",
+        "npm:prettier-plugin-tailwindcss@~0.6.14",
+        "npm:prettier@^3.8.1",
+        "npm:react-dom@^19.1.1",
+        "npm:react-helmet-async@3",
+        "npm:react-router-dom@^7.18.2",
+        "npm:react@^19.1.1",
+        "npm:recharts@^3.10.1",
+        "npm:tailwindcss@^3.4.19",
+        "npm:vite@^7.3.6"
+      ]
+    }
+  }
+}
