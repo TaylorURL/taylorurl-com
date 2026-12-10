@@ -19,17 +19,8 @@ const WAIT_MS = 5000
  * wait. Each retry builds a new lazy component, because `React.lazy` caches its failure.
  * @param {object} props Everything but `load` is passed on to the piece.
  * @param {() => Promise<{ default: React.ComponentType }>} props.load Must never change.
- * @param {number} [props.renewals]
- * @param {number} [props.waits]
- * @param {number} [props.waitMs]
  */
-export default function LateChrome({
-  load,
-  renewals = DEFAULT_RENEWALS,
-  waits = DEFAULT_WAITS,
-  waitMs = WAIT_MS,
-  ...forwarded
-}) {
+export default function LateChrome({ load, ...forwarded }) {
   const { pathname } = useLocation()
   const [attempt, setAttempt] = useState(0)
   // The page it failed on, not a flag, so a later page change can be told apart from the failure.
@@ -78,7 +69,7 @@ export default function LateChrome({
 
     // The reader has gone somewhere since the piece gave up.
     if (gave !== pathname) {
-      if (spent.current.moved >= renewals) {
+      if (spent.current.moved >= DEFAULT_RENEWALS) {
         tell()
         return
       }
@@ -88,16 +79,16 @@ export default function LateChrome({
     }
 
     // No page change, so wait instead. The effect cleanup clears the timer, so a piece that came back is not fetched again.
-    if (spent.current.waited >= waits) {
+    if (spent.current.waited >= DEFAULT_WAITS) {
       tell()
       return
     }
     const timer = setTimeout(() => {
       spent.current.waited += 1
       renew()
-    }, waitMs)
+    }, WAIT_MS)
     return () => clearTimeout(timer)
-  }, [pathname, gave, renewals, waits, waitMs, tell])
+  }, [pathname, gave, tell])
 
   return (
     <QuietBoundary key={attempt} onFail={failed}>
