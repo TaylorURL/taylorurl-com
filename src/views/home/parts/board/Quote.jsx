@@ -3,8 +3,8 @@ import { leadOf } from '../../../../constants/home/BoardConstants'
 import { ReviewNetwork } from './ReviewNetwork'
 
 // The score is always the review's own; recommend-only networks say so instead.
-export function Quote({ review, sentences = 1, className = '' }) {
-  const lead = leadOf(review.quote, sentences)
+export function Quote({ review, className = '' }) {
+  const lead = leadOf(review.quote, 1)
   return (
     <figure className={className}>
       <ReviewNetwork review={review} />

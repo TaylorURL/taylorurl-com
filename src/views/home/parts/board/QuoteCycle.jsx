@@ -8,7 +8,7 @@ const SWIPE = 40
 
 // Quotes share one grid cell so the band never changes height, and the bar's CSS animation is the
 // clock so fill and change can't drift. Motion starts off so prerender and first render agree.
-export function QuoteCycle({ reviews, sentences = 1, aside = null }) {
+export function QuoteCycle({ reviews, aside = null }) {
   const [active, setActive] = useState(0)
   const [leaving, setLeaving] = useState(null)
   const [paused, setPaused] = useState(false)
@@ -80,7 +80,7 @@ export function QuoteCycle({ reviews, sentences = 1, aside = null }) {
               inert={index !== active}
               className={`transition-[opacity,transform] ease-out-soft [grid-area:1/1] ${state}`}
             >
-              <Quote review={review} sentences={sentences} />
+              <Quote review={review} />
             </div>
           )
         })}
