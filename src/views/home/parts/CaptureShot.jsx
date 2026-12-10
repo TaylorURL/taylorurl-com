@@ -3,7 +3,6 @@ import { useCaptureLadder } from '@hooks/mockups/useCaptureLadder'
 
 const BOX = {
   desktop: { width: '1200', height: '750' },
-  phone: { width: '390', height: '844' },
 }
 
 // Drawn when every source has failed, so the device frame is never left empty.
@@ -30,7 +29,7 @@ function CapturePlate({ project, device, className }) {
  * A client's capture on a lit plane, loaded through captureLadder with a lettered plate as the last fallback.
  * @param {object} props
  * @param {object} props.project - The portfolio entry whose capture it is.
- * @param {'desktop' | 'phone'} props.device - Which of its captures.
+ * @param {'desktop'} props.device - Which of its captures.
  * @param {string} props.alt
  * @param {string} props.className
  */
