@@ -170,7 +170,6 @@ export default function LogoCleaner({ tool }) {
     unmix: true,
     trim: true,
   })
-  const fileRef = useRef(null)
 
   const source = useMemo(() => (image ? pixelsOf(image, PREVIEW_EDGE) : null), [image])
 
@@ -293,7 +292,6 @@ export default function LogoCleaner({ tool }) {
                   </span>
                   <span className={TYPE.small}>PNG, JPG or WebP</span>
                   <input
-                    ref={fileRef}
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     className="sr-only"
