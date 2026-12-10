@@ -2,9 +2,9 @@ import { retryable } from '@utils/loading/RetryImageUtility'
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // The image is a 384-unit square with the lettering across the middle, so it is cropped to the lettering.
-export function Logo({ className = '' }) {
+export function Logo() {
   return (
-    <span className={`relative block h-[28px] w-[100px] overflow-hidden ${className}`.trim()}>
+    <span className="relative block h-[28px] w-[100px] overflow-hidden">
       <img
         src="/images/TaylorURL-Logo.webp"
         alt={SITE.logoAlt}
