@@ -57,7 +57,7 @@ async function announce({ name, email, phone, form, campaign, lead }) {
       replyTo: email || undefined,
       link: {
         label: 'Open the Inbox',
-        url: `${SITE_URL}/console/inbox?view=enquiries${lead?.id ? `&lead=${lead.id}` : ''}`,
+        url: `${SITE_URL}/console/inbox${lead?.id ? `?lead=${lead.id}` : ''}`,
       },
     })
     // The reply header points at the relay so replies get filed on their way to the lead.
