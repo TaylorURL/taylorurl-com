@@ -23,6 +23,9 @@ const PSI = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed'
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']
 const TIMEOUT_MS = 120_000
 const BATCH = 1
+// A full sweep of every pair takes under three hours, so a pair with no reading this much younger
+// than its last try has failed several sweeps in a row.
+const UNMEASURED_HOURS = 12
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -92,6 +95,34 @@ async function measure(url: string, strategy: string, key: string | null) {
   }
 }
 
+/**
+ * Pairs tried in their turn whose reading is missing or older than UNMEASURED_HOURS. Each keeps
+ * every answer failed, so Job Watch, which reads the answers, tickets it; a pair leaves the list
+ * on its own once it is measured again.
+ */
+async function unmeasured(db: ReturnType<typeof serviceClient>) {
+  const [tried, readings, sites] = await Promise.all([
+    db.from('site_speed_attempt').select('site_id, strategy, attempted_at'),
+    db.from('site_speed').select('site_id, strategy, fetched_at'),
+    db.from('analytics_sites').select('id, name'),
+  ])
+  const failed = tried.error ?? readings.error ?? sites.error
+  if (failed) throw new Error(failed.message)
+  const fetched = new Map(
+    (readings.data ?? []).map(r => [`${r.site_id}/${r.strategy}`, Date.parse(r.fetched_at)])
+  )
+  const names = new Map((sites.data ?? []).map(s => [s.id, s.name]))
+  const limit = UNMEASURED_HOURS * 3600_000
+  return (tried.data ?? [])
+    .filter(t => names.has(t.site_id))
+    .filter(t => {
+      const last = fetched.get(`${t.site_id}/${t.strategy}`)
+      return last === undefined || Date.parse(t.attempted_at) - last > limit
+    })
+    .map(t => `${names.get(t.site_id)} ${t.strategy}`)
+    .sort()
+}
+
 Deno.serve(async (req: Request) => {
   const db = serviceClient()
 
@@ -141,5 +172,15 @@ Deno.serve(async (req: Request) => {
     })
   }
 
-  return json({ outcome })
+  // Job Watch reads a top-level error in this answer as a failed call, so a site that cannot be
+  // measured is raised rather than leaving its old figures standing on the Vitals page.
+  const stale = await unmeasured(db)
+  if (stale.length) {
+    return json({
+      outcome,
+      unmeasured: stale,
+      error: `${stale.length} site reading(s) not measured in over ${UNMEASURED_HOURS} hours of tries: ${stale.join(', ')}`,
+    })
+  }
+  return json({ outcome, unmeasured: stale })
 })
