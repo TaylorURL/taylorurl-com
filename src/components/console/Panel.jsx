@@ -3,23 +3,13 @@ import { fadeInUp } from '@constants/animations/AnimationConstants'
 import { SkeletonBar } from './SkeletonBar'
 
 /** A console card: a head with `title`, `aside` and `note`, then the children. */
-export function Panel({
-  title,
-  aside,
-  note,
-  children,
-  className = '',
-  busy,
-  loading,
-  area,
-  style,
-}) {
+export function Panel({ title, aside, note, children, className = '', busy, loading, area }) {
   return (
     <m.section
       {...fadeInUp}
       aria-busy={busy || loading}
       className={`console-card ${className}`}
-      style={area ? { '--area': area, ...style } : style}
+      style={area ? { '--area': area } : undefined}
     >
       <header className="console-card-head">
         <h2>{title}</h2>
