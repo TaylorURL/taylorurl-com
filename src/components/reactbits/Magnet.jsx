@@ -2,15 +2,7 @@ import { useEffect, useRef } from 'react'
 
 const SETTLED = 'translate3d(0px, 0px, 0)'
 
-const Magnet = ({
-  children,
-  padding = 100,
-  disabled = false,
-  magnetStrength = 2,
-  wrapperClassName = '',
-  innerClassName = '',
-  ...props
-}) => {
+const Magnet = ({ children, padding = 100, magnetStrength = 2, wrapperClassName = '' }) => {
   const magnetRef = useRef(null)
   const innerRef = useRef(null)
 
@@ -27,7 +19,7 @@ const Magnet = ({
     // and under a reduced-motion setting the offset is not wanted.
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)')
     const still = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (disabled || !fine.matches || still.matches) {
+    if (!fine.matches || still.matches) {
       settle()
       return
     }
@@ -72,18 +64,17 @@ const Magnet = ({
       if (frame) cancelAnimationFrame(frame)
       settle()
     }
-  }, [padding, disabled, magnetStrength])
+  }, [padding, magnetStrength])
 
   return (
     <div
       ref={magnetRef}
       className={wrapperClassName}
       style={{ position: 'relative', display: 'inline-block' }}
-      {...props}
     >
       <div
         ref={innerRef}
-        className={`transition-transform duration-300 ${innerClassName}`}
+        className="transition-transform duration-300"
         style={{
           transform: SETTLED,
           transitionTimingFunction: 'var(--ease-in-out-soft)',
