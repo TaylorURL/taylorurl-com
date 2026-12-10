@@ -5,7 +5,6 @@ import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { rawBody } from '../lib/utils/http/BodyUtility.js'
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
-import { UUID_PATTERN } from '../lib/utils/db/FieldUtility.js'
 import { notice, sendNotice } from '../lib/services/mail/NoticeService.js'
 import { markLead } from '../lib/services/leads/LeadRecordService.js'
 import { markLead as markSpineLead } from '../lib/services/leads/LeadSpineService.js'
@@ -104,12 +103,6 @@ export function mintedHere(session) {
 /** Stripe may send an expanded object or a bare id. */
 function idOf(object) {
   return typeof object === 'string' ? object : object?.id || null
-}
-
-/** Returned to Stripe and back, so the shape is checked before it reaches the database. */
-function briefId(session) {
-  const held = session?.metadata?.brief_id
-  return typeof held === 'string' && UUID_PATTERN.test(held.trim()) ? held.trim() : null
 }
 
 /**
@@ -519,32 +512,14 @@ export default async function handler(request, response) {
     return response.status(500).json({ error: 'The project was not opened.' })
   }
 
-  // A failed brief attach is logged, not a 500: a redelivery would only redo
-  // finished work. The lead stamp keeps follow-ups off a buyer who has paid.
+  // The lead stamp keeps follow-ups off a buyer who has paid.
   await markLead('bought', email, db)
   await markSpineLead('bought', { email }, db)
-
-  const brief = briefId(session)
-  let carried = brief ? 'stuck' : null
-  if (brief && data?.project_id) {
-    const attached = await db.rpc('project_brief_attach', {
-      p_project: data.project_id,
-      p_brief: brief,
-    })
-    if (attached.error || attached.data?.error) {
-      console.error(
-        'stripe-webhook: the brief was not attached',
-        attached.error?.message || attached.data?.error
-      )
-    } else {
-      carried = 'attached'
-    }
-  }
 
   // First delivery only, so the notice and ad uploads are not repeated.
   // Awaited because a returned serverless function may be frozen mid-fetch.
   if (!data?.repeat) {
-    await announce(purchaseOf(session, args, { project: data?.project_id || null, brief: carried }))
+    await announce(purchaseOf(session, args, { project: data?.project_id || null }))
     await report(session, email, paidAt(event))
   }
 
