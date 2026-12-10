@@ -36,9 +36,12 @@ INTELLIGENCE.md
 .fleet/
 .junie/
 # Schema, migrations, dumps and one-off queries are held privately and never
-# tracked here, so the exclusion carries no exceptions.
+# tracked here. Edge function source is different: it is code that has to be
+# reviewed, restored and shipped like the rest, so supabase/functions/ is the
+# one exception and the *.sql rule above keeps any schema inside it out too.
 *.sql
-supabase/
+supabase/*
+!supabase/functions/
 *.pem
 *.p12
 *.pfx
