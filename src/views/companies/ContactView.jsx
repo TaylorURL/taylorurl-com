@@ -48,16 +48,16 @@ const FIELD_IDS = { phone: 'contact-phone' }
 const FOLDED = ['phone']
 
 /** The photo shows two people, so the circle is cropped to the one who answers. */
-function Face({ size = 52 }) {
+function Face() {
   return (
     <img
       src="/images/trenton-taylor-photo-360.webp"
       alt=""
-      width={size}
-      height={size}
+      width={52}
+      height={52}
       loading="lazy"
       decoding="async"
-      style={{ width: size, height: size }}
+      style={{ width: 52, height: 52 }}
       className="shrink-0 rounded-full object-cover object-[64%_30%]"
       {...retryable()}
     />
