@@ -242,13 +242,6 @@
         "definition": "CHECK ((status = ANY (ARRAY['staging'::text, 'proposed'::text, 'queued'::text, 'running'::text, 'done'::text, 'failed'::text, 'dismissed'::text])))"
       }
     },
-    "sunday_code_logs": {
-      "stream": {
-        "constraint": "sunday_code_logs_stream_check",
-        "allows": ["stdout", "stderr", "meta"],
-        "definition": "CHECK ((stream = ANY (ARRAY['stdout'::text, 'stderr'::text, 'meta'::text])))"
-      }
-    },
     "sunday_code_queue": {
       "status": {
         "constraint": "sunday_code_queue_status_check",
