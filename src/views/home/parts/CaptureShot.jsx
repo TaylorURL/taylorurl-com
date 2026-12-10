@@ -33,9 +33,8 @@ function CapturePlate({ project, device, className }) {
  * @param {'desktop' | 'phone'} props.device - Which of its captures.
  * @param {string} props.alt
  * @param {string} props.className
- * @param {boolean} [props.eager] Fetch with the page instead of on scroll, for first-screen captures.
  */
-export default function CaptureShot({ project, device, alt, className, eager = false }) {
+export default function CaptureShot({ project, device, alt, className }) {
   const { attempt, source, loaded, image } = useCaptureLadder(project, device)
 
   // Set on the first failure so the image goes transparent and the browser's broken-image mark never shows.
@@ -66,7 +65,7 @@ export default function CaptureShot({ project, device, alt, className, eager = f
       alt={alt}
       width={BOX[device].width}
       height={BOX[device].height}
-      loading={eager ? 'eager' : 'lazy'}
+      loading="lazy"
       className={`${loaded || !met ? 'opacity-100' : 'opacity-0'} ${className}`}
     />
   )
