@@ -3,7 +3,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { CARD, TYPE } from '../../constants/kit/KitStyleConstants'
 
 /** A link card: an optional small line on top, a title, a sentence, and a corner arrow. */
-export function LinkCard({ to, href, title, body, meta, className = '' }) {
+export function LinkCard({ to, href, title, body, meta }) {
   const inner = (
     <>
       <span className="flex items-start justify-between gap-4">
@@ -18,7 +18,7 @@ export function LinkCard({ to, href, title, body, meta, className = '' }) {
       {body && <span className={`${TYPE.small} mt-3 block`}>{body}</span>}
     </>
   )
-  const style = `${CARD} group flex h-full flex-col p-8 lg:p-10 ${className}`.trim()
+  const style = `${CARD} group flex h-full flex-col p-8 lg:p-10`
   return to ? (
     <Link to={to} className={style}>
       {inner}
