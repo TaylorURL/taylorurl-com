@@ -832,11 +832,6 @@
   color: var(--paper-ink-mute);
 }
 
-.console-stat-dot {
-  @apply inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full;
-  background-color: var(--accent);
-}
-
 .console-stat-value {
   @apply min-h-[30px] text-[28px] font-semibold tabular-nums leading-none tracking-tight;
   color: var(--paper-ink);
@@ -876,11 +871,6 @@
   gap: calc(var(--console-gap) * 0.75);
   /* Room for a hovered tile to grow into, so the section under the strip never moves. */
   padding-bottom: calc(var(--open-h) + var(--open-gap));
-}
-
-.figures-note {
-  @apply text-[12px];
-  color: var(--paper-ink-faint);
 }
 
 /* ---- the promoted figure ---- */

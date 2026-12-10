@@ -2,20 +2,11 @@ import { SkeletonList } from './SkeletonList'
 
 /**
  * A ranked list where each row's background fills to its share of the top value.
- * `dense` tightens the rows; `expected` is the placeholder row count while loading.
+ * `dense` tightens the rows.
  */
-export function RankedList({
-  rows,
-  nameOf,
-  valueOf,
-  formatValue,
-  empty,
-  loading,
-  expected = 5,
-  dense,
-}) {
+export function RankedList({ rows, nameOf, valueOf, formatValue, empty, loading, dense }) {
   // While loading, show placeholders rather than the empty message, which would be a false finding.
-  if (loading) return <SkeletonList rows={expected} />
+  if (loading) return <SkeletonList rows={5} />
   if (!rows.length) {
     return <p className="px-5 py-10 text-center text-[13px] text-paper-soft">{empty}</p>
   }

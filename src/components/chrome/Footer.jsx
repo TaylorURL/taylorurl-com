@@ -33,11 +33,11 @@ const SOCIAL_MARKS = { facebook: MarkFacebook, instagram: MarkInstagram }
  * Social account icons on thumb-sized round tiles, taking each network's color on hover through
  * `data-mark`. The name is in the label for screen readers.
  */
-function SocialIcons({ className = '' }) {
+function SocialIcons() {
   const accounts = SOCIAL_LINKS.filter(link => link.href && SOCIAL_MARKS[link.brand])
   if (accounts.length === 0) return null
   return (
-    <ul className={`flex gap-3 ${className}`.trim()} aria-label="Follow along">
+    <ul className="flex gap-3" aria-label="Follow along">
       {accounts.map(link => {
         const Mark = SOCIAL_MARKS[link.brand]
         return (

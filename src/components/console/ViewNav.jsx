@@ -4,7 +4,7 @@ import { SkeletonBar } from './SkeletonBar'
  * A row of tabs for a section's views; tabs wrap rather than scroll so none are hidden.
  * A tab's `count` shows a placeholder while loading.
  */
-export function ViewNav({ views, current, onPick, label, loading }) {
+export function ViewNav({ views, current, onPick, label }) {
   return (
     <nav className="console-views" aria-label={label}>
       {views.map(view => (
@@ -15,7 +15,7 @@ export function ViewNav({ views, current, onPick, label, loading }) {
           aria-current={current === view.key ? 'page' : undefined}
         >
           <span className="console-views-name">{view.label}</span>
-          {view.count === undefined ? null : view.loading || loading ? (
+          {view.count === undefined ? null : view.loading ? (
             <SkeletonBar className="w-5" height="h-2.5" />
           ) : (
             <span className="console-views-count">{view.count}</span>
