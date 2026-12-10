@@ -3,10 +3,10 @@ import { Container } from './Container'
 import { Actions } from './Actions'
 
 /** The closing call to action in a blue card. The filled pill is inverted so it shows against the blue. */
-export function CallToAction({ title = 'Tell me about the business.', className = '' }) {
+export function CallToAction({ title = 'Tell me about the business.' }) {
   return (
     <section
-      className={`wa-section px-4 py-12 sm:py-16 lg:px-8 lg:py-[96px] ${className}`.trim()}
+      className="wa-section px-4 py-12 sm:py-16 lg:px-8 lg:py-[96px]"
       aria-label="Get a price"
     >
       <div className="wa-cta-card mx-auto max-w-[1376px] overflow-hidden rounded-[15px] lg:rounded-[25px]">
