@@ -2,9 +2,9 @@ import { Plus } from 'lucide-react'
 import { CARD, TYPE } from '../../constants/kit/KitStyleConstants'
 
 /** Questions that open on tap. Native `<details>`, so they work without scripts and search engines read every answer. */
-export function Questions({ items, className = '' }) {
+export function Questions({ items }) {
   return (
-    <div className={`space-y-2.5 ${className}`.trim()}>
+    <div className="space-y-2.5">
       {items.map(({ q, a }) => (
         <details key={q} className={`${CARD} wa-faq group px-7 sm:px-9`}>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[18px] font-normal leading-[1.4] tracking-[-0.01em] text-ink sm:text-[20px] [&::-webkit-details-marker]:hidden">
