@@ -3,7 +3,7 @@ import { Container } from './Container'
 import { Actions } from './Actions'
 
 /** The closing call to action in a blue card. The filled pill is inverted so it shows against the blue. */
-export function CallToAction({ title = 'Tell me about the business.', label, className = '' }) {
+export function CallToAction({ title = 'Tell me about the business.', className = '' }) {
   return (
     <section
       className={`wa-section px-4 py-12 sm:py-16 lg:px-8 lg:py-[96px] ${className}`.trim()}
@@ -14,7 +14,7 @@ export function CallToAction({ title = 'Tell me about the business.', label, cla
           <div className="max-w-[620px]">
             <h2 className={`${TYPE.h2} !text-white`}>{title}</h2>
           </div>
-          <Actions className="wa-on-blue shrink-0" label={label} place="cta" />
+          <Actions className="wa-on-blue shrink-0" place="cta" />
         </Container>
       </div>
     </section>

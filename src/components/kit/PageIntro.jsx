@@ -10,7 +10,6 @@ export function PageIntro({
   title,
   lead,
   actions = true,
-  actionLabel,
   note,
   media,
   size = 'page',
@@ -37,11 +36,7 @@ export function PageIntro({
               </p>
             )}
             {actions && (
-              <Actions
-                className={`mt-8 ${media ? '' : 'sm:justify-center'}`}
-                label={actionLabel}
-                place="intro"
-              />
+              <Actions className={`mt-8 ${media ? '' : 'sm:justify-center'}`} place="intro" />
             )}
             {note && <p className={`${TYPE.small} mt-5`}>{note}</p>}
             {children}
