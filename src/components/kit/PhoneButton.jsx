@@ -3,7 +3,7 @@ import { COMPANY_PHONE, COMPANY_PHONE_HREF } from '@constants/navigation/Navigat
 import { BUTTONS } from '../../constants/kit/KitStyleConstants'
 
 /** The phone number as the quieter pill. */
-export function PhoneButton({ className = '', place, label }) {
+export function PhoneButton({ className = '', place }) {
   return (
     <a
       href={COMPANY_PHONE_HREF}
@@ -11,7 +11,7 @@ export function PhoneButton({ className = '', place, label }) {
       data-call-place={place}
     >
       <Phone className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
-      <span className="wa-btn-label">{label || `Call ${COMPANY_PHONE}`}</span>
+      <span className="wa-btn-label">{`Call ${COMPANY_PHONE}`}</span>
     </a>
   )
 }

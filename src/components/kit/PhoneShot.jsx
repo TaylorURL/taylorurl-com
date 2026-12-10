@@ -2,10 +2,10 @@ import { SiteShot } from './SiteShot'
 import { ScoreRing } from './ScoreRing'
 
 /** A client's live site on a phone, with its speed score on a chip beside it when given. */
-export function PhoneShot({ project, score = false, className = '' }) {
+export function PhoneShot({ project, score = false }) {
   const mobile = project.pagespeed?.mobile
   return (
-    <div className={`relative mx-auto w-full max-w-[300px] ${className}`.trim()}>
+    <div className="relative mx-auto w-full max-w-[300px]">
       <div className="rounded-[40px] bg-[#0b0b0b] p-[7px] shadow-[0_40px_80px_-24px_rgba(0,0,0,0.7)] ring-1 ring-white/[0.08]">
         <SiteShot project={project} device="phone" className="rounded-[33px]" />
       </div>

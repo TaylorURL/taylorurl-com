@@ -100,12 +100,11 @@ function ClientAvatar({ name, business, displayUrl }) {
  * to the row's height so cards in a row line up at the bottom.
  * @param {object} props
  * @param {object} props.review An entry from `CLIENT_REVIEW_LIST`.
- * @param {string} [props.className] Passed to the figure, so the page showing it sets its width.
  */
-export default function ClientTestimonialCard({ review, className = '' }) {
+export default function ClientTestimonialCard({ review }) {
   return (
     <figure
-      className={`${CARD} relative flex flex-1 flex-col gap-5 overflow-hidden p-6 sm:p-8 ${className}`.trim()}
+      className={`${CARD} relative flex flex-1 flex-col gap-5 overflow-hidden p-6 sm:p-8`}
       data-source={review.source}
       style={{ '--review-ink': reviewSourceInk(review.source) }}
     >

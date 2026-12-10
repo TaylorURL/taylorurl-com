@@ -2,10 +2,10 @@ import { SiteShot } from './SiteShot'
 import { ScoreRing } from './ScoreRing'
 
 /** A client's live site on a laptop window and a phone, with its speed score. */
-export function DeviceShowcase({ project, eager = false, className = '' }) {
+export function DeviceShowcase({ project, eager = false }) {
   const mobile = project.pagespeed?.mobile
   return (
-    <div className={`relative pb-10 pr-6 sm:pb-14 sm:pr-14 ${className}`.trim()}>
+    <div className="relative pb-10 pr-6 sm:pb-14 sm:pr-14">
       <figure className="overflow-hidden rounded-[14px] bg-[var(--card)] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]">
         <div className="flex items-center gap-1.5 bg-[var(--card-hi)] px-4 py-2.5">
           <span className="h-[9px] w-[9px] rounded-full bg-white/[0.16]" aria-hidden="true" />
