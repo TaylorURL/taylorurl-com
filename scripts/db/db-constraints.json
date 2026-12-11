@@ -329,13 +329,6 @@
         "definition": "CHECK ((status = ANY (ARRAY['active'::text, 'paused'::text, 'archived'::text])))"
       }
     },
-    "sunday_reminders": {
-      "status": {
-        "constraint": "sunday_reminders_status_check",
-        "allows": ["pending", "fired", "cancelled"],
-        "definition": "CHECK ((status = ANY (ARRAY['pending'::text, 'fired'::text, 'cancelled'::text])))"
-      }
-    },
     "sunday_scheduled_task_runs": {
       "status": {
         "constraint": "sunday_scheduled_task_runs_status_check",
