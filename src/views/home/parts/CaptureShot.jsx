@@ -3,7 +3,6 @@ import { useCaptureLadder } from '@hooks/mockups/useCaptureLadder'
 
 const BOX = {
   desktop: { width: '1200', height: '750' },
-  phone: { width: '390', height: '844' },
 }
 
 // Drawn when every source has failed, so the device frame is never left empty.
@@ -30,12 +29,11 @@ function CapturePlate({ project, device, className }) {
  * A client's capture on a lit plane, loaded through captureLadder with a lettered plate as the last fallback.
  * @param {object} props
  * @param {object} props.project - The portfolio entry whose capture it is.
- * @param {'desktop' | 'phone'} props.device - Which of its captures.
+ * @param {'desktop'} props.device - Which of its captures.
  * @param {string} props.alt
  * @param {string} props.className
- * @param {boolean} [props.eager] Fetch with the page instead of on scroll, for first-screen captures.
  */
-export default function CaptureShot({ project, device, alt, className, eager = false }) {
+export default function CaptureShot({ project, device, alt, className }) {
   const { attempt, source, loaded, image } = useCaptureLadder(project, device)
 
   // Set on the first failure so the image goes transparent and the browser's broken-image mark never shows.
@@ -66,7 +64,7 @@ export default function CaptureShot({ project, device, alt, className, eager = f
       alt={alt}
       width={BOX[device].width}
       height={BOX[device].height}
-      loading={eager ? 'eager' : 'lazy'}
+      loading="lazy"
       className={`${loaded || !met ? 'opacity-100' : 'opacity-0'} ${className}`}
     />
   )

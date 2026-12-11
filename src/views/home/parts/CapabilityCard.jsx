@@ -5,14 +5,12 @@ import Reveal from '@components/page-bands/Reveal'
 // Shared by both sites' bands so a restyle lands once and the two cannot drift apart.
 
 // The corner arrow is part of the same link as the label, so the card has one tab stop.
-// Reveal wraps the article itself; a wrapper would become a grid cell and need the wide card's span.
-export function CapabilityCard({ title, blurb, to, cta, children, wide }) {
+// Reveal wraps the article itself; a wrapper would become a grid cell.
+export function CapabilityCard({ title, blurb, to, cta, children }) {
   return (
     <Reveal
       as="article"
-      className={`card-lift group/card relative flex flex-col overflow-hidden bg-paper ${
-        wide ? 'md:col-span-2' : ''
-      }`}
+      className="card-lift group/card relative flex flex-col overflow-hidden bg-paper"
     >
       <div className="flex flex-col gap-3 p-8 pr-16 sm:p-10 sm:pr-20">
         <h3 className="display-6 font-semibold leading-[1.15] tracking-tight text-ink-paper [text-wrap:balance]">

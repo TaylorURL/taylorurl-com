@@ -118,12 +118,12 @@ function stripDays(days) {
 }
 
 // Pinned to the right edge so a narrow phone keeps the most recent days.
-function UptimeStrip({ days, className = '' }) {
+function UptimeStrip({ days }) {
   const shown = stripDays(days)
   if (!shown.length) return null
   return (
     <div
-      className={`flex h-4 w-fit max-w-full items-stretch justify-end gap-[2px] overflow-hidden ${className}`}
+      className={`flex h-4 w-fit max-w-full items-stretch justify-end gap-[2px] overflow-hidden`}
       aria-hidden="true"
     >
       {shown.map(day => (
@@ -147,7 +147,7 @@ function Placeholder({ className = '' }) {
 }
 
 // Sized from the last visit so the card does not jump when the rows land.
-function PlaceholderRows({ rows, height, lastHeight, lines = 2 }) {
+function PlaceholderRows({ rows, height, lastHeight }) {
   return Array.from({ length: rows }).map((_, row) => (
     <li
       key={row}
@@ -156,7 +156,7 @@ function PlaceholderRows({ rows, height, lastHeight, lines = 2 }) {
       aria-hidden="true"
     >
       <Placeholder className="h-4 w-full max-w-[11rem]" />
-      {lines > 1 && <Placeholder className="mt-2.5 h-4 w-full" />}
+      <Placeholder className="mt-2.5 h-4 w-full" />
     </li>
   ))
 }
@@ -177,11 +177,11 @@ function Quiet({ children }) {
 }
 
 // At desk width the page is screen height, so the card body scrolls inside the card.
-function Card({ area, title, aside, className = '', children, foot }) {
+function Card({ area, title, aside, children, foot }) {
   return (
     <section
       aria-label={title}
-      className={`${CARD} flex min-h-0 flex-col ${className}`}
+      className={`${CARD} flex min-h-0 flex-col`}
       style={area ? { '--area': area } : undefined}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 pb-2 pt-5 sm:px-6">

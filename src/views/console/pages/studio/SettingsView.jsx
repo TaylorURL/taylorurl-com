@@ -51,11 +51,8 @@ function TextField({
   onChange,
   autoComplete,
   placeholder,
-  invalid,
   measure = 'w-full max-w-[30rem]',
 }) {
-  // Red alone tells color-blind and screen-reader users nothing, so the error is also set on the input.
-  const noteId = invalid ? `${id}-note` : undefined
   return (
     <div className={measure}>
       <label htmlFor={id} className={`${MONO_LABEL} text-paper-faint`}>
@@ -67,16 +64,9 @@ function TextField({
         value={value}
         autoComplete={autoComplete}
         placeholder={placeholder}
-        aria-invalid={invalid ? 'true' : undefined}
-        aria-describedby={noteId}
         onChange={event => onChange(event.target.value)}
         className={`${FIELD} mt-1.5`}
       />
-      {invalid && (
-        <p id={noteId} className="mt-1.5 text-[12px] text-[color:var(--danger-on-paper)]">
-          {invalid}
-        </p>
-      )}
     </div>
   )
 }

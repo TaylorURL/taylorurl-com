@@ -5,9 +5,9 @@ import { Band } from '@components/kit/Band'
 import { TYPE } from '@constants/kit/KitStyleConstants'
 import { BLOG_POSTS } from '@constants/blog/BlogPostConstants'
 
-export default function BlogCarousel({ count = 6, last = false }) {
+export default function BlogCarousel({ last = false }) {
   const track = useRef(null)
-  const posts = BLOG_POSTS.slice(0, count)
+  const posts = BLOG_POSTS.slice(0, 6)
   if (posts.length === 0) return null
   const step = direction => {
     const row = track.current

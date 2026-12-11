@@ -5,7 +5,7 @@ import { BBB_PROFILE_URL, bbbAccredited } from '@constants/reputation/BBBConstan
 import { reviewSource } from '@constants/reputation/ReviewConstants'
 
 // Drawn only while the seal is held, so the claim cannot outlast the accreditation.
-export function BBBAccredited({ className = '' }) {
+export function BBBAccredited() {
   const network = reviewSource('bbb')
   const Mark = reviewSourceMark('bbb')
   if (!bbbAccredited() || !BBB_PROFILE_URL || !network) return null
@@ -15,7 +15,7 @@ export function BBBAccredited({ className = '' }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${network.longLabel}: see the BBB profile`}
-      className={`${CARD} group inline-flex min-h-[48px] items-center gap-3 py-2 pl-3 pr-4 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-ink/10 ${className}`.trim()}
+      className={`${CARD} group inline-flex min-h-[48px] items-center gap-3 py-2 pl-3 pr-4 text-[15px] font-medium text-ink transition-colors duration-150 hover:bg-ink/10`}
     >
       {Mark && (
         <Mark

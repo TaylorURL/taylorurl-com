@@ -44,19 +44,12 @@ function messageFrom(fields) {
   return site ? `${written}\n\n${SITE_ASKED}: ${site}` : written
 }
 
-/** What sits under a field: the fault when it was refused, otherwise its note. */
-function Hint({ id, note, error }) {
-  if (error) {
-    return (
-      <p id={`${id}-error`} className={FIELD_FAULT} role="alert">
-        {error}
-      </p>
-    )
-  }
-  if (!note) return null
+/** What sits under a field: the fault when it was refused. */
+function Hint({ id, error }) {
+  if (!error) return null
   return (
-    <p id={`${id}-note`} className="mt-2 text-[14px] text-ink-mute">
-      {note}
+    <p id={`${id}-error`} className={FIELD_FAULT} role="alert">
+      {error}
     </p>
   )
 }
@@ -353,7 +346,6 @@ export default function StartView() {
                         className="field"
                         placeholder="yourbusiness.com"
                       />
-                      <Hint id="website" />
                     </div>
 
                     <fieldset>
