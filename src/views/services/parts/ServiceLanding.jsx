@@ -15,12 +15,10 @@ import { CLIENT_PROJECTS } from '@constants/portfolio/PortfolioConstants'
 import { IS_SECOND_SITE } from '../../../../lib/constants/site/CurrentSiteConstants.js'
 
 /** A list of ticks in one card, in two columns on a wide screen. */
-export function CoverList({ items, className = '' }) {
+export function CoverList({ items }) {
   const half = Math.ceil(items.length / 2)
   return (
-    <div
-      className={`${CARD} grid gap-x-12 gap-y-3.5 p-6 sm:p-8 md:grid-cols-2 ${className}`.trim()}
-    >
+    <div className={`${CARD} grid gap-x-12 gap-y-3.5 p-6 sm:p-8 md:grid-cols-2`}>
       <CheckList items={items.slice(0, half)} />
       <CheckList items={items.slice(half)} />
     </div>
