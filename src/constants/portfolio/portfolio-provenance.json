@@ -1,41 +1,41 @@
 {
-  "measured": "2026-12-11",
+  "measured": "2026-12-12",
   "readings": {
     "https://baytowngokarts.com": {
       "slug": "speedway-146",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
-        "mobile": [100, 100, 100, 100, 100],
-        "desktop": [100, 100, 90, 100, 100]
+        "mobile": [100, 100, 100],
+        "desktop": [100, 100, 100]
       },
       "confirmed": {
-        "mobile": true,
-        "desktop": true
+        "mobile": false,
+        "desktop": false
       }
     },
     "https://impressivaprinting.com": {
       "slug": "impressiva-printing",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
         "mobile": [100, 100, 100],
-        "desktop": [100, 100, 100, 100, 100]
+        "desktop": [100, 100, 100]
       },
       "confirmed": {
         "mobile": false,
-        "desktop": true
+        "desktop": false
       }
     },
     "https://dickinsonbayoufleeting.com": {
       "slug": "dickinson-bayou-fleeting",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
-        "mobile": [100, 100, 100],
+        "mobile": [99, 100, 100],
         "desktop": [100, 100, 100]
       },
       "confirmed": {
@@ -47,10 +47,10 @@
       "slug": "dylan-jordan-real-estate",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
         "mobile": [100, 100, 100],
-        "desktop": [100, 100]
+        "desktop": [100, 100, 100]
       },
       "confirmed": {
         "mobile": false,
@@ -61,7 +61,7 @@
       "slug": "southeast-arbor-care",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
         "mobile": [100, 100, 100],
         "desktop": [100, 100, 100]
@@ -75,10 +75,10 @@
       "slug": "tiretracker",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
         "mobile": [100, 100, 100],
-        "desktop": [100, 98, 100]
+        "desktop": [100, 100, 100]
       },
       "confirmed": {
         "mobile": false,
@@ -89,10 +89,10 @@
       "slug": "deluxfit-by-angie",
       "mobile": 98,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
-        "mobile": [98, 98, 98],
-        "desktop": [99, 100, 100]
+        "mobile": [98, 99, 98],
+        "desktop": [100, 100, 100]
       },
       "confirmed": {
         "mobile": false,
@@ -103,9 +103,9 @@
       "slug": "hollingshead-harbor",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
-        "mobile": [99, 100, 100],
+        "mobile": [100, 100, 99],
         "desktop": [100, 100, 100]
       },
       "confirmed": {
@@ -117,7 +117,7 @@
       "slug": "compound-scale-services",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
         "mobile": [100, 100, 100],
         "desktop": [100, 100, 100]
@@ -131,9 +131,9 @@
       "slug": "faded-barber-shop",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
-        "mobile": [100, 100],
+        "mobile": [100, 100, 100],
         "desktop": [100, 100, 100]
       },
       "confirmed": {
@@ -145,7 +145,7 @@
       "slug": "delux-financial-solutions",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
         "mobile": [100, 100, 100],
         "desktop": [100, 100, 100]
@@ -159,7 +159,7 @@
       "slug": "setx-football",
       "mobile": 100,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
         "mobile": [100, 100, 100],
         "desktop": [100, 100, 100]
@@ -171,11 +171,11 @@
     },
     "https://www.smyrnatools.com": {
       "slug": "smyrna-tools",
-      "mobile": 100,
+      "mobile": 99,
       "desktop": 100,
-      "measured": "2026-12-11",
+      "measured": "2026-12-12",
       "runs": {
-        "mobile": [100, 100, 99],
+        "mobile": [99, 95, 100],
         "desktop": [100, 100, 100]
       },
       "confirmed": {
