@@ -192,7 +192,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Baytown, Texas',
     description:
       'Every mixer, tractor, and trailer a concrete producer owns, plus the operators running them and the plant figures they produce, behind one sign-in. The public side of the site is the door and nothing else.',
-    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-09' },
+    pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2026-12-12' },
     hasStudy: true,
   },
 ]
