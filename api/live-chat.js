@@ -517,7 +517,7 @@ async function record(db, { session, caller, entryPath, message, reply, read, co
     )
     if (error) throw error
 
-    await db.from('live_chat_messages').insert([
+    const { error: messagesError } = await db.from('live_chat_messages').insert([
       {
         session_id: session,
         role: 'visitor',
@@ -526,8 +526,9 @@ async function record(db, { session, caller, entryPath, message, reply, read, co
         labels: read.labels,
         caller_hash: caller,
       },
-      { session_id: session, role: 'assistant', body: reply },
+      { session_id: session, role: 'assistant', body: reply, labels: [] },
     ])
+    if (messagesError) throw messagesError
 
     // The notice goes out once, on the turn the address first appears.
     const fresh = (left.email || left.phone) && !existing?.notified
