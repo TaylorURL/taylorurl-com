@@ -68,9 +68,6 @@ jobs:
           # workflow writes from then on.
           git config user.name "Trenton Taylor"
           git config user.email "trenton.taylor.email@gmail.com"
-          git checkout -b "$branch"
-          git add -A
-          git commit -m "Refresh the portfolio previews that moved" -m "${moved} committed shot(s) no longer matched the live site."
           # Every preview is taken again from the live sites on each run, so these
           # shots carry everything an earlier recapture was still waiting to land
           # and that pull request is redundant. It is closed and its branch
@@ -79,6 +76,12 @@ jobs:
           # with them: the name is the UTC date, GitHub starts a scheduled run
           # anywhere in the day it likes, and git refuses a push at a ref that
           # already carries commits.
+          #
+          # All of it runs while the checkout is still standing on main, because
+          # `--delete-branch` takes the local branch of that name as well as the
+          # remote one. Yesterday's name is often today's, so closing after the
+          # branch was cut deletes the branch this run just committed on and the
+          # push that follows has nothing to send.
           gh pr list --state open --json number,headRefName \
             --jq '.[] | select(.headRefName | startswith("portfolio-captures/")) | .number' |
             while read -r open_pr; do
@@ -86,6 +89,9 @@ jobs:
                 --comment "Every preview has since been captured again from the live sites, so a newer pull request carries these shots."
             done
           git push origin --delete "$branch" 2>/dev/null || true
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "Refresh the portfolio previews that moved" -m "${moved} committed shot(s) no longer matched the live site."
           git push -u origin "$branch"
           gh pr create --base main --head "$branch" \
             --title "Refresh the portfolio previews that moved" \
