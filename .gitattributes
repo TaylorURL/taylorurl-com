@@ -1,0 +1,5 @@
+# The portfolio previews are rendered from the live sites rather than authored,
+# and a re-render of an unchanged page is not byte-for-byte stable, so a shot can
+# come back identical to one an earlier capture replaced. Marking them generated
+# keeps that from reading as a file being put back the way it was.
+public/portfolio/*.webp linguist-generated=true
