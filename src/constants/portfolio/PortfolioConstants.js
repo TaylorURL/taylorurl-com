@@ -103,7 +103,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Houston, Texas',
     description:
       'Memberships, online coaching, and one-to-one sessions, each priced on a page of its own and sold through a checkout. The client then signs in to the same app for their plan, their nutrition, their bookings, and a thread with the coach.',
-    pagespeed: { mobile: 98, desktop: 99, runs: 3, measured: '2026-12-17' },
+    pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2026-12-18' },
     hasStudy: true,
   },
   {
@@ -192,7 +192,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Baytown, Texas',
     description:
       'Every mixer, tractor, and trailer a concrete producer owns, plus the operators running them and the plant figures they produce, behind one sign-in. The public side of the site is the door and nothing else.',
-    pagespeed: { mobile: 96, desktop: 100, runs: 3, measured: '2026-12-17' },
+    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-18' },
     hasStudy: true,
   },
 ]
