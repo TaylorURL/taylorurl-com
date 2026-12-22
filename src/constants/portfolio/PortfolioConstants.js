@@ -29,7 +29,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Pasadena, Texas',
     description:
       'A hundred business cards or a ten-foot vinyl banner, off five different presses in one Pasadena shop. Customers upload the artwork, approve the proof, and follow the job through the pipeline the floor runs on.',
-    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-09' },
+    pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2026-12-22' },
     hasStudy: true,
   },
   {
