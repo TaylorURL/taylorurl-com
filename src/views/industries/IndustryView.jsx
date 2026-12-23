@@ -147,8 +147,11 @@ export default function IndustryView() {
           <div>
             <p>{copy.toolsDescription}</p>
             <ul>
-              {toolsForTrade(trade).map(tool => (
-                <li key={tool.id}>{tool.name}</li>
+              {toolsForTrade(trade).map(({ id, name, mark: Mark }) => (
+                <li key={id}>
+                  {Mark && <Mark aria-hidden="true" />}
+                  {name}
+                </li>
               ))}
             </ul>
             <p className="tu-trade-small">{TOOL_NOTE}</p>

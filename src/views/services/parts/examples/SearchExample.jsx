@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { SERVICE_AREAS } from '@constants/seo/SEOConstants'
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { Band } from '@components/site/Band'
 
 const TOWNS = SERVICE_AREAS.slice(0, 8)
@@ -16,7 +17,10 @@ export default function SearchExample({ title, lead, actions, local }) {
       </div>
       <div className="tu-sv-search-box">
         <p className="tu-sv-search-line" aria-live="polite">
-          tree service in <mark>{town.toLowerCase()}</mark>
+          <BrandLogo name="google" />
+          <span>
+            tree service in <mark>{town.toLowerCase()}</mark>
+          </span>
         </p>
         <div role="group" aria-label="Search from another town">
           {TOWNS.map(name => (

@@ -3,7 +3,7 @@ export default function Shop({ children }) {
   return (
     <div className="tu-shop">
       <div className="tu-shop-sign">{children}</div>
-      <svg viewBox="0 0 96 44" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <svg viewBox="0 0 96 44" aria-hidden="true">
         <path className="is-wall" d="M0 0h96v44H0z" />
         <path className="is-white" d="M4 2h88v5H4z" />
         <path

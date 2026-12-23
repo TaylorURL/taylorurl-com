@@ -1,3 +1,4 @@
+import { BrandLogo } from '@components/marks/BrandLogo'
 import SEO from '@components/seo/SEO'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
@@ -12,7 +13,21 @@ const PAGE_PATH = PAGE?.path
 const PAGE_NAME = PAGE?.name
 
 const FACTS = [
-  { label: 'Published on', value: 'The App Store and Google Play' },
+  {
+    label: 'Published on',
+    value: (
+      <span className="tu-stores">
+        <span className="tu-brand">
+          <BrandLogo name="apple" />
+          The App Store
+        </span>
+        <span className="tu-brand">
+          <BrandLogo name="googleplay" />
+          Google Play
+        </span>
+      </span>
+    ),
+  },
   { label: 'Price', value: 'One build fee, then a monthly' },
   { label: 'Store fees', value: 'Paid by you, straight to the stores' },
 ]

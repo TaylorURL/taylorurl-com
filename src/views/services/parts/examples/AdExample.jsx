@@ -1,20 +1,24 @@
 import { useState } from 'react'
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { Band } from '@components/site/Band'
 
 const ADS = [
   {
+    brand: 'google',
     where: 'Google search ad',
     text: 'Storm took a tree down? We answer nights.',
     campaign: 'Storm cleanup',
     did: 'Called from the page',
   },
   {
+    brand: 'facebook',
     where: 'Facebook ad',
     text: 'Stumps ground out, yard raked before we leave.',
     campaign: 'Stump grinding',
     did: 'Sent the estimate form',
   },
   {
+    brand: 'instagram',
     where: 'Instagram ad',
     text: 'Oak too close to the roof? Free look this week.',
     campaign: 'Spring trimming',
@@ -44,7 +48,10 @@ export default function AdExample({ title, lead, actions }) {
               aria-pressed={index === at}
               onClick={() => setAt(index)}
             >
-              <span>{entry.where}</span>
+              <span className="tu-brand">
+                <BrandLogo name={entry.brand} tile />
+                {entry.where}
+              </span>
               <b>{entry.text}</b>
             </button>
           ))}
@@ -61,7 +68,10 @@ export default function AdExample({ title, lead, actions }) {
             </div>
             <div className="is-mark">
               <dt>What brought them</dt>
-              <dd>{ad.where}</dd>
+              <dd className="tu-brand">
+                <BrandLogo name={ad.brand} tile />
+                {ad.where}
+              </dd>
             </div>
             <div>
               <dt>Campaign</dt>

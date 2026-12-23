@@ -3,6 +3,7 @@ import CheckProgress from '@components/conversion/CheckProgress'
 import CheckScope from '@components/conversion/CheckScope'
 import SEO from '@components/seo/SEO'
 import { Answer } from '@components/site/Answer'
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { Band } from '@components/site/Band'
 import { ClientShot } from '@components/site/ClientShot'
 import { Closing } from '@components/site/Closing'
@@ -203,8 +204,14 @@ export default function SpeedCheckView() {
         className={`tu-speed-top ${status === 'idle' ? '' : 'is-working'}`.trim()}
         title="How your site loads on a phone."
         lead={
-          status === 'idle' &&
-          'Google measures the page on its own hardware and scores it out of a hundred.'
+          status === 'idle' && (
+            <span className="tu-brand">
+              <BrandLogo name="google" tile />
+              <span>
+                Google measures the page on its own hardware and scores it out of a hundred.
+              </span>
+            </span>
+          )
         }
       >
         {status === 'idle' && form}

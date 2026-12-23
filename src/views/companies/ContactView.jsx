@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import SEO from '@components/seo/SEO'
 import SendButton from '@components/conversion/SendButton'
 import ContactMethodChoice from '@components/conversion/ContactMethodChoice'
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { ActionLink } from '@components/site/ActionLink'
 import { Band } from '@components/site/Band'
 import { Fields } from '@components/site/Fields'
@@ -12,6 +13,7 @@ import {
   COMPANY_PHONE_HREF,
   DEFAULT_CONTACT_METHOD,
   SALES_EMAIL,
+  SOCIAL_LINKS,
 } from '@constants/navigation/NavigationConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { QUESTIONS } from '@lib/constants/enquiries/QuestionConstants.js'
@@ -345,6 +347,23 @@ export default function ContactView() {
           <div>
             <dt>{CONTACT.place.label}</dt>
             <dd>{CONTACT.place.value}</dd>
+          </div>
+          <div>
+            <dt>Social</dt>
+            <dd className="tu-stores">
+              {SOCIAL_LINKS.filter(link => link.href).map(link => (
+                <a
+                  key={link.brand}
+                  className="tu-brand"
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BrandLogo name={link.brand} />
+                  {link.label}
+                </a>
+              ))}
+            </dd>
           </div>
         </dl>
       </Band>

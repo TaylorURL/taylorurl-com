@@ -1,14 +1,14 @@
 /* ---- A trade's page ---- */
 
 .tu-trade-top {
-  padding-top: clamp(24px, 3vw, 44px);
+  padding-top: clamp(24px, 2.25vw, 33px);
   padding-bottom: 0;
 }
 .tu-trade-top h1 {
-  font-size: clamp(37px, 4.7vw, 78px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(31px, 2.95vw, 49px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .tu-trade-say {
@@ -17,7 +17,7 @@
   margin-top: 16px;
 }
 .tu-trade-say > p {
-  font-size: clamp(18px, 1.45vw, 22px);
+  font-size: clamp(18px, 1.38vw, 21px);
   line-height: 1.4;
 }
 :is(.tu-trade-top, .tu-trades-top) .tu-acts {
@@ -41,7 +41,7 @@
   font-size: 16px;
 }
 .tu-ex-needs button {
-  min-height: 52px;
+  min-height: 47px;
   padding: 10px var(--tu-gut);
   background: var(--tu-deep);
   color: #fff;
@@ -88,11 +88,11 @@
   gap: 24px;
   padding: 14px var(--tu-gut);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .tu-ex-head ul {
   display: none;
-  gap: 32px;
+  gap: 28px;
   font-weight: 500;
 }
 .tu-ex-front {
@@ -105,10 +105,10 @@
   padding: 0 12px 0 var(--tu-gut);
 }
 .tu-ex-headline {
-  font-size: clamp(26px, 5vw, 86px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(24px, 3.08vw, 53px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .tu-ex-button {
@@ -117,7 +117,7 @@
   padding: 10px 14px;
   background: var(--ex-act);
   color: var(--ex-act-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .tu-ex-picture {
   position: relative;
@@ -156,7 +156,7 @@
 .tu-ex-title {
   margin-bottom: 8px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .tu-ex-blocks dl > div,
 .tu-ex-blocks li {
@@ -171,7 +171,7 @@
   gap: 10px;
 }
 .tu-ex-blocks dd {
-  font-weight: 700;
+  font-weight: 600;
 }
 .tu-ex-map {
   display: block;
@@ -182,7 +182,7 @@
 .tu-ex-map text {
   fill: var(--tu-navy);
   font-size: 4px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .tu-ex-blocks .tu-ex-shots {
   display: grid;
@@ -213,7 +213,7 @@
   padding: 9px 14px;
   background: var(--ex-bg);
   color: var(--ex-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 .tu-ex .is-marked:not(.tu-ex-picture),
 .tu-ex .tu-ex-picture.is-marked p {
@@ -224,7 +224,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 0 8px var(--tu-mark);
+  box-shadow: inset 0 0 0 4px var(--tu-mark);
 }
 .tu-ex .is-marked .tu-ex-send {
   background: var(--tu-navy);
@@ -234,7 +234,7 @@
   .tu-trade-top {
     display: grid;
     grid-template-columns: 7fr 5fr;
-    column-gap: clamp(40px, 5vw, 88px);
+    column-gap: clamp(31px, 3vw, 53px);
   }
   .tu-trade-say {
     align-self: end;
@@ -243,7 +243,7 @@
   .tu-ex-stage {
     flex-direction: column;
     grid-column: 1 / 3;
-    margin-top: clamp(24px, 2vw, 32px);
+    margin-top: clamp(24px, 1.73vw, 28px);
   }
   .tu-ex-needs {
     grid-template-columns: repeat(4, 1fr);
@@ -253,7 +253,7 @@
     padding-top: 0;
   }
   .tu-ex-needs button {
-    min-height: 78px;
+    min-height: 58px;
     padding: 12px 24px;
   }
   .tu-ex-needs p + button {
@@ -264,7 +264,7 @@
   }
   .tu-ex-head {
     padding-block: 18px;
-    font-size: 21px;
+    font-size: 20px;
   }
   .tu-ex-head ul {
     display: flex;
@@ -274,7 +274,7 @@
     height: clamp(300px, 27vw, 460px);
   }
   .tu-ex-words {
-    padding-right: 40px;
+    padding-right: 31px;
   }
   .tu-ex-button {
     margin-top: 24px;
@@ -291,7 +291,7 @@
   }
   .tu-ex-blocks > div {
     grid-area: auto;
-    padding: 24px 28px 32px;
+    padding: 24px 26px 28px;
     visibility: visible;
   }
   .tu-ex-blocks > div:first-child {
@@ -301,7 +301,7 @@
     padding-right: var(--tu-gut);
   }
   .tu-ex-title {
-    font-size: 22px;
+    font-size: 21px;
   }
 }
 
@@ -312,24 +312,24 @@
   font-size: 20px;
 }
 .tu-trade-pages h3 {
-  margin-top: 48px;
-  font-size: clamp(26px, 2.3vw, 34px);
-  font-weight: 700;
+  margin-top: 35px;
+  font-size: clamp(24px, 1.83vw, 27px);
+  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 .tu-trade-pages > div > h3 + p {
   margin-top: 10px;
 }
 .tu-trade-pages ul {
-  margin-top: 28px;
+  margin-top: 26px;
 }
 .tu-trade-pages li {
   padding: 20px 0 24px;
-  border-top: 2px solid var(--tu-line);
+  border-top: 1px solid var(--tu-line);
 }
 .tu-trade-pages b {
-  font-size: 24px;
+  font-size: 23px;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -340,17 +340,26 @@
 }
 .tu-trade-answer {
   display: grid;
-  gap: 28px;
+  gap: 26px;
+}
+.tu-trade-tools li {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.tu-trade-tools li svg {
+  width: 0.85em;
+  height: 0.85em;
 }
 .tu-trade-tools ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 26px;
+  gap: 6px 25px;
   margin-top: 22px;
   padding: 18px 0;
-  border-block: 2px solid var(--tu-line);
+  border-block: 1px solid var(--tu-line);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.015em;
 }
 .tu-trade-small {
@@ -360,10 +369,10 @@
 }
 .tu-trade-towns h2 {
   max-width: 14em;
-  font-size: clamp(34px, 4.4vw, 68px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(29px, 2.85vw, 44px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-trade-towns > p {
   max-width: 34em;
@@ -374,16 +383,16 @@
 .tu-trade-towns ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 36px;
-  margin-top: 32px;
+  gap: 4px 29px;
+  margin-top: 28px;
 }
 .tu-trade-towns a {
   display: inline-flex;
-  min-height: 52px;
+  min-height: 47px;
   align-items: center;
-  font-size: clamp(28px, 3.2vw, 48px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: clamp(26px, 2.27vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .tu-trade-towns a:hover {
   text-decoration: underline;
@@ -394,30 +403,30 @@
   .tu-trade-pages {
     display: grid;
     grid-template-columns: 5fr 7fr;
-    gap: clamp(40px, 6vw, 104px);
+    gap: clamp(31px, 3.46vw, 60px);
   }
   .tu-trade-pages ul {
     margin-top: 8px;
   }
   .tu-trade-answer {
     grid-template-columns: 5fr 7fr;
-    gap: clamp(40px, 5vw, 88px);
-    margin-top: 56px !important;
+    gap: clamp(31px, 3vw, 53px);
+    margin-top: 38px !important;
   }
 }
 
 /* ---- Every trade ---- */
 
 .tu-trades-top {
-  padding-top: clamp(28px, 3.4vw, 52px);
-  padding-bottom: clamp(28px, 2.6vw, 40px);
+  padding-top: clamp(26px, 2.39vw, 37px);
+  padding-bottom: clamp(26px, 2.03vw, 31px);
 }
 .tu-trades-top h1 {
   max-width: 9em;
-  font-size: min(13vw, 122px);
-  font-weight: 700;
-  line-height: 0.94;
-  letter-spacing: -0.045em;
+  font-size: min(10.2vw, 71px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-trades-top > div {
   display: grid;
@@ -426,7 +435,7 @@
 }
 .tu-trades-top p {
   max-width: 30em;
-  font-size: clamp(19px, 1.6vw, 24px);
+  font-size: clamp(19px, 1.47vw, 22px);
   line-height: 1.35;
 }
 .tu-trades-strip {
@@ -442,10 +451,10 @@
   display: none;
 }
 .tu-trades-about h2 {
-  font-size: clamp(34px, 3.6vw, 56px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(29px, 2.44vw, 38px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-trades-about > p {
   max-width: 28em;
@@ -454,7 +463,7 @@
 }
 .tu-trades-about > a {
   display: block;
-  margin-top: 28px;
+  margin-top: 26px;
   color: var(--tu-soft);
   font-size: 16px;
 }
@@ -472,17 +481,17 @@
 }
 .tu-trades-about a:hover b {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 .tu-trades-list {
-  margin-top: 36px;
+  margin-top: 29px;
 }
 .tu-trades-list li {
-  border-top: 2px solid var(--tu-line);
+  border-top: 1px solid var(--tu-line);
 }
 .tu-trades-list li:last-child {
-  border-bottom: 2px solid var(--tu-line);
+  border-bottom: 1px solid var(--tu-line);
 }
 .tu-trades-list a {
   display: grid;
@@ -498,9 +507,9 @@
 }
 .tu-trades-list b {
   display: block;
-  font-size: clamp(27px, 3.6vw, 54px);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(25px, 2.47vw, 37px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-trades-list a:hover b {
   text-decoration: underline;
@@ -530,7 +539,7 @@
   }
   .tu-trades-list a {
     grid-template-columns: 132px 1fr;
-    gap: 28px;
+    gap: 26px;
   }
 }
 @media (min-width: 1000px) {
@@ -543,30 +552,30 @@
   .tu-trades-top > div {
     grid-template-columns: 1fr auto;
     align-items: end;
-    gap: 48px;
+    gap: 35px;
   }
   .tu-trades-group {
     display: grid;
     grid-template-columns: 4fr 8fr;
-    gap: clamp(40px, 6vw, 104px);
+    gap: clamp(31px, 3.46vw, 60px);
   }
   .tu-trades-list {
     margin: 0;
   }
   .tu-trades-group.is-long {
     grid-template-columns: 1fr;
-    gap: 48px;
+    gap: 35px;
   }
   .is-long .tu-trades-about {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: end;
-    gap: clamp(40px, 6vw, 104px);
+    gap: clamp(31px, 3.46vw, 60px);
   }
   .is-long .tu-trades-list {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    column-gap: clamp(40px, 6vw, 104px);
+    column-gap: clamp(31px, 3.46vw, 60px);
   }
   .is-long .tu-trades-list li:last-child {
     border-bottom: 0;

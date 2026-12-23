@@ -13,7 +13,7 @@
   --danger-on-paper: #b3151f;
 }
 .tu-chat .tu-msg {
-  --px: 4px;
+  --px: 2px;
 }
 .tu-chat-field {
   box-shadow: 0 0 0 1px var(--tu-navy);
@@ -65,6 +65,6 @@
 /* At the end of a page nothing is left to scroll, so the footer ends above the button. */
 @media (max-width: 999px) {
   .tu-shell:has(.tu-chat-open) .tu-foot {
-    padding-bottom: 92px;
+    padding-bottom: 55px;
   }
 }

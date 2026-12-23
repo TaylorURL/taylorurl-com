@@ -1,6 +1,7 @@
 import SEO from '@components/seo/SEO'
 import { ActionLink } from '@components/site/ActionLink'
 import { ToolPaypal } from '@components/marks/ToolPaypal'
+import { ToolQuickBooks } from '@components/marks/ToolQuickBooks'
 import { ToolSquare } from '@components/marks/ToolSquare'
 import { ToolStripe } from '@components/marks/ToolStripe'
 import { serves } from '@constants/navigation/NavigationConstants'
@@ -55,7 +56,7 @@ const PLATFORMS = [
   { name: 'Jobber' },
   { name: 'Housecall Pro' },
   { name: 'ServiceTitan' },
-  { name: 'QuickBooks' },
+  { name: 'QuickBooks', mark: ToolQuickBooks },
   { name: 'Toast' },
   { name: 'Anything else with an API' },
 ]

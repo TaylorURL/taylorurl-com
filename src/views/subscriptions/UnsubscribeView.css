@@ -2,19 +2,19 @@
   display: grid;
   min-height: calc(100dvh - 72px);
   align-content: center;
-  gap: 28px;
+  gap: 26px;
 }
 .tu-list h1 {
-  --px: clamp(8px, 0.85vw, 12px);
+  --px: 4px;
   padding: 0.42em 0.6em calc(0.46em + 2 * var(--px));
-  font-size: clamp(38px, 6.6vw, 104px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-size: clamp(32px, 3.93vw, 62px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-list > p {
   max-width: 27em;
-  font-size: clamp(19px, 1.9vw, 27px);
+  font-size: clamp(19px, 1.65vw, 24px);
   line-height: 1.35;
 }
 .tu-list-ask {

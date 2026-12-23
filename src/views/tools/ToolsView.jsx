@@ -103,11 +103,13 @@ export default function ToolsView() {
             items={[
               {
                 title: 'Website Speed Check',
+                logo: 'google',
                 detail: 'How it loads on a phone, scored out of a hundred by Google.',
                 to: handing('/speed-check', 'site', address),
               },
               {
                 title: PRESENCE.name,
+                logo: 'google',
                 detail: PRESENCE.summary,
                 to: handing(PRESENCE.path, 'site', address),
               },

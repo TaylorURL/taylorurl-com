@@ -1,18 +1,18 @@
 .tu-live {
   display: grid;
-  gap: 28px;
-  padding-top: clamp(28px, 4.4vw, 64px);
+  gap: 26px;
+  padding-top: clamp(26px, 2.89vw, 42px);
 }
 .tu-live h1 {
-  font-size: clamp(38px, 6vw, 96px);
-  font-weight: 700;
-  line-height: 0.97;
-  letter-spacing: -0.045em;
+  font-size: clamp(32px, 3.62vw, 58px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-live-head p {
   max-width: 27em;
   margin-top: 16px;
-  font-size: clamp(18px, 1.75vw, 26px);
+  font-size: clamp(18px, 1.55vw, 23px);
   line-height: 1.35;
 }
 
@@ -20,7 +20,7 @@
 .tu-msg.tu-live-talk {
   --px: 10px;
   width: 100%;
-  padding: 26px 22px 46px;
+  padding: 25px 22px 34px;
   font-weight: 400;
 }
 .tu-live-talk > div {
@@ -30,10 +30,10 @@
   height: 100%;
 }
 .tu-live-talk h2 {
-  font-size: clamp(30px, 4vw, 64px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(27px, 2.62vw, 42px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-live-talk ul {
   display: grid;
@@ -42,8 +42,8 @@
 .tu-live-talk .tu-msg {
   --px: 5px;
   display: block;
-  min-height: 52px;
-  font-size: clamp(18px, 1.7vw, 24px);
+  min-height: 47px;
+  font-size: clamp(18px, 1.56vw, 22px);
   text-align: left;
 }
 .tu-live-talk .tu-msg:hover {
@@ -61,7 +61,7 @@
 
 /* The three ways to me are one size and one color, so none is offered above another. */
 .tu-live-reach ul {
-  --px: clamp(7px, 0.75vw, 11px);
+  --px: 4px;
   display: grid;
   gap: 10px;
 }
@@ -73,7 +73,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 2px 20px;
-  padding: 12px clamp(20px, 2.2vw, 32px);
+  padding: 12px clamp(20px, 1.9vw, 28px);
   background: var(--tu-navy);
   color: #fff;
   font-weight: 500;
@@ -85,13 +85,13 @@
   outline-color: var(--tu-navy);
 }
 .tu-live-reach b {
-  font-size: clamp(28px, 3.3vw, 52px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(26px, 2.28vw, 36px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-live-reach span {
-  font-size: clamp(17px, 1.5vw, 22px);
+  font-size: clamp(17px, 1.43vw, 21px);
 }
 .tu-live-reach p {
   margin-top: 11px;
@@ -100,25 +100,25 @@
   display: inline-block;
   padding: 9px 0;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 
 .tu-live-limits {
   display: grid;
-  gap: 28px clamp(40px, 6vw, 96px);
+  gap: 26px clamp(31px, 3.52vw, 56px);
 }
 .tu-live-limits > div {
   display: grid;
   gap: 1em;
   max-width: 34em;
-  font-size: clamp(19px, 1.5vw, 22px);
+  font-size: clamp(19px, 1.43vw, 21px);
 }
 
 /* The chat's corner button floats over the right edge, so the words keep to the left of it. */
 @media (max-width: 1099px) {
   .tu-live-limits > div {
-    padding-right: 52px;
+    padding-right: 37px;
   }
 }
 @media (max-width: 639px) {
@@ -141,13 +141,13 @@
   }
   .tu-live.has-chat {
     grid-template: auto 1fr / minmax(0, 1fr) var(--talk-wide);
-    column-gap: clamp(24px, 4.4vw, 64px);
+    column-gap: clamp(24px, 2.89vw, 42px);
   }
   .tu-msg.tu-live-talk {
-    --px: clamp(10px, 1.4vw, 20px);
+    --px: 4px;
     height: var(--talk-tall);
     grid-area: 1 / 2 / 3 / 3;
-    padding: clamp(26px, 3.4vw, 52px) clamp(22px, 3vw, 46px)
+    padding: clamp(25px, 2.39vw, 37px) clamp(22px, 2.21vw, 34px)
       calc(clamp(22px, 3vw, 46px) + 2 * var(--px));
   }
   .tu-live-reach {

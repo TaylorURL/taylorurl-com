@@ -1,3 +1,4 @@
+import { BrandLogo } from '@components/marks/BrandLogo'
 import Scene from './Scene'
 
 /**
@@ -75,7 +76,10 @@ export default function ExampleSite({ trade, name, changes = [], latest, stage =
 
       {latest === 'google' && (
         <div className="ex-search">
-          <p className="ex-query">{trade.search}</p>
+          <p className="ex-query tu-brand">
+            <BrandLogo name="google" />
+            {trade.search}
+          </p>
           <div className="ex-result" {...mark('google')}>
             <p className="ex-result-title">
               {title} | {trade.headline}

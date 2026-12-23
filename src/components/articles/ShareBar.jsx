@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Mail } from 'lucide-react'
-import { MarkFacebook } from '@components/marks/MarkFacebook'
-import { MarkLinkedIn } from '@components/marks/MarkLinkedIn'
-import { MarkX } from '@components/marks/MarkX'
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { MarkLink } from '@components/marks/MarkLink'
 import { MarkShare } from '@components/marks/MarkShare'
 import { useToast } from '@hooks/chrome/useToast'
@@ -17,19 +15,16 @@ const TARGETS = [
   {
     key: 'facebook',
     label: 'Facebook',
-    Mark: MarkFacebook,
     href: ({ url }) => `https://www.facebook.com/sharer/sharer.php?u=${url}`,
   },
   {
     key: 'x',
     label: 'X',
-    Mark: MarkX,
     href: ({ url, title }) => `https://x.com/intent/post?url=${url}&text=${title}`,
   },
   {
     key: 'linkedin',
     label: 'LinkedIn',
-    Mark: MarkLinkedIn,
     href: ({ url }) => `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
   },
   {
@@ -88,7 +83,11 @@ export default function ShareBar({ title, path }) {
           rel="noopener noreferrer"
           aria-label={`Share on ${target.label}`}
         >
-          <target.Mark className="h-4 w-4" aria-hidden="true" />
+          {target.Mark ? (
+            <target.Mark className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <BrandLogo name={target.key} />
+          )}
           <span>{target.label}</span>
         </a>
       ))}

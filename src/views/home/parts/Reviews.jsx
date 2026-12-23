@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom'
 import { reviewFor, reviewSource } from '@constants/reputation/ReviewConstants'
 import { REVIEW_STANDINGS } from '@constants/reputation/ReviewStandingConstants'
-import { bbbAccredited } from '@constants/reputation/BBBConstants'
+import {
+  BBB_SEAL_HEIGHT,
+  BBB_SEAL_SRC,
+  BBB_SEAL_WIDTH,
+  bbbAccredited,
+} from '@constants/reputation/BBBConstants'
 import { clientSite } from '@constants/home/BoardConstants'
 import { studyHref } from '@utils/portfolio/WorkUtility'
 import { PUBLISHES_REVIEWS } from '../../../../lib/constants/site/CurrentSiteConstants.js'
@@ -9,16 +14,12 @@ import { Band } from '@components/site/Band'
 import { ClientShot } from '@components/site/ClientShot'
 import { Message } from '@components/site/Message'
 import { Question } from '@components/site/Question'
+import { BrandLogo } from '@components/marks/BrandLogo'
+import ReviewStars from '@components/reviews/ReviewStars'
+import { ReviewVerdict } from '@components/reviews/ReviewVerdict'
 
 const PAIRED = ['djrxexcellence.com', 'ccscaleservices.com']
 const ALONE = ['rootriseholdings.com', 'baytowngokarts.com']
-
-function verdictOf(review) {
-  const source = reviewSource(review.source)
-  return typeof review.rating === 'number'
-    ? `${review.rating} out of 5 on ${source.label}`
-    : `${source.endorses} on ${source.label}`
-}
 
 function Said({ review }) {
   return (
@@ -29,9 +30,7 @@ function Said({ review }) {
       <figcaption>
         <b>{review.name}</b>
         {review.business !== review.name && <span>{review.business}</span>}
-        <a href={reviewSource(review.source).reads} target="_blank" rel="noopener noreferrer">
-          {verdictOf(review)}
-        </a>
+        <ReviewVerdict review={review} />
       </figcaption>
     </figure>
   )
@@ -63,11 +62,21 @@ export default function Reviews() {
       </div>
       <p className="tu-standing">
         <a href={reviewSource('google').reads} target="_blank" rel="noopener noreferrer">
-          {google.rating.toFixed(1)} on Google from {google.reviewCount} reviews
+          <BrandLogo name="google" tile />
+          {google.rating.toFixed(1)} on Google
+          <ReviewStars rating={google.rating} source="google" size={18} />
+          {google.reviewCount} reviews
         </a>
         {bbbAccredited() && bbb.reads && (
           <a href={bbb.reads} target="_blank" rel="noopener noreferrer">
-            {bbb.longLabel}
+            <img
+              src={BBB_SEAL_SRC}
+              width={BBB_SEAL_WIDTH}
+              height={BBB_SEAL_HEIGHT}
+              alt={bbb.longLabel}
+              loading="lazy"
+              decoding="async"
+            />
           </a>
         )}
       </p>

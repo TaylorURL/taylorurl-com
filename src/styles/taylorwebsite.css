@@ -1,50 +1,39 @@
-/* taylor.website's accent. The studio's blue ground, its buttons and the visitor's voice turn yellow
-   and navy here; blue is left to the logo and to links in long text. Same names as site.css, one
-   class heavier, so every shared page takes it with no change of its own. */
+/* taylor.website: the studio's blue on white. A page opens on white and only its last band is blue, so
+   the blue is left to what can be pressed. The one thing pointed at in a drawing is pale blue. Same
+   names as site.css, one class heavier, so every shared page takes it with no change of its own. */
 
-.tu-shell :is(.tu, .tu-on-white, .tu-on-pale) {
-  --tu-pale: #f3f1ea;
-  --tu-you: #ffd52e;
-  --tu-you-ink: #071a3d;
-  --tu-act: #071a3d;
-  --tu-act-hi: #ffd52e;
-  --tu-act-hi-ink: #071a3d;
-  --accent: #071a3d;
+.tu-shell :is(.tu, .tu-on-white, .tu-on-pale, .tu-on-blue, .tu-on-navy) {
+  --tu-mark: #a9c9ff;
 }
-.tu-shell .tu-on-blue {
-  --tu-ground: #ffd52e;
-  --tu-ink: #071a3d;
-  --tu-soft: #2c3b5c;
-  --tu-line: #071a3d;
-  --tu-mark: #fff;
-  --tu-you: #071a3d;
+.tu-shell .tu-opening.tu-on-blue,
+.tu-shell .tw-top.tu-on-blue {
+  --tu-ground: #fff;
+  --tu-ink: var(--tu-navy);
+  --tu-soft: #3d4f73;
+  --tu-line: rgb(7 26 61 / 0.18);
+  --tu-you: var(--tu-blue);
   --tu-you-ink: #fff;
-  --tu-me: #fff;
-  --tu-me-ink: #071a3d;
-  --tu-act: #071a3d;
+  --tu-me: var(--tu-pale);
+  --tu-me-ink: var(--tu-navy);
+  --tu-act: var(--tu-blue);
   --tu-act-ink: #fff;
-  --tu-act-hi: #fff;
-  --tu-act-hi-ink: #071a3d;
-  --accent: #071a3d;
+  --tu-act-hi: var(--tu-navy);
+  --tu-act-hi-ink: #fff;
+  --accent: var(--tu-blue);
 }
-.tu-shell .tu-on-navy {
-  --tu-you: #ffd52e;
-  --tu-you-ink: #071a3d;
-  --tu-act: #ffd52e;
-  --tu-act-ink: #071a3d;
-}
-.tu-shell .tu-on-blue .tu-fields {
-  --tu-edge: #071a3d;
+.tu-shell .tu-opening.tu-on-blue .tu-fields {
+  --tu-edge: var(--tu-navy);
+  --tu-fault: #b3151f;
 }
 /* This site's button says more than the studio's, and ran the phone icon over the logo. */
 @media (max-width: 400px) {
-  .tu-shell .tu-bar-end .tu-act {
+  .tu-shell .tu-header .tu-bar-end .tu-act.is-fill {
     padding: 0 9px;
     font-size: 15px;
   }
 }
 @media (max-width: 371px) {
-  .tu-shell .tu-bar-call {
+  .tu-shell .tu-header .tu-bar-call {
     display: none;
   }
 }

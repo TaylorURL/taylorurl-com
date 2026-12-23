@@ -1,6 +1,6 @@
 /* Picking is the page: white tiles on blue, and a list of what is picked that stays in view. */
 .tu-start.is-span h1 {
-  font-size: clamp(44px, 6.6vw, 104px);
+  font-size: clamp(36px, 3.93vw, 62px);
 }
 .tu-start .tu-opening-side {
   gap: 8px;
@@ -8,12 +8,12 @@
 .tu-start form,
 .tu-start-choices {
   display: grid;
-  gap: 40px;
+  gap: 31px;
 }
 .tu-start-choices legend {
   margin-bottom: 12px;
-  font-size: clamp(24px, 2.2vw, 32px);
-  font-weight: 700;
+  font-size: clamp(23px, 1.79vw, 26px);
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
@@ -40,7 +40,7 @@
 }
 .tu-start-tile b {
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.015em;
 }
@@ -51,7 +51,7 @@
 }
 .tu-start-tile:hover b {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 .tu-start-tile svg {
@@ -87,7 +87,7 @@
 }
 .tu-start-picked h2 {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .tu-start-picked li {
   width: fit-content;
@@ -103,10 +103,10 @@
   scroll-margin-top: 90px;
 }
 .tu-start-you h2 {
-  font-size: clamp(32px, 4vw, 60px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(28px, 2.67vw, 40px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-start-you summary {
   display: flex;
@@ -115,7 +115,7 @@
   align-items: center;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 6px;
 }
 .tu-start-more {
@@ -124,19 +124,19 @@
   padding-top: 12px;
 }
 .tu-start-you .tu-act {
-  min-height: 64px;
+  min-height: 52px;
   font-size: 20px;
 }
 .tu-start-sent b {
   display: block;
   font-size: 1.6em;
   line-height: 1.1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 .tu-start-addons summary {
-  min-height: 56px;
+  min-height: 49px;
   padding: 15px 16px;
-  box-shadow: inset 0 0 0 2px #fff;
+  box-shadow: inset 0 0 0 1px #fff;
   font-weight: 600;
 }
 @media (max-width: 999px) {
@@ -144,7 +144,7 @@
   .tu-fields .tu-start-tile:has(svg) {
     grid-template-columns: 104px auto minmax(0, 1fr);
     gap: 0 10px;
-    min-height: 88px;
+    min-height: 62px;
     align-content: stretch;
     padding: 10px 10px 12px 0;
   }
@@ -187,7 +187,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 0 88px 0 var(--tu-gut);
+    padding: 0 53px 0 var(--tu-gut);
     white-space: nowrap;
   }
   .tu-start-picked.is-done {
@@ -217,7 +217,7 @@
   }
   .tu-fields .tu-start-services .tu-start-tile {
     grid-template-columns: 72px auto minmax(0, 1fr);
-    min-height: 56px;
+    min-height: 49px;
     align-items: center;
     align-content: center;
     padding: 4px 10px 4px 0;
@@ -272,7 +272,7 @@
 @media (min-width: 1000px) {
   .tu-start form {
     grid-template-columns: minmax(0, 1fr) clamp(270px, 25vw, 380px);
-    gap: 64px clamp(28px, 3vw, 48px);
+    gap: 42px clamp(26px, 2.17vw, 35px);
   }
   .tu-start-picks {
     display: contents;
@@ -290,18 +290,18 @@
     grid-column: span 3;
   }
   .tu-start-services > :nth-child(-n + 2) b {
-    font-size: 26px;
+    font-size: 23px;
   }
   .tu-start-picked {
     position: sticky;
     top: 96px;
     grid-area: 1 / 2 / 3 / 3;
     align-self: start;
-    margin-top: 47px;
-    padding: 24px 26px 18px;
+    margin-top: 39px;
+    padding: 24px 25px 18px;
   }
   .tu-start-picked h2 {
-    font-size: 26px;
+    font-size: 23px;
     letter-spacing: -0.02em;
   }
   .tu-start-picked p {
