@@ -17,7 +17,7 @@
  * It carries no session. A cron job has no account, so the caller proves itself
  * with a key held in app_secrets, which is readable only by the service role.
  */
-import { serviceClient } from '../_shared/db.ts'
+import { serviceClient } from '../_shared/utils/DBUtility.ts'
 
 const PSI = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed'
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']
