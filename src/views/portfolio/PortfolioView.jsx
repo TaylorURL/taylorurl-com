@@ -1,4 +1,5 @@
 import { Band } from '@components/site/Band'
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { Closing } from '@components/site/Closing'
 import SEO from '@components/seo/SEO'
 import { PORTFOLIO_PROJECTS, formatMeasuredDate } from '@constants/portfolio/PortfolioConstants'
@@ -14,7 +15,10 @@ function Scores() {
   return (
     <Band ground="white" className="tu-scores">
       <h2>How fast they load</h2>
-      <p>Google PageSpeed scores, out of 100.</p>
+      <p className="tu-brand">
+        <BrandLogo name="google" />
+        Google PageSpeed scores, out of 100.
+      </p>
       <table>
         <thead>
           <tr>

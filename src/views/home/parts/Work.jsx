@@ -1,3 +1,4 @@
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { Link, useNavigate } from 'react-router-dom'
 import { portfolioPreviewSrc } from '@constants/portfolio/PortfolioConstants'
 import { LOWEST_MOBILE_SPEED, clientSite } from '@constants/home/BoardConstants'
@@ -116,7 +117,8 @@ export default function Work() {
               : 'How fast is yours on a phone?'}
           </Answer>
           <div>
-            <p>
+            <p className="tu-brand">
+              <BrandLogo name="google" />
               {LOWEST_MOBILE_SPEED
                 ? 'That’s out of 100, on Google’s phone speed test. See what yours gets.'
                 : 'Google’s phone speed test scores a site out of 100. See what yours gets.'}

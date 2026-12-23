@@ -10,44 +10,52 @@ import {
   SUPPORT_EMAIL,
 } from '@constants/navigation/NavigationConstants'
 import { HAS_ACCOUNTS } from '@constants/routes/RouteConstants'
-import { BBB_PROFILE_URL } from '@constants/reputation/BBBConstants'
+import {
+  BBB_PROFILE_URL,
+  BBB_SEAL_HEIGHT,
+  BBB_SEAL_SRC,
+  BBB_SEAL_WIDTH,
+  bbbAccredited,
+} from '@constants/reputation/BBBConstants'
+import { GOOGLE_PROFILE_URL } from '@constants/reputation/GoogleConstants'
+import { TRUSTPILOT_PROFILE_URL } from '@constants/reputation/TrustpilotConstants'
 import { Logo } from '@components/kit/Logo'
-import { MarkBBB } from '@components/marks/MarkBBB'
-import { MarkFacebook } from '@components/marks/MarkFacebook'
-import { MarkInstagram } from '@components/marks/MarkInstagram'
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { BUILT_YEAR } from '@lib/constants/time/BuiltConstants.js'
 import { dayIn } from '@lib/utils/time/ZoneUtility.js'
 import { PUBLISHES_REVIEWS, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
-/**
- * Icons for `SOCIAL_LINKS` by `brand`. Accounts without an icon are left out.
- */
-const SOCIAL_MARKS = { facebook: MarkFacebook, instagram: MarkInstagram }
+const PROFILES = [
+  ...SOCIAL_LINKS,
+  ...(PUBLISHES_REVIEWS
+    ? [
+        { brand: 'google', label: 'Google', href: GOOGLE_PROFILE_URL },
+        { brand: 'trustpilot', label: 'Trustpilot', href: TRUSTPILOT_PROFILE_URL },
+      ]
+    : []),
+].filter(link => link.href)
 
 /**
- * Social account icons on thumb-sized tiles. The name is in the label for screen readers.
+ * The logos of the places the business has a profile, on thumb-sized tiles. The name is in the label
+ * for screen readers.
  */
 function SocialIcons() {
-  const accounts = SOCIAL_LINKS.filter(link => link.href && SOCIAL_MARKS[link.brand])
-  if (accounts.length === 0) return null
+  if (PROFILES.length === 0) return null
   return (
     <ul className="tu-foot-social" aria-label="Follow along">
-      {accounts.map(link => {
-        const Mark = SOCIAL_MARKS[link.brand]
-        return (
-          <li key={link.brand}>
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`${SITE.shortName} on ${link.label}`}
-              title={link.label}
-            >
-              <Mark className="h-[17px] w-[17px]" />
-            </a>
-          </li>
-        )
-      })}
+      {PROFILES.map(link => (
+        <li key={link.brand}>
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${SITE.shortName} on ${link.label}`}
+            title={link.label}
+          >
+            <BrandLogo name={link.brand} />
+          </a>
+        </li>
+      ))}
     </ul>
   )
 }
@@ -62,7 +70,7 @@ export default function Footer() {
   const [year, setYear] = useState(BUILT_YEAR)
   useEffect(() => setYear(Number(dayIn().slice(0, 4))), [])
 
-  const showsBbb = PUBLISHES_REVIEWS && BBB_PROFILE_URL
+  const showsBbb = PUBLISHES_REVIEWS && bbbAccredited()
 
   return (
     <footer className="tu tu-foot">
@@ -78,6 +86,18 @@ export default function Footer() {
             <span>{COMPANY_LOCATION}</span>
           </p>
           <SocialIcons />
+          {showsBbb && (
+            <a className="tu-foot-seal" href={BBB_PROFILE_URL} target="_blank" rel="noreferrer">
+              <img
+                src={BBB_SEAL_SRC}
+                width={BBB_SEAL_WIDTH}
+                height={BBB_SEAL_HEIGHT}
+                alt="BBB Accredited Business"
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+          )}
         </div>
         <nav aria-label="Every page" className="tu-foot-pages">
           {FOOTER_COLUMNS.map(column => (
@@ -98,14 +118,6 @@ export default function Footer() {
         <li>
           {year} © {SITE.brandName}
         </li>
-        {showsBbb && (
-          <li>
-            <a href={BBB_PROFILE_URL} target="_blank" rel="noreferrer">
-              <MarkBBB className="h-4 w-4" style={{ color: 'var(--bbb-blue)' }} />
-              BBB Accredited
-            </a>
-          </li>
-        )}
         {LEGAL_LINKS.map(link => (
           <li key={link.to}>
             <Link to={link.to}>{link.label}</Link>

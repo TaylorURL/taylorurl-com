@@ -1,34 +1,34 @@
 /* A bill: one column, black on white, the amount due the largest thing on it. */
 .tu-pay {
   min-height: calc(100dvh - 72px);
-  padding-top: clamp(32px, 5vw, 72px);
+  padding-top: clamp(28px, 3.17vw, 46px);
 }
 .tu-pay > * {
   max-width: 760px;
   margin-inline: auto;
 }
 .tu-pay h1 {
-  font-size: clamp(38px, 5vw, 68px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(32px, 3.24vw, 44px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-pay-lead {
   margin-top: 18px;
   color: var(--tu-soft);
 }
 .tu-pay :is(h2, fieldset) {
-  margin-top: 44px;
+  margin-top: 33px;
 }
 .tu-pay :is(h2, legend) {
-  font-size: 26px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 .tu-pay-lines {
   margin-top: 10px;
-  border-top: 2px solid var(--tu-ink);
+  border-top: 1px solid var(--tu-ink);
 }
 .tu-pay-lines > * {
   display: block;
@@ -46,7 +46,7 @@
 @media (hover: hover) {
   .tu-pay-lines > label:hover b:first-child {
     text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1px;
     text-underline-offset: 4px;
   }
 }
@@ -77,8 +77,8 @@ label > .tu-pay-line {
   accent-color: var(--tu-blue);
 }
 .tu-pay-due {
-  margin-top: 52px;
-  border-top: 6px solid var(--tu-ink);
+  margin-top: 37px;
+  border-top: 2px solid var(--tu-ink);
 }
 .tu-pay-today {
   display: flex;
@@ -87,14 +87,14 @@ label > .tu-pay-line {
   justify-content: space-between;
   gap: 0 20px;
   padding: 18px 0 12px;
-  font-size: 26px;
-  font-weight: 700;
+  font-size: 24px;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .tu-pay-today b {
-  font-size: clamp(56px, 8vw, 92px);
-  line-height: 1;
-  letter-spacing: -0.045em;
+  font-size: clamp(43px, 4.87vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-pay-sum {
   display: flex;
@@ -128,9 +128,9 @@ label > .tu-pay-line {
 }
 .tu-pay-due .tu-act {
   width: 100%;
-  min-height: 72px;
-  margin-top: 26px;
-  font-size: 24px;
+  min-height: 55px;
+  margin-top: 25px;
+  font-size: 23px;
 }
 .tu-pay-refused {
   margin-top: 14px;
@@ -138,13 +138,13 @@ label > .tu-pay-line {
   font-weight: 600;
 }
 .tu-pay.is-notice h1 {
-  padding-top: 28px;
-  border-top: 6px solid var(--tu-ink);
+  padding-top: 26px;
+  border-top: 2px solid var(--tu-ink);
 }
 .tu-pay.is-notice .tu-pay-lead {
   max-width: 760px;
-  font-size: clamp(19px, 1.75vw, 24px);
+  font-size: clamp(19px, 1.6vw, 22px);
 }
 .tu-pay .tu-acts {
-  margin-top: 32px;
+  margin-top: 28px;
 }

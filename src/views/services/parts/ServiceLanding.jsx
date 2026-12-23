@@ -5,6 +5,7 @@ import { Band } from '@components/site/Band'
 import { ClientBand } from '@components/site/ClientBand'
 import { ClientShot } from '@components/site/ClientShot'
 import { Closing } from '@components/site/Closing'
+import { ReviewVerdict } from '@components/reviews/ReviewVerdict'
 import { Message } from '@components/site/Message'
 import { Question } from '@components/site/Question'
 import { RuledList } from '@components/site/RuledList'
@@ -85,7 +86,10 @@ function Client({ host, line, shape }) {
               {review.quote}
             </Message>
             <figcaption>
-              <b>{review.name}</b>, {review.business}
+              <span>
+                <b>{review.name}</b>, {review.business}
+              </span>
+              <ReviewVerdict review={review} />
             </figcaption>
           </figure>
         </Band>
@@ -140,7 +144,7 @@ export default function ServiceLanding({
           {section.content ?? (
             <RuledList
               size="large"
-              items={section.items.map(({ title, body }) => ({ title, detail: body }))}
+              items={section.items.map(({ title, logo, body }) => ({ title, logo, detail: body }))}
             />
           )}
         </Band>

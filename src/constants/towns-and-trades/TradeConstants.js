@@ -32,8 +32,9 @@ import { ToolUberEats } from '@components/marks/ToolUberEats'
 import { ToolXero } from '@components/marks/ToolXero'
 
 /**
- * `mark` is set only where the vendor's license allows it. `generic` entries name a capability, not a
- * company, and show as plain text. None of these is a partnership or endorsement.
+ * `mark` is set only where the vendor's license allows it. A `wordmark` spells the name and stands in
+ * for it. `generic` entries name a capability, not a company, and show as plain text. None of these is
+ * a partnership or endorsement.
  */
 const TOOLS = {
   stripe: { name: 'Stripe', mark: ToolStripe },
@@ -48,7 +49,7 @@ const TOOLS = {
   clover: { name: 'Clover' },
   openTable: { name: 'OpenTable' },
   doorDash: { name: 'DoorDash', mark: ToolDoorDash },
-  uberEats: { name: 'Uber Eats', mark: ToolUberEats },
+  uberEats: { name: 'Uber Eats', mark: ToolUberEats, wordmark: true },
   serviceTitan: { name: 'ServiceTitan' },
   housecallPro: { name: 'Housecall Pro' },
   jobber: { name: 'Jobber' },

@@ -1,4 +1,5 @@
 import { clientSite } from '@constants/home/BoardConstants'
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { ClientShot } from '@components/site/ClientShot'
 import Stair from '@components/taylorwebsite/Stair'
 import Systems from '@components/taylorwebsite/Systems'
@@ -19,8 +20,11 @@ const STUDIO = {
   ),
   seo: (
     <span className="tu-sv-still-search">
-      <span>
-        tree service in <mark>deer park</mark>
+      <span className="tu-brand">
+        <BrandLogo name="google" />
+        <span>
+          tree service in <mark>deer park</mark>
+        </span>
       </span>
       <b>Tree Service in Deer Park | Your Tree Service</b>
       <span>Removal, trimming and storm cleanup in Deer Park. Open Mon to Fri, 7 to 5.</span>
@@ -34,7 +38,10 @@ const STUDIO = {
   'ad-tracking': (
     <span className="tu-sv-still-list is-lead">
       <span>New lead: called from the page</span>
-      <mark>Came from: Google search ad</mark>
+      <mark className="tu-brand">
+        <BrandLogo name="google" tile />
+        Came from: Google search ad
+      </mark>
       <span>Campaign: Storm cleanup</span>
     </span>
   ),

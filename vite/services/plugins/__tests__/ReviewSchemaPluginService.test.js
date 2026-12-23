@@ -146,7 +146,16 @@ if (
 ) {
   fail('the home page quotes a review that is not read from the held reviews')
 }
-if (!/typeof review\.rating === 'number'\s*\?\s*`\$\{review\.rating\} out of 5/.test(homeReviews)) {
+const verdict = readFileSync(
+  new URL('../../../../src/components/reviews/ReviewVerdict.jsx', import.meta.url),
+  'utf8'
+)
+if (
+  !/<ReviewVerdict review=\{review\} \/>/.test(homeReviews) ||
+  !/rated = typeof review\.rating === 'number'/.test(verdict) ||
+  !/rated\s*\?\s*`\$\{review\.rating\} out of 5/.test(verdict) ||
+  !/\{rated && <ReviewStars rating=\{review\.rating\} source=\{review\.source\}/.test(verdict)
+) {
   fail("the home page's quote draws a score that is not the review's own")
 }
 for (const page of ['views/portfolio/CaseStudyView.jsx']) {

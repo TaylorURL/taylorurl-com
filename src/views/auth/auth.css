@@ -2,7 +2,7 @@
    does. Yellow is only ever the part that just changed. */
 
 .tu-auth {
-  --px: 6px;
+  --px: 3px;
   display: flex;
   min-height: 100dvh;
   flex-direction: column;
@@ -18,7 +18,7 @@
 }
 .tu-auth-bar {
   display: flex;
-  min-height: 64px;
+  min-height: 52px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -34,21 +34,21 @@
 }
 .tu-auth-back:hover {
   text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
 }
 .tu-auth-main {
-  padding: 20px 0 28px;
+  padding: 20px 0 26px;
 }
 .tu-auth h1 {
-  font-size: clamp(64px, 8.4vw, 132px);
-  font-weight: 700;
-  line-height: 0.94;
-  letter-spacing: -0.05em;
+  font-size: clamp(48px, 4.84vw, 76px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-auth h1.is-long {
-  font-size: clamp(42px, 4.7vw, 74px);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  font-size: clamp(34px, 2.99vw, 47px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-auth-blurb {
   margin-top: 12px;
@@ -72,7 +72,7 @@
   color: var(--tu-navy);
 }
 .tu-fields .tu-auth-field > input:not(:last-child) {
-  padding-right: 58px;
+  padding-right: 39px;
 }
 .tu-auth-aside,
 .tu-auth-other {
@@ -90,7 +90,7 @@
 }
 .tu-auth form > .is-fill {
   width: 100%;
-  min-height: 58px;
+  min-height: 50px;
   font-size: 20px;
 }
 .tu-auth form > button:disabled {
@@ -117,7 +117,7 @@
 }
 .tu-auth-up {
   min-height: 1.4em;
-  margin: auto 0 28px;
+  margin: auto 0 26px;
   color: var(--tu-soft);
   font-size: 16px;
 }
@@ -135,10 +135,10 @@
 }
 .tu-auth-say {
   max-width: 15em;
-  font-size: clamp(27px, 3vw, 46px);
-  font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
+  font-size: clamp(25px, 2.15vw, 33px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 .tu-auth-scene svg {
   display: block;
@@ -170,11 +170,14 @@
   min-height: 0;
   flex: 1;
   flex-direction: column;
+  justify-content: space-between;
+  background: #9fbdea;
 }
 .tu-shop svg {
   width: 100%;
-  min-height: 190px;
-  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+  flex: none;
 }
 .tu-shop .is-wall {
   fill: #9fbdea;
@@ -184,10 +187,10 @@
   padding: 18px var(--tu-gut) 20px;
   background: var(--tu-mark);
   color: var(--tu-navy);
-  font-size: clamp(30px, 3.7vw, 58px);
-  font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-size: clamp(27px, 2.49vw, 39px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-shop-sign > * {
   display: -webkit-box;
@@ -209,13 +212,13 @@
   display: grid;
   justify-items: start;
   gap: 14px;
-  padding: 28px var(--tu-gut) 30px;
+  padding: 26px var(--tu-gut) 27px;
 }
 .tu-draft-talk h2 {
-  font-size: clamp(27px, 3vw, 46px);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
+  font-size: clamp(25px, 2.15vw, 33px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 .tu-draft-talk textarea {
   display: block;
@@ -261,8 +264,8 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--tu-navy);
-  font-size: clamp(20px, 2.3vw, 34px);
-  font-weight: 700;
+  font-size: clamp(20px, 1.83vw, 27px);
+  font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
@@ -289,8 +292,8 @@
 }
 .tu-auth-scene:has(.tu-mail, .tu-lock) {
   justify-content: center;
-  gap: 32px;
-  padding: 36px var(--tu-gut) 44px;
+  gap: 28px;
+  padding: 29px var(--tu-gut) 33px;
 }
 
 /* ---- The lock ---- */
@@ -314,7 +317,7 @@
   flex-direction: column;
 }
 .tu-build-next {
-  padding: 20px var(--tu-gut) 32px;
+  padding: 20px var(--tu-gut) 28px;
   background: var(--tu-ground);
 }
 .tu-build-next .tu-rows > li:first-child {
@@ -331,16 +334,16 @@
     grid-template-columns: minmax(400px, 43%) minmax(0, 1fr);
   }
   .tu-auth-bar {
-    min-height: 84px;
+    min-height: 60px;
   }
   .tu-auth-main {
     margin: auto 0;
     padding: 24px 0;
   }
   .tu-auth-up {
-    margin: 0 0 28px;
+    margin: 0 0 26px;
   }
   .tu-draft-talk {
-    padding-top: 34px;
+    padding-top: 28px;
   }
 }

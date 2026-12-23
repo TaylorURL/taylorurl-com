@@ -7,22 +7,22 @@
   aspect-ratio: 375 / 600;
 }
 .tu-study-name {
-  padding: 26px var(--tu-gut) 28px;
+  padding: 25px var(--tu-gut) 26px;
 }
 .tu-study-name h1 {
-  font-size: min(13.6vw, 64px);
-  font-weight: 700;
-  line-height: 0.93;
-  letter-spacing: -0.05em;
+  font-size: min(10.58vw, 42px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .tu-study-name h1.is-long {
-  font-size: min(11.4vw, 56px);
+  font-size: min(9.21vw, 38px);
 }
 .tu-study-lead {
   max-width: 24em;
   margin-top: 14px;
-  font-size: clamp(19px, 1.75vw, 27px);
+  font-size: clamp(19px, 1.52vw, 24px);
   font-weight: 500;
   line-height: 1.3;
 }
@@ -39,10 +39,10 @@
 .tu-study-build h2,
 .tu-study-speed h2,
 .tu-study-said h2 {
-  font-size: clamp(36px, 4.8vw, 74px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(31px, 3.05vw, 47px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .tu-study-does div {
@@ -56,20 +56,20 @@
   margin-top: 1.1em;
 }
 .tu-study-does p:first-child {
-  font-size: clamp(21px, 2.1vw, 32px);
+  font-size: clamp(21px, 1.71vw, 26px);
   font-weight: 500;
   line-height: 1.32;
 }
 .tu-study-rows {
-  margin-top: 28px;
+  margin-top: 26px;
 }
 .tu-study-rows li {
   padding: 20px 0 24px;
-  border-top: 2px solid var(--tu-line);
+  border-top: 1px solid var(--tu-line);
 }
 .tu-study-rows h3 {
-  font-size: clamp(23px, 2.1vw, 32px);
-  font-weight: 700;
+  font-size: clamp(23px, 1.71vw, 26px);
+  font-weight: 600;
   line-height: 1.12;
   letter-spacing: -0.02em;
 }
@@ -79,7 +79,7 @@
 }
 .tu-study-build > p {
   padding-top: 20px;
-  border-top: 2px solid var(--tu-line);
+  border-top: 1px solid var(--tu-line);
   font-weight: 600;
 }
 .tu-study-speed > p {
@@ -90,31 +90,31 @@
 .tu-study-speed dl {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin-top: 32px;
+  margin-top: 28px;
 }
 .tu-study-speed dl > div + div {
   padding-left: 3.4vw;
-  border-left: 2px solid var(--tu-line);
+  border-left: 1px solid var(--tu-line);
 }
 .tu-study-speed dt {
-  font-size: clamp(18px, 2vw, 30px);
+  font-size: clamp(18px, 1.67vw, 25px);
   font-weight: 600;
 }
 .tu-study-speed dd {
   margin: 0.12em 0 0 -0.04em;
-  font-size: 25vw;
-  font-weight: 700;
-  line-height: 0.8;
-  letter-spacing: -0.07em;
+  font-size: clamp(64px, 8vw, 104px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 .tu-study-said figure {
-  margin-top: 28px;
+  margin-top: 26px;
 }
 .tu-study-next h2 {
-  font-size: clamp(34px, 3.6vw, 62px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(29px, 2.38vw, 41px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
 }
 /* A header is a fifth of a phone capture's width, and a fifteenth of a desktop one's. */
 :is(.tu-study-top, .tu-study-visit) .is-under-header .tu-shot {
@@ -155,20 +155,20 @@
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
-    gap: 48px;
-    padding: clamp(24px, 2.4vw, 44px) var(--tu-gut) clamp(28px, 2.8vw, 52px);
+    gap: 35px;
+    padding: clamp(24px, 1.8vw, 33px) var(--tu-gut) clamp(26px, 1.97vw, 37px);
   }
   .tu-study-name h1 {
-    font-size: clamp(48px, 6.6vw, 124px);
+    font-size: clamp(38px, 3.83vw, 72px);
   }
   .tu-study-name h1.is-long {
-    font-size: clamp(38px, 5.2vw, 98px);
+    font-size: clamp(32px, 3.13vw, 59px);
   }
   /* On the two columns above it. The phone picture is as wide as makes it the desktop one's height. */
   .tu-study-pair {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 48px;
+    gap: 35px;
     padding: 0 var(--tu-gut);
   }
   .tu-study-pair .tu-site {
@@ -190,7 +190,7 @@
   .tu-study-does {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 48px;
+    gap: 35px;
   }
   .tu-study-does div {
     margin-top: 0;
@@ -199,12 +199,12 @@
   .tu-study-visit {
     display: grid;
     grid-template-columns: clamp(260px, 28vw, 420px) minmax(0, 1fr);
-    gap: clamp(40px, 7vw, 120px);
+    gap: clamp(31px, 3.92vw, 67px);
   }
   .tu-study-build .tu-study-rows li {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 48px;
+    gap: 35px;
   }
   .tu-study-build .tu-study-rows p {
     margin-top: 0;
@@ -212,7 +212,7 @@
   .tu-study-speed {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: 0 48px;
+    gap: 0 35px;
     align-items: end;
   }
   .tu-study-speed > p {
@@ -220,6 +220,6 @@
   }
   .tu-study-speed dl {
     grid-column: 1 / -1;
-    margin-top: clamp(40px, 4.4vw, 72px);
+    margin-top: clamp(31px, 2.79vw, 46px);
   }
 }

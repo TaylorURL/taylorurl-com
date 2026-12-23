@@ -3,29 +3,29 @@
   align-content: center;
 }
 .tu-proof .tu-answer {
-  font-size: clamp(30px, 2.9vw, 44px);
-  line-height: 1.05;
+  font-size: clamp(27px, 2.11vw, 32px);
+  line-height: 1.08;
 }
 .tu-proof .tu-act {
   margin-top: 0;
 }
 .tu-more h2 {
-  font-size: clamp(32px, 3.5vw, 54px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  font-size: clamp(28px, 2.4vw, 37px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 .tu-more ul:not(.tu-more-named) {
-  margin-top: 36px;
+  margin-top: 29px;
 }
 .tu-more ul:not(.tu-more-named) li {
   position: relative;
-  border-top: 2px solid var(--tu-line);
+  border-top: 1px solid var(--tu-line);
 }
 .tu-more ul:not(.tu-more-named) a:not(.tu-act) {
   display: grid;
   gap: 14px;
-  padding: 24px 0 32px;
+  padding: 24px 0 28px;
   color: var(--tu-soft);
 }
 .tu-more .tu-act {
@@ -34,9 +34,9 @@
 .tu-more b {
   display: block;
   color: var(--tu-ink);
-  font-size: clamp(26px, 2.6vw, 38px);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: clamp(24px, 1.98vw, 29px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 .tu-more small {
   display: block;
@@ -51,16 +51,16 @@
 .tu-more-named {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 40px;
+  gap: 4px 31px;
   padding-top: 16px;
-  border-top: 2px solid var(--tu-line);
+  border-top: 1px solid var(--tu-line);
 }
 .tu-more-named a {
   display: inline-flex;
-  min-height: 52px;
+  min-height: 47px;
   align-items: center;
-  font-size: clamp(22px, 1.9vw, 28px);
-  font-weight: 700;
+  font-size: clamp(22px, 1.63vw, 24px);
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 .tu-more-named a:hover {
@@ -71,7 +71,7 @@
 /* Framed, because some of these sites are white too. */
 .tu-more .tu-shot {
   aspect-ratio: 2 / 1;
-  border: 2px solid var(--tu-line);
+  border: 1px solid var(--tu-line);
 }
 .tu-proof {
   border-bottom: 10px solid var(--tu-ground);
@@ -82,11 +82,11 @@
   }
   .tu-more ul:not(.tu-more-named) a:not(.tu-act) {
     grid-template-columns: 3fr 3fr 5fr;
-    gap: clamp(28px, 4vw, 64px);
-    padding: 28px 0;
+    gap: clamp(26px, 2.62vw, 42px);
+    padding: 26px 0;
   }
   .tu-more {
-    padding-bottom: clamp(40px, 5vw, 72px);
+    padding-bottom: clamp(31px, 3.17vw, 46px);
   }
   .tu-more .tu-shot {
     order: 1;

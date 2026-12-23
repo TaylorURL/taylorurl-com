@@ -47,10 +47,12 @@ const COVERS = [
 const PROVIDERS = [
   {
     title: 'Google Workspace',
+    logo: 'google',
     body: 'Set up, licensed, and migrated directly, with Gmail, Drive, and Calendar on your own domain.',
   },
   {
     title: 'Microsoft 365',
+    logo: 'microsoft',
     body: 'Set up, licensed, and migrated directly, with Outlook, OneDrive, and Teams on your own domain.',
   },
   {

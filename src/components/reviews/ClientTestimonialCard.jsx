@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ThumbsUp } from 'lucide-react'
 import ReviewStars from '@components/reviews/ReviewStars'
 import TrustpilotLogo from '@components/marks/TrustpilotLogo'
-import { reviewSourceInk, reviewSourceMark } from '@utils/reputation/ReviewSourceMarkUtility'
+import { BrandLogo } from '@components/marks/BrandLogo'
+import { reviewSourceInk } from '@utils/reputation/ReviewSourceMarkUtility'
 import { Message } from '@components/site/Message'
 import { retryImage, RETRY_ATTEMPTS } from '@utils/loading/RetryImageUtility'
 import { reviewLogoSrc, reviewSource } from '@constants/reputation/ReviewConstants'
@@ -15,7 +16,6 @@ import { reviewLogoSrc, reviewSource } from '@constants/reputation/ReviewConstan
 function ReviewSourceName({ source }) {
   const network = reviewSource(source)
   if (!network) return null
-  const Mark = reviewSourceMark(source)
   return (
     <a
       href={network.reads}
@@ -29,7 +29,7 @@ function ReviewSourceName({ source }) {
         <TrustpilotLogo className="h-[15px] w-auto shrink-0" />
       ) : (
         <>
-          {Mark && <Mark className="h-4 w-4" style={{ color: 'var(--review-ink)' }} />}
+          <BrandLogo name={source} />
           {network.label}
         </>
       )}
@@ -77,7 +77,7 @@ function ClientAvatar({ name, business, displayUrl }) {
     if (!recovering) setMissing(true)
   }
   return (
-    <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#071a3d] text-[16px] font-semibold text-white">
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-[#071a3d] text-[16px] font-semibold text-white">
       {missing ? (
         initials
       ) : (
@@ -107,7 +107,7 @@ export default function ClientTestimonialCard({ review }) {
     <figure data-source={review.source} style={{ '--review-ink': reviewSourceInk(review.source) }}>
       <Message
         as="blockquote"
-        className="!text-[clamp(23px,3.3vw,50px)] !leading-[1.16] tracking-[-0.02em] [--px:clamp(7px,0.8vw,12px)]"
+        className="!text-[clamp(20px,1.9vw,27px)] !leading-[1.3] tracking-[-0.01em] [--px:4px]"
       >
         {review.quote}
       </Message>
@@ -134,7 +134,7 @@ export default function ClientTestimonialCard({ review }) {
         </div>
         <div className="flex items-center gap-5">
           {typeof review.rating === 'number' ? (
-            <ReviewStars rating={review.rating} source={review.source} size={26} />
+            <ReviewStars rating={review.rating} source={review.source} size={20} />
           ) : (
             <ReviewEndorsement source={review.source} />
           )}

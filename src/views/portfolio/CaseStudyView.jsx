@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { ActionLink } from '@components/site/ActionLink'
+import { BrandLogo } from '@components/marks/BrandLogo'
 import { Band } from '@components/site/Band'
 import { ClientBand } from '@components/site/ClientBand'
 import { Closing } from '@components/site/Closing'
@@ -135,10 +136,13 @@ function Study({ project }) {
 
       <section className="tu-band tu-study-speed" style={worldOf(project)}>
         <h2>How fast it loads</h2>
-        <p>
-          Google PageSpeed Insights scores for {project.displayUrl}, out of 100, measured on{' '}
-          {measured}. A single Lighthouse run moves by several points between calls, so each figure
-          is the median of {pagespeed.runs} runs.
+        <p className="tu-brand">
+          <BrandLogo name="google" tile />
+          <span>
+            Google PageSpeed Insights scores for {project.displayUrl}, out of 100, measured on{' '}
+            {measured}. A single Lighthouse run moves by several points between calls, so each
+            figure is the median of {pagespeed.runs} runs.
+          </span>
         </p>
         <dl>
           <div>

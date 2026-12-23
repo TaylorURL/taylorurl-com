@@ -23,6 +23,13 @@ Pages and forms run locally with no setup. Functions in `api/` need server-side 
 
 `SITE` picks the site. Both Vercel projects deploy all of `api/` and every cron, because `vercel.json` can't be keyed per site. Make every endpoint first check whether this deployment serves it; `lib/utils/http/__tests__/GuardUtility.test.js` fails when one doesn't.
 
+## Design
+
+- Shared styles are in `src/styles/site.css`; taylor.website's colors are in `src/styles/taylorwebsite.css`.
+- Content sits within 1240px. Body text is 17px, page headings stop at 60px, closing headings at 48px, and rules are 1px.
+- Yellow is a small marker on taylorurl.com only. taylor.website is blue on white.
+- Show another company's logo wherever its name is the source or the destination, with `BrandLogo` from `src/components/marks/`.
+
 ## Public repo
 
 The repo is public. Put no Stripe id, customer mailbox or suppressed domain in source, and use only RFC 2606 reserved domains in fixtures. `scripts/repo/check-public-repo.js` fails the tests otherwise.
