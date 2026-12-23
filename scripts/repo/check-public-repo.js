@@ -81,7 +81,7 @@ const ASSET = /\.(png|jpe?g|webp|svg|gif|avif|ico)$/i
 
 /** Allowed one by one, since allowing all of gmail.com would hide real customer addresses. */
 const ALLOWED = new Set([
-  // Already public as the commit author email.
+  // GitHub's private address for the commit author.
   '194311257+bradley-t-t@users.noreply.github.com',
   // Example address in marketing copy.
   'yourbusiness@gmail.com',
