@@ -1,0 +1,361 @@
+/* taylor.website's three drawings, one to a service: on its home page, in the list of services and at
+   the top of each service's own page. */
+
+.tw-mark {
+  padding: 0.08em 0.3em;
+  background: #ffd52e;
+  color: #071a3d;
+  box-decoration-break: clone;
+}
+
+/* ---- Software: two systems and the wire between them ---- */
+
+.tw-systems {
+  display: grid;
+  margin-top: clamp(28px, 3.6vw, 56px);
+}
+.tw-system {
+  align-content: start;
+  padding: clamp(22px, 2.6vw, 40px);
+  background: var(--tu-pale);
+}
+.tw-system :is(h2, h3, b) {
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.tw-second {
+  background: var(--tu-navy);
+}
+.tw-second dl {
+  display: grid;
+  gap: 22px;
+  margin-top: 22px;
+}
+.tw-second dt {
+  color: var(--tu-soft);
+  font-weight: 600;
+}
+.tw-second dd {
+  margin-top: 6px;
+  font-size: clamp(24px, 2.6vw, 38px);
+  font-weight: 700;
+  line-height: 54px;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.tw-wire {
+  width: 12px;
+  height: 40px;
+  margin-inline: auto;
+  background: #ffd52e;
+}
+/* On a phone each field sits right above its copy, so the copy changes in view of the keyboard. */
+@media (max-width: 759.98px) {
+  .tw-systems:not(.is-still) :is(.tw-system, dl) {
+    display: contents;
+  }
+  .tw-systems:not(.is-still) .tw-wire {
+    display: none;
+  }
+  .tw-systems:not(.is-still) .tw-system > :is(h2, h3, div),
+  .tw-systems:not(.is-still) .tw-second dl > div {
+    padding: 0 22px 20px;
+    background: var(--tu-pale);
+  }
+  .tw-systems:not(.is-still) .tw-system > :is(h2, h3) {
+    padding-block: 22px 16px;
+  }
+  .tw-systems:not(.is-still) .tw-second > :is(h2, h3),
+  .tw-systems:not(.is-still) .tw-second dl > div {
+    position: relative;
+    background: var(--tu-navy);
+  }
+  .tw-systems:not(.is-still) .tw-second > :is(h2, h3) {
+    padding-block: 18px 6px;
+  }
+  .tw-systems:not(.is-still) .tw-second dl > div {
+    padding-bottom: 14px;
+  }
+  .tw-systems:not(.is-still) .tw-second dd {
+    margin-top: 0;
+    line-height: 44px;
+  }
+  .tw-systems:not(.is-still) .tw-second > :is(h2, h3)::before,
+  .tw-systems:not(.is-still) .tw-second dl > div:nth-child(n + 2)::before {
+    position: absolute;
+    bottom: 100%;
+    left: 34px;
+    width: 12px;
+    height: 20px;
+    background: #ffd52e;
+    content: '';
+  }
+  .tw-systems:not(.is-still) .tw-system > div:nth-child(n + 3) {
+    margin-top: 14px;
+    padding-top: 18px;
+  }
+  .tw-systems:not(.is-still) .tw-second dl > div:nth-child(n + 2) {
+    padding-top: 14px;
+  }
+  .tw-systems:not(.is-still) .tw-second > :is(h2, h3),
+  .tw-systems:not(.is-still) .tw-second dl > div:nth-child(1) {
+    order: 1;
+  }
+  .tw-systems:not(.is-still) .tw-system > div:nth-child(3) {
+    order: 2;
+  }
+  .tw-systems:not(.is-still) .tw-second dl > div:nth-child(2) {
+    order: 3;
+  }
+  .tw-systems:not(.is-still) .tw-system > div:nth-child(4) {
+    order: 4;
+  }
+  .tw-systems:not(.is-still) .tw-second dl > div:nth-child(3) {
+    order: 5;
+  }
+}
+@media (min-width: 760px) {
+  .tw-systems {
+    grid-template-columns: 1fr clamp(40px, 7vw, 110px) 1fr;
+  }
+  .tw-wire {
+    width: 100%;
+    height: 12px;
+    align-self: center;
+  }
+}
+
+/* ---- Tracking: the stops from an ad to a job ---- */
+
+.tw-switch {
+  display: flex;
+  width: fit-content;
+  margin-top: clamp(24px, 3vw, 44px);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+.tw-switch button {
+  min-height: 52px;
+  padding: 0 24px;
+  font-weight: 600;
+}
+.tw-switch .is-on {
+  background: #fff;
+  color: var(--tu-navy);
+}
+.tw-trail {
+  margin-top: 28px;
+}
+.tw-trail li {
+  display: grid;
+  min-height: 72px;
+  align-content: center;
+  padding: 10px 18px;
+  box-shadow: inset 0 0 0 2px var(--tu-line);
+}
+.tw-trail li + li {
+  margin-top: -2px;
+}
+.tw-trail b {
+  font-size: clamp(24px, 2.7vw, 40px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.tw-trail .is-counted {
+  position: relative;
+  min-height: 112px;
+  background: #ffd52e;
+  box-shadow: none;
+  color: var(--tu-navy);
+}
+.tw-trail span {
+  font-weight: 600;
+}
+.tw-trail p {
+  margin-top: 18px;
+  font-size: clamp(19px, 1.75vw, 27px);
+  line-height: 1.3;
+}
+@media (min-width: 900px) {
+  .tw-trail ol {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: end;
+  }
+  .tw-trail li {
+    height: 150px;
+    align-content: end;
+    padding: 20px 22px;
+  }
+  .tw-trail li + li {
+    margin: 0 0 0 -2px;
+  }
+  .tw-trail .is-counted {
+    height: 250px;
+  }
+  .tw-trail p {
+    margin-top: 0;
+    padding-top: 28px;
+  }
+  .tw-trail.is-repaired p {
+    width: 75%;
+    margin-left: 12.5%;
+    padding: 28px 24px 14px;
+    border: solid #ffd52e;
+    border-width: 0 12px 12px;
+  }
+}
+
+/* ---- A heading with something beside it ---- */
+
+@media (min-width: 900px) {
+  .tw-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 64px;
+  }
+  .tw-head .tw-switch {
+    margin: 0 0 8px;
+    flex: none;
+  }
+}
+
+/* ---- Outbound: the stair ---- */
+
+.tu-band.tw-warm {
+  display: grid;
+  gap: 32px;
+  padding-bottom: 0;
+}
+.tw-stair {
+  margin-inline: calc(-1 * var(--tu-gut));
+}
+.tw-stair div {
+  display: flex;
+  height: 58vw;
+  align-items: flex-end;
+}
+.tw-stair i {
+  flex: 1;
+  background: var(--tu-navy);
+}
+.tw-stair i:last-child {
+  background: #ffd52e;
+}
+.tw-stair p {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px var(--tu-gut) 20px;
+  background: var(--tu-navy);
+  color: #fff;
+  font-weight: 600;
+}
+@media (min-width: 900px) {
+  .tw-warm-words {
+    max-width: 56%;
+  }
+  .tw-warm .tu-answer.is-large {
+    font-size: clamp(56px, 7.2vw, 116px);
+    letter-spacing: -0.045em;
+    line-height: 0.96;
+  }
+  .tw-stair {
+    margin-top: -300px;
+  }
+  .tw-stair div {
+    height: 560px;
+  }
+}
+
+/* ---- Small and still, in the list of services ---- */
+
+.tw-systems.is-still {
+  height: 100%;
+  margin: 0;
+}
+.is-still .tw-system {
+  align-content: center;
+  gap: 14px;
+  padding: 24px;
+}
+.is-still .tw-system > b {
+  font-size: 18px;
+}
+.tw-typed {
+  padding: 12px 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--tu-navy);
+  font-weight: 600;
+}
+.is-still .tw-second dl {
+  margin: 0;
+}
+.is-still .tw-second dt {
+  font-size: 16px;
+}
+.is-still .tw-second dd {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+}
+.tw-panel {
+  display: grid;
+  height: 100%;
+  align-content: end;
+  background: var(--tu-navy);
+  color: #fff;
+}
+.tw-trail.is-still {
+  margin: 0;
+  padding: 24px;
+}
+.is-still li {
+  min-height: 52px;
+}
+.is-still .is-counted {
+  min-height: 84px;
+}
+.is-still li b {
+  font-size: 22px;
+}
+.tw-stair.is-still {
+  display: grid;
+  height: 100%;
+  margin: 0;
+  align-content: end;
+  background: var(--tu-pale);
+}
+.tw-stair.is-still div {
+  height: 180px;
+  padding: 24px 20px 0;
+}
+.tw-stair.is-still p {
+  padding: 12px 20px 14px;
+  font-size: 16px;
+}
+@media (min-width: 760px) {
+  .tw-systems.is-still {
+    grid-template-columns: 1fr 48px 1fr;
+    min-height: 230px;
+  }
+}
+@media (min-width: 900px) {
+  .tw-stair.is-still div {
+    height: 220px;
+  }
+  .is-still li {
+    height: 84px;
+    padding: 12px 14px;
+  }
+  .is-still .is-counted {
+    height: 150px;
+  }
+  .is-still li span {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+}

@@ -1,10 +1,9 @@
-// Uses its own viewBox numbers. Stylesheets can restore the brand green through `data-mark`.
+// Uses its own viewBox numbers.
 export function MarkTrustpilot(props) {
   return (
     <svg
       viewBox="0 0 271.3 258"
       fill="currentColor"
-      data-mark="trustpilot"
       aria-hidden="true"
       focusable="false"
       {...props}

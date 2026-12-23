@@ -1,8 +1,5 @@
-import { CheckList } from '@components/kit/CheckList'
-import { TYPE } from '@constants/kit/KitStyleConstants'
-
 /**
- * What a check reads, shown until a run starts and `CheckProgress` replaces it.
+ * What a check reads, shown until its report takes the place.
  *
  * @param {object} props
  * @param {string} props.title The list's heading.
@@ -11,15 +8,14 @@ import { TYPE } from '@constants/kit/KitStyleConstants'
  */
 export default function CheckScope({ title, items, note }) {
   return (
-    <div className="grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <h2 className={TYPE.h3}>{title}</h2>
-      <div>
-        <CheckList
-          items={items}
-          className="sm:grid sm:grid-cols-2 sm:gap-x-10 sm:gap-y-3.5 sm:space-y-0"
-        />
-        {note && <p className={`${TYPE.small} mt-5`}>{note}</p>}
-      </div>
+    <div className="tu-scope">
+      <h2>{title}</h2>
+      <ul>
+        {items.map(item => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      {note && <p>{note}</p>}
     </div>
   )
 }

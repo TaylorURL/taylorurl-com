@@ -242,9 +242,9 @@ const SURFACES = [
   },
   {
     file: 'src/constants/home/BoardConstants.js',
-    what: "the front door's speed ring",
-    reads: [],
-    derives: ['PORTFOLIO_AVERAGES'],
+    what: "the home page's speed line",
+    reads: ['pagespeed.mobile'],
+    derives: ['CLIENT_PROJECTS'],
   },
   {
     file: 'src/constants/pages/AboutConstants.js',
@@ -294,7 +294,7 @@ for (const file of [
   'src/constants/pages/AboutConstants.js',
   'src/views/areas/AreasView.jsx',
   'src/views/home/HomeView.jsx',
-  'src/views/home/parts/board/HomeBoard.jsx',
+  'src/views/home/parts/Work.jsx',
   'src/constants/home/BoardConstants.js',
 ]) {
   check(`${file} prints no count of clients`, !CLIENT_COUNT.test(read(file)))

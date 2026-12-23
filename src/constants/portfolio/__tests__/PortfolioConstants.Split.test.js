@@ -70,7 +70,6 @@ check(
 
 const ALIASES = {
   '@components': 'src/components',
-  '@reactbits': 'src/components/reactbits',
   '@hooks': 'src/hooks',
   '@views': 'src/views',
   '@constants': 'src/constants',

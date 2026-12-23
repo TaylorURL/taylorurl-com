@@ -1,30 +1,31 @@
-import { CallToAction } from '@components/kit/CallToAction'
-import { Grid } from '@components/kit/Grid'
-import { LinkCard } from '@components/kit/LinkCard'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Section } from '@components/kit/Section'
-import { SectionHead } from '@components/kit/SectionHead'
-import { WorkCard } from '@components/kit/WorkCard'
+import './areas.css'
+import { Link } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import { detailOf, studyHref } from '@utils/portfolio/WorkUtility'
-import { AREAS } from '@constants/towns-and-trades/AreaConstants'
-import { LOCAL_PORTFOLIO } from '@constants/portfolio/PortfolioConstants'
+import { ActionLink } from '@components/site/ActionLink'
+import { Band } from '@components/site/Band'
+import { CallLink } from '@components/site/CallLink'
+import { ClientShot } from '@components/site/ClientShot'
+import { Closing } from '@components/site/Closing'
+import { studyHref } from '@utils/portfolio/WorkUtility'
+import { AREAS, clientsIn } from '@constants/towns-and-trades/AreaConstants'
+import { COMPANY_PHONE } from '@constants/navigation/NavigationConstants'
 import { TRADES } from '@constants/towns-and-trades/TradeConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 
 const DESCRIPTION =
   'Towns around Baytown and Houston where I build and look after small business websites, with a page for each one showing the work already live there.'
 
-// More trades than this and the card stops reading as a summary.
-const TRADES_ON_CARD = 3
+// More trades than this and the row stops reading as a summary.
+const TRADES_ON_ROW = 3
 
 export default function AreasView() {
   const towns = AREAS.map(area => ({
     ...area,
+    clients: clientsIn(area.name),
     trades: area.trades
       .map(id => TRADES.find(trade => trade.id === id))
       .filter(Boolean)
-      .slice(0, TRADES_ON_CARD),
+      .slice(0, TRADES_ON_ROW),
   }))
 
   return (
@@ -58,43 +59,48 @@ export default function AreasView() {
         ]}
       />
 
-      <PageIntro
-        title="The towns I build websites in."
-        lead="Work runs from Baytown outward, up SH 146 into Liberty County, along the ship channel, out to Lake Houston, and down the bay to Galveston."
-      />
-
-      <Section id="areas-towns" label="Towns" className="!pt-4">
-        <SectionHead title="Towns" />
-        <Grid cols={3}>
+      <Band ground="navy" className="tu-towns">
+        <h1>The towns I build websites in.</h1>
+        <div className="tu-towns-say">
+          <p>
+            Work runs from Baytown outward, up SH 146 into Liberty County, along the ship channel,
+            out to Lake Houston, and down the bay to Galveston.
+          </p>
+          <div className="tu-acts">
+            <CallLink place="intro" kind="fill">
+              Call {COMPANY_PHONE}
+            </CallLink>
+            <ActionLink to="/portfolio" kind="text">
+              See All Work
+            </ActionLink>
+          </div>
+        </div>
+        <ul id="areas-towns">
           {towns.map(town => (
-            <LinkCard
-              key={town.slug}
-              to={`/areas/${town.slug}`}
-              title={town.name}
-              body={town.trades.map(trade => trade.name).join(' · ')}
-            />
+            <li key={town.slug} className={town.clients.length ? 'has-client' : ''}>
+              <h2>
+                <Link to={`/areas/${town.slug}`}>{town.name}</Link>
+              </h2>
+              <p>{town.trades.map(trade => trade.name).join(', ')}</p>
+              {town.clients.length > 0 && (
+                <>
+                  <p className="tu-towns-live">
+                    Live here:
+                    {town.clients.map(project => (
+                      <Link key={project.slug} to={studyHref(project)}>
+                        {project.name}
+                      </Link>
+                    ))}
+                  </p>
+                  <ClientShot project={town.clients[0]} sizes="(min-width: 900px) 43vw, 100vw" />
+                </>
+              )}
+            </li>
           ))}
-        </Grid>
-      </Section>
+        </ul>
+      </Band>
 
-      <Section id="areas-work" label="Live work">
-        <SectionHead
-          title="Sites running in these towns"
-          link={{ to: '/portfolio', label: 'See All Work' }}
-        />
-        <Grid cols={3}>
-          {LOCAL_PORTFOLIO.map(project => (
-            <WorkCard
-              key={project.slug}
-              project={project}
-              to={studyHref(project)}
-              detail={detailOf(project)}
-            />
-          ))}
-        </Grid>
-      </Section>
-
-      <CallToAction title="Working in one of these towns?" />
+      <Closing text="Hi Trenton. I run a business near Baytown and I need a website." />
     </>
   )
 }

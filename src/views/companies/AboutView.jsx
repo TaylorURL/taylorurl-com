@@ -1,50 +1,30 @@
-import { CallToAction } from '@components/kit/CallToAction'
-import { CheckList } from '@components/kit/CheckList'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Section } from '@components/kit/Section'
-import { SectionHead } from '@components/kit/SectionHead'
-import { StatPanel } from '@components/kit/StatPanel'
-import { Steps } from '@components/kit/Steps'
-import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
+import { Link } from 'react-router-dom'
+import { ActionLink } from '@components/site/ActionLink'
+import { Answer } from '@components/site/Answer'
+import { Band } from '@components/site/Band'
+import { CallLink } from '@components/site/CallLink'
+import { Closing } from '@components/site/Closing'
+import { Message } from '@components/site/Message'
+import { Question } from '@components/site/Question'
 import SEO from '@components/seo/SEO'
+import { START_LINK } from '@constants/navigation/NavigationConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { ABOUT } from '@constants/pages/AboutConstants'
 import { BIO_NAME, BIO_TEXT, BIO_TITLE } from '@lib/utils/mail/BioUtility.js'
 import { retryable } from '@utils/loading/RetryImageUtility'
+import './About.css'
 
-/** Must match the widths saved in `public/images`. */
-const PHOTO_WIDTHS = [360, 720, 1440]
+// The first three sentences are the story; the last says what the work is now.
+const STORY = BIO_TEXT.split(/(?<=\.) /)
+const NOW = STORY.splice(3).join(' ')
 
-const sentence = (...parts) => `${parts.join(' ').trim().replace(/\.$/, '')}.`
+// The name is the heading, so the introduction under it leaves the name out.
+const LEAD = ABOUT.hero.description.replace(`I am ${BIO_NAME}, `, 'I’m ')
 
-const VALUES = ABOUT.values.map(item => ({ title: item.title, body: item.description }))
-const HALF = Math.ceil(VALUES.length / 2)
-
-// The caption names both people, so the crop must keep both faces (3:2 about the middle).
-// Uses the retry ladder because a failed `<img>` never tries again.
-function Photo() {
-  const { alt, caption } = ABOUT.photo ?? {}
-  return (
-    <figure>
-      <img
-        src={`/images/trenton-taylor-photo-${PHOTO_WIDTHS[1]}.webp`}
-        srcSet={PHOTO_WIDTHS.map(
-          width => `/images/trenton-taylor-photo-${width}.webp ${width}w`
-        ).join(', ')}
-        sizes="(min-width: 1024px) 600px, 100vw"
-        alt={alt ?? BIO_NAME}
-        width="1440"
-        height="786"
-        loading="eager"
-        decoding="async"
-        fetchPriority="high"
-        className="block aspect-[3/2] h-auto w-full rounded-[16px] bg-[var(--card)] object-cover object-center"
-        {...retryable()}
-      />
-      {caption && <figcaption className={`${TYPE.small} mt-3`}>{caption}</figcaption>}
-    </figure>
-  )
-}
+/** The widths saved in `public/images`. */
+const PHOTO = [360, 720, 1440]
+  .map(width => `/images/trenton-taylor-photo-${width}.webp ${width}w`)
+  .join(', ')
 
 // Shared by both sites; each site's copy comes from `@constants/pages/AboutConstants`.
 
@@ -77,46 +57,66 @@ export default function AboutView() {
         ]}
       />
 
-      <PageIntro title={ABOUT.hero.title} lead={ABOUT.hero.description} media={<Photo />} />
-
-      <Section label="My story" className="!pt-6">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
-          <div className="min-w-0">
-            <h2 className={TYPE.h2}>{ABOUT.story.heading}</h2>
-            <div className={`${TYPE.body} mt-5 space-y-4 text-[17px]`}>
-              {ABOUT.story.paragraphs.map(paragraph => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
-          </div>
-
-          <aside className={`${CARD} self-start p-6 sm:p-8`}>
-            <h3 className={TYPE.h3}>{BIO_NAME}</h3>
-            <p className={`${TYPE.small} mt-0.5`}>{BIO_TITLE}</p>
-            <p className={`${TYPE.body} mt-4`}>{BIO_TEXT}</p>
-            <h3 className={`${TYPE.h3} mt-8`}>{ABOUT.place.label}</h3>
-            <p className={`${TYPE.body} mt-2`}>{ABOUT.place.body}</p>
-          </aside>
-        </div>
-      </Section>
-
-      <Section label="How a project runs">
-        <SectionHead
-          title={sentence(ABOUT.processIntro.headingLine, ABOUT.processIntro.accentText)}
+      <Band ground="navy" className="tu-about-top">
+        <img
+          src="/images/trenton-taylor-photo-720.webp"
+          srcSet={PHOTO}
+          sizes="(min-width: 900px) 92vw, 137vw"
+          alt={ABOUT.photo.alt}
+          width="1440"
+          height="786"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          {...retryable()}
         />
-        <Steps items={ABOUT.process.map(step => ({ title: step.title, body: step.description }))} />
-      </Section>
-
-      <Section label={sentence(ABOUT.work.headingLine, ABOUT.work.accentText)}>
-        <SectionHead title={sentence(ABOUT.work.headingLine, ABOUT.work.accentText)} />
-        <StatPanel items={ABOUT.stats} />
-        <div className="mt-10 grid gap-x-12 gap-y-3.5 md:grid-cols-2">
-          <CheckList items={VALUES.slice(0, HALF)} />
-          <CheckList items={VALUES.slice(HALF)} />
+        <Message as="h1" from="me" className="tu-about-name">
+          I’m {BIO_NAME}.
+        </Message>
+        <div className="tu-about-lead">
+          <p>{LEAD}</p>
+          <div className="tu-acts">
+            <ActionLink to={START_LINK.to}>{START_LINK.label}</ActionLink>
+            <CallLink place="intro" />
+          </div>
         </div>
-      </Section>
+        <p className="tu-about-caption">{ABOUT.photo.caption}</p>
+      </Band>
 
-      <CallToAction title={sentence(ABOUT.closing.heading, ABOUT.closing.accentText)} />
+      <Band>
+        <Question>How did you get into this?</Question>
+        <div className="tu-about-texts">
+          {STORY.map(sentence => (
+            <Message key={sentence} from="me">
+              {sentence}
+            </Message>
+          ))}
+        </div>
+        <Answer>{NOW}</Answer>
+      </Band>
+
+      <Band ground="pale" className="tu-about-why">
+        <Answer as="h2">{ABOUT.story.heading}</Answer>
+        <div>
+          {ABOUT.story.paragraphs.map(paragraph => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+      </Band>
+
+      <Band className="tu-about-place">
+        <h2>{ABOUT.place.label}</h2>
+        <div>
+          <p>{ABOUT.place.body}</p>
+          {ABOUT.speed && (
+            <p>
+              {ABOUT.speed} <Link to="/portfolio">See the sites</Link>
+            </p>
+          )}
+        </div>
+      </Band>
+
+      <Closing text="Hi Trenton. Can I tell you about my business?" />
     </>
   )
 }

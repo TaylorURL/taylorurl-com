@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Phone } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, Phone } from 'lucide-react'
 import {
   COMPANY_PHONE,
   COMPANY_PHONE_HREF,
@@ -11,11 +11,13 @@ import {
 } from '@constants/navigation/NavigationConstants'
 import { HAS_ACCOUNTS } from '@constants/routes/RouteConstants'
 import { Logo } from '@components/kit/Logo'
+import { ActionLink } from '@components/site/ActionLink'
 import { NavSearchEntry } from './NavSearchEntry'
 import { useSearchShortcut } from '@hooks/chrome/useSearchShortcut'
 import { useToast } from '@hooks/chrome/useToast'
 import { useSessionGlimpse } from '@hooks/sessions/useSessionGlimpse'
 import { useScrollLock } from '@hooks/scroll/useScrollLock'
+import '../../styles/site.css'
 import QuietBoundary from '../app-shell/QuietBoundary'
 import { claimCaught } from '@utils/errors/CaughtErrorUtility'
 import { lazyWithRetry } from '@utils/loading/LazyWithRetryUtility'
@@ -45,14 +47,13 @@ const NAV_ITEMS = [...HEADER_LINKS, ...EXTRA_LINKS].map(link => ({
 // Milliseconds. Keeps a menu open when the pointer slips off the panel on its way down.
 const CLOSE_AFTER = 200
 
-/** One dropdown. Its timings and curves are in src/styles/index.css under "The bar". */
+/** One dropdown. */
 function NavDropdown({ item, open, onOpen, onLeave, onClose, active, isActive }) {
   const panelId = `nav-menu-${item.label.toLowerCase().replace(/\s+/g, '-')}`
   const pressedBy = useRef('')
   return (
     <div
-      className="wa-drop"
-      data-open={open ? 'true' : 'false'}
+      className={open ? 'tu-drop is-open' : 'tu-drop'}
       onPointerEnter={event => event.pointerType === 'mouse' && onOpen()}
       onPointerLeave={event => event.pointerType === 'mouse' && onLeave()}
       onBlur={event => {
@@ -61,7 +62,7 @@ function NavDropdown({ item, open, onOpen, onLeave, onClose, active, isActive })
     >
       <button
         type="button"
-        className="wa-link wa-trigger"
+        className="tu-link"
         aria-expanded={open}
         aria-controls={panelId}
         aria-current={active ? 'page' : undefined}
@@ -80,32 +81,24 @@ function NavDropdown({ item, open, onOpen, onLeave, onClose, active, isActive })
           pressedBy.current = ''
         }}
       >
-        <span className="wa-u">{item.label}</span>
-        <span className="wa-trigger-chev" aria-hidden="true">
-          <ChevronDown className="h-4 w-4" strokeWidth={1.8} />
-        </span>
+        {item.label}
+        <ChevronDown className="tu-chev" strokeWidth={1.8} aria-hidden="true" />
       </button>
-      {/* --i counts up from the bottom so the rows rise in from the bottom up. */}
-      <div id={panelId} className="wa-panel" role="group" aria-label={item.label}>
-        <div className="wa-panel-in">
-          <div className="wa-panel-col">
-            <ul className="wa-panel-list">
-              {item.items.map((sub, index) => (
-                <li key={sub.to} style={{ '--i': item.items.length - 1 - index }}>
-                  <Link
-                    to={sub.to}
-                    className="wa-panel-item"
-                    tabIndex={open ? undefined : -1}
-                    aria-current={isActive(sub.to, true) ? 'page' : undefined}
-                    onClick={onClose}
-                  >
-                    <span className="wa-u">{sub.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+      <div id={panelId} className="tu-panel" role="group" aria-label={item.label}>
+        <ul>
+          {item.items.map(sub => (
+            <li key={sub.to}>
+              <Link
+                to={sub.to}
+                tabIndex={open ? undefined : -1}
+                aria-current={isActive(sub.to, true) ? 'page' : undefined}
+                onClick={onClose}
+              >
+                {sub.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   )
@@ -217,6 +210,8 @@ export default function Navigation() {
       if (event.key !== 'Escape') return
       event.preventDefault()
       if (dropdown) {
+        const open = barRef.current?.querySelector('.tu-drop.is-open')
+        if (open?.contains(document.activeElement)) open.querySelector('button').focus()
         setDropdown(null)
         return
       }
@@ -244,17 +239,13 @@ export default function Navigation() {
 
   return (
     <>
-      <header
-        className="wa-header"
-        data-raised={barRaised ? 'true' : 'false'}
-        data-open={menuOpen ? 'true' : 'false'}
-      >
-        <nav ref={barRef} aria-label="Primary" className="wa-bar">
-          <div className="wa-bar-start">
+      <header className={`tu tu-header ${barRaised || menuOpen ? 'is-raised' : ''}`.trim()}>
+        <nav ref={barRef} aria-label="Primary" className="tu-bar">
+          <div className="tu-bar-start">
             <button
               ref={toggleRef}
               type="button"
-              className="wa-burger"
+              className="tu-burger"
               onClick={() => setMenuOpen(open => !open)}
               aria-label={menuOpen ? 'Close the Menu' : 'Open the Menu'}
               aria-expanded={menuOpen}
@@ -263,12 +254,12 @@ export default function Navigation() {
               <span aria-hidden="true" />
               <span aria-hidden="true" />
             </button>
-            <Link to="/" aria-label="Home" className="wa-logo">
+            <Link to="/" aria-label="Home">
               <Logo />
             </Link>
           </div>
 
-          <ul className="wa-links">
+          <ul className="tu-links">
             {NAV_ITEMS.map(item => (
               <li key={item.to}>
                 {item.items ? (
@@ -284,99 +275,93 @@ export default function Navigation() {
                 ) : (
                   <Link
                     to={item.to}
-                    className="wa-link"
+                    className="tu-link"
                     aria-current={isActive(item.to) ? 'page' : undefined}
                   >
-                    <span className="wa-u">{item.label}</span>
+                    {item.label}
                   </Link>
                 )}
               </li>
             ))}
           </ul>
 
-          <div className="wa-actions">
+          <div className="tu-bar-end">
             <NavSearchEntry
-              className="wa-icon"
+              className="tu-icon"
               labelClass="sr-only"
               markClass="h-[19px] w-[19px]"
               onOpen={openSearch}
             />
+            <a
+              href={COMPANY_PHONE_HREF}
+              className="tu-bar-call"
+              aria-label={`Call ${COMPANY_PHONE}`}
+            >
+              <Phone className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+              <span>{COMPANY_PHONE}</span>
+            </a>
             {account && (
-              <Link to={account.to} className="wa-btn wa-btn-outline wa-btn-bar">
-                <span className="wa-btn-label">{account.label}</span>
-                <ChevronRight className="wa-btn-icon h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              </Link>
+              <ActionLink to={account.to} kind="text">
+                {account.label}
+              </ActionLink>
             )}
-            <Link to={START_LINK.to} className="wa-btn wa-btn-fill wa-btn-bar">
-              <span className="wa-btn-label">{START_LINK.label}</span>
-              <ArrowRight className="wa-btn-icon h-4 w-4" strokeWidth={2} aria-hidden="true" />
-            </Link>
+            <ActionLink to={START_LINK.to}>{START_LINK.label}</ActionLink>
           </div>
         </nav>
 
         {menuOpen && (
-          <div id="site-menu" className="wa-sheet">
+          <div id="site-menu" className="tu-sheet">
             {group ? (
-              <div key={group.label} className="wa-sheet-view wa-sheet-view-sub">
+              <div key={group.label}>
                 <button
                   type="button"
-                  className="wa-sheet-back wa-rise"
-                  style={{ '--i': group.items.length }}
+                  className="tu-sheet-row is-back"
                   onClick={() => setSheetGroup(null)}
                 >
-                  <ArrowLeft className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
-                  <span>{group.label}</span>
+                  <ArrowLeft className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+                  {group.label}
                 </button>
-                <ul className="wa-sheet-sublist">
-                  {group.items.map((sub, index) => (
-                    <li
-                      key={sub.to}
-                      className="wa-rise"
-                      style={{ '--i': group.items.length - 1 - index }}
-                    >
+                <ul>
+                  {group.items.map(sub => (
+                    <li key={sub.to}>
                       <Link
                         to={sub.to}
-                        className="wa-sheet-subitem"
+                        className="tu-sheet-sub"
                         aria-current={isActive(sub.to, true) ? 'page' : undefined}
                       >
                         {sub.label}
-                        <ChevronRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
                       </Link>
                     </li>
                   ))}
                 </ul>
               </div>
             ) : (
-              <ul key="top" className="wa-sheet-view wa-sheet-list">
-                <li className="wa-sheet-row wa-rise" style={{ '--i': 0 }}>
+              <ul key="top">
+                <li>
                   <Link
                     to="/"
-                    className="wa-sheet-link"
+                    className="tu-sheet-row"
                     aria-current={isActive('/', true) ? 'page' : undefined}
                   >
                     Home
                   </Link>
                 </li>
-                {NAV_ITEMS.map((item, index) => (
-                  <li key={item.to} className="wa-sheet-row wa-rise" style={{ '--i': index + 1 }}>
+                {NAV_ITEMS.map(item => (
+                  <li key={item.to}>
                     {item.items ? (
                       <button
                         type="button"
-                        className="wa-sheet-link"
+                        className="tu-sheet-row"
                         aria-current={groupActive(item) ? 'page' : undefined}
                         onClick={() => setSheetGroup(item.label)}
                       >
                         {item.label}
-                        <ArrowRight
-                          className="wa-sheet-arrow h-6 w-6"
-                          strokeWidth={1.8}
-                          aria-hidden="true"
-                        />
+                        <ArrowRight className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
                       </button>
                     ) : (
                       <Link
                         to={item.to}
-                        className="wa-sheet-link"
+                        className="tu-sheet-row"
                         aria-current={isActive(item.to) ? 'page' : undefined}
                       >
                         {item.label}
@@ -386,22 +371,22 @@ export default function Navigation() {
                 ))}
               </ul>
             )}
-            <div className="wa-sheet-foot">
-              <div className="wa-sheet-foot-row">
-                <Link to={START_LINK.to} className="wa-btn wa-btn-fill wa-btn-wide">
-                  <span className="wa-btn-label">{START_LINK.label}</span>
-                  <ArrowRight className="wa-btn-icon h-4 w-4" strokeWidth={2} aria-hidden="true" />
-                </Link>
-              </div>
-              <div className="wa-sheet-foot-row wa-sheet-foot-pair">
-                <a href={COMPANY_PHONE_HREF} className="wa-btn wa-btn-outline wa-btn-on-deep">
-                  <Phone className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
-                  <span className="wa-btn-label">{COMPANY_PHONE}</span>
-                </a>
+            <div className="tu-sheet-foot tu-on-pale">
+              <NavSearchEntry
+                className="tu-sheet-search"
+                labelClass=""
+                markClass="h-5 w-5"
+                onOpen={openSearch}
+              />
+              <ActionLink to={START_LINK.to}>{START_LINK.label}</ActionLink>
+              <div className="tu-acts">
+                <ActionLink href={COMPANY_PHONE_HREF} kind="text">
+                  {COMPANY_PHONE}
+                </ActionLink>
                 {account && (
-                  <Link to={account.to} className="wa-btn wa-btn-outline wa-btn-on-deep">
-                    <span className="wa-btn-label">{account.label}</span>
-                  </Link>
+                  <ActionLink to={account.to} kind="text">
+                    {account.label}
+                  </ActionLink>
                 )}
               </div>
             </div>

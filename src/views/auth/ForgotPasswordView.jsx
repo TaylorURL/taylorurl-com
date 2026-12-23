@@ -1,12 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import { useToast } from '@hooks/chrome/useToast'
 import { supabase } from '@services/supabase/SupabaseService'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { isValidEmail } from '@utils/forms/ValidationUtility'
-import AuthShell, { Field } from './parts/AuthShell'
-import { AUTH_NOTE } from '../../constants/auth/AuthStyleConstants'
+import AuthShell, { Field, Note } from './parts/AuthShell'
+import Envelope from './parts/Envelope'
 
 const STATUS_ID = 'forgot-status'
 
@@ -20,8 +19,12 @@ export default function ForgotPasswordView() {
   const [email, setEmail] = useState(() => (query.get('email') || '').trim())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
-  const [sent, setSent] = useState(false)
-  const toast = useToast()
+  const [fault, setFault] = useState(null)
+  // The address the last link went to, which the field can move on from.
+  const [sentTo, setSentTo] = useState(null)
+  // The prerendered page has no address on its envelope, and the first render must match it.
+  const [adopted, setAdopted] = useState(false)
+  useEffect(() => setAdopted(true), [])
 
   const submit = async () => {
     const address = email.trim()
@@ -31,17 +34,17 @@ export default function ForgotPasswordView() {
     }
     setBusy(true)
     setError(null)
+    setFault(null)
     const { error: cause } = await supabase.auth.resetPasswordForEmail(address, {
       redirectTo: `${window.location.origin}/reset-password`,
     })
     setBusy(false)
     // Only a failed send can error here; showing the note anyway would leave the visitor waiting on an email that isn't coming.
-
     if (cause) {
-      toast(faultMessage(cause, 'That link could not be sent. Try again in a moment.'), 'error')
+      setFault(faultMessage(cause, 'That link could not be sent. Try again in a moment.'))
       return
     }
-    setSent(true)
+    setSentTo(address)
   }
 
   return (
@@ -53,22 +56,29 @@ export default function ForgotPasswordView() {
         noIndex
       />
       <AuthShell
-        framed
         title="Reset your password."
         blurb="A link to set a password goes to the address on your account."
         statusId={STATUS_ID}
         error={error}
+        fault={fault}
         busy={busy}
-        submitLabel={sent ? 'Send Again' : 'Send a Reset Link'}
+        submitLabel={sentTo ? 'Send Again' : 'Send a Reset Link'}
         busyLabel="Sending"
         onSubmit={submit}
         alternative={{ to: '/login', label: 'Back to Sign In' }}
+        ground="navy"
+        scene={
+          <Envelope
+            address={sentTo || (adopted && email.trim()) || 'you@yourbusiness.com'}
+            state={sentTo ? 'sent' : 'ready'}
+          >
+            {sentTo
+              ? 'Check your inbox, then your spam folder.'
+              : 'The link works once and expires in an hour.'}
+          </Envelope>
+        }
       >
-        {sent && (
-          <p className={AUTH_NOTE} role="status">
-            {SENT_NOTE}
-          </p>
-        )}
+        {sentTo && <Note>{SENT_NOTE}</Note>}
         <Field
           id="forgot-email"
           label="Email"

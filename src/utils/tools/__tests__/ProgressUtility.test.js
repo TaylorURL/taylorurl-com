@@ -1,13 +1,15 @@
-import { STAGES, TYPICAL_MS, clock, creep, stageAt } from '../ProgressUtility.js'
+import { STAGES, clock, scaleOf, stageAt } from '../ProgressUtility.js'
 import { expect as check, finish } from '../../../../scripts/harness/checks.js'
 
 // Five minutes is longer than the endpoint ever waits.
 const SAMPLES = []
 for (let ms = 0; ms <= 300_000; ms += 250) SAMPLES.push(ms)
 
+const along = ms => ms / scaleOf(ms)
+
 let previous = -1
 for (const ms of SAMPLES) {
-  const share = creep(ms)
+  const share = along(ms)
   if (share < previous) {
     check(false, `the bar went backwards at ${ms}ms`)
     break
@@ -15,15 +17,12 @@ for (const ms of SAMPLES) {
   previous = share
 }
 
-check(creep(0) === 0, 'the bar did not start empty')
+check(along(0) === 0, 'the bar did not start empty')
 check(
-  SAMPLES.every(ms => creep(ms) < 1),
+  SAMPLES.every(ms => along(ms) < 1),
   'the bar filled before the report existed'
 )
-check(creep(TYPICAL_MS) > 0.7, 'a typical run looked barely started when it was nearly done')
-check(creep(300_000) > 0.95, 'a five-minute run did not look nearly done')
-
-// Stages keyed to bar fill would skip the short ones.
+check(along(45_000) > 0.7, 'a typical run looked barely started when it was nearly done')
 
 const walked = []
 for (const ms of SAMPLES) {

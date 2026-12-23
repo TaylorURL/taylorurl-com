@@ -99,7 +99,7 @@ const STUDIO_STATIC_ROUTES = [
   {
     path: '/about',
     name: 'About',
-    summary: 'How TaylorURL started, how I work, and how a project runs from start to finish.',
+    summary: 'How TaylorURL started and how I work.',
     group: 'company',
     changefreq: 'monthly',
     priority: '0.8',

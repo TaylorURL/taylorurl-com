@@ -1,0 +1,143 @@
+.tu-faq-top.tu-opening {
+  padding-bottom: clamp(24px, 3vw, 44px);
+}
+.tu-faq-top .tu-opening-lead {
+  max-width: none;
+}
+.tu-faq-top.tu-opening.is-span .tu-opening-with {
+  margin-top: clamp(24px, 2.6vw, 36px);
+}
+.tu-faq-find {
+  display: grid;
+  gap: 14px;
+}
+.tu-faq-find input:not([type='checkbox']) {
+  min-height: clamp(64px, 6vw, 84px);
+  padding-inline: 22px;
+  font-size: clamp(21px, 2.2vw, 32px);
+  font-weight: 500;
+}
+.tu .tu-faq-find input:focus-visible {
+  outline-color: #fff;
+}
+.tu-faq-tries {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+}
+.tu-faq-tries .tu-act {
+  min-width: 44px;
+}
+.tu-faq-tries p {
+  width: 100%;
+  font-weight: 600;
+}
+.tu-faq-group {
+  padding-top: clamp(40px, 4.4vw, 64px);
+}
+.tu-faq-group h2 {
+  font-size: clamp(34px, 5.4vw, 78px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.tu-faq-group > ul {
+  display: grid;
+  gap: clamp(40px, 3.6vw, 52px);
+  margin-top: clamp(28px, 2.8vw, 40px);
+}
+.tu-faq-group li > p {
+  max-width: 31em;
+  margin-top: 18px;
+  font-size: clamp(20px, 1.55vw, 23px);
+  line-height: 1.42;
+}
+.tu-faq-group mark {
+  background: var(--tu-mark);
+  color: var(--tu-navy);
+}
+.tu-faq-group .tu-faq-first > p {
+  max-width: 36em;
+  font-size: clamp(21px, 2.1vw, 30px);
+}
+.tu-faq-sites {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+  margin-top: 28px;
+}
+.tu-faq-sites li:first-child {
+  grid-row: span 3;
+}
+.tu-faq-sites li:last-child {
+  grid-column: 1 / -1;
+}
+.tu-faq-sites a {
+  display: grid;
+  height: 100%;
+  grid-template-rows: 1fr auto;
+}
+.tu-faq-sites .tu-shot {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 16 / 9.8;
+}
+.tu-faq-sites li:first-child .tu-shot {
+  height: 0;
+  min-height: 100%;
+  aspect-ratio: auto;
+}
+.tu-faq-sites span {
+  padding-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.tu-faq-sites a:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.tu-faq-me {
+  width: 100%;
+  aspect-ratio: 1.34;
+  margin-top: 28px;
+  object-fit: cover;
+  object-position: right;
+}
+@media (min-width: 900px) {
+  .tu-faq-top.tu-opening.is-span.is-long h1 {
+    max-width: none;
+    font-size: min(5.35vw, 104px);
+  }
+  /* The question points at its answer: left, then right. */
+  .tu-faq-group li:has(> .tu-msg:not(.tu-question)) {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 0 clamp(32px, 4vw, 64px);
+    align-items: start;
+  }
+  .tu-faq-group li > .tu-msg:not(.tu-question) {
+    max-width: 100%;
+    margin-left: 0;
+  }
+  .tu-faq-group li > .tu-msg:not(.tu-question) + p {
+    margin-top: 14px;
+  }
+  .tu-faq-sites {
+    grid-column: 1 / -1;
+    grid-template-columns: 27fr 40fr 40fr;
+    gap: 20px;
+    margin-top: 36px;
+  }
+  .tu-faq-sites li:first-child {
+    grid-row: span 2;
+  }
+  .tu-faq-sites li:last-child {
+    grid-column: auto;
+  }
+  .tu-faq-me {
+    grid-column: 2;
+  }
+}

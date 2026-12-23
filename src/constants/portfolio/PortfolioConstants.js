@@ -14,7 +14,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Baytown',
     location: 'Baytown, Texas',
     description:
-      'Five-minute heats, indoor bounce houses, and a party room that seats sixty. The prices sit on one page and the tickets go through a checkout, so a parent planning Saturday can book without calling.',
+      'Five-minute heats, indoor bounce houses, and a party room that seats sixty. The prices sit on one page, the tickets go through a checkout, and a party date is locked in by phone.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-08' },
     hasStudy: true,
   },
@@ -28,7 +28,7 @@ export const PORTFOLIO_PROJECTS = [
     trades: ['printing'],
     location: 'Pasadena, Texas',
     description:
-      'A hundred business cards or a ten-foot vinyl banner, off five different presses in one Pasadena shop. Customers upload the artwork, approve the proof, and follow the job through the pipeline the floor runs on.',
+      'Shirts, hats, banners, stickers, and business cards, all made in one Pasadena shop. Customers upload the artwork, approve the proof, and follow the job through the pipeline the floor runs on.',
     pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2026-12-22' },
     hasStudy: true,
   },
@@ -43,7 +43,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Dickinson',
     location: 'Dickinson, Texas',
     description:
-      'Two five-acre gated waterfront yards on the upper Texas Gulf Coast, let by the month with the shore crew already on them. Monochrome, with the rate and the phone number on every screen, because a phone on one bar out on a dock is what the site has to load on.',
+      'Two five-acre gated waterfront yards on the upper Texas Gulf Coast, let by the month with the shore crew already on them. Monochrome, with the rates on the home page and the phone number on every screen, because a phone on one bar out on a dock is what the site has to load on.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-07' },
     hasStudy: true,
   },
@@ -58,7 +58,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Dayton',
     location: 'Dayton, Texas',
     description:
-      'Listings across Dayton and the Liberty County towns around it, grouped by place rather than by a radius on a map. Buyers save what is worth a second look, put the shortlist side by side, and ask their questions on the listing itself.',
+      'Listings across Liberty County and the towns around it, grouped by place rather than by a radius on a map. Buyers save what is worth a second look, put the shortlist side by side, and ask their questions on the listing itself.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-08' },
     hasStudy: true,
   },
@@ -73,7 +73,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Pasadena',
     location: 'Pasadena, Texas',
     description:
-      'Removal, trimming, stump grinding, and storm work, out of a Pasadena family business started in 2000. Every service and every town the trucks work has a page of its own, and on a phone the number to call stays pinned to the bottom of the screen.',
+      'Removal, trimming, stump grinding, and storm work, out of a Pasadena family business started in 1991. Every service and every town the trucks work has a page of its own, and on a phone the number to call stays pinned to the bottom of the screen.',
     pagespeed: { mobile: 100, desktop: 100, runs: 5, measured: '2026-12-04' },
     hasStudy: true,
   },
@@ -102,7 +102,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Houston',
     location: 'Houston, Texas',
     description:
-      'Memberships, online coaching, and one-to-one sessions, each priced on a page of its own and sold through a checkout. The client then signs in to the same app for their plan, their nutrition, their bookings, and a thread with the coach.',
+      'A membership and one-to-one sessions, each priced on a page of its own. The membership is paid through Stripe, and a session is booked by date and time. A member signs in to the same app for the training library, their progress, and their bookings.',
     pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2026-12-18' },
     hasStudy: true,
   },
@@ -175,7 +175,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Daisetta',
     location: 'Daisetta, Texas',
     description:
-      'Two half-days in Daisetta for kids five to twelve, with no tryouts and no bench. A parent registers, orders the shirts, and pays without being made to create a login first, then signs in later to follow it.',
+      'Two half-days in Daisetta for kids five to twelve, with no tryouts and no bench. A parent registers and orders the shirts without being made to create a login first, pays after signing up, then signs in later to follow it.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-08' },
     hasStudy: true,
   },
@@ -194,6 +194,8 @@ export const PORTFOLIO_PROJECTS = [
       'Every mixer, tractor, and trailer a concrete producer owns, plus the operators running them and the plant figures they produce, behind one sign-in. The public side of the site is the door and nothing else.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-20' },
     hasStudy: true,
+    // Their page is a 1280 px video, which looks smeared any wider than this.
+    widest: 720,
   },
 ]
 
@@ -230,8 +232,8 @@ export const CLIENT_PROJECTS = /*#__PURE__*/ PORTFOLIO_PROJECTS.filter(
 )
 
 function meanScore(projects, strategy) {
-  const total = projects.reduce((sum, project) => sum + project.pagespeed[strategy], 0)
-  return Math.round(total / projects.length)
+  const scores = projects.map(project => project.pagespeed?.[strategy]).filter(Number.isFinite)
+  return Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length)
 }
 
 /** Computed, never typed into copy; PortfolioConstants.Scores.test.js fails a page that spells one out. */
@@ -249,9 +251,6 @@ export function portfolioProofFor(trade) {
   return PORTFOLIO_PROJECTS.filter(project => project.trades.includes(trade))
 }
 
-/** Fallback proof for a trade with no client of its own: the entries with a town. */
-export const LOCAL_PORTFOLIO = /*#__PURE__*/ PORTFOLIO_PROJECTS.filter(project => project.town)
-
 /**
  * Shared by the Portfolio view and the capture script so both agree on the path.
  *
@@ -261,22 +260,4 @@ export const LOCAL_PORTFOLIO = /*#__PURE__*/ PORTFOLIO_PROJECTS.filter(project =
  */
 export function portfolioPreviewSrc(project, device) {
   return `/portfolio/${project.displayUrl.replace(/\./g, '-')}-${device}.webp`
-}
-
-// thum.io ignores `crop` and breaks on `maxAge`. `width` with `wait` gives a 1200px square,
-// the largest render that waits long enough for slow pages; the capture script crops it to 16:10.
-const SCREENSHOT_SERVICE_PREFIX = {
-  desktop: 'https://image.thum.io/get/width/1280/wait/10/',
-  phone: 'https://image.thum.io/get/iphoneX/wait/10/',
-}
-
-/**
- * The Portfolio view's fallback when a capture is missing, and the capture script's source.
- *
- * @param {{ url: string }} project Entry from `PORTFOLIO_PROJECTS`.
- * @param {'desktop' | 'phone'} device Which viewport to render.
- * @returns {string} Full thum.io URL for the shot.
- */
-export function portfolioScreenshotServiceUrl(project, device) {
-  return `${SCREENSHOT_SERVICE_PREFIX[device]}${project.url}`
 }

@@ -29,13 +29,13 @@ const COMMON_TRADES = ['plumbing', 'hvac', 'auto-repair', 'restaurant', 'real-es
 const TOWN_PROFILES = {
   Baytown: {
     client: 'speedway-146',
-    lede: 'The office is in Baytown. I build for the shops on Garth Road, the trades working off Decker Drive, and the contractors at the plant gates.',
+    lede: 'Baytown is where I work from. I build for the shops on Garth Road, the trades working off Decker Drive, and the contractors at the plant gates.',
     search:
       'Web design in Baytown, TX for local shops, trades, and contractors. Custom sites built, hosted, and looked after here, with Speedway 146 on TX-146 already live.',
     work: {
       title: 'Speedway 146 sells its own seat time.',
       description:
-        'The outdoor go-kart track at 6750 TX-146, open Thursday through Sunday. Wristbands, party packages, and bounce house rentals go through a cart and a Stripe checkout, and staff work orders and live track traffic from a panel on the same site.',
+        'The outdoor go-kart track at 6750 TX-146, open Friday through Sunday. Race tickets, wristbands, and party packages go through a cart and a Stripe checkout, and staff read orders and site traffic from a panel on the same site.',
     },
     local: {
       title: 'Baytown is my own town.',
@@ -48,7 +48,7 @@ const TOWN_PROFILES = {
       nearby: ['Highlands', 'Cedar Bayou', 'Goose Creek', 'Pelly', 'Channelview', 'Deer Park'],
     },
     close:
-      'The office is here, so I can usually come and look at the place this week. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'I work from here, so I can usually come and look at the place this week. Most sites are live in two to four weeks.',
   },
 
   Houston: {
@@ -57,9 +57,9 @@ const TOWN_PROFILES = {
     search:
       'Web design in Houston, TX and Harris County for small businesses in any part of the city. Built and hosted from Baytown. See Delux Financial Solutions, live.',
     work: {
-      title: 'Delux Financial Solutions books both kinds of appointment.',
+      title: 'Delux Financial Solutions offers both kinds of appointment.',
       description:
-        'A Houston credit-education practice, with credit building and financial guidance laid out across services, education, and a booking path. Virtual consultations and mobile in-person ones are set on the site rather than over the phone.',
+        'A Houston credit-education practice, with credit building and financial guidance laid out across its services and education pages. Consultations are virtual or mobile in person, by appointment.',
     },
     local: {
       title: 'Houston is too big to win on the city name alone.',
@@ -70,7 +70,7 @@ const TOWN_PROFILES = {
       ],
     },
     close:
-      'Tell me which part of Houston the business trades in and what it sells. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me which part of Houston the business trades in and what it sells. Most sites are live in two to four weeks.',
   },
 
   Pasadena: {
@@ -81,26 +81,31 @@ const TOWN_PROFILES = {
     work: {
       title: 'Impressiva Printing runs its floor through its site.',
       description:
-        'A Pasadena print studio running offset, digital, screen, direct-to-film, and wide format under one roof. Customers open a job, upload print-ready artwork, approve a proof, and follow the run, and staff work the same pipeline from an admin panel.',
+        'A Pasadena print shop for screen printing, embroidery, hats, uniforms, banners, stickers, and business cards. Customers open a job, upload print-ready artwork, approve a proof, and follow the run, and staff work the same pipeline from an admin panel.',
     },
     local: {
       title: 'Most of Pasadena buys through a purchasing office.',
       counties: ['Harris'],
       body: [
         'A lot of what I have built in Pasadena gets read by somebody buying for a plant. Safety supply, machine work, uniforms, signage, and turnaround catering all sell into the corridor along SH 225, and that reader is after capabilities, capacities, certifications, and a way to send a spec.',
-        'Impressiva is the clearest case of it. A print job starts with a spec and ends with an invoice, so the site collects the detail a price depends on in the order somebody can actually answer it, and the shop sends a price the same day.',
+        'Impressiva is the clearest case of it. A print job starts with a spec and ends with an invoice, so the site collects the detail a price depends on in the order somebody can actually answer it, and the shop sends back a price.',
         'The city is also big enough that nobody searches the whole of it. Spencer Highway, Red Bluff, Fairmont Parkway, and the Beltway side each pull their own traffic, and I name the stretch a business sits on.',
       ],
       nearby: ['South Houston', 'Deer Park', 'Galena Park', 'Genoa'],
     },
     close:
-      'Tell me what the business does and whether it sells to a purchasing office or to the street. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me what the business does and whether it sells to a purchasing office or to the street. Most sites are live in two to four weeks.',
   },
 
   'Deer Park': {
     lede: 'Deer Park is over the ship channel from Baytown, with SH 225 down the middle of it and Center Street through the older half. Websites for the suppliers and the trades along both.',
     search:
       'Web design in Deer Park, TX for suppliers and trades on SH 225 and Center Street. Built in Baytown, over the ship channel. A plan and a price before any work.',
+    opening: {
+      client: 'southeast-arbor-care',
+      title: 'Southeast Arbor Care works in Deer Park.',
+      body: 'It is a tree service out of Pasadena. On the site I built for it, Deer Park has a page of its own about its own trees.',
+    },
     local: {
       title: 'Deer Park faces two ways at once.',
       counties: ['Harris'],
@@ -112,13 +117,18 @@ const TOWN_PROFILES = {
       nearby: ['La Porte', 'Pasadena', 'Shoreacres', 'Baytown'],
     },
     close:
-      'Tell me what the business does and which of the plants it works for, if any. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me what the business does and which of the plants it works for, if any. Most sites are live in two to four weeks.',
   },
 
   'La Porte': {
     lede: 'La Porte is over the Fred Hartman Bridge from Baytown, holding Bayport, Battleground, and Barbours Cut on one side and Sylvan Beach on the other. Websites for the businesses selling to a plant gate, and for the ones out on the water.',
     search:
       'Web design in La Porte, TX for shops and contractors at Bayport, Battleground, and Barbours Cut. Built over the Fred Hartman Bridge. A plan and a price first.',
+    opening: {
+      client: 'southeast-arbor-care',
+      title: 'Salt air gets its own page.',
+      body: 'Southeast Arbor Care cuts trees in La Porte. On the site I built for it, the La Porte page covers what salt air does to a canopy.',
+    },
     local: {
       title: 'La Porte sells to a gate or to the water.',
       counties: ['Harris'],
@@ -130,13 +140,17 @@ const TOWN_PROFILES = {
       nearby: ['Shoreacres', 'Morgan’s Point', 'Seabrook', 'Deer Park', 'Bayport', 'Barbours Cut'],
     },
     close:
-      'Tell me whether the work is inside the fence line or out on the water. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me whether the work is inside the fence line or out on the water. Most sites are live in two to four weeks.',
   },
 
   'Mont Belvieu': {
     lede: 'Mont Belvieu is fourteen miles up SH 146 from Baytown, on the salt dome holding the largest store of natural gas liquids in the country. Websites for the contractors working the caverns and the trades following Eagle Drive out into Riceland.',
     search:
       'Web design in Mont Belvieu, TX for contractors at the storage caverns and trades building out Eagle Drive. A plan and a price first, fourteen miles down SH 146.',
+    opening: {
+      title: 'Who hires you, the caverns or the new streets?',
+      body: 'A cavern contractor needs pages a buyer on that side can check. A fence or lawn crew needs to be found by somebody on a street off Eagle Drive. Tell me which one you are, and I build for that.',
+    },
     local: {
       title: 'Mont Belvieu has caverns on one side and new streets on the other.',
       counties: ['Chambers'],
@@ -148,13 +162,18 @@ const TOWN_PROFILES = {
       nearby: ['Cove', 'Barbers Hill', 'Old River-Winfree', 'Anahuac', 'Baytown'],
     },
     close:
-      'Tell me whether the business sells to the caverns or to the neighborhoods. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me whether the business sells to the caverns or to the neighborhoods. Most sites are live in two to four weeks.',
   },
 
   Galveston: {
     lede: 'Galveston is down SH 146 and over the causeway from Baytown. Websites for the shops on the Strand, the trades along the Seawall, and the operators working the harbor.',
     search:
       'Web design in Galveston, TX for Strand shops, Seawall trades, and the marine and rental businesses on the island. A plan and a price before any work starts.',
+    opening: {
+      client: 'dickinson-bayou-fleeting',
+      title: 'Work on the water starts with a phone call.',
+      body: 'Dickinson Bayou Fleeting works Galveston Bay, and Galveston is in its reach. On the site I built for it, the phone number is one tap away on every screen.',
+    },
     local: {
       title: 'Galveston has two markets, and a third that runs all year.',
       counties: ['Galveston'],
@@ -166,13 +185,18 @@ const TOWN_PROFILES = {
       nearby: ['Pelican Island', 'Jamaica Beach', 'Bolivar Peninsula', 'Texas City', 'La Marque'],
     },
     close:
-      'Tell me whether the season carries the business or the whole year does. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me whether the season carries the business or the whole year does. Most sites are live in two to four weeks.',
   },
 
   'Texas City': {
     lede: 'Texas City sits at the top of Galveston Bay, with the refineries along Loop 197 and the dike running five miles out into the water. Websites for the contractors, the marine trades, and the shops on Palmer Highway inside the loop.',
     search:
       'Web design in Texas City, TX for refinery contractors, marine trades, and shops on Palmer Highway. A plan and a price before any work, from the top of the bay.',
+    opening: {
+      client: 'dickinson-bayou-fleeting',
+      title: 'Barge operators compare yards by the month.',
+      body: 'Dickinson Bayou Fleeting names Texas City in the reach of its two yards. The site I built for it states both monthly rates, so an operator can do the comparison there.',
+    },
     local: {
       title: 'Texas City works to a plant schedule.',
       counties: ['Galveston'],
@@ -184,7 +208,7 @@ const TOWN_PROFILES = {
       nearby: ['La Marque', 'Bayou Vista', 'Hitchcock', 'Santa Fe', 'Dickinson', 'Galveston'],
     },
     close:
-      'Tell me how much of the work moves by rail or by water. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me how much of the work moves by rail or by water. Most sites are live in two to four weeks.',
   },
 
   Dayton: {
@@ -195,20 +219,20 @@ const TOWN_PROFILES = {
     work: {
       title: 'Dylan Jordan lists Dayton and seven towns either side.',
       description:
-        'A RE/MAX Excellence agent working Liberty County. Buyers search by town across Dayton, Liberty, Cleveland, and Hardin, save what is worth a second look, and compare a shortlist before calling. Listings, leads, and questions are worked from a dashboard on the same site.',
+        'A RE/MAX Excellence agent working Liberty County. Buyers search by town across eight of them, Dayton, Liberty, Cleveland, and Hardin included, save what is worth a second look, and compare a shortlist before calling. Listings, leads, and questions are worked from a dashboard on the same site.',
     },
     local: {
       title: 'In Dayton the county name outranks the city name.',
       counties: ['Liberty'],
       body: [
         'A Dayton business whose site says Houston is competing with every firm inside the Beltway and ranking against none of them. Liberty County, Dayton, and the towns either side are what people actually type.',
-        'The listing site I built here is the clearest case: buyers search across four towns at once, so I built the pages for somebody who has never driven through Dayton.',
+        'The listing site I built here is the clearest case: buyers search across eight towns at once, so I built the pages for somebody who has never driven through Dayton.',
         'The Grand Parkway put the town inside a commute it was not in before, and subdivisions are arriving faster than the trades that service them. A household three weeks into a new build has nobody to ask, so they search, and the first credible name tends to get the call.',
       ],
       nearby: ['Liberty', 'Cleveland', 'Hardin', 'Ames', 'Kenefick', 'Huffman'],
     },
     close:
-      'Tell me which of the towns around Dayton the business works in. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me which of the towns around Dayton the business works in. Most sites are live in two to four weeks.',
   },
 
   Huffman: {
@@ -232,7 +256,7 @@ const TOWN_PROFILES = {
       nearby: ['Atascocita', 'Crosby', 'Barrett', 'Kingwood', 'Dayton'],
     },
     close:
-      'Tell me what the business does and how far out from Huffman it travels. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me what the business does and how far out from Huffman it travels. Most sites are live in two to four weeks.',
   },
 
   Liberty: {
@@ -256,7 +280,7 @@ const TOWN_PROFILES = {
       nearby: ['Dayton', 'Hardin', 'Ames', 'Hull', 'Daisetta', 'Cleveland'],
     },
     close:
-      'Tell me what the business does and how far out it travels. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me what the business does and how far out it travels. Most sites are live in two to four weeks.',
   },
 
   Dickinson: {
@@ -279,7 +303,7 @@ const TOWN_PROFILES = {
       nearby: ['San Leon', 'Bacliff', 'League City', 'Kemah', 'Santa Fe', 'Texas City'],
     },
     close:
-      'Tell me what the business does, on the water or off it. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me what the business does, on the water or off it. Most sites are live in two to four weeks.',
   },
 
   Daisetta: {
@@ -290,7 +314,7 @@ const TOWN_PROFILES = {
     work: {
       title: 'SETX Football takes the sign-up, the shirt order, and the roster.',
       description:
-        'A two-day community camp in Daisetta for kids five to twelve, with no tryouts and no bench. Parents register, order shirts, and pay without being made to create a login first, then track payment and edit inside a three-day window. Volunteers verify payments and work the roster from a staff panel.',
+        'A two-day community camp in Daisetta for kids five to twelve, with no tryouts and no bench. Parents register and order shirts without being made to create a login first, pay after they sign up, then track payment and edit inside a three-day window. Volunteers verify payments and work the roster from a staff panel.',
     },
     local: {
       title: 'A Daisetta page has to cover a county.',
@@ -302,7 +326,7 @@ const TOWN_PROFILES = {
       nearby: ['Hull', 'Liberty', 'Devers', 'Hardin', 'Ames', 'Cleveland'],
     },
     close:
-      'Tell me how far across Liberty County the business reaches. You usually get a reply within the hour and a plan and a price before any work starts. Most sites are live in two to four weeks.',
+      'Tell me how far across Liberty County the business reaches. Most sites are live in two to four weeks.',
   },
 }
 
@@ -356,6 +380,12 @@ export function workInTown(name) {
   return PORTFOLIO_PROJECTS.filter(
     project => project.slug === featured || here(project) || reaches(project)
   ).sort((a, b) => rank(a) - rank(b))
+}
+
+/** The clients that trade in a town: `workInTown` without the ones that only reach it. */
+export function clientsIn(name) {
+  const featured = TOWN_PROFILES[name]?.client
+  return workInTown(name).filter(project => project.town === name || project.slug === featured)
 }
 
 /**

@@ -10,7 +10,7 @@ const TOOLS = [
     title: 'Free Google Presence Check',
     description:
       'Check what Google sees on your site: speed on a phone, whether your business details are readable, and how your link looks shared. Free, no account.',
-    lede: 'Paste your address and get a plain-English account of what Google can and cannot read on your site, measured rather than guessed. Free, no account.',
+    lede: 'Type your address and I show you your own search result, then what to fix first. Free, no account.',
   },
   {
     slug: 'logo-background-remover',
@@ -19,7 +19,7 @@ const TOOLS = [
     title: 'Free Logo Background Remover',
     description:
       'Remove the background from a logo in your browser and download a transparent PNG plus black, white, and flattened versions. Free, nothing uploaded.',
-    lede: 'Drop in a logo, adjust until the edges look right, and take away a folder holding the transparent file and the versions for dark and one-color work.',
+    lede: 'Drop in a logo and take away a folder with the clear file and the versions for dark and one-color work.',
   },
   {
     slug: 'qr-code-generator',
@@ -28,7 +28,7 @@ const TOOLS = [
     title: 'Free QR Code Generator',
     description:
       'Make a QR code for a link, phone number, email, or wifi network and download it as a PNG or SVG. Free, no account, no watermark, print-ready.',
-    lede: 'Point it at whatever you need scanned, choose how it should look, and take away a file that prints cleanly at any size.',
+    lede: 'No account and no watermark. The file is yours and prints cleanly at any size.',
   },
 ]
 

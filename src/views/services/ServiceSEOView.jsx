@@ -7,6 +7,8 @@ import {
   breadcrumbSchema,
 } from '@constants/seo/SEOConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
+import SearchExample from './parts/examples/SearchExample'
+import ServiceActions from './parts/ServiceActions'
 import ServiceLanding from './parts/ServiceLanding'
 
 // Optional chaining: the second site's prerender loads this module, where the service record is null.
@@ -63,8 +65,6 @@ const LOCAL = [
   },
 ]
 
-const SECTIONS = [{ id: 'local', title: 'Found by the people nearest you', items: LOCAL }]
-
 const EXAMPLE = {
   host: 'ccscaleservices.com',
   line: 'Calibration, repair, and a parts counter for industrial weighing equipment, out of a family-owned shop in Huffman. Every part carries a page of its own, so a search for a failed load cell lands on the thing itself.',
@@ -113,17 +113,23 @@ export default function ServiceSEOView() {
           },
         ]}
       />
-      <ServiceLanding
+      <SearchExample
         title="Found on Google, and I keep at it every month."
         lead="The search work sits inside the monthly fee that keeps the site running. There is no separate SEO bill, and no promise about where you land."
-        facts={FACTS}
+        actions={<ServiceActions />}
+        local={LOCAL}
+      />
+      <ServiceLanding
         covers={COVERS}
         coversTitle="What actually gets done"
-        sections={SECTIONS}
+        look="pairs"
+        ground="navy"
         example={EXAMPLE}
-        questions={QUESTIONS}
+        cost={QUESTIONS[1]}
+        facts={FACTS}
+        questions={[QUESTIONS[0], QUESTIONS[2]]}
         related={relatedServices(SLUG, RELATED)}
-        cta="Get found where you work."
+        closing="Hi Trenton. I want to be found on Google."
       />
     </div>
   )

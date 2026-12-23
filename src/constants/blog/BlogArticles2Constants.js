@@ -6,7 +6,6 @@ export const BLOG_ARTICLES_2 = [
       'Your Google Business Profile is free, takes 20 minutes to set up, and decides whether local customers find you before they ever reach your website.',
     category: 'SEO',
     date: 'October 22, 2025',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -53,7 +52,6 @@ export const BLOG_ARTICLES_2 = [
       'Your website needs a blog because every post is another page Google can rank, answering a question your services page never will. One post a month is enough.',
     category: 'SEO',
     date: 'November 5, 2025',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -96,7 +94,6 @@ export const BLOG_ARTICLES_2 = [
       'Website copy that does not sound like a robot is the sentence a customer already says, written down. Three client sites that do it, and what they avoided.',
     category: 'Design',
     date: 'November 18, 2025',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -114,11 +111,11 @@ export const BLOG_ARTICLES_2 = [
       { type: 'h2', text: 'Should the Page Say the Number?' },
       {
         type: 'p',
-        text: 'Yes. Impressiva Printing in Pasadena names its stocks: 14pt card through 32pt board, 13oz and 18oz vinyl, SBS packaging board. It names the finishes too, soft-touch lamination, spot UV, foil, die-cutting, rounded corners. It says turnaround runs three to five business days, with same-day possible on approved files in before noon.',
+        text: 'Yes. Dickinson Bayou Fleeting leases two waterfront yards and states the rate for each: five gated acres at Dickinson for $4,100 a month, and five at Freeport for $4,800.',
       },
       {
         type: 'p',
-        text: 'A print buyer reads that and knows whether to pick up the phone. "Quality printing solutions for every need" makes the same buyer keep scrolling, because it has told them nothing they can act on.',
+        text: 'A barge operator reads that and knows whether to pick up the phone. "Quality marine solutions for every need" makes the same operator keep scrolling, because it has told them nothing they can act on.',
       },
       { type: 'h2', text: 'How Do You Check a Sentence?' },
       {
@@ -153,11 +150,10 @@ export const BLOG_ARTICLES_2 = [
       'The difference between a template website and a custom one is rarely design time. Three client sites, and what the money actually bought in each one.',
     category: 'Business',
     date: 'December 1, 2025',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',
-        text: 'The difference between a template website and a custom one is rarely design time. It is what runs underneath. Ask three developers what your business needs and you get three prices with nothing to explain the gap, so here are three sites I have built, from the one with no server at all to the one carrying an entire coaching practice.',
+        text: 'The difference between a template website and a custom one is rarely design time. It is what runs underneath. Ask three developers what your business needs and you get three prices with nothing to explain the gap, so here are three sites I have built, from the one with no server at all to the one a personal trainer runs a whole practice on.',
       },
       { type: 'h2', text: 'What Does a Site With No Backend Look Like?' },
       {
@@ -166,12 +162,12 @@ export const BLOG_ARTICLES_2 = [
       },
       {
         type: 'p',
-        text: 'Services and parts are data files the site is built from, so the catalog grows by editing a file rather than by building a page. It scores 93 on mobile. For a business whose website exists to produce a phone call and a parts inquiry, that is the correct build, and anything past it is money spent on plumbing nobody will ever use.',
+        text: 'Services and parts are data files the site is built from, so the catalog grows by editing a file rather than by building a page. For a business whose website exists to produce a phone call and a parts inquiry, that is the correct build, and anything past it is money spent on plumbing nobody will ever use.',
       },
       { type: 'h2', text: 'What Changes When a Site Takes Payment?' },
       {
         type: 'p',
-        text: 'Speedway 146, the go-kart track in Baytown, sells ticket bundles, double-seater packages, and party rentals through a cart. Taking payment brings accounts and a database with it, and behind them an authenticated staff panel where orders and revenue are read, plus a live traffic dashboard on the same application.',
+        text: "Speedway 146, the go-kart track in Baytown, sells ticket bundles, wristbands, and party packages through a cart. Taking payment brings accounts and a database with it, and behind them an authenticated staff panel where orders and revenue are read, plus a dashboard of the site's own traffic on the same application.",
       },
       {
         type: 'p',
@@ -180,11 +176,11 @@ export const BLOG_ARTICLES_2 = [
       { type: 'h2', text: 'What Does a Site That Runs the Whole Business Look Like?' },
       {
         type: 'p',
-        text: 'DeluxFit by Angie is a certified personal trainer selling memberships, online coaching, and single sessions. The sale closes through Stripe, and then both sides stay inside the same application. The client signs in to their plan, their nutrition, their progress, their bookings, and a message thread with the coach. The coach works the other side of that same data, along with the content on the public pages.',
+        text: 'DeluxFit by Angie is a certified personal trainer selling a membership and single sessions. The membership is paid through Stripe, a session is booked by date and time, and then both sides stay inside the same application. A member signs in to the training library, their progress, and their bookings. The coach works the other side of that same data, along with the content on the public pages.',
       },
       {
         type: 'p',
-        text: 'Coaching material is filed by category, given the access level it needs, and assigned to named clients, with the media in a private store that only the staff function which wrote it can reach. Most trainer sites sell the plan and then hand the client off to a spreadsheet and a text thread. This one does not, and that is the entire reason it cost what it cost.',
+        text: 'Training material is filed by category, given the access level it needs, and assigned to named clients, with the media in a private store that only the staff function which wrote it can reach. Most trainer sites sell the membership and then hand the client off to a spreadsheet and a text thread. This one does not, and that is the entire reason it cost what it cost.',
       },
       { type: 'h2', text: 'What Does a Template Cost You Later?' },
       {
@@ -205,7 +201,6 @@ export const BLOG_ARTICLES_2 = [
       'Your competitors are outranking you on Google for four reasons: a faster site, more pages, more reviews, and a structure Google can read. Each one is fixable.',
     category: 'SEO',
     date: 'January 8, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -253,7 +248,6 @@ export const BLOG_ARTICLES_2 = [
       'Web accessibility is a legal requirement small business sites routinely miss, and the fixes (contrast, alt text, form labels, keyboard use) also help you rank.',
     category: 'Design',
     date: 'January 20, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',

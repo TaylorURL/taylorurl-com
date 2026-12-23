@@ -1,15 +1,21 @@
-import { bandOf } from '@lib/utils/speed-check/BandUtility.js'
-
-// Cut-offs come from `bandOf`, shared with the speed-check endpoint, so bands agree everywhere.
+// Keyed by what `bandOf` in lib/utils/speed-check returns, so a band reads the same everywhere.
 export const BANDS = {
-  poor: { label: 'Poor', ink: 'text-[color:var(--danger)]', stroke: 'var(--danger)' },
-  fair: { label: 'Needs improvement', ink: 'text-[color:var(--warn)]', stroke: 'var(--warn)' },
-  good: { label: 'Good', ink: 'text-[color:var(--live)]', stroke: 'var(--live)' },
-  plain: { label: 'Not scored', ink: 'text-ink', stroke: 'transparent' },
+  poor: {
+    label: 'Poor',
+    means:
+      'Google files anything under 50 as poor. People on a phone are left waiting for this page.',
+  },
+  fair: {
+    label: 'Needs improvement',
+    means: 'Google wants work done on this page. The band it calls good starts at 90.',
+  },
+  good: {
+    label: 'Good',
+    means: 'Google calls 90 and up good, and this page is there.',
+  },
+  plain: {
+    label: 'Not scored',
+    means:
+      'Google could not put a number on this page. Leave it six hours, then run it again. A check before that shows this same answer.',
+  },
 }
-
-/** The band a score out of a hundred sits in, as `BANDS` draws it. */
-export const toneOf = score => BANDS[bandOf(score)] ?? BANDS.plain
-
-/** The line a run that did not finish carries, under the form rather than a field. */
-export const RUN_FAULT = 'text-[14px] leading-snug text-[color:var(--danger)]'

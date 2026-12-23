@@ -1,0 +1,149 @@
+/* The message being written is the page: one blue slab in the visitor's own voice. */
+.tu-contact {
+  display: grid;
+  gap: 28px;
+  padding-top: clamp(28px, 4.4vw, 64px);
+}
+.tu-contact h1 {
+  font-size: clamp(38px, 5vw, 80px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.tu-contact-number {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  font-size: clamp(36px, 4vw, 60px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.tu-contact-number:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 6px;
+}
+.tu-contact-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+.tu-contact-me {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.tu-contact-face {
+  --face: clamp(80px, 8vw, 116px);
+  position: relative;
+  width: var(--face);
+  height: calc(1.2 * var(--face));
+  flex: none;
+  overflow: hidden;
+}
+.tu-contact-face img {
+  position: absolute;
+  top: calc(-0.03 * var(--face));
+  left: calc(-2.34 * var(--face));
+  width: calc(4.235 * var(--face));
+  max-width: none;
+  height: auto;
+}
+.tu-contact-slab.tu-msg {
+  --px: clamp(8px, 0.85vw, 12px);
+  width: 100%;
+  min-width: 0;
+  padding: clamp(20px, 2.4vw, 36px);
+  padding-bottom: calc(clamp(20px, 2.4vw, 36px) + 2 * var(--px));
+  background: var(--tu-ground);
+  color: var(--tu-ink);
+}
+.tu-contact-slab .tu-fields {
+  gap: 14px;
+}
+.tu-contact-slab textarea {
+  resize: vertical;
+  font-size: clamp(19px, 1.7vw, 24px);
+}
+.tu-contact-slab summary {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.tu-contact-more {
+  display: grid;
+  gap: 22px;
+  padding: 12px 0 10px;
+}
+.tu-contact-slab .tu-act {
+  min-height: 60px;
+  font-size: 20px;
+}
+.tu-contact-sent {
+  display: grid;
+  gap: 14px;
+}
+.tu-contact-sent > p:nth-child(2) {
+  text-align: right;
+  font-weight: 600;
+}
+.tu-contact-written {
+  max-height: 14em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.tu-contact-direct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+}
+.tu-contact-direct dt {
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-contact-direct :is(dd, a) {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+}
+.tu-contact-direct a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+@media (min-width: 560px) {
+  .tu-contact-line {
+    display: grid;
+    grid-template-columns: 5.5em 1fr;
+  }
+  .tu-contact-line label {
+    margin: 0;
+    line-height: 54px;
+  }
+}
+@media (min-width: 1000px) {
+  .tu-contact {
+    grid-template: repeat(3, auto) 1fr / minmax(0, 5fr) minmax(0, 6fr);
+    gap: 32px clamp(40px, 5vw, 88px);
+  }
+  .tu-contact-slab,
+  .tu-contact-sent {
+    grid-area: 1 / 2 / 5 / 3;
+    align-self: start;
+  }
+  .tu-contact-ways {
+    max-width: 420px;
+  }
+  .tu-contact-slab textarea {
+    min-height: 220px;
+  }
+}

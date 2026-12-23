@@ -1,0 +1,70 @@
+.tu-chat {
+  --paper: #fff;
+  --paper-ink-mute: #3d4f73;
+  --paper-ink-faint: #4d5e80;
+  --paper-hairline: rgb(7 26 61 / 0.18);
+  --paper-hairline-strong: var(--tu-navy);
+  --surface-1: #fff;
+  --surface-2: var(--tu-pale);
+  --accent: var(--tu-blue);
+  --accent-fill: var(--tu-blue);
+  --accent-fill-hi: var(--tu-navy);
+  --on-accent: #fff;
+  --danger-on-paper: #b3151f;
+}
+.tu-chat .tu-msg {
+  --px: 4px;
+}
+.tu-chat-field {
+  box-shadow: 0 0 0 1px var(--tu-navy);
+}
+.tu-chat-field::placeholder {
+  color: var(--paper-ink-faint);
+}
+.tu-chat-field:focus {
+  box-shadow:
+    0 0 0 1px var(--tu-navy),
+    0 0 0 4px rgb(0 82 201 / 0.16);
+}
+.tu .tu-chat-field:focus-visible {
+  outline-offset: -3px;
+}
+/* It floats over every ground, so its edge is white, and focus adds a navy one outside that. */
+.tu-chat-open {
+  box-shadow: 0 0 0 2px #fff;
+}
+.tu-chat-open:focus-visible {
+  border-radius: 0;
+  box-shadow:
+    0 0 0 5px #fff,
+    0 0 0 9px var(--tu-navy);
+}
+/* The open panel has its own close button. This one stays in the page to take the focus back. */
+@media (min-width: 640px) {
+  .tu-chat-open.is-behind {
+    clip-path: inset(50%);
+  }
+}
+/* On a phone the home page opens on its own message box, which this button would sit on. It waits
+   until that is read. */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 759px) {
+    html:has(.tu-hero) .tu-chat-open {
+      animation: tu-chat-in linear both;
+      animation-timeline: scroll(root);
+      animation-range: 60vh 75vh;
+    }
+  }
+}
+@keyframes tu-chat-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* At the end of a page nothing is left to scroll, so the footer ends above the button. */
+@media (max-width: 999px) {
+  .tu-shell:has(.tu-chat-open) .tu-foot {
+    padding-bottom: 92px;
+  }
+}

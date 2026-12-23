@@ -1,23 +1,47 @@
 import { useParams } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import { TextLink } from '@components/kit/TextLink'
+import { ActionLink } from '@components/site/ActionLink'
 import NotFoundView from '@views/errors/NotFoundView'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { serves } from '@constants/navigation/NavigationConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
+import AdExample from './parts/examples/AdExample'
+import CounterExample from './parts/examples/CounterExample'
+import EntryExample from './parts/examples/EntryExample'
+import InboxExample from './parts/examples/InboxExample'
+import MonthExample from './parts/examples/MonthExample'
+import RebuildExample from './parts/examples/RebuildExample'
+import StairExample from './parts/examples/StairExample'
+import SystemsExample from './parts/examples/SystemsExample'
+import TradesExample from './parts/examples/TradesExample'
+import TrailExample from './parts/examples/TrailExample'
+import ServiceActions from './parts/ServiceActions'
 import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
 import { IS_SECOND_SITE, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 const STUDIO = {
   ask: { timeline: 'How long does it take?', running: 'What does it cost to run?' },
   process: { to: '/process', label: 'How a Build Runs' },
-  cta: 'Tell me what you need.',
+  // The first screen of each page is the service itself, working.
+  first: {
+    'new-website': TradesExample,
+    redesign: RebuildExample,
+    care: MonthExample,
+    'ad-tracking': AdExample,
+    'desktop-apps': CounterExample,
+    automation: EntryExample,
+    'ai-integration': InboxExample,
+  },
 }
 
 const SECOND_SITE = {
   ask: { timeline: 'How long does it take?', running: 'What does it cost?' },
   process: null,
-  cta: 'Start with a call.',
+  first: {
+    'software-engineering': SystemsExample,
+    'tracking-repair': TrailExample,
+    outbound: StairExample,
+  },
 }
 
 const DOC = IS_SECOND_SITE ? SECOND_SITE : STUDIO
@@ -25,13 +49,14 @@ const DOC = IS_SECOND_SITE ? SECOND_SITE : STUDIO
 // Checked against the route table so a hand-typed link must be a real page.
 const PROCESS = DOC.process && serves(DOC.process.to) ? DOC.process : null
 
-function questionsFor(page) {
-  const ask = { ...DOC.ask, ...page.ask }
+function questionsFor(page, ask) {
   const timeline = PROCESS ? (
     <>
       <p>{page.timeline}</p>
       <p>
-        <TextLink to={PROCESS.to} label={PROCESS.label} />
+        <ActionLink to={PROCESS.to} kind="text">
+          {PROCESS.label}
+        </ActionLink>
       </p>
     </>
   ) : (
@@ -39,7 +64,6 @@ function questionsFor(page) {
   )
   return [
     { q: ask.timeline, a: timeline },
-    { q: ask.running, a: page.running },
     ...(page.sections ?? [])
       .filter(section => section.as === 'question')
       .map(section => ({
@@ -55,6 +79,9 @@ export default function ServiceDetailView() {
   const page = servicePage(service)
 
   if (!page?.covers) return <NotFoundView />
+
+  const ask = { ...DOC.ask, ...page.ask }
+  const Example = DOC.first[page.slug]
 
   return (
     <div>
@@ -81,17 +108,24 @@ export default function ServiceDetailView() {
           },
         ]}
       />
+      <Example
+        title={page.title}
+        lead={page.lead ?? page.lede}
+        actions={<ServiceActions />}
+        uses={page.uses}
+      />
       <ServiceLanding
-        title={page.title ?? page.name}
-        lead={page.lede}
-        facts={page.facts}
         covers={page.covers}
-        coversTitle={page.coversHeading?.title}
+        coversTitle={page.coversTitle}
+        look={page.look}
+        ground={page.ground}
         sections={(page.sections ?? []).filter(section => section.as !== 'question')}
         example={page.example}
-        questions={questionsFor(page)}
+        cost={{ q: ask.running, a: page.running }}
+        facts={page.facts}
+        questions={questionsFor(page, ask)}
         related={relatedServices(page.slug, page.related)}
-        cta={page.cta ?? DOC.cta}
+        closing={page.closing ?? `Hi Trenton. I’m asking about ${page.name.toLowerCase()}.`}
       />
     </div>
   )

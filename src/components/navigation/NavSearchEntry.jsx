@@ -1,14 +1,10 @@
 import { Search } from 'lucide-react'
-import { useModifierLabel } from '@hooks/keyboard/useModifierLabel'
 import { warm } from '@utils/loading/LazyWithRetryUtility'
 
 /**
  * Loads the search chunk on hover or focus so the panel opens at once.
- * The shortcut key is filled in after mount so server and browser markup match.
  */
-export function NavSearchEntry({ className, labelClass, markClass, shortcut = false, onOpen }) {
-  const modifier = useModifierLabel()
-
+export function NavSearchEntry({ className, labelClass, markClass, onOpen }) {
   return (
     <button
       type="button"
@@ -21,7 +17,6 @@ export function NavSearchEntry({ className, labelClass, markClass, shortcut = fa
     >
       <Search className={markClass} strokeWidth={1.75} aria-hidden="true" />
       <span className={labelClass}>Search</span>
-      {shortcut && <kbd className="nav-search-kbd">{`${modifier}K`}</kbd>}
     </button>
   )
 }

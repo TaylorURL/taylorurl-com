@@ -3,7 +3,6 @@
     "baseUrl": "src",
     "paths": {
       "@components/*": ["components/*"],
-      "@reactbits/*": ["components/reactbits/*"],
       "@hooks/*": ["hooks/*"],
       "@views/*": ["views/*"],
       "@constants/*": ["constants/*"],

@@ -12,7 +12,6 @@ const ORIGINAL_POSTS = [
       'Yes, your business needs a website, even with a Facebook page and a Google listing. Those platforms can change the rules on you. A site is yours.',
     category: 'Business',
     date: 'March 5, 2026',
-    readTime: '4 min read',
     content: [
       {
         type: 'p',
@@ -63,7 +62,6 @@ const ORIGINAL_POSTS = [
       'Wix, Squarespace, and GoDaddy builders are easy to use. They are also slow, heavy with code you never asked for, and harder for Google to read.',
     category: 'Site Speed',
     date: 'February 20, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -115,7 +113,6 @@ const ORIGINAL_POSTS = [
       'What Google cares about in 2026: how your site loads on a phone, how clean the code is, and whether the business looks real. Keyword tricks are not on the list.',
     category: 'SEO',
     date: 'February 8, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -168,10 +165,9 @@ const ORIGINAL_POSTS = [
     slug: 'how-fast-should-my-website-load',
     title: 'How Fast Should My Website Load?',
     excerpt:
-      'Google publishes the target and then grades every site against it. Here are the grades on work I have shipped, including the ones that came back low.',
+      'Google publishes the target and then grades every site against it. Here is what makes a page load fast, from sites I have built, and how to test your own.',
     category: 'Site Speed',
     date: 'January 25, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -179,25 +175,25 @@ const ORIGINAL_POSTS = [
       },
       {
         type: 'p',
-        text: "Here is what that looks like on sites I have built. Delux Financial Solutions, a credit-education practice in Houston, scores 98 on mobile and 100 on desktop. Hollingshead Harbor, the marine arm of SRM, comes back at 91 and 99. Compound Industrial Scale Services in Huffman scores 93 on mobile. Faded Barber Shop in Liberty scores 96. Those are Google's own figures, each one the median of three runs.",
+        text: 'Here is what that looks like on sites I have built: Delux Financial Solutions, a credit-education practice in Houston, Hollingshead Harbor, the marine arm of SRM, and Compound Industrial Scale Services in Huffman. The latest score for each, on a phone and on a computer, is in the portfolio with the date it was measured.',
       },
-      { type: 'h2', text: 'Why Do the Fast Ones Score High?' },
+      { type: 'h2', text: 'What Makes a Page Fast?' },
       {
         type: 'p',
         text: 'Delux is the plainest of them, and the plainest is usually the fastest. Nothing on that site has to boot before the first word is readable, so there is nothing to wait for. The page arrives already assembled and the browser gets to draw it instead of building it.',
       },
       {
         type: 'p',
-        text: 'That is most of the answer for the other three as well. None of them is doing anything clever. They are small, they are served from close to whoever asked, and they carry no code that the page does not use.',
+        text: 'That is most of the answer for the other two as well. None of them is doing anything clever. They are small, they are served from close to whoever asked, and they carry no code that the page does not use.',
       },
-      { type: 'h2', text: 'Why Do Two of Mine Score Lower?' },
+      { type: 'h2', text: 'What About the Sites That Do More?' },
       {
         type: 'p',
-        text: 'Speedway 146, the go-kart track on TX-146 in Baytown, sits at 72 on mobile and 74 on desktop. It is carrying a cart, a Stripe checkout, and an authenticated staff back office, and that costs what it costs. Faded Barber Shop reads 96 on a phone and 70 on a laptop, because its page draws one continuous fade from long hair down to skin as you scroll, on a full-screen canvas, and a bigger canvas is more work.',
+        text: 'Speedway 146, the go-kart track on TX-146 in Baytown, carries a cart, a Stripe checkout, and an authenticated staff back office. Faded Barber Shop draws one continuous fade from long hair down to skin as you scroll, on a full-screen canvas. Both give the browser more to load than a plain page does.',
       },
       {
         type: 'p',
-        text: 'A score on its own settles nothing. The question is whether what a page spends its time on is worth what the visitor pays for it. A track selling tickets has a reason. A five-page brochure site scoring 40 does not.',
+        text: 'A score on its own settles nothing. The question is whether what a page spends its time on is worth what the visitor pays for it. A cart that sells the ticket is worth it. Code that a five-page brochure site never uses is not.',
       },
       { type: 'h2', text: 'What Does a Slow Site Cost?' },
       {
@@ -223,7 +219,6 @@ const ORIGINAL_POSTS = [
       'The five website mistakes small businesses keep making: no next step, stock photos, a hidden phone number, a broken phone layout, and a site nobody updates.',
     category: 'Business',
     date: 'January 12, 2026',
-    readTime: '4 min read',
     content: [
       {
         type: 'p',

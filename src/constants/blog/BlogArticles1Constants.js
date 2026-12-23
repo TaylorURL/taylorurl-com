@@ -6,7 +6,6 @@ export const BLOG_ARTICLES_1 = [
       'A homepage that tries to say everything says nothing. What belongs on it, what belongs on the other pages, and three client sites cut to the part that works.',
     category: 'Design',
     date: 'October 15, 2025',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -33,7 +32,7 @@ export const BLOG_ARTICLES_1 = [
       { type: 'h2', text: 'Should Prices Be on the Page?' },
       {
         type: 'p',
-        text: 'Speedway 146 in Baytown puts wristbands, party packages, and bounce house rates on one page, including the Thursday special that runs two and a half hours of unlimited racing for $49.99 a person plus tax. That page exists so the phone call is about locking in a date instead of covering the basics.',
+        text: 'Speedway 146 in Baytown puts wristbands, party packages, and bounce house rates on one page, including the wristband that runs two and a half hours of unlimited racing for $49.99 a person plus tax. That page exists so the phone call is about locking in a date instead of covering the basics.',
       },
       {
         type: 'p',
@@ -58,15 +57,14 @@ export const BLOG_ARTICLES_1 = [
       'Most of local search comes down to naming the places you actually work, in the words people actually type. It costs nothing and almost nobody does it.',
     category: 'SEO',
     date: 'November 3, 2025',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',
-        text: 'Local SEO comes down to the difference between two sentences from the same business. "We serve the greater Houston area." Or: "We work San Leon, Dickinson, Texas City, League City, Kemah, Bacliff, Seabrook, La Marque, Galveston, and Houston." The first one is quicker to write. The second one is the one that gets found.',
+        text: 'Local SEO comes down to the difference between two sentences from the same business. "We serve the greater Houston area." Or: "We work Dickinson, Texas City, League City, La Marque, Kemah, Bacliff, Seabrook, Galveston, Houston, Pasadena, and Freeport." The first one is quicker to write. The second one is the one that gets found.',
       },
       {
         type: 'p',
-        text: "The second is on Dickinson Bayou Fleeting's site. They run coastal barge fleeting, marine services, and long-term waterfront dock leasing on Galveston Bay, the Houston Ship Channel, and the upper Texas Gulf Coast. Those town names are not decoration and they are not keyword stuffing. They are the words a dispatcher types when he needs a yard, and the page says them because the yard works there.",
+        text: "The second names the towns listed on Dickinson Bayou Fleeting's site. They run coastal barge fleeting, marine services, and long-term waterfront dock leasing on Galveston Bay, the Houston Ship Channel, and the upper Texas Gulf Coast. Those town names are not decoration and they are not keyword stuffing. They are the words a dispatcher types when he needs a yard, and the page says them because the yard works there.",
       },
       { type: 'h2', text: 'What Does Google Weigh in a Local Search?' },
       {
@@ -81,7 +79,7 @@ export const BLOG_ARTICLES_1 = [
       { type: 'h2', text: 'Should Each Town Have Its Own Page?' },
       {
         type: 'p',
-        text: 'Dylan Jordan is a RE/MAX Excellence agent working Dayton and the towns around it in Liberty County. His listing site groups homes by area rather than by a radius drawn on a map, with Dayton and seven towns either side of it each carrying a page of its own. A search that starts with a place name lands on the page about that place, which is the only outcome the searcher wanted.',
+        text: 'Dylan Jordan is a RE/MAX Excellence agent in Dayton, working Liberty County and the towns around it. His listing site groups homes by area rather than by a radius drawn on a map, with Dayton and seven towns either side of it each carrying a page of its own. A search that starts with a place name lands on the page about that place, which is the only outcome the searcher wanted.',
       },
       {
         type: 'p',
@@ -110,7 +108,6 @@ export const BLOG_ARTICLES_1 = [
       'The real cost of a cheap website arrives after the invoice: the leads a slow template loses every month, and the rebuild you pay for within a year.',
     category: 'Business',
     date: 'December 18, 2025',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -149,7 +146,6 @@ export const BLOG_ARTICLES_1 = [
       'How to pick a web developer when you do not know the trade: five checks that show who will build the site and who will stop answering after the deposit.',
     category: 'Tips for Owners',
     date: 'January 10, 2026',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',
@@ -193,7 +189,6 @@ export const BLOG_ARTICLES_1 = [
       'The longest form I have ever built is also the one people finish. What empties a form is friction, not length, and most of the friction is on a phone.',
     category: 'Design',
     date: 'January 25, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -219,7 +214,7 @@ export const BLOG_ARTICLES_1 = [
       { type: 'h2', text: 'Should People Have to Create an Account First?' },
       {
         type: 'p',
-        text: 'No. SETX Football Camp in Daisetta takes registrations for a two-day camp for kids ages five to twelve. A parent fills in the registration and pays without being asked to create a login first. An account exists afterwards for anyone who wants to check their payment or change something inside the three-day editing window, but nobody is stopped at the door by a password field.',
+        text: 'No. SETX Football Camp in Daisetta takes registrations for a two-day camp for kids ages five to twelve. A parent fills in the registration without being asked to create a login first, and pays after signing up. An account exists afterwards for anyone who wants to check their payment or change something inside the three-day editing window, but nobody is stopped at the door by a password field.',
       },
       {
         type: 'p',
@@ -249,7 +244,6 @@ export const BLOG_ARTICLES_1 = [
       'Image optimization is the easiest speed win a slow site has. Resize, convert to WebP, compress, and most of the wait goes away in an afternoon with no code.',
     category: 'Site Speed',
     date: 'February 8, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -288,7 +282,6 @@ export const BLOG_ARTICLES_1 = [
       "Your website isn't a brochure. It should greet people, answer their questions, and ask for the call around the clock, the way a good salesperson does.",
     category: 'Business',
     date: 'February 22, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -327,7 +320,6 @@ export const BLOG_ARTICLES_1 = [
       'Mobile-first is not a shrunken desktop page. It means the page was shaped by the worst conditions it will ever be opened in: a phone on one bar.',
     category: 'Design',
     date: 'March 8, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -354,7 +346,7 @@ export const BLOG_ARTICLES_1 = [
       { type: 'h2', text: 'Does Mobile-First Apply to Staff Tools?' },
       {
         type: 'p',
-        text: "Yes. Impressiva Printing runs a custom print studio in Pasadena, and its staff work the shop's order pipeline from an admin panel that has to behave on whatever they are holding: preflight the artwork, send the proof, put the job on press. A press operator is not sitting at a desk either. A back office that only works on a monitor is a back office that does not work.",
+        text: "Yes. Impressiva Printing runs a custom print studio in Pasadena, and its staff work the shop's order pipeline from an admin panel that has to behave on whatever they are holding: check the artwork, send the proof, move the job along. Somebody running a job is not sitting at a desk either. A back office that only works on a monitor is a back office that does not work.",
       },
       { type: 'h2', text: 'How Do You Tell If Yours Was Built Mobile-First?' },
       {

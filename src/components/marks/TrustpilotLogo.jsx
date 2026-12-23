@@ -2,15 +2,15 @@
  * Trustpilot's wordmark. The star keeps its two greens; only the lettering may take
  * `currentColor`, which is the one change Trustpilot allows.
  *
- * @param {{ className?: string, title?: string }} props Sizing and label.
+ * @param {{ className?: string }} props Sizing.
  */
-export default function TrustpilotLogo({ className = '', title = 'Trustpilot' }) {
+export default function TrustpilotLogo({ className }) {
   return (
     <svg
       viewBox="0 0 1132.8 278.2"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label={title}
+      aria-label="Trustpilot"
       className={className}
     >
       <path

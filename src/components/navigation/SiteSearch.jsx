@@ -5,6 +5,7 @@ import { ArrowUpRight, CornerDownLeft, Search } from 'lucide-react'
 import { SEARCH_ENTRIES, SEARCH_STARTERS } from '@constants/pages/SearchIndexConstants'
 import { useScrollLock } from '@hooks/scroll/useScrollLock'
 import { rankEntries, splitMatch } from '@utils/search/SearchUtility'
+import './SiteSearch.css'
 
 // What fits above the fold on a phone. A longer list turns search into scrolling.
 const RESULT_LIMIT = 8
@@ -103,7 +104,7 @@ export default function SiteSearch({ onClose }) {
   // Portalled: the bar is its own stacking context, so nothing inside it can rise above the page.
   return createPortal(
     <div
-      className="site-search"
+      className="site-search tu"
       onPointerDown={event => event.target === event.currentTarget && onClose()}
     >
       <div
@@ -167,7 +168,7 @@ export default function SiteSearch({ onClose }) {
                         aria-hidden="true"
                       />
                     ) : (
-                      <span className="site-search-mark-gap shrink-0" aria-hidden="true" />
+                      <span className="w-5 shrink-0" aria-hidden="true" />
                     )}
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="site-search-label truncate">

@@ -3,7 +3,7 @@ import { ThumbsUp } from 'lucide-react'
 import ReviewStars from '@components/reviews/ReviewStars'
 import TrustpilotLogo from '@components/marks/TrustpilotLogo'
 import { reviewSourceInk, reviewSourceMark } from '@utils/reputation/ReviewSourceMarkUtility'
-import { CARD } from '@constants/kit/KitStyleConstants'
+import { Message } from '@components/site/Message'
 import { retryImage, RETRY_ATTEMPTS } from '@utils/loading/RetryImageUtility'
 import { reviewLogoSrc, reviewSource } from '@constants/reputation/ReviewConstants'
 
@@ -23,13 +23,13 @@ function ReviewSourceName({ source }) {
       rel="noopener noreferrer"
       aria-label={network.longLabel}
       /* Grows the tap area to 44px without growing the mark. */
-      className="relative flex shrink-0 touch-manipulation items-center gap-2 text-[14px] font-medium text-ink transition-colors duration-150 before:absolute before:-inset-3 before:content-[''] hover:text-[color:var(--review-ink)]"
+      className="relative flex shrink-0 touch-manipulation items-center gap-2 font-semibold underline-offset-4 before:absolute before:-inset-4 before:content-[''] hover:underline"
     >
       {source === 'trustpilot' ? (
         <TrustpilotLogo className="h-[15px] w-auto shrink-0" />
       ) : (
         <>
-          {Mark && <Mark className="h-4 w-4" style={{ color: 'var(--mark-brand)' }} />}
+          {Mark && <Mark className="h-4 w-4" style={{ color: 'var(--review-ink)' }} />}
           {network.label}
         </>
       )}
@@ -46,11 +46,13 @@ function ReviewEndorsement({ source }) {
   const word = reviewSource(source)?.endorses
   if (!word) return null
   return (
-    <span
-      className="flex items-center gap-2 text-[15px] font-semibold"
-      style={{ color: 'var(--review-ink)' }}
-    >
-      <ThumbsUp className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+    <span className="flex items-center gap-2 font-semibold">
+      <ThumbsUp
+        className="h-[20px] w-[20px]"
+        style={{ color: 'var(--review-ink)' }}
+        strokeWidth={2}
+        aria-hidden="true"
+      />
       {word}
     </span>
   )
@@ -75,15 +77,15 @@ function ClientAvatar({ name, business, displayUrl }) {
     if (!recovering) setMissing(true)
   }
   return (
-    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[13px] font-medium text-ink">
+    <div className="flex h-14 w-14 shrink-0 items-center justify-center bg-[#071a3d] text-[16px] font-semibold text-white">
       {missing ? (
         initials
       ) : (
         <img
           src={src}
           alt={`${business} logo`}
-          width="44"
-          height="44"
+          width="56"
+          height="56"
           loading="lazy"
           decoding="async"
           className="h-full w-full object-contain"
@@ -96,51 +98,49 @@ function ClientAvatar({ name, business, displayUrl }) {
 }
 
 /**
- * One client review, shared by the home page and case studies so the two never drift. It stretches
- * to the row's height so cards in a row line up at the bottom.
+ * One client review: their words as the message they sent, with who sent it underneath.
  * @param {object} props
  * @param {object} props.review An entry from `CLIENT_REVIEW_LIST`.
  */
 export default function ClientTestimonialCard({ review }) {
   return (
-    <figure
-      className={`${CARD} relative flex flex-1 flex-col gap-5 overflow-hidden p-6 sm:p-8`}
-      data-source={review.source}
-      style={{ '--review-ink': reviewSourceInk(review.source) }}
-    >
-      {/* Room for a two-line business name, so ratings line up across the row. */}
-      <figcaption className="flex min-h-[4.0625rem] items-start justify-between gap-4">
+    <figure data-source={review.source} style={{ '--review-ink': reviewSourceInk(review.source) }}>
+      <Message
+        as="blockquote"
+        className="!text-[clamp(23px,3.3vw,50px)] !leading-[1.16] tracking-[-0.02em] [--px:clamp(7px,0.8vw,12px)]"
+      >
+        {review.quote}
+      </Message>
+      <figcaption className="mt-5 flex flex-wrap items-center justify-end gap-x-10 gap-y-5">
         <div className="flex min-w-0 items-center gap-4">
           <ClientAvatar
             name={review.name}
             business={review.business}
             displayUrl={review.displayUrl}
           />
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="text-[15px] font-medium text-ink">{review.name}</div>
+          <div className="flex min-w-0 flex-col leading-[1.3]">
+            <b className="font-bold">{review.name}</b>
             <a
               href={`https://${review.displayUrl}`}
               target="_blank"
               rel="noopener noreferrer"
               /* Grows the tap area to 44px without growing the text. */
-              className="relative touch-manipulation text-[14px] text-ink-mute transition-colors duration-150 before:absolute before:-inset-y-4 before:inset-x-0 before:content-[''] hover:text-[color:var(--review-ink)]"
+              className="relative underline-offset-4 before:absolute before:-inset-y-3 before:inset-x-0 before:content-[''] hover:underline"
             >
               {review.business}
             </a>
-            {review.place && <div className="text-[14px] text-ink-mute">{review.place}</div>}
+            {review.place && <span className="text-[16px]">{review.place}</span>}
           </div>
         </div>
-        <ReviewSourceName source={review.source} />
+        <div className="flex items-center gap-5">
+          {typeof review.rating === 'number' ? (
+            <ReviewStars rating={review.rating} source={review.source} size={26} />
+          ) : (
+            <ReviewEndorsement source={review.source} />
+          )}
+          <ReviewSourceName source={review.source} />
+        </div>
       </figcaption>
-      {/* 18px stars, so the rating does not outshine the quote. */}
-      {typeof review.rating === 'number' ? (
-        <ReviewStars rating={review.rating} source={review.source} size={18} />
-      ) : (
-        <ReviewEndorsement source={review.source} />
-      )}
-      <blockquote className="text-[17px] leading-[1.6] text-ink">
-        &ldquo;{review.quote}&rdquo;
-      </blockquote>
     </figure>
   )
 }

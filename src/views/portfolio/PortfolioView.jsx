@@ -1,25 +1,45 @@
-import { CallToAction } from '@components/kit/CallToAction'
-import { Grid } from '@components/kit/Grid'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Section } from '@components/kit/Section'
-import { WorkCard } from '@components/kit/WorkCard'
+import { Band } from '@components/site/Band'
+import { Closing } from '@components/site/Closing'
 import SEO from '@components/seo/SEO'
 import { PORTFOLIO_PROJECTS, formatMeasuredDate } from '@constants/portfolio/PortfolioConstants'
 import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
-import { detailOf, studyHref } from '../../utils/portfolio/WorkUtility'
+import { studyHref } from '@utils/portfolio/WorkUtility'
+import { Link } from 'react-router-dom'
+import { Stop, WallRow } from './parts/Stop'
+import { WALK_LEADS, WALK_REST, WALK_WALL } from '@constants/portfolio/WalkConstants'
+import './Portfolio.css'
 
-// Score, run count and date come from the saved entry, so a card can never disagree with its case study.
-function Detail({ project }) {
+// Score, run count and date come from the saved entry, so a row can never disagree with its case study.
+function Scores() {
   return (
-    <>
-      {detailOf(project)}
-      <span className="mt-3 block text-ink-soft">
-        PageSpeed {project.pagespeed.mobile} mobile · {project.pagespeed.desktop} desktop
-      </span>
-      <span className="block">
-        Median of {project.pagespeed.runs} runs, {formatMeasuredDate(project.pagespeed.measured)}
-      </span>
-    </>
+    <Band ground="white" className="tu-scores">
+      <h2>How fast they load</h2>
+      <p>Google PageSpeed scores, out of 100.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Site</th>
+            <th scope="col">Mobile</th>
+            <th scope="col">Desktop</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PORTFOLIO_PROJECTS.map(project => (
+            <tr key={project.slug}>
+              <th scope="row">
+                <Link to={studyHref(project)}>{project.name}</Link>
+                <span>
+                  {formatMeasuredDate(project.pagespeed.measured)}, median of{' '}
+                  {project.pagespeed.runs} runs
+                </span>
+              </th>
+              <td>{project.pagespeed.mobile}</td>
+              <td>{project.pagespeed.desktop}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Band>
   )
 }
 
@@ -50,26 +70,30 @@ export default function PortfolioView() {
         ]}
       />
 
-      <PageIntro
-        title="Every site here is live."
-        lead="Businesses around Baytown and Houston, each site built from scratch, hosted, and looked after by me."
-      />
+      {WALK_LEADS.map((stop, index) => (
+        <Stop key={stop.project.slug} {...stop} eager={index === 0}>
+          {index === 0 && (
+            <div className="tu-stop-top">
+              <h1>Every site here is live.</h1>
+              <p>
+                Businesses around Baytown and Houston, each site built from scratch, hosted, and
+                looked after by me.
+              </p>
+            </div>
+          )}
+        </Stop>
+      ))}
 
-      <Section label="Work" className="!pt-4">
-        <Grid cols={3}>
-          {PORTFOLIO_PROJECTS.map((project, index) => (
-            <WorkCard
-              key={project.slug}
-              project={project}
-              to={studyHref(project)}
-              detail={<Detail project={project} />}
-              eager={index < 3}
-            />
-          ))}
-        </Grid>
-      </Section>
+      {WALK_WALL.map(row => (
+        <WallRow key={row[0].project.slug} stops={row} />
+      ))}
 
-      <CallToAction title="Want your business in this list?" />
+      {WALK_REST.map(stop => (
+        <Stop key={stop.project.slug} {...stop} />
+      ))}
+
+      <Scores />
+      <Closing text="Hi Trenton. I want my business in this list." />
     </>
   )
 }

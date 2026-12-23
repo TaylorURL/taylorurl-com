@@ -86,6 +86,22 @@ async function askOnce(signal) {
   }
 }
 
+// The endpoint holds a no for 10 s, so an answer this young is as good as a new one.
+const ANSWER_LASTS_MS = 10000
+let answered = null
+
+/** One ask for a page that shows the state itself. The chat, mounting just after it, takes the same answer. */
+export function assistantUpNow() {
+  answered = { at: Date.now(), answer: askOnce() }
+  return answered.answer.then(answer => answer.up)
+}
+
+function takeAnswer() {
+  const held = answered
+  answered = null
+  return held && Date.now() - held.at < ANSWER_LASTS_MS ? held.answer : null
+}
+
 /**
  * Whether the assistant would answer a turn now. Anything but a plain yes is a
  * no. Retries on ASK_GAPS_MS until the first yes; only a no on every ask is reported.
@@ -98,7 +114,8 @@ export async function assistantUp({ signal, gapsMs = ASK_GAPS_MS } = {}) {
 
   for (let asked = 0; asked <= gapsMs.length; asked += 1) {
     if (asked > 0) await rest(gapsMs[asked - 1], signal)
-    last = await askOnce(signal)
+    last = await ((asked === 0 && takeAnswer()) || askOnce(signal))
+    if (signal?.aborted) throw cancelled()
     if (last.up) return true
   }
 

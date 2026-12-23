@@ -1,0 +1,127 @@
+.site-search {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10dvh 16px 32px;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(var(--scrim-blur));
+  backdrop-filter: blur(var(--scrim-blur));
+}
+.site-search-card {
+  --search-faint: #4d5e80;
+  display: flex;
+  width: 100%;
+  max-width: 620px;
+  max-height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--tu-navy);
+}
+.site-search-field {
+  display: flex;
+  height: var(--field-h);
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--tu-line);
+}
+.site-search-glyph {
+  color: var(--search-faint);
+}
+/* Sixteen pixels: a phone zooms the page to meet anything smaller, and leaves it zoomed. */
+.site-search-card .site-search-input {
+  height: 100%;
+  min-width: 0;
+  flex: 1;
+  background: none;
+  font-size: 16px;
+}
+/* The field fills its dialog and always holds the cursor. */
+.tu .site-search-input:focus-visible {
+  outline: none;
+}
+.site-search-input::placeholder {
+  color: var(--search-faint);
+}
+.site-search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.site-search-dismiss {
+  display: none;
+  flex-shrink: 0;
+  padding: 0.25rem 0.3rem;
+  box-shadow: 0 0 0 1px var(--tu-navy);
+  color: var(--search-faint);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+.site-search-dismiss:hover {
+  color: var(--tu-navy);
+}
+@media (min-width: 640px) {
+  .site-search-dismiss {
+    display: inline-block;
+  }
+}
+.site-search-list {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* One highlight, moved by whichever of pointer or arrow keys acted last. */
+.site-search-row {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.site-search-mark,
+.site-search-note {
+  color: var(--tu-soft);
+}
+.site-search-label {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.375;
+}
+.site-search-hit {
+  background: none;
+  color: var(--tu-blue);
+  font-weight: 700;
+}
+.site-search-note {
+  font-size: 12px;
+  line-height: 1.375;
+}
+.site-search-tail {
+  opacity: 0;
+}
+.site-search-row[data-active='true'] {
+  background: var(--tu-pale);
+  color: var(--tu-blue);
+}
+.site-search-row[data-active='true'] :is(.site-search-mark, .site-search-note, .site-search-tail) {
+  color: inherit;
+  opacity: 1;
+}
+.site-search-row[data-active='true'] .site-search-note {
+  opacity: 0.8;
+}
+.site-search-empty {
+  padding: 40px 20px;
+  color: var(--tu-soft);
+  font-size: 14px;
+  line-height: 1.625;
+  text-align: center;
+}

@@ -1,0 +1,171 @@
+.tu-live {
+  display: grid;
+  gap: 28px;
+  padding-top: clamp(28px, 4.4vw, 64px);
+}
+.tu-live h1 {
+  font-size: clamp(38px, 6vw, 96px);
+  font-weight: 700;
+  line-height: 0.97;
+  letter-spacing: -0.045em;
+}
+.tu-live-head p {
+  max-width: 27em;
+  margin-top: 16px;
+  font-size: clamp(18px, 1.75vw, 26px);
+  line-height: 1.35;
+}
+
+/* One very large message. The chat opens inside it. */
+.tu-msg.tu-live-talk {
+  --px: 10px;
+  width: 100%;
+  padding: 26px 22px 46px;
+  font-weight: 400;
+}
+.tu-live-talk > div {
+  display: grid;
+  align-content: space-between;
+  gap: 18px;
+  height: 100%;
+}
+.tu-live-talk h2 {
+  font-size: clamp(30px, 4vw, 64px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.tu-live-talk ul {
+  display: grid;
+  gap: 8px;
+}
+.tu-live-talk .tu-msg {
+  --px: 5px;
+  display: block;
+  min-height: 52px;
+  font-size: clamp(18px, 1.7vw, 24px);
+  text-align: left;
+}
+.tu-live-talk .tu-msg:hover {
+  background: var(--tu-navy);
+  color: #fff;
+}
+.tu-live-talk .tu-act {
+  justify-self: start;
+  font-size: 18px;
+}
+
+.tu-live .tu-live-talk .tu-msg:focus-visible {
+  outline-color: #fff;
+}
+
+/* The three ways to me are one size and one color, so none is offered above another. */
+.tu-live-reach ul {
+  --px: clamp(7px, 0.75vw, 11px);
+  display: grid;
+  gap: 10px;
+}
+.tu-live-reach .tu-act.is-fill {
+  display: flex;
+  min-height: clamp(76px, 7vw, 108px);
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 20px;
+  padding: 12px clamp(20px, 2.2vw, 32px);
+  background: var(--tu-navy);
+  color: #fff;
+  font-weight: 500;
+}
+.tu-live-reach .tu-act.is-fill:hover {
+  background: var(--tu-blue);
+}
+.tu-live .tu-live-reach a:focus-visible {
+  outline-color: var(--tu-navy);
+}
+.tu-live-reach b {
+  font-size: clamp(28px, 3.3vw, 52px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.tu-live-reach span {
+  font-size: clamp(17px, 1.5vw, 22px);
+}
+.tu-live-reach p {
+  margin-top: 11px;
+}
+.tu-live-reach p a {
+  display: inline-block;
+  padding: 9px 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.tu-live-limits {
+  display: grid;
+  gap: 28px clamp(40px, 6vw, 96px);
+}
+.tu-live-limits > div {
+  display: grid;
+  gap: 1em;
+  max-width: 34em;
+  font-size: clamp(19px, 1.5vw, 22px);
+}
+
+/* The chat's corner button floats over the right edge, so the words keep to the left of it. */
+@media (max-width: 1099px) {
+  .tu-live-limits > div {
+    padding-right: 52px;
+  }
+}
+@media (max-width: 639px) {
+  .has-chat .tu-live-reach .tu-act.is-fill {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+}
+
+/* From here up the chat is a panel, not a sheet. Both the message and the panel read these. */
+@media (min-width: 640px) {
+  .tu-live,
+  .tu-shell:has(.tu-live.has-chat) .tu.tu-chat {
+    --talk-wide: clamp(300px, 42vw, 640px);
+    --talk-tall: clamp(540px, calc(100svh - var(--nav-height) - 110px), 720px);
+    --talk-edge: clamp(14px, 1.9vw, 28px);
+    --talk-top: clamp(28px, 4.4vw, 64px);
+  }
+  .tu-live.has-chat {
+    grid-template: auto 1fr / minmax(0, 1fr) var(--talk-wide);
+    column-gap: clamp(24px, 4.4vw, 64px);
+  }
+  .tu-msg.tu-live-talk {
+    --px: clamp(10px, 1.4vw, 20px);
+    height: var(--talk-tall);
+    grid-area: 1 / 2 / 3 / 3;
+    padding: clamp(26px, 3.4vw, 52px) clamp(22px, 3vw, 46px)
+      calc(clamp(22px, 3vw, 46px) + 2 * var(--px));
+  }
+  .tu-live-reach {
+    align-self: end;
+  }
+  .tu-shell:has(.tu-live.has-chat) .tu.tu-chat {
+    position: absolute;
+    z-index: 1;
+    inset: calc(var(--nav-height) + var(--talk-top) + var(--talk-edge))
+      calc(var(--tu-gut) + var(--talk-edge)) auto auto;
+    width: calc(var(--talk-wide) - 2 * var(--talk-edge));
+    height: calc(var(--talk-tall) - 2 * var(--talk-edge) - 2 * clamp(10px, 1.4vw, 20px));
+    max-height: none;
+  }
+  .tu-shell:has(.tu.tu-chat) .tu-live-talk > div {
+    visibility: hidden;
+  }
+  .tu-live-limits {
+    grid-template-columns: 5fr 6fr;
+  }
+}

@@ -2,9 +2,7 @@
 // cache. settled() in index.html strips `retry` so reports dedupe to the built address.
 
 // The quick rung covers a dropped request; the 5 s rung outlasts the 2-3 s outages seen in practice.
-// Exported so capture frames use the same timing.
-export const RETRY_WAITS_MS = [350, 5000]
-const WAITS_MS = RETRY_WAITS_MS
+const WAITS_MS = [350, 5000]
 
 // Counted per document: the nav and footer marks share one file, so per-element numbering would reuse cached addresses.
 let spent = 0
@@ -30,7 +28,7 @@ export function retryable() {
  * Resets the budget once a picture draws, so a later failure of a recovered image gets every attempt again.
  * @param {{ currentTarget: HTMLImageElement }} event - The load that landed.
  */
-export function restoreImage(event) {
+function restoreImage(event) {
   const image = event && event.currentTarget
   if (!image || !image.naturalWidth) return
   if (image.getAttribute('data-retry') === String(RETRY_ATTEMPTS)) return

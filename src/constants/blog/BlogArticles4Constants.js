@@ -10,7 +10,6 @@ export const BLOG_ARTICLES_4 = [
       'A burst pipe at 11pm is not a browsing session. The seven things a plumbing website has to get right in the ninety seconds before someone calls the next result.',
     category: 'Tips for Owners',
     date: 'August 28, 2026',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',
@@ -109,7 +108,6 @@ export const BLOG_ARTICLES_4 = [
       'A dead air conditioner in July and a furnace tune-up in November want different things from one HVAC website. The homepage leads with the season it is in.',
     category: 'Tips for Owners',
     date: 'August 29, 2026',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',
@@ -179,7 +177,6 @@ export const BLOG_ARTICLES_4 = [
       'Every web design quote uses the same five or six line items. What each one is supposed to buy, and the phrasing that means it has not been thought through yet.',
     category: 'Business',
     date: 'August 30, 2026',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',
@@ -242,7 +239,6 @@ export const BLOG_ARTICLES_4 = [
       'A hail line rolls through Baytown and by morning half the neighborhood is calling roofers. The roofing site that answers first wins the week.',
     category: 'Tips for Owners',
     date: 'August 30, 2026',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',
@@ -305,7 +301,6 @@ export const BLOG_ARTICLES_4 = [
       'Your site snaps up on your laptop and stalls on a phone in a truck in Mont Belvieu. The phone has a tenth of the processor, and the images are the fix.',
     category: 'Site Speed',
     date: 'August 31, 2026',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',
@@ -388,7 +383,6 @@ export const BLOG_ARTICLES_4 = [
       'An electrician does not have a lead problem, an electrician has a wrong-call problem. A pricing page does not price the jobs, it filters the calls.',
     category: 'Tips for Owners',
     date: 'September 1, 2026',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',

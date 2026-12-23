@@ -1,20 +1,19 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CallToAction } from '@components/kit/CallToAction'
-import { Grid } from '@components/kit/Grid'
-import { LinkCard } from '@components/kit/LinkCard'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Section } from '@components/kit/Section'
-import { SectionHead } from '@components/kit/SectionHead'
-import { TYPE } from '@constants/kit/KitStyleConstants'
-import SEO from '@components/seo/SEO'
-import NotFoundView from '@views/errors/NotFoundView'
-import ShareBar from '@components/articles/ShareBar'
+import ArticleBar from '@components/articles/ArticleBar'
 import ArticleBody from '@components/articles/ArticleBody'
+import { LengthBar } from '@components/articles/LengthBar'
+import ShareBar from '@components/articles/ShareBar'
+import SEO from '@components/seo/SEO'
+import { ActionLink } from '@components/site/ActionLink'
+import { Band } from '@components/site/Band'
+import { Closing } from '@components/site/Closing'
+import { Opening } from '@components/site/Opening'
+import NotFoundView from '@views/errors/NotFoundView'
 import { BLOG_POSTS, findSeries, relatedPosts } from '@constants/blog/BlogPostConstants'
-import { articleFrame } from '@utils/blog/ArticleLayoutUtility'
 import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
-import { postMeta } from '../../utils/blog/PostMetaUtility'
+import { articleFrame } from '@utils/blog/ArticleLayoutUtility'
+import './blog.css'
 
 const MAX_DESCRIPTION_LENGTH = 160
 
@@ -24,11 +23,19 @@ function clampDescription(text) {
   return `${cut.slice(0, cut.lastIndexOf(' ')).trimEnd()}…`
 }
 
-// Headings keep their ids so links into a section still land on it.
+// The one after this in its series, round to the first again, then the rest of what is related.
+function readNext(post, series) {
+  const place = series ? series.posts.findIndex(other => other.slug === post.slug) : -1
+  const next = series?.posts[(place + 1) % series.posts.length]
+  const related = relatedPosts(post)
+  if (!next || next.slug === post.slug) return related
+  return [next, ...related.filter(other => other.slug !== next.slug)]
+}
+
 function Article({ post }) {
   const frame = useMemo(() => articleFrame(post), [post])
   const series = findSeries(post.series)
-  const related = relatedPosts(post)
+  const [next, ...others] = readNext(post, series)
   const publishedTime = new Date(post.date).toISOString()
 
   return (
@@ -88,50 +95,62 @@ function Article({ post }) {
         ]}
       />
 
-      <PageIntro title={post.title} lead={post.excerpt} actions={false} />
+      <article>
+        <Opening ground="pale" title={post.title} className="tu-article-top" />
+        <ArticleBar parts={frame.parts} />
+        <Band className="tu-article" label="Article">
+          <ArticleBody parts={frame.parts}>
+            <div className="tu-article-facts">
+              <p>{frame.minutes} minutes to read</p>
+              <p>{post.date}</p>
+              {series && (
+                <p>
+                  <Link to={`/blog/series/${series.slug}`}>{series.name}</Link>
+                </p>
+              )}
+              <nav aria-label="Headings">
+                <ol className="tu-article-map">
+                  {frame.parts
+                    .filter(part => part.id)
+                    .map(part => (
+                      <li key={part.id} style={{ '--words': part.words }}>
+                        <a href={`#${part.id}`}>{part.text}</a>
+                      </li>
+                    ))}
+                </ol>
+              </nav>
+            </div>
+          </ArticleBody>
+          <ShareBar title={post.title} path={`/blog/${post.slug}`} />
+        </Band>
+      </article>
 
-      <Section className="!pt-2" label="Article">
-        <article className="mx-auto max-w-[720px]">
-          <p className={TYPE.small}>
-            {post.date} · {post.readTime}
-            {series && (
-              <>
-                {' · '}
-                <Link
-                  to={`/blog/series/${series.slug}`}
-                  className="text-[color:var(--link)] transition-colors duration-150 hover:text-ink"
-                >
-                  {series.name}
+      {next && (
+        <Band ground="navy" className="tu-next">
+          <h2>{series ? `Next in ${series.name}` : 'Read next'}</h2>
+          <Link to={`/blog/${next.slug}`} className="tu-next-lead">
+            <b>{next.title}</b>
+            <LengthBar frame={articleFrame(next)} />
+          </Link>
+          <ul>
+            {others.map(other => (
+              <li key={other.slug}>
+                <Link to={`/blog/${other.slug}`}>
+                  <b>{other.title}</b>
+                  <LengthBar frame={articleFrame(other)} />
                 </Link>
-              </>
-            )}
-          </p>
-          <div className="mt-8">
-            <ArticleBody post={post} sections={frame.sections} />
-          </div>
-          <div className="mt-14">
-            <ShareBar title={post.title} path={`/blog/${post.slug}`} />
-          </div>
-        </article>
-      </Section>
-
-      {related.length > 0 && (
-        <Section label="Read next">
-          <SectionHead title="Read next" link={{ to: '/blog', label: 'See All Articles' }} />
-          <Grid cols={3}>
-            {related.map(next => (
-              <LinkCard
-                key={next.slug}
-                to={`/blog/${next.slug}`}
-                meta={postMeta(next)}
-                title={next.title}
-              />
+              </li>
             ))}
-          </Grid>
-        </Section>
+          </ul>
+          <ActionLink to="/blog" kind="text">
+            See All Articles
+          </ActionLink>
+        </Band>
       )}
 
-      <CallToAction title="Need help with your website?" />
+      <div className="tu-article-end">
+        <Closing text={`Hi Trenton. I read “${post.title}” and I have a question about my site.`} />
+      </div>
     </>
   )
 }

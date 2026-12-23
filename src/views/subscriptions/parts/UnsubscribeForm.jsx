@@ -1,9 +1,7 @@
 import { useId, useState } from 'react'
-import { AlertCircle } from 'lucide-react'
+import { Fields } from '@components/site/Fields'
 import { unsubscribeAddress } from '@services/leads/SubscriptionService'
 import { useToast } from '@hooks/chrome/useToast'
-import { BUTTONS } from '@constants/kit/KitStyleConstants'
-import { FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { isValidEmail } from '@utils/forms/ValidationUtility'
 
@@ -48,12 +46,10 @@ export default function UnsubscribeForm({ onDone }) {
   }
 
   return (
-    <div className="mt-7">
-      <form onSubmit={handleSubmit} noValidate>
-        <label htmlFor={fieldId} className={FIELD_LABEL}>
-          Email address
-        </label>
-        <div className="flex flex-col gap-3 sm:flex-row">
+    <Fields as="form" onSubmit={handleSubmit} noValidate>
+      <div>
+        <label htmlFor={fieldId}>Email address</label>
+        <div className="tu-list-ask">
           <input
             id={fieldId}
             type="email"
@@ -65,33 +61,22 @@ export default function UnsubscribeForm({ onDone }) {
             onChange={event => setEmail(event.target.value)}
             aria-invalid={fault ? 'true' : undefined}
             aria-describedby={fault ? faultId : undefined}
-            className="field flex-1 disabled:[--field-ring:transparent]"
             placeholder="you@yourbusiness.com"
           />
           <button
             type="submit"
             disabled={status === 'submitting'}
-            className={`${BUTTONS.primary} disabled:cursor-not-allowed disabled:opacity-60`}
+            className="tu-act is-fill disabled:cursor-not-allowed disabled:opacity-60"
           >
             {status === 'submitting' ? 'Unsubscribing' : 'Unsubscribe'}
           </button>
         </div>
-        {/* Carries an icon because red alone says nothing to a reader who cannot see it. */}
         {fault && (
-          <p
-            id={faultId}
-            role="alert"
-            className="mt-2 flex items-start gap-2 text-[14px] leading-snug text-[color:var(--danger-on-paper)]"
-          >
-            <AlertCircle
-              className="mt-0.5 h-3.5 w-3.5 flex-shrink-0"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-            <span>{fault}</span>
+          <p id={faultId} role="alert" className="tu-error">
+            {fault}
           </p>
         )}
-      </form>
-    </div>
+      </div>
+    </Fields>
   )
 }

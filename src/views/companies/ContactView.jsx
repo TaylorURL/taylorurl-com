@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { Check, Plus } from 'lucide-react'
 import SEO from '@components/seo/SEO'
 import SendButton from '@components/conversion/SendButton'
 import ContactMethodChoice from '@components/conversion/ContactMethodChoice'
-import { Container } from '@components/kit/Container'
-import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
+import { ActionLink } from '@components/site/ActionLink'
+import { Band } from '@components/site/Band'
+import { Fields } from '@components/site/Fields'
+import { Message } from '@components/site/Message'
 import { useToast } from '@hooks/chrome/useToast'
 import {
   COMPANY_PHONE,
@@ -12,7 +13,6 @@ import {
   DEFAULT_CONTACT_METHOD,
   SALES_EMAIL,
 } from '@constants/navigation/NavigationConstants'
-import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { QUESTIONS } from '@lib/constants/enquiries/QuestionConstants.js'
 import { BIO_NAME } from '@lib/utils/mail/BioUtility.js'
@@ -21,6 +21,7 @@ import { faultMessage } from '@utils/errors/FaultUtility'
 import { retryable } from '@utils/loading/RetryImageUtility'
 import { CONTACT } from '@constants/pages/ContactConstants'
 import { submitEnquiry } from '@services/leads/EnquiryService'
+import './ContactView.css'
 
 const REQUIRED_FIELDS = ['name', 'email', 'phone', 'message']
 
@@ -47,27 +48,12 @@ const FIELD_IDS = { phone: 'contact-phone' }
 // An error in one of these opens the fold first, or focus would land on a hidden field.
 const FOLDED = ['phone']
 
-/** The photo shows two people, so the circle is cropped to the one who answers. */
-function Face() {
-  return (
-    <img
-      src="/images/trenton-taylor-photo-360.webp"
-      alt=""
-      width={52}
-      height={52}
-      loading="lazy"
-      decoding="async"
-      style={{ width: 52, height: 52 }}
-      className="shrink-0 rounded-full object-cover object-[64%_30%]"
-      {...retryable()}
-    />
-  )
-}
+const SMS = COMPANY_PHONE_HREF.replace('tel:', 'sms:')
 
 function Fault({ id, error }) {
   if (!error) return null
   return (
-    <p id={`${id}-error`} className={FIELD_FAULT} role="alert">
+    <p id={`${id}-error`} className="tu-error" role="alert">
       {error}
     </p>
   )
@@ -81,6 +67,7 @@ export default function ContactView() {
 
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle')
+  const [written, setWritten] = useState('')
 
   const faultIn = (field, values) => {
     if (field === 'name' && !hasMinLength(values.name, 2)) {
@@ -136,6 +123,7 @@ export default function ContactView() {
 
     try {
       await submitEnquiry({ ...formData, form: 'contact' })
+      setWritten(formData.message.trim())
       setStatus('sent')
       setFormData(BLANK)
     } catch (cause) {
@@ -187,192 +175,179 @@ export default function ContactView() {
         ]}
       />
 
-      <section className="wa-hero-band pb-16 pt-12 sm:pb-24 sm:pt-20">
-        <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,36rem)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-10">
-          <div>
-            <h1 className={TYPE.display}>{CONTACT.hero.title}</h1>
-            <p className={`${TYPE.lead} mt-5 max-w-[30rem]`}>{CONTACT.hero.description}</p>
+      <Band ground="pale" className="tu-contact">
+        <h1>{CONTACT.hero.title}</h1>
+
+        <div className="tu-contact-reach">
+          <p>Rather talk? Call or text {BIO_NAME.split(' ')[0]}.</p>
+          <a href={COMPANY_PHONE_HREF} className="tu-contact-number">
+            {COMPANY_PHONE}
+          </a>
+          <div className="tu-contact-ways">
+            <ActionLink href={COMPANY_PHONE_HREF} kind="line">
+              Call
+            </ActionLink>
+            <ActionLink href={SMS} kind="line">
+              Text
+            </ActionLink>
           </div>
+        </div>
 
+        <div className="tu-contact-me">
+          {/* The photo shows two people, so it is cropped to the one who answers. */}
+          <span className="tu-contact-face">
+            <img
+              src="/images/trenton-taylor-photo-720.webp"
+              alt={BIO_NAME}
+              width={720}
+              height={393}
+              loading="lazy"
+              decoding="async"
+              {...retryable()}
+            />
+          </span>
+          <Message from="me">{CONTACT.hero.description}</Message>
+        </div>
+
+        {status === 'sent' ? (
+          // Not a toast: it would vanish in four seconds, taking the only confirmation with it.
           <div
-            className={`${CARD} min-w-0 p-6 sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start`}
+            className="tu-contact-sent"
+            role="status"
+            ref={node => node?.scrollIntoView({ block: 'center' })}
           >
-            {status === 'sent' ? (
-              // Not a toast: it would vanish in four seconds, taking the only confirmation with it.
-              <div className="flex items-start gap-4 py-4" role="status">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(74,222,128,0.14)] text-[color:var(--live)]">
-                  <Check className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
-                </span>
+            <Message size="large" className="tu-contact-written">
+              {written}
+            </Message>
+            <p>Message sent.</p>
+            <Message from="me" size="large">
+              {CONTACT.form.confirmation}
+            </Message>
+          </div>
+        ) : (
+          <div className="tu-on-blue tu-msg is-you tu-contact-slab">
+            <Fields as="form" onSubmit={handleSubmit} noValidate>
+              <div className="tu-contact-line">
+                <label htmlFor="name">{ASKED.name}</label>
                 <div>
-                  <p className={TYPE.h3}>Message sent.</p>
-                  <p className={`${TYPE.body} mt-1`}>{CONTACT.form.confirmation}</p>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="name" className={FIELD_LABEL}>
-                      {ASKED.name}
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      autoComplete="name"
-                      required
-                      value={formData.name}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      className="field"
-                      placeholder="Your name"
-                      aria-invalid={errors.name ? true : undefined}
-                      aria-describedby={described('name')}
-                    />
-                    <Fault id="name" error={errors.name} />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className={FIELD_LABEL}>
-                      {ASKED.email}
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      autoComplete="email"
-                      required
-                      value={formData.email}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      className="field"
-                      placeholder={CONTACT.form.placeholders.email}
-                      aria-invalid={errors.email ? true : undefined}
-                      aria-describedby={described('email')}
-                    />
-                    <Fault id="email" error={errors.email} />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="message" className={FIELD_LABEL}>
-                    {ASKED.message}
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    autoComplete="name"
                     required
-                    rows={5}
-                    value={formData.message}
+                    value={formData.name}
                     onChange={handleChange}
                     onBlur={handleBlur}
-                    className="field resize-none py-3"
-                    placeholder={CONTACT.form.placeholders.message}
-                    aria-invalid={errors.message ? true : undefined}
-                    aria-describedby={described('message')}
+                    placeholder="Your name"
+                    aria-invalid={errors.name ? true : undefined}
+                    aria-describedby={described('name')}
                   />
-                  <Fault id="message" error={errors.message} />
+                  <Fault id="name" error={errors.name} />
                 </div>
+              </div>
+              <div className="tu-contact-line">
+                <label htmlFor="email">{ASKED.email}</label>
+                <div>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    autoComplete="email"
+                    required
+                    value={formData.email}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    placeholder={CONTACT.form.placeholders.email}
+                    aria-invalid={errors.email ? true : undefined}
+                    aria-describedby={described('email')}
+                  />
+                  <Fault id="email" error={errors.email} />
+                </div>
+              </div>
 
-                {/* Nothing in here is required unless the sender asks for a call. */}
+              <div>
+                <label htmlFor="message">{ASKED.message}</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  required
+                  rows={5}
+                  value={formData.message}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  placeholder={CONTACT.form.placeholders.message}
+                  aria-invalid={errors.message ? true : undefined}
+                  aria-describedby={described('message')}
+                />
+                <Fault id="message" error={errors.message} />
+              </div>
 
-                <details ref={folded} className="group rounded-[12px] bg-[var(--card-hi)]">
-                  <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3.5 text-[15px] font-medium text-[color:var(--link)] [&::-webkit-details-marker]:hidden">
-                    <Plus
-                      className="h-4 w-4 transition-transform duration-150 group-open:rotate-45"
-                      aria-hidden="true"
-                    />
-                    Add More Detail (Optional)
-                  </summary>
-                  <div className="space-y-6 px-4 pb-5 pt-2">
-                    <div>
-                      <label htmlFor="company" className={FIELD_LABEL}>
-                        {ASKED.company}
-                      </label>
-                      <input
-                        type="text"
-                        id="company"
-                        name="company"
-                        autoComplete="organization"
-                        value={formData.company}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        className="field"
-                        placeholder={CONTACT.form.placeholders.company}
-                      />
-                    </div>
-
-                    <fieldset>
-                      <legend className={FIELD_LABEL}>{ASKED.projectType}</legend>
-                      <div className="grid gap-2.5 sm:grid-cols-2">
-                        {CONTACT.projectTypes.map(kind => (
-                          <label key={kind.value} className="relative block cursor-pointer">
-                            <input
-                              type="radio"
-                              name="projectType"
-                              value={kind.value}
-                              checked={formData.projectType === kind.value}
-                              onChange={handleChange}
-                              className="sr-only"
-                            />
-                            <span className="choice-tile text-center">{kind.label}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-
-                    <ContactMethodChoice
-                      value={formData.contactMethod}
-                      phone={formData.phone}
+              {/* Nothing in here is required unless the sender asks for a call. */}
+              <details ref={folded}>
+                <summary>Add More Detail (Optional)</summary>
+                <div className="tu-contact-more">
+                  <div>
+                    <label htmlFor="company">{ASKED.company}</label>
+                    <input
+                      type="text"
+                      id="company"
+                      name="company"
+                      autoComplete="organization"
+                      value={formData.company}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                      error={errors.phone}
-                      idPrefix="contact"
+                      placeholder={CONTACT.form.placeholders.company}
                     />
                   </div>
-                </details>
 
-                <div className="pt-1 [&>button]:w-full">
-                  <SendButton sending={status === 'submitting'}>{CONTACT.form.submit}</SendButton>
+                  <fieldset>
+                    <legend>{ASKED.projectType}</legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {CONTACT.projectTypes.map(kind => (
+                        <label key={kind.value} className="tu-tile">
+                          <input
+                            type="radio"
+                            name="projectType"
+                            value={kind.value}
+                            checked={formData.projectType === kind.value}
+                            onChange={handleChange}
+                          />
+                          {kind.label}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+
+                  <ContactMethodChoice
+                    value={formData.contactMethod}
+                    phone={formData.phone}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    error={errors.phone}
+                    idPrefix="contact"
+                  />
                 </div>
-              </form>
-            )}
-          </div>
+              </details>
 
-          <div className="space-y-3">
-            <a
-              href={COMPANY_PHONE_HREF}
-              className={`${CARD} flex items-center gap-4 p-5 transition-colors hover:bg-[var(--card-hi)]`}
-            >
-              <Face />
-              <span>
-                <span className="block text-[15px] font-medium text-ink">
-                  Rather talk? Call or text {BIO_NAME.split(' ')[0]}.
-                </span>
-                <span className="mt-0.5 block text-[20px] font-semibold tracking-[-0.01em] text-[color:var(--link)]">
-                  {COMPANY_PHONE}
-                </span>
-              </span>
-            </a>
-            <dl className={`${CARD} grid gap-4 px-5 py-4 sm:grid-cols-2`}>
-              <div className="min-w-0">
-                <dt className={TYPE.small}>Email</dt>
-                <dd className="mt-0.5 truncate text-[16px] font-medium">
-                  <a
-                    href={`mailto:${SALES_EMAIL}`}
-                    className="text-[color:var(--link)] hover:text-ink"
-                  >
-                    {SALES_EMAIL}
-                  </a>
-                </dd>
-              </div>
-              <div className="min-w-0">
-                <dt className={TYPE.small}>{CONTACT.place.label}</dt>
-                <dd className="mt-0.5 text-[16px] font-medium text-ink">{CONTACT.place.value}</dd>
-              </div>
-            </dl>
+              <SendButton sending={status === 'submitting'}>{CONTACT.form.submit}</SendButton>
+            </Fields>
           </div>
-        </Container>
-      </section>
+        )}
+
+        <dl className="tu-contact-direct">
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${SALES_EMAIL}`}>{SALES_EMAIL}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>{CONTACT.place.label}</dt>
+            <dd>{CONTACT.place.value}</dd>
+          </div>
+        </dl>
+      </Band>
     </div>
   )
 }

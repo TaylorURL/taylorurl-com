@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import { Check } from 'lucide-react'
 import ContactMethodChoice from '@components/conversion/ContactMethodChoice'
 import EnquirySend from '@components/conversion/EnquirySend'
-import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
+import { Answer } from '@components/site/Answer'
+import { Band } from '@components/site/Band'
+import { Fields } from '@components/site/Fields'
+import { Question } from '@components/site/Question'
 import { QUESTIONS } from '@lib/constants/enquiries/QuestionConstants.js'
 import { useToast } from '@hooks/chrome/useToast'
 import { useFormFields } from '@hooks/forms/useFormFields'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { hasMinLength, isValidEmail } from '@utils/forms/ValidationUtility'
 import { submitEnquiry } from '@services/leads/EnquiryService'
-import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
 
 const EMPTY = { name: '', email: '', contactMethod: 'either', phone: '', message: '' }
 
@@ -19,7 +20,7 @@ const NOT_SENT = 'That message did not send. Try it again in a moment.'
 const ASKED = QUESTIONS.tools
 
 /**
- * The inquiry form a tool ends on. The tool's findings go in the message and show above the button.
+ * The offer a tool ends on, once it has found something: the findings, and a form that sends them.
  * @param {object} props
  * @param {Array<{ label: string, value: string }>} props.summary - Findings sent with the message.
  * @param {string} props.projectType - Which tool the inquiry came from.
@@ -82,124 +83,112 @@ export default function ToolEnquiry({ summary, projectType, idPrefix, placeholde
     }
   }
 
-  if (status === 'sent') {
-    return (
-      <div className={`${CARD} flex items-start gap-4 p-6 sm:p-8`} role="status">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(74,222,128,0.14)] text-[color:var(--live)]">
-          <Check className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
-        </span>
-        <div>
-          <p className={TYPE.h3}>Sent. Thank you.</p>
-          <p className={`${TYPE.body} mt-1`}>
-            I will get back to you within an hour in most cases.
-          </p>
-        </div>
-      </div>
-    )
-  }
+  const sent = status === 'sent'
 
   return (
-    <div className={`${CARD} p-6 sm:p-8`}>
-      <form onSubmit={submit} className="space-y-5">
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor={`${idPrefix}-name`} className={FIELD_LABEL}>
-              {ASKED.name}
-            </label>
-            <input
-              type="text"
-              id={`${idPrefix}-name`}
-              name="name"
-              autoComplete="name"
-              required
-              value={fields.name}
-              onChange={change}
-              aria-invalid={errors.name ? true : undefined}
-              aria-describedby={errors.name ? `${idPrefix}-name-error` : undefined}
-              className="field"
-              placeholder="Your name"
-            />
-            {errors.name && (
-              <p id={`${idPrefix}-name-error`} className={FIELD_FAULT} role="alert">
-                {errors.name}
-              </p>
-            )}
-          </div>
-          <div>
-            <label htmlFor={`${idPrefix}-email`} className={FIELD_LABEL}>
-              {ASKED.email}
-            </label>
-            <input
-              type="email"
-              id={`${idPrefix}-email`}
-              name="email"
-              autoComplete="email"
-              required
-              value={fields.email}
-              onChange={change}
-              aria-invalid={errors.email ? true : undefined}
-              aria-describedby={errors.email ? `${idPrefix}-email-error` : undefined}
-              className="field"
-              placeholder="you@yourbusiness.com"
-            />
-            {errors.email && (
-              <p id={`${idPrefix}-email-error`} className={FIELD_FAULT} role="alert">
-                {errors.email}
-              </p>
-            )}
-          </div>
-        </div>
-
+    <Band ground="blue" className="tu-offer">
+      <Question>
+        {summary.length > 0 ? 'Can you fix this for me?' : 'Can you look after it?'}
+      </Question>
+      <div className="tu-offer-body">
         <div>
-          <label htmlFor={`${idPrefix}-message`} className={FIELD_LABEL}>
-            {ASKED.message}
-          </label>
-          <textarea
-            id={`${idPrefix}-message`}
-            name="message"
-            required
-            rows={4}
-            value={fields.message}
-            onChange={change}
-            aria-invalid={errors.message ? true : undefined}
-            aria-describedby={errors.message ? `${idPrefix}-message-error` : undefined}
-            className="field resize-none py-3"
-            placeholder={placeholder}
-          />
-          {errors.message && (
-            <p id={`${idPrefix}-message-error`} className={FIELD_FAULT} role="alert">
-              {errors.message}
-            </p>
+          <Answer>Yes. Tell me what you need and I will write back with a plan and a price.</Answer>
+          {summary.length > 0 && (
+            <details>
+              <summary>What the message carries</summary>
+              <dl>
+                {summary.map(row => (
+                  <div key={row.label}>
+                    <dt>{row.label}</dt>
+                    <dd>{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
           )}
         </div>
 
-        <ContactMethodChoice
-          value={fields.contactMethod}
-          phone={fields.phone}
-          onChange={change}
-          idPrefix={idPrefix}
-        />
-
-        {summary.length > 0 && (
-          <div className="rounded-[12px] bg-[var(--card-hi)] px-4 py-4 sm:px-5">
-            <p className={TYPE.label}>What the message carries</p>
-            <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-              {summary.map(row => (
-                <div key={row.label}>
-                  <dt className={TYPE.small}>{row.label}</dt>
-                  <dd className="mt-0.5 break-words text-[15px] leading-snug text-ink">
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+        {sent ? (
+          <div role="status">
+            <Answer>Sent. Thank you.</Answer>
+            <p>I will get back to you within an hour in most cases.</p>
           </div>
-        )}
+        ) : (
+          <Fields as="form" onSubmit={submit}>
+            <div className="tu-offer-pair">
+              <div>
+                <label htmlFor={`${idPrefix}-name`}>{ASKED.name}</label>
+                <input
+                  type="text"
+                  id={`${idPrefix}-name`}
+                  name="name"
+                  autoComplete="name"
+                  required
+                  value={fields.name}
+                  onChange={change}
+                  aria-invalid={errors.name ? true : undefined}
+                  aria-describedby={errors.name ? `${idPrefix}-name-error` : undefined}
+                  placeholder="Your name"
+                />
+                {errors.name && (
+                  <p id={`${idPrefix}-name-error`} className="tu-error" role="alert">
+                    {errors.name}
+                  </p>
+                )}
+              </div>
+              <div>
+                <label htmlFor={`${idPrefix}-email`}>{ASKED.email}</label>
+                <input
+                  type="email"
+                  id={`${idPrefix}-email`}
+                  name="email"
+                  autoComplete="email"
+                  required
+                  value={fields.email}
+                  onChange={change}
+                  aria-invalid={errors.email ? true : undefined}
+                  aria-describedby={errors.email ? `${idPrefix}-email-error` : undefined}
+                  placeholder="you@yourbusiness.com"
+                />
+                {errors.email && (
+                  <p id={`${idPrefix}-email-error`} className="tu-error" role="alert">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
+            </div>
 
-        <div className="pt-1">
-          <EnquirySend sending={status === 'submitting'}>Get a Plan and a Price</EnquirySend>
-        </div>
-      </form>
-    </div>
+            <div>
+              <label htmlFor={`${idPrefix}-message`}>{ASKED.message}</label>
+              <textarea
+                id={`${idPrefix}-message`}
+                name="message"
+                required
+                rows={4}
+                value={fields.message}
+                onChange={change}
+                aria-invalid={errors.message ? true : undefined}
+                aria-describedby={errors.message ? `${idPrefix}-message-error` : undefined}
+                placeholder={placeholder}
+              />
+              {errors.message && (
+                <p id={`${idPrefix}-message-error`} className="tu-error" role="alert">
+                  {errors.message}
+                </p>
+              )}
+            </div>
+
+            <ContactMethodChoice
+              value={fields.contactMethod}
+              phone={fields.phone}
+              onChange={change}
+              idPrefix={idPrefix}
+            />
+
+            <EnquirySend sending={status === 'submitting'}>Get a Plan and a Price</EnquirySend>
+          </Fields>
+        )}
+      </div>
+    </Band>
   )
 }

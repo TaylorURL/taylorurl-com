@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Download } from 'lucide-react'
-import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import { LEVELS, encodeQr, maximumBytes } from '@utils/tools/QREncodeUtility'
-import { qrPngBlob, qrSvg, qrSvgBlob } from '@utils/tools/QRRenderUtility'
+import { useMemo, useState } from 'react'
+import { Band } from '@components/site/Band'
+import { Closing } from '@components/site/Closing'
+import { Fields } from '@components/site/Fields'
+import { RuledList } from '@components/site/RuledList'
+import { COMPANY_PHONE, SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
+import { SITE } from '@lib/constants/site/CurrentSiteConstants.js'
 import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
-import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
+import { linkFrom } from '@utils/tools/LinkUtility'
+import { LEVELS, encodeQr, maximumBytes } from '@utils/tools/QREncodeUtility'
+import { qrPngBlob, qrSvgBlob } from '@utils/tools/QRRenderUtility'
+import { useHandedOver } from '../../../hooks/tools/useHandedOver'
+import { QRCode } from './QRCode'
 import TilePicker from './TilePicker'
-import { ToolHero } from './ToolHero'
-import { ToolNotes } from './ToolNotes'
-import { ToolStep } from './ToolStep'
 
 const NOT_DRAWN = 'That could not be turned into a code. Change what it points at and try again.'
 
@@ -21,16 +24,16 @@ const KINDS = [
     id: 'link',
     label: 'A Web Address',
     fields: [{ name: 'url', label: 'Web address', placeholder: 'yourbusiness.com', type: 'text' }],
-    compose: values => {
-      const typed = values.url.trim()
-      if (!typed) return ''
-      return /^[a-z][a-z0-9+.-]*:/i.test(typed) ? typed : `https://${typed}`
-    },
+    does: 'opens',
+    long: 'That address is',
+    compose: values => linkFrom(values.url),
   },
   {
     id: 'phone',
     label: 'A Phone Number',
     fields: [{ name: 'phone', label: 'Phone number', placeholder: '281 555 0140', type: 'tel' }],
+    does: 'calls',
+    long: 'That number is',
     compose: values => {
       const digits = values.phone.replace(/[^\d+]/g, '')
       return digits ? `tel:${digits}` : ''
@@ -43,6 +46,8 @@ const KINDS = [
       { name: 'email', label: 'Email address', placeholder: 'you@yourbusiness.com', type: 'email' },
       { name: 'subject', label: 'Subject', placeholder: 'Quote request', type: 'text' },
     ],
+    does: 'writes to',
+    long: 'That email is',
     compose: values => {
       const address = values.email.trim()
       if (!address) return ''
@@ -59,6 +64,8 @@ const KINDS = [
       { name: 'ssid', label: 'Network name', placeholder: 'Shop Guest', type: 'text' },
       { name: 'password', label: 'Password', placeholder: 'Leave empty if open', type: 'text' },
     ],
+    does: 'joins',
+    long: 'That network is',
     compose: values => {
       const name = values.ssid.trim()
       if (!name) return ''
@@ -76,6 +83,8 @@ const KINDS = [
     fields: [
       { name: 'text', label: 'Text', placeholder: 'Anything you want to appear', type: 'text' },
     ],
+    does: 'shows',
+    long: 'That text is',
     compose: values => values.text.trim(),
   },
 ]
@@ -88,6 +97,16 @@ const EMPTY_VALUES = {
   ssid: '',
   password: '',
   text: '',
+}
+
+// The code on the page before anything is typed.
+const EXAMPLE = {
+  ...EMPTY_VALUES,
+  url: new URL(SITE.origin).host.replace('www.', ''),
+  phone: COMPANY_PHONE,
+  email: SUPPORT_EMAIL,
+  ssid: 'Shop Guest',
+  text: 'Open until six today.',
 }
 
 const SIZES = [
@@ -146,43 +165,45 @@ function filenameFor(kind, payload) {
 // Redrawn on every keystroke: the preview is how the visitor spots a typo before printing.
 export default function QRCodeGenerator({ tool }) {
   const toast = useToast()
+  const handed = useHandedOver('url')
   const [kindId, setKindId] = useState('link')
-  const [values, setValues] = useState(EMPTY_VALUES)
+  const [typed, setTyped] = useState({})
   const [presetId, setPresetId] = useState('classic')
   const [levelId, setLevelId] = useState('M')
   const [sizeId, setSizeId] = useState('medium')
   const [saving, setSaving] = useState(false)
+  const [missing, setMissing] = useState(false)
 
+  const values = { ...EMPTY_VALUES, url: handed, ...typed }
   const kind = KINDS.find(entry => entry.id === kindId)
   const preset = PRESETS.find(entry => entry.id === presetId)
   const size = SIZES.find(entry => entry.id === sizeId)
   const payload = kind.compose(values)
+  const shown = payload || kind.compose(EXAMPLE)
 
-  const encoded = useMemo(() => {
-    if (!payload) return null
+  const { grid, error } = useMemo(() => {
     try {
-      return { grid: encodeQr(payload, { level: levelId }) }
+      return { grid: encodeQr(shown, { level: levelId }) }
     } catch (cause) {
       // A RangeError is the encoder's own message about length and is shown as written.
       // Shown under the field, never as a toast: this runs on every keystroke.
-      const said = cause instanceof RangeError ? cause.message : faultMessage(cause, NOT_DRAWN)
-      return { error: said }
+      return { error: cause instanceof RangeError ? cause.message : faultMessage(cause, NOT_DRAWN) }
     }
-  }, [payload, levelId])
-
-  const grid = encoded?.grid || null
-
-  const preview = useMemo(
-    () => (grid ? qrSvg(grid, { scale: 8, dark: preset.dark, light: preset.light }) : ''),
-    [grid, preset]
-  )
+  }, [shown, levelId])
 
   const change = event => {
     const { name, value } = event.target
-    setValues(held => ({ ...held, [name]: value }))
+    setTyped(held => ({ ...held, [name]: value }))
+    setMissing(false)
   }
 
   const save = async format => {
+    // The example is there to be looked at: a printed one would point at the wrong place.
+    if (!payload) {
+      setMissing(true)
+      document.getElementById(`qr-${kind.fields[0].name}`)?.focus()
+      return
+    }
     if (!grid) return
     const options = { dark: preset.dark, light: preset.light }
     const stem = filenameFor(kind, payload)
@@ -203,152 +224,135 @@ export default function QRCodeGenerator({ tool }) {
     }
   }
 
-  const result = (
-    <div className="space-y-5">
-      <QrPreview svg={preview} grid={grid} payload={payload} />
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => save('png')}
-          disabled={!grid || saving}
-          className={`${BUTTONS.primary} flex-1 disabled:cursor-not-allowed disabled:opacity-60`}
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          {saving ? 'Preparing…' : 'Download PNG'}
-        </button>
-        <button
-          type="button"
-          onClick={() => save('svg')}
-          disabled={!grid}
-          className={`${BUTTONS.secondary} flex-1 disabled:cursor-not-allowed disabled:opacity-60`}
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          Download SVG
-        </button>
-      </div>
-    </div>
-  )
+  const code = grid && <QRCode grid={grid} dark={preset.dark} light={preset.light} />
 
   return (
     <>
-      <ToolHero title="Make a QR code." lead={tool.lede}>
-        <div className={`${CARD} p-6 sm:p-8`}>
-          <ToolStep
-            preview={result}
-            first={
-              <>
-                <TilePicker
-                  name="qr-kind"
-                  legend="What it should do"
-                  options={KINDS}
-                  current={kindId}
-                  onPick={setKindId}
-                  columns={3}
-                />
-
-                <div className="space-y-5">
-                  {kind.fields.map(field => (
-                    <div key={field.name}>
-                      <label htmlFor={`qr-${field.name}`} className={FIELD_LABEL}>
-                        {field.label}
-                      </label>
-                      <input
-                        id={`qr-${field.name}`}
-                        name={field.name}
-                        type={field.type}
-                        value={values[field.name]}
-                        onChange={change}
-                        className="field"
-                        placeholder={field.placeholder}
-                      />
-                    </div>
-                  ))}
-                  {encoded?.error && (
-                    <p className={FIELD_FAULT} role="alert">
-                      {encoded.error}
-                    </p>
-                  )}
-                </div>
-              </>
-            }
-          >
-            <TilePicker
-              name="qr-color"
-              legend="Color"
-              options={PRESETS}
-              current={presetId}
-              onPick={setPresetId}
-              columns={3}
-            />
-            <TilePicker
-              name="qr-size"
-              legend="Size"
-              options={SIZES}
-              current={sizeId}
-              onPick={setSizeId}
-              describe={option => `${option.note}, ${option.pixels}px`}
-              columns={3}
-            />
-            <TilePicker
-              name="qr-level"
-              legend="Damage it survives"
-              options={LEVELS.filter(level => level.id !== 'L')}
-              current={levelId}
-              onPick={setLevelId}
-              describe={option => `${Math.round(option.recovers * 100)}% obscured still scans`}
-              columns={3}
-            />
-          </ToolStep>
+      <Band ground="white" className="tu-opening tu-qr">
+        <div className="tu-qr-head">
+          <h1>Make a QR code.</h1>
         </div>
-      </ToolHero>
 
-      <ToolNotes title="Before you print" items={NOTES} />
-    </>
-  )
-}
-
-// The SVG is set as markup through a ref so it stays sharp at any size.
-function QrPreview({ svg, grid, payload }) {
-  const liveRef = useRef(null)
-
-  useEffect(() => {
-    if (liveRef.current) liveRef.current.innerHTML = svg
-  }, [svg])
-
-  return (
-    <div>
-      <p className={FIELD_LABEL}>Preview</p>
-      <div
-        className={`flex items-center justify-center rounded-[12px] bg-[var(--card-hi)] p-6 ${
-          grid ? 'aspect-square' : 'min-h-[240px]'
-        }`}
-      >
-        {grid ? (
-          <div
-            ref={liveRef}
-            className="h-full w-full overflow-hidden rounded-[6px] [&>svg]:h-full [&>svg]:w-full"
+        <Fields className="tu-qr-first">
+          <TilePicker
+            name="qr-kind"
+            legend="What it should do"
+            options={KINDS}
+            current={kindId}
+            onPick={id => {
+              setKindId(id)
+              setMissing(false)
+            }}
           />
-        ) : (
-          <p className={`${TYPE.small} text-center`}>Your code appears here.</p>
+          {kind.fields.map((field, index) => (
+            <div key={field.name}>
+              <label htmlFor={`qr-${field.name}`}>{field.label}</label>
+              <input
+                id={`qr-${field.name}`}
+                name={field.name}
+                type={field.type}
+                value={values[field.name]}
+                onChange={change}
+                placeholder={field.placeholder}
+                aria-invalid={missing && index === 0 ? true : undefined}
+                aria-describedby={missing && index === 0 ? 'qr-missing' : undefined}
+              />
+              {missing && index === 0 && (
+                <p id="qr-missing" className="tu-error" role="alert">
+                  Fill this in first, then download.
+                </p>
+              )}
+            </div>
+          ))}
+          {error && (
+            <p className="tu-error" role="alert">
+              {error}
+            </p>
+          )}
+        </Fields>
+
+        <div className="tu-on-blue tu-qr-made">
+          <div>
+            {code}
+            {grid ? (
+              <p className="tu-qr-does">
+                {payload ? `Scan it and a phone ${kind.does}` : `Example. This one ${kind.does}`}{' '}
+                <b>{kind.id === 'wifi' ? values.ssid || EXAMPLE.ssid : shown}</b>
+              </p>
+            ) : (
+              <p className="tu-too-long">{kind.long} too long for a QR code.</p>
+            )}
+            <div className="tu-acts">
+              <button
+                type="button"
+                className="tu-act is-fill"
+                onClick={() => save('png')}
+                disabled={!grid || saving}
+              >
+                {saving ? 'Preparing…' : 'Download PNG'}
+              </button>
+              <button
+                type="button"
+                className="tu-act is-line"
+                onClick={() => save('svg')}
+                disabled={!grid}
+              >
+                Download SVG
+              </button>
+            </div>
+            {grid && (
+              <p className="tu-qr-facts">
+                Holds {grid.bytes} of {maximumBytes(grid.level)} characters on a grid {grid.size} by{' '}
+                {grid.size}.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <Fields className="tu-qr-more">
+          <TilePicker
+            name="qr-color"
+            legend="Color"
+            options={PRESETS}
+            current={presetId}
+            onPick={setPresetId}
+          />
+          <TilePicker
+            name="qr-size"
+            legend="Size"
+            options={SIZES}
+            current={sizeId}
+            onPick={setSizeId}
+            describe={option => `${option.note}, ${option.pixels}px`}
+          />
+          <TilePicker
+            name="qr-level"
+            legend="Damage it survives"
+            options={LEVELS.filter(level => level.id !== 'L')}
+            current={levelId}
+            onPick={setLevelId}
+            describe={option => `${Math.round(option.recovers * 100)}% obscured still scans`}
+          />
+          <p>{tool.lede}</p>
+        </Fields>
+      </Band>
+
+      <Band ground="pale" className="tu-qr-print">
+        <h2>Before you print</h2>
+        {code && (
+          <ul className="tu-qr-sizes" aria-hidden="true">
+            {SIZES.map(entry => (
+              <li key={entry.id}>
+                {code}
+                {entry.note}
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
-      {grid && (
-        <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
-          <div>
-            <dt className={TYPE.small}>Holds</dt>
-            <dd className="mt-0.5 text-[15px] font-medium text-ink">
-              {grid.bytes} of {maximumBytes(grid.level)} characters
-            </dd>
-          </div>
-          <div>
-            <dt className={TYPE.small}>Grid</dt>
-            <dd className="mt-0.5 text-[15px] font-medium text-ink">
-              {grid.size} by {grid.size}
-            </dd>
-          </div>
-        </dl>
-      )}
-      {payload && <p className={`${TYPE.small} mt-3 break-all`}>{payload}</p>}
-    </div>
+        <RuledList items={NOTES.map(({ title, body }) => ({ title, detail: body }))} />
+      </Band>
+
+      <Closing text="I need something for people to land on when they scan this." />
+    </>
   )
 }

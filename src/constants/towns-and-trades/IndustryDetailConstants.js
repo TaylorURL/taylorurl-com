@@ -488,7 +488,7 @@ const DETAIL = {
       'Quoting, proofing, and the production board stay in Printavo or ShopVOX. The site fills them from the front, so a job is on the board before anyone has typed it in.',
     workTitle: 'Live in this trade.',
     workDescription:
-      'Impressiva Printing in Pasadena runs a quoting and order portal built here, from a hundred business cards to a ten-foot vinyl banner.',
+      'Impressiva Printing in Pasadena runs a quoting and order portal built here, for everything from business cards to banners.',
     townsDescription:
       'Shop orders come from contractors, schools, and teams right across Baytown and Houston, and a team orders from the shop in its own town.',
     ctaDescription:
@@ -526,7 +526,7 @@ const DETAIL = {
       'Booksy, Square Appointments, or Vagaro keeps the calendar. The site sends people into it rather than asking a shop to move its book, so regulars keep the app they already have.',
     workTitle: 'Live in the chair.',
     workDescription:
-      'Faded Barber Shop in Liberty runs a booking site built here, with the walk-in day stated on the page instead of answered on the phone.',
+      'Faded Barber Shop in Liberty runs a site built here, with the walk-in day stated on the page instead of answered on the phone.',
     townsDescription: 'A shop draws from a few miles, so the page has to say the town out loud.',
     ctaDescription:
       'Tell me how many chairs you run and which app you book on. You usually get a reply within the hour, and you agree to the price before I start.',
@@ -563,7 +563,7 @@ const DETAIL = {
       'Vagaro, Fresha, or Square Appointments holds the calendar and the deposits. The site fills it and leaves it where it is, so a client books the stylist they follow without the salon moving its book.',
     workTitle: 'Booking live now.',
     workDescription:
-      'Faded Barber Shop in Liberty runs a booking site built here. It books a barber chair rather than a salon chair, on the same flow.',
+      'Faded Barber Shop in Liberty runs a site built here. It books a barber chair rather than a salon chair, through the booking service the shop uses.',
     townsDescription:
       'Color clients drive further than a haircut does, so the page has to reach past the town it sits in.',
     ctaDescription:
@@ -601,7 +601,7 @@ const DETAIL = {
       'Mindbody, Trainerize, or Glofox runs the schedule and the billing. The site is the front of it rather than a second version of it, so nobody keeps two calendars.',
     workTitle: 'Booking now.',
     workDescription:
-      'DeluxFit by Angie runs a personal training booking funnel built here, with memberships and coaching each priced on a page of its own and sold through a checkout.',
+      'DeluxFit by Angie runs a personal training site built here, where a member signs in for the training library, their progress and their bookings.',
     townsDescription:
       'Clients drive ten minutes to a gym and no further than that, so a gym is found by the town it is in.',
     ctaDescription:
@@ -677,7 +677,7 @@ const DETAIL = {
       'ChiroTouch or Jane holds the notes and the calendar. The site books into it rather than starting a second list somebody has to reconcile.',
     workTitle: 'Live client work.',
     workDescription:
-      'No clinic has hired me yet. The sites below are the closest in shape, each one a booking site built and hosted from Baytown.',
+      'No clinic has hired me yet. The sites below are the closest in shape, each one built and hosted from Baytown.',
     townsDescription: 'Injury work follows the freeways, and the towns beside them see most of it.',
     ctaDescription:
       'Tell me what you treat most and whether you bill insurance. You usually get a reply within the hour and a price in writing before any work starts.',

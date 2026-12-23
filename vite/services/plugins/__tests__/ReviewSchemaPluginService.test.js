@@ -133,19 +133,20 @@ if (!/typeof review\.rating === 'number' \?/.test(card)) {
   fail('the testimonial card draws stars without first checking the review carries a rating')
 }
 
-// The home board must take its quote and score from CLIENT_REVIEW_LIST, or the site shows two star counts.
-const homeData = readFileSync(
-  new URL('../../../../src/constants/home/BoardConstants.js', import.meta.url),
+// The home page must take its quotes and scores from the held reviews, or the site shows two star counts.
+const homeReviews = readFileSync(
+  new URL('../../../../src/views/home/parts/Reviews.jsx', import.meta.url),
   'utf8'
 )
-const homeQuote = readFileSync(
-  new URL('../../../../src/views/home/parts/board/Quote.jsx', import.meta.url),
-  'utf8'
-)
-if (!/CLIENT_REVIEW_LIST\.find\(/.test(homeData)) {
+if (
+  !/import \{[^}]*\breviewFor\b[^}]*\} from '@constants\/reputation\/ReviewConstants'/.test(
+    homeReviews
+  ) ||
+  !/\{review\.quote\}/.test(homeReviews)
+) {
   fail('the home page quotes a review that is not read from the held reviews')
 }
-if (!/review\.rating\s*\?\s*`\$\{review\.rating\}\/5/.test(homeQuote)) {
+if (!/typeof review\.rating === 'number'\s*\?\s*`\$\{review\.rating\} out of 5/.test(homeReviews)) {
   fail("the home page's quote draws a score that is not the review's own")
 }
 for (const page of ['views/portfolio/CaseStudyView.jsx']) {

@@ -24,6 +24,19 @@ function stylesheetFirst(html) {
   return stripped.slice(0, at) + hoisted + stripped.slice(at) + html.slice(headEnd)
 }
 
+// The console is set in Geist on a dark ground, everything else in Radio Canada Big on white.
+const CONSOLE = /^\/console(\/|$)/
+
+/** The head for one route: the fonts its first screen uses and the colour the browser's bar takes. */
+export function headFor(head, route) {
+  const signedIn = CONSOLE.test(route)
+  const dropped = signedIn ? /radio-canada/ : /geist/
+  const fonts = head.replace(FONT_PRELOAD, tag => (dropped.test(tag) ? '' : tag))
+  return signedIn
+    ? fonts.replace('name="theme-color" content="#ffffff"', 'name="theme-color" content="#141413"')
+    : fonts
+}
+
 export default function headOrderPlugin() {
   return {
     name: 'taylorurl-head-order',

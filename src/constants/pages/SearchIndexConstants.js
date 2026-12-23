@@ -48,7 +48,7 @@ const entry = (kind, { to, href, label, summary, keywords, mark, section }) => (
   weight: WEIGHT[kind] ?? 0,
 })
 
-// Read off the route, not the panel, so a page listed in two panels is one kind.
+// Read off the route, not the group, so a page listed in two groups is one kind.
 const kindOfRoute = to => {
   if (!to) return 'section'
   if (to.startsWith('/services/')) return 'service'
@@ -61,10 +61,7 @@ const kindOfRoute = to => {
 // First, because these use the site's own wording; later sources only fill blanks.
 const fromNavigation = () =>
   NAV_GROUPS.flatMap(group => {
-    const rows = [
-      ...(group.feature ? [group.feature] : []),
-      ...group.columns.flatMap(column => column.items),
-    ]
+    const rows = [...(group.feature ? [group.feature] : []), ...group.items]
     return rows.map(row =>
       entry(row.href ? 'section' : kindOfRoute(row.to), {
         to: row.to,
@@ -77,7 +74,7 @@ const fromNavigation = () =>
     )
   })
 
-// Trades have no summary in the bar, so their site needs become the search words.
+// Trades have no summary, so their site needs become the search words.
 const fromTrades = () =>
   TRADES.map(trade =>
     entry('industry', {
@@ -168,7 +165,7 @@ export const SEARCH_ENTRIES = merge(
       ]
 )
 
-/** Uses the panels' own feature cards, so the empty-box suggestions cannot go stale. */
+/** Uses each group's own lead page, so the empty-box suggestions cannot go stale. */
 export const SEARCH_STARTERS = NAV_GROUPS.map(group => group.feature)
   .filter(Boolean)
   .map(feature =>

@@ -20,13 +20,13 @@ function tileGround(reach) {
 /**
  * A Trustpilot rating: white stars on green tiles, the form readers recognise.
  *
- * @param {{ rating?: number, size?: number, className?: string }} props
+ * @param {{ rating?: number, size?: number }} props
  *   `rating` out of five, drawn to the half tile; omit for a full five.
  */
-export default function TrustpilotStars({ rating = 5, size = 22, className = '' }) {
+export default function TrustpilotStars({ rating = 5, size = 22 }) {
   return (
     <div
-      className={`flex gap-[3px] ${className}`}
+      className="flex gap-[3px]"
       role="img"
       aria-label={`Rated ${rating} out of 5 on Trustpilot`}
     >

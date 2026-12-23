@@ -1430,7 +1430,10 @@
 }
 
 .console-scrim {
-  @apply scrim fixed inset-0 hidden cursor-pointer;
+  @apply fixed inset-0 hidden cursor-pointer;
+  background-color: var(--scrim);
+  -webkit-backdrop-filter: blur(var(--scrim-blur));
+  backdrop-filter: blur(var(--scrim-blur));
   z-index: var(--z-scrim);
 }
 
@@ -1570,31 +1573,6 @@
   content: '';
   @apply pointer-events-none absolute inset-y-0 right-0 w-px;
   background-color: var(--paper-hairline);
-}
-
-/* These inline controls are only about 20px tall, so each one's tap area is widened to 44px
-   without moving anything. */
-.auth-back {
-  @apply relative inline-flex items-center gap-2.5 transition-colors duration-150 ease-out-soft;
-  @apply before:absolute before:-inset-y-3 before:inset-x-0 before:content-[''];
-  border-radius: var(--console-radius-sm);
-  color: var(--paper-ink-mute);
-}
-
-/* A word, not just an arrow: this screen has no other navigation to fall back on. */
-.auth-leave {
-  @apply relative inline-flex min-h-[44px] flex-shrink-0 items-center gap-1.5 px-2 py-1.5 text-[13px] font-medium transition-colors duration-150 ease-out-soft;
-  border-radius: var(--console-radius-sm);
-  color: var(--paper-ink-mute);
-}
-
-.auth-leave:hover {
-  background-color: var(--console-row-hover);
-  color: var(--paper-ink);
-}
-
-.auth-back:hover {
-  color: var(--paper-ink);
 }
 
 /* The account panel takes the card ground, so nothing shows through it. */

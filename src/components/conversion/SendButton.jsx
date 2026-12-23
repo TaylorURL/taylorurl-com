@@ -1,8 +1,6 @@
-import { ArrowUpRight } from 'lucide-react'
-
 /**
- * A form's primary submit button. While its request is out it says so in place
- * of its label, loses its arrow and stops taking presses.
+ * A form's submit button. While its request is out it says so in place of its label and stops
+ * taking presses.
  *
  * @param {object} props
  * @param {boolean} props.sending - Whether the request is out.
@@ -10,14 +8,12 @@ import { ArrowUpRight } from 'lucide-react'
  */
 export default function SendButton({ sending, children }) {
   return (
-    <button type="submit" disabled={sending} className="btn btn-primary group">
+    <button
+      type="submit"
+      disabled={sending}
+      className="tu-act is-fill disabled:cursor-wait disabled:opacity-70"
+    >
       {sending ? 'Sending…' : children}
-      {!sending && (
-        <ArrowUpRight
-          className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          aria-hidden="true"
-        />
-      )}
     </button>
   )
 }

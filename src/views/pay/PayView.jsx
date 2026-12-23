@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Check } from 'lucide-react'
 import SEO from '@components/seo/SEO'
-import { Button } from '@components/kit/Button'
-import { Container } from '@components/kit/Container'
-import { PhoneButton } from '@components/kit/PhoneButton'
-import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import { useAnnounceGround } from '@hooks/themes/useOnDarkBackground'
+import { ActionLink } from '@components/site/ActionLink'
+import { Band } from '@components/site/Band'
+import { CallLink } from '@components/site/CallLink'
+import { COMPANY_PHONE } from '@constants/navigation/NavigationConstants'
 import {
   agencyTotals,
   billingWord,
@@ -16,6 +14,7 @@ import {
   totals,
 } from '@utils/checkout/ProposalUtility'
 import { payProposal, readProposal } from '@services/checkout/ProposalPayService'
+import './PayView.css'
 
 function longDate(iso) {
   const [year, month, day] = String(iso || '')
@@ -33,32 +32,33 @@ function longDate(iso) {
 // The agency price sits in grey under the name and is worded as theirs, so nobody mistakes it for this price.
 function Line({ line, control }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1 py-4">
-      <div className="flex min-w-0 items-baseline gap-3">
-        {control}
-        <div className="min-w-0">
-          <p className="text-[16px] font-medium leading-[1.4] text-ink">{line.name}</p>
-          <p className={`${TYPE.small} mt-0.5`}>
-            {billingWord(line)}
-            {line.extra ? ` · ${line.extra}` : ''}
-          </p>
-          {line.agency !== null && line.agency !== undefined && (
-            <p className={`${TYPE.small} mt-0.5 tabular-nums opacity-80`}>
-              Other agencies charge about {money(line.agency)}
-              {line.agencySetup ? ` plus ${money(line.agencySetup)} setup` : ''}
-            </p>
-          )}
-        </div>
+    <div className="tu-pay-line">
+      {control}
+      <div>
+        <b>{line.name}</b>
+        <span>
+          {billingWord(line)}
+          {line.extra ? ` · ${line.extra}` : ''}
+        </span>
+        {line.agency !== null && line.agency !== undefined && (
+          <span>
+            Other agencies charge about {money(line.agency)}
+            {line.agencySetup ? ` plus ${money(line.agencySetup)} setup` : ''}
+          </span>
+        )}
       </div>
-      <p className="text-right text-[16px] font-medium tabular-nums text-ink">
-        {money(line.cents)}
-      </p>
+      <b>{money(line.cents)}</b>
     </div>
   )
 }
 
-function Amount({ cents }) {
-  return <span className="tabular-nums text-[color:var(--accent)]">{money(cents)}</span>
+function Sums({ rows }) {
+  return rows.map(([label, cents]) => (
+    <p key={label} className="tu-pay-sum">
+      <span>{label}</span>
+      <span>{money(cents)}</span>
+    </p>
+  ))
 }
 
 // Returns nothing when there is no saving.
@@ -67,17 +67,17 @@ function Saving({ saved }) {
   const after = saved?.after > 0
   if (!first && !after) return null
   return (
-    <p className="mt-4 text-[16px] font-medium text-ink">
+    <p className="tu-pay-saving">
       With TaylorURL you save{' '}
       {first && (
         <>
-          <Amount cents={saved.first} /> the first year
+          <b>{money(saved.first)}</b> the first year
         </>
       )}
       {first && after && ' and '}
       {after && (
         <>
-          <Amount cents={saved.after} /> {first ? 'every year after' : 'every year after the first'}
+          <b>{money(saved.after)}</b> {first ? 'every year after' : 'every year after the first'}
         </>
       )}
       , compared with a typical agency.
@@ -87,27 +87,22 @@ function Saving({ saved }) {
 
 function Notice({ heading, body }) {
   return (
-    <section data-ground="dark" className="glow">
-      <Container narrow className="flex min-h-[calc(100dvh-80px)] items-center py-12 sm:py-20">
-        <div className={`${CARD} mx-auto w-full max-w-[640px] p-6 sm:p-10`}>
-          <h1 className={TYPE.h2}>{heading}</h1>
-          {body && <p className={`${TYPE.body} mt-3`}>{body}</p>}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <PhoneButton className="w-full sm:w-auto" place="pay" />
-            <Button to="/" variant="secondary" className="w-full sm:w-auto">
-              Return to Home
-            </Button>
-          </div>
-        </div>
-      </Container>
-    </section>
+    <Band className="tu-pay is-notice">
+      <h1>{heading}</h1>
+      {body && <p className="tu-pay-lead">{body}</p>}
+      <div className="tu-acts">
+        <CallLink kind="fill" place="pay">{`Call ${COMPANY_PHONE}`}</CallLink>
+        <ActionLink to="/" kind="line">
+          Return to Home
+        </ActionLink>
+      </div>
+    </Band>
   )
 }
 
 // Pay sends only the ticked names; the server reads prices from the profile.
 // The key is in the query string because unknown paths are not routed to the app, so the page is one prebuilt address.
 export default function PayView() {
-  useAnnounceGround()
   const [params] = useSearchParams()
   const key = params.get('p') || ''
   const [sheet, setSheet] = useState(null)
@@ -227,128 +222,90 @@ export default function PayView() {
   return (
     <>
       {seo}
-      <section data-ground="dark" className="wa-hero-band pb-16 pt-12 sm:pb-24 sm:pt-20">
-        <Container narrow>
-          <p className={TYPE.label}>Proposal</p>
-          <h1 className={`${TYPE.display} mt-3`}>
-            {reading ? 'Opening your proposal…' : sheet.client}
-          </h1>
-          {!reading && (
-            <p className={`${TYPE.lead} mt-4`}>
-              Prices good until {longDate(sheet.goodUntil)}. Tick any add-ons you want, then pay
-              securely with Stripe. Under each item is what other agencies charge for the same work,
-              so you can see what you save; the price on the right is yours.
+      <Band className="tu-pay" aria-busy={reading}>
+        <h1>{reading ? 'Opening your proposal…' : sheet.client}</h1>
+        {!reading && (
+          <>
+            <p className="tu-pay-lead">
+              Your proposal, with prices good until {longDate(sheet.goodUntil)}. Tick any add-ons
+              you want, then pay securely with Stripe. Under each item is what other agencies charge
+              for the same work, so you can see what you save; the price on the right is yours.
             </p>
-          )}
 
-          {!reading && (
-            <>
-              <div className={`${CARD} mt-10 px-5 py-2 sm:px-8`}>
-                <p className={`${TYPE.label} pt-4`}>Included</p>
-                <div className="divide-y divide-[color:var(--line)]">
-                  {sheet.items.map(line => (
-                    <Line key={line.name} line={line} />
-                  ))}
+            <h2>Included</h2>
+            <div className="tu-pay-lines">
+              {sheet.items.map(line => (
+                <Line key={line.name} line={line} />
+              ))}
+            </div>
+
+            {sheet.addons.length > 0 && (
+              <fieldset>
+                <legend>Optional add-ons</legend>
+                <div className="tu-pay-lines">
+                  {sheet.addons.map(addon => {
+                    const id = `addon-${addon.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+                    return (
+                      <label key={addon.name} htmlFor={id}>
+                        <Line
+                          line={addon}
+                          control={
+                            <input
+                              id={id}
+                              type="checkbox"
+                              aria-label={`${addon.name}, ${billingWord(addon).toLowerCase()}, ${money(addon.cents)}`}
+                              checked={ticked.has(addon.name)}
+                              onChange={() => toggle(addon.name)}
+                            />
+                          }
+                        />
+                      </label>
+                    )
+                  })}
                 </div>
-              </div>
+              </fieldset>
+            )}
 
-              {sheet.addons.length > 0 && (
-                <fieldset className={`${CARD} mt-4 px-5 py-2 sm:px-8`}>
-                  <legend className="sr-only">Optional add-ons</legend>
-                  <p className={`${TYPE.label} pt-4`} aria-hidden="true">
-                    Optional add-ons
+            <div className="tu-pay-due" aria-live="polite">
+              <p className="tu-pay-today">
+                <span>Due today</span>
+                <b>{money(sums.today)}</b>
+              </p>
+              <Sums rows={sums.rows} />
+              {theirs && (
+                <div className="tu-pay-theirs">
+                  <p>Other agencies charge</p>
+                  <Sums rows={theirs} />
+                  <p>
+                    An estimate from published 2026 US agency pricing, for comparison. It is not
+                    your price.
                   </p>
-                  <div className="divide-y divide-[color:var(--line)]">
-                    {sheet.addons.map(addon => {
-                      const id = `addon-${addon.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
-                      const on = ticked.has(addon.name)
-                      return (
-                        <label key={addon.name} htmlFor={id} className="block cursor-pointer">
-                          <Line
-                            line={addon}
-                            control={
-                              <span className="relative top-[3px] shrink-0">
-                                <input
-                                  id={id}
-                                  type="checkbox"
-                                  className="peer sr-only"
-                                  aria-label={`${addon.name}, ${billingWord(addon).toLowerCase()}, ${money(addon.cents)}`}
-                                  checked={on}
-                                  onChange={() => toggle(addon.name)}
-                                />
-                                <span
-                                  aria-hidden="true"
-                                  className={`flex h-[22px] w-[22px] items-center justify-center rounded-[7px] transition-colors duration-150 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[color:var(--accent)] ${
-                                    on ? 'bg-[var(--blue)] text-white' : 'bg-white/[0.1]'
-                                  }`}
-                                >
-                                  {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                                </span>
-                              </span>
-                            }
-                          />
-                        </label>
-                      )
-                    })}
-                  </div>
-                </fieldset>
+                </div>
               )}
-
-              <div className={`${CARD} mt-4 p-5 sm:p-8`} aria-live="polite">
-                <div className="flex items-baseline justify-between gap-4">
-                  <p className="text-[17px] font-medium text-ink">Due today</p>
-                  <p className="text-[32px] font-semibold tabular-nums leading-none tracking-[-0.03em] text-ink">
-                    {money(sums.today)}
-                  </p>
-                </div>
-                <div className="mt-4 space-y-2">
-                  {sums.rows.map(([label, cents]) => (
-                    <div key={label} className="flex items-baseline justify-between gap-4">
-                      <p className={TYPE.small}>{label}</p>
-                      <p className="text-[15px] tabular-nums text-ink-soft">{money(cents)}</p>
-                    </div>
-                  ))}
-                </div>
-                {theirs && (
-                  <div className="mt-5 space-y-2 border-t border-[color:var(--line)] pt-4">
-                    <p className={TYPE.label}>Other agencies charge</p>
-                    {theirs.map(([label, cents]) => (
-                      <div key={label} className="flex items-baseline justify-between gap-4">
-                        <p className={TYPE.small}>{label}</p>
-                        <p className={`${TYPE.small} tabular-nums`}>{money(cents)}</p>
-                      </div>
-                    ))}
-                    <p className={TYPE.small}>
-                      An estimate from published 2026 US agency pricing, for comparison. It is not
-                      your price.
-                    </p>
-                  </div>
-                )}
-                <Saving saved={saved} />
-                <p className={`${TYPE.small} mt-5`}>
-                  Today covers every one-time item and the first period of everything recurring. The
-                  Monthly Fee and monthly add-ons renew each month
-                  {longer ? '; quarterly and yearly add-ons renew on their own schedule' : ''}.
-                  Sales tax, if any, is added at checkout.
+              <Saving saved={saved} />
+              <p className="tu-pay-terms">
+                Today covers every one-time item and the first period of everything recurring. The
+                Monthly Fee and monthly add-ons renew each month
+                {longer ? '; quarterly and yearly add-ons renew on their own schedule' : ''}. Sales
+                tax, if any, is added at checkout.
+              </p>
+              <button
+                type="button"
+                onClick={pay}
+                disabled={paying}
+                className="tu-act is-fill disabled:cursor-wait disabled:opacity-70"
+              >
+                {paying ? 'Opening checkout…' : `Pay ${money(sums.today)}`}
+              </button>
+              {payFailure && (
+                <p className="tu-pay-refused" role="alert">
+                  {payFailure}
                 </p>
-                <button
-                  type="button"
-                  onClick={pay}
-                  disabled={paying}
-                  className={`${BUTTONS.primary} mt-6 w-full disabled:cursor-wait disabled:opacity-70`}
-                >
-                  {paying ? 'Opening checkout…' : `Pay ${money(sums.today)}`}
-                </button>
-                {payFailure && (
-                  <p className="mt-3 text-[14px] text-[color:var(--danger)]" role="alert">
-                    {payFailure}
-                  </p>
-                )}
-              </div>
-            </>
-          )}
-        </Container>
-      </section>
+              )}
+            </div>
+          </>
+        )}
+      </Band>
     </>
   )
 }

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Download, ImageUp, Undo2 } from 'lucide-react'
-import { BUTTONS, CARD, TYPE } from '@constants/kit/KitStyleConstants'
+import { useLocation } from 'react-router-dom'
+import { Band } from '@components/site/Band'
+import { Closing } from '@components/site/Closing'
+import { Fields } from '@components/site/Fields'
+import { RuledList } from '@components/site/RuledList'
 import {
   REACHES,
   backgroundOf,
@@ -10,14 +13,12 @@ import {
   monochrome,
   trim,
 } from '@utils/tools/CutoutUtility'
+import { exampleLogo } from '@utils/tools/ExampleLogoUtility'
 import { zipBlob } from '@utils/tools/ZipUtility'
 import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
-import { FIELD_FAULT, FIELD_LABEL } from '@constants/themes/GroundConstants'
+import { FilePick } from './FilePick'
 import TilePicker from './TilePicker'
-import { ToolHero } from './ToolHero'
-import { ToolNotes } from './ToolNotes'
-import { ToolStep } from './ToolStep'
 
 const NOT_AN_IMAGE =
   'That file could not be opened as an image. Try a PNG, JPG or WebP export of the logo.'
@@ -156,7 +157,9 @@ const hex = ([r, g, b]) => `#${[r, g, b].map(c => c.toString(16).padStart(2, '0'
 // The background is read off the art's border, so dropping a file and downloading works with the defaults.
 export default function LogoCleaner({ tool }) {
   const toast = useToast()
+  const { state: handed } = useLocation()
   const [image, setImage] = useState(null)
+  const [example, setExample] = useState(null)
   const [fault, setFault] = useState(null)
   const [busy, setBusy] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -171,7 +174,8 @@ export default function LogoCleaner({ tool }) {
     trim: true,
   })
 
-  const source = useMemo(() => (image ? pixelsOf(image, PREVIEW_EDGE) : null), [image])
+  const shown = image ?? example
+  const source = useMemo(() => (shown ? pixelsOf(shown, PREVIEW_EDGE) : null), [shown])
 
   // Memoized because a new array each render would redo the whole cut while a slider moves.
   const background = useMemo(
@@ -187,7 +191,7 @@ export default function LogoCleaner({ tool }) {
 
   const kept = preview ? coverage(preview) : 0
 
-  // Shown under the drop zone, not in a toast, so it stays while the visitor finds another file.
+  // Shown under the picture, not in a toast, so it stays while the visitor finds another file.
   const take = useCallback(async file => {
     if (!file) return
     setFault(null)
@@ -199,6 +203,22 @@ export default function LogoCleaner({ tool }) {
       setFault(faultMessage(cause, NOT_AN_IMAGE))
     }
   }, [])
+
+  // Drawn in the browser, which has the canvas and the font it needs.
+  useEffect(() => {
+    let left = false
+    exampleLogo().then(drawn => {
+      if (!left) setExample(drawn)
+    })
+    return () => {
+      left = true
+    }
+  }, [])
+
+  // A logo dropped on the page that lists the tools.
+  useEffect(() => {
+    if (handed?.file instanceof File) take(handed.file)
+  }, [handed, take])
 
   const set = (key, value) => setSettings(held => ({ ...held, [key]: value }))
 
@@ -214,8 +234,15 @@ export default function LogoCleaner({ tool }) {
   const pickAt = event => {
     if (!picking || !source) return
     const box = event.currentTarget.getBoundingClientRect()
-    const x = Math.floor(((event.clientX - box.left) / box.width) * source.width)
-    const y = Math.floor(((event.clientY - box.top) / box.height) * source.height)
+    // The picture is fitted inside its box, so the box has margins that are not the picture.
+    const scale = Math.min(box.width / source.width, box.height / source.height)
+    const x = Math.floor(
+      (event.clientX - box.left - (box.width - source.width * scale) / 2) / scale
+    )
+    const y = Math.floor(
+      (event.clientY - box.top - (box.height - source.height * scale) / 2) / scale
+    )
+    if (x < 0 || y < 0 || x >= source.width || y >= source.height) return
     const at = (y * source.width + x) * 4
     set('background', [source.data[at], source.data[at + 1], source.data[at + 2]])
     setPicking(false)
@@ -254,69 +281,47 @@ export default function LogoCleaner({ tool }) {
     }
   }
 
-  const result = (
-    <Cutout
-      preview={preview}
-      image={image}
-      background={background}
-      kept={kept}
-      picking={picking}
-      onPick={pickAt}
-      backdrop={backdrop}
-      onBackdrop={setBackdrop}
-    />
-  )
+  const ground = BACKDROPS.find(entry => entry.id === backdrop) || BACKDROPS[0]
 
   return (
     <>
-      <ToolHero title="Lift a logo off its background." lead={tool.lede}>
-        <div className={`${CARD} p-6 sm:p-8`}>
-          <ToolStep
-            preview={result}
-            first={
-              <div>
-                <p className={FIELD_LABEL}>The file</p>
-                <label
-                  className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[12px] bg-[var(--card-hi)] px-6 py-10 text-center transition-colors duration-150 focus-within:shadow-[0_0_0_1px_var(--blue),0_0_0_4px_rgba(59,107,255,0.16)] hover:bg-[#262624]"
-                  onDragOver={event => event.preventDefault()}
-                  onDrop={event => {
-                    event.preventDefault()
-                    take(event.dataTransfer.files[0])
-                  }}
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(59,107,255,0.16)] text-[color:var(--link)]">
-                    <ImageUp className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="mt-1 text-[16px] font-medium text-ink">
-                    {image ? 'Choose a Different Logo' : 'Drop a Logo Here or Choose a File'}
-                  </span>
-                  <span className={TYPE.small}>PNG, JPG or WebP</span>
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    className="sr-only"
-                    onChange={event => take(event.target.files[0])}
-                  />
-                </label>
-                {fault && (
-                  <p className={FIELD_FAULT} role="alert">
-                    {fault}
-                  </p>
-                )}
-              </div>
-            }
-          >
-            <TilePicker
-              name="logo-reach"
-              legend="What counts as background"
-              options={REACHES}
-              current={settings.reach}
-              onPick={id => set('reach', id)}
-              describe={entry => entry.hint}
-              columns={2}
-            />
+      <Band ground="white" className="tu-opening is-long tu-logo">
+        <h1>Lift a logo off its background.</h1>
+        <p className="tu-opening-lead">{tool.lede}</p>
 
-            <div className="space-y-6">
+        <div className="tu-logo-file">
+          <FilePick
+            onPick={take}
+            label={image ? 'Choose a Different Logo' : 'Drop a Logo Here or Choose a File'}
+          />
+          {fault && (
+            <Fields>
+              <p className="tu-error" role="alert">
+                {fault}
+              </p>
+            </Fields>
+          )}
+        </div>
+
+        <div className="tu-logo-stage">
+          <figure className="tu-on-blue">
+            <figcaption>{image ? 'Your file' : 'Example file'}</figcaption>
+            <Pixels
+              pixels={source}
+              label={image ? 'Your logo as it came' : 'An example logo on a white box'}
+              className={picking ? 'is-picking' : undefined}
+              onClick={pickAt}
+            />
+          </figure>
+          <figure style={ground.style} className={`is-on-${ground.id}`}>
+            <figcaption>Lifted off</figcaption>
+            <Pixels pixels={preview} label="The logo with its background removed" />
+          </figure>
+        </div>
+
+        <div className="tu-logo-under">
+          <div>
+            <Fields className="tu-logo-slides">
               <Slider
                 id="logo-tolerance"
                 label="How much to take"
@@ -330,62 +335,92 @@ export default function LogoCleaner({ tool }) {
                 max={0.3}
                 onChange={value => set('softness', value)}
               />
-            </div>
-
-            <div className="space-y-3">
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                <Toggle on={settings.trim} onChange={() => set('trim', !settings.trim)}>
-                  Crop to the Artwork
-                </Toggle>
-                <Toggle on={settings.unmix} onChange={() => set('unmix', !settings.unmix)}>
-                  Clean the Edge Color
-                </Toggle>
-              </div>
-              <div className="flex flex-wrap gap-2.5">
+            </Fields>
+            <div className="tu-logo-pick">
+              <button
+                type="button"
+                onClick={() => setPicking(!picking)}
+                aria-pressed={picking}
+                className={`tu-act ${picking ? 'is-fill' : 'is-line'}`}
+              >
+                {picking ? 'Click the File' : 'Pick the Background'}
+              </button>
+              {settings.background && (
                 <button
                   type="button"
-                  onClick={() => setPicking(!picking)}
-                  aria-pressed={picking}
-                  className={picking ? BUTTONS.primary : BUTTONS.secondary}
+                  onClick={() => set('background', null)}
+                  className="tu-act is-text"
                 >
-                  {picking ? 'Click the Preview' : 'Pick the Background'}
+                  Back to Automatic
                 </button>
-                {settings.background && (
-                  <button
-                    type="button"
-                    onClick={() => set('background', null)}
-                    className={BUTTONS.secondary}
-                  >
-                    <Undo2 className="h-4 w-4" aria-hidden="true" />
-                    Back to Automatic
-                  </button>
-                )}
-              </div>
+              )}
             </div>
-
-            {preview && kept > 0.97 && (
-              <p className={TYPE.small}>
+            {image && kept > 0.97 && (
+              <p>
                 Almost nothing was removed. The background may not be a flat color, or the artwork
                 may already run to every edge.
               </p>
             )}
-            {preview && kept < 0.1 && (
-              <p className={TYPE.small}>
+            {image && kept < 0.1 && (
+              <p>
                 Only {Math.round(kept * 100)}% of the picture is left, which usually means the
                 artwork is close in color to what it is sitting on. Lower how much to take, or pick
-                the background off the preview. A logo the same color as its background cannot be
+                the background off the file. A logo the same color as its background cannot be
                 separated from it by color alone.
               </p>
             )}
+          </div>
+          <div>
+            <div className="tu-logo-grounds" role="group" aria-label="Look at it on">
+              {BACKDROPS.map(entry => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  onClick={() => setBackdrop(entry.id)}
+                  aria-pressed={entry.id === ground.id}
+                  className={entry.id === ground.id ? 'is-on' : undefined}
+                >
+                  <i style={entry.style} aria-hidden="true" />
+                  {entry.label}
+                </button>
+              ))}
+            </div>
+            <p className="tu-logo-facts">
+              {preview && (
+                <>
+                  {shown.width} by {shown.height}. {Math.round(kept * 100)}% of the frame kept. Took
+                  out <i style={{ background: hex(background) }} aria-hidden="true" />{' '}
+                  {hex(background)}.
+                </>
+              )}
+            </p>
+          </div>
+        </div>
 
-            <fieldset>
-              <legend className={FIELD_LABEL}>What goes in the folder</legend>
-              <div className="grid gap-2.5 sm:grid-cols-2">
+        <Fields className="tu-logo-set">
+          <div>
+            <TilePicker
+              name="logo-reach"
+              legend="What counts as background"
+              options={REACHES}
+              current={settings.reach}
+              onPick={id => set('reach', id)}
+              describe={entry => entry.hint}
+            />
+            <Toggle on={settings.trim} onChange={() => set('trim', !settings.trim)}>
+              Crop to the Artwork
+            </Toggle>
+            <Toggle on={settings.unmix} onChange={() => set('unmix', !settings.unmix)}>
+              Clean the Edge Color
+            </Toggle>
+          </div>
+
+          <div>
+            <fieldset className="tu-tool-picks is-described">
+              <legend>What goes in the folder</legend>
+              <div>
                 {VARIANTS.map(variant => (
-                  <label
-                    key={variant.id}
-                    className={`relative block ${variant.always ? 'cursor-default' : 'cursor-pointer'}`}
-                  >
+                  <label key={variant.id} className="tu-tile">
                     <input
                       type="checkbox"
                       name="logo-variants"
@@ -393,133 +428,60 @@ export default function LogoCleaner({ tool }) {
                       checked={variant.always || chosen.has(variant.id)}
                       disabled={variant.always}
                       onChange={() => toggleVariant(variant.id)}
-                      className="sr-only"
                     />
-                    <span className="choice-tile h-full flex-col !items-start gap-0.5 text-left">
-                      <span>{variant.label}</span>
-                      <span className="text-[13px] font-normal leading-snug text-ink-mute">
-                        {variant.hint}
-                      </span>
+                    <span>
+                      {variant.label}
+                      <small>{variant.hint}</small>
                     </span>
                   </label>
                 ))}
               </div>
             </fieldset>
-
             <button
               type="button"
               onClick={save}
               disabled={!image || busy}
-              className={`${BUTTONS.primary} w-full disabled:cursor-not-allowed disabled:opacity-60`}
+              className="tu-act is-fill"
             >
-              <Download className="h-4 w-4" aria-hidden="true" />
               {busy ? 'Building…' : 'Download the Logo Files'}
             </button>
-          </ToolStep>
-        </div>
-      </ToolHero>
+            {!image && <p className="tu-hint">Choose a logo first. The one above is an example.</p>}
+          </div>
+        </Fields>
+      </Band>
 
-      <ToolNotes title="Getting a clean edge" items={NOTES} />
+      <Band ground="navy" className="tu-logo-notes">
+        <h2>Getting a clean edge</h2>
+        <RuledList items={NOTES.map(({ title, body }) => ({ title, detail: body }))} />
+      </Band>
+
+      <Closing text="My logo only exists as a picture on a white box. Can you help?" />
     </>
   )
 }
 
-function Cutout({ preview, image, background, kept, picking, onPick, backdrop, onBackdrop }) {
-  const ground = BACKDROPS.find(entry => entry.id === backdrop) || BACKDROPS[0]
+/** Pixels on a canvas, sized to them. */
+function Pixels({ pixels, label, ...rest }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas || !preview) return
-    canvas.width = preview.width
-    canvas.height = preview.height
+    if (!canvas || !pixels) return
+    canvas.width = pixels.width
+    canvas.height = pixels.height
     canvas
       .getContext('2d')
-      .putImageData(new ImageData(preview.data, preview.width, preview.height), 0, 0)
-  }, [preview])
+      .putImageData(new ImageData(pixels.data, pixels.width, pixels.height), 0, 0)
+  }, [pixels])
 
-  return (
-    <div>
-      <div className="mb-2 flex min-h-[36px] items-center justify-between gap-4">
-        <p className="text-[14px] font-medium leading-[1.4] text-ink-soft">Preview</p>
-        {preview && (
-          <div className="inline-flex gap-1 rounded-full bg-white/[0.06] p-1">
-            {BACKDROPS.map(entry => {
-              const on = entry.id === ground.id
-              return (
-                <button
-                  key={entry.id}
-                  type="button"
-                  onClick={() => onBackdrop(entry.id)}
-                  aria-pressed={on}
-                  className={`min-h-[32px] rounded-full px-3 text-[13px] font-medium transition-colors duration-150 ${
-                    on ? 'bg-white/[0.14] text-ink' : 'text-ink-mute hover:text-ink'
-                  }`}
-                >
-                  {entry.label}
-                </button>
-              )
-            })}
-          </div>
-        )}
-      </div>
-      <div
-        onClick={onPick}
-        className={`flex items-center justify-center overflow-hidden rounded-[12px] p-6 ${
-          preview ? 'aspect-square' : 'min-h-[240px]'
-        } ${picking ? 'cursor-crosshair' : ''}`}
-        style={ground.style}
-      >
-        {preview ? (
-          <canvas ref={canvasRef} className="max-h-full max-w-full object-contain" />
-        ) : (
-          <p className="text-center text-[14px] leading-[1.5] text-[rgba(20,20,19,0.62)]">
-            Your logo appears here.
-          </p>
-        )}
-      </div>
-      {preview && (
-        <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
-          <div>
-            <dt className={TYPE.small}>Size</dt>
-            <dd className="mt-0.5 text-[15px] font-medium text-ink">
-              {image.width} by {image.height}
-            </dd>
-          </div>
-          <div>
-            <dt className={TYPE.small}>Kept</dt>
-            <dd className="mt-0.5 text-[15px] font-medium text-ink">
-              {Math.round(kept * 100)}% of the frame
-            </dd>
-          </div>
-          <div>
-            <dt className={TYPE.small}>Ground</dt>
-            <dd className="mt-0.5 flex items-center gap-2 text-[15px] font-medium text-ink">
-              <span
-                aria-hidden="true"
-                className="inline-block h-3.5 w-3.5 rounded-full"
-                style={{ backgroundColor: hex(background) }}
-              />
-              {hex(background)}
-            </dd>
-          </div>
-        </dl>
-      )}
-    </div>
-  )
+  return <canvas ref={canvasRef} role="img" aria-label={label} width="460" height="400" {...rest} />
 }
 
 function Slider({ id, label, value, onChange, max = 0.6 }) {
   return (
-    <div>
-      <div className="mb-2 flex items-baseline justify-between gap-4">
-        <label htmlFor={id} className="text-[14px] font-medium leading-[1.4] text-ink-soft">
-          {label}
-        </label>
-        <span className="text-[14px] tabular-nums text-ink-mute">
-          {Math.round((value / max) * 100)}
-        </span>
-      </div>
+    <div className="tu-slider">
+      <label htmlFor={id}>{label}</label>
+      <span>{Math.round((value / max) * 100)}</span>
       <input
         id={id}
         type="range"
@@ -528,18 +490,17 @@ function Slider({ id, label, value, onChange, max = 0.6 }) {
         step={max / 100}
         value={value}
         onChange={event => onChange(Number(event.target.value))}
-        className="w-full accent-[color:var(--blue)]"
       />
     </div>
   )
 }
 
-/** A setting that is on or off, as a choice tile that wears the ring when on. */
+/** A setting that is on or off. */
 function Toggle({ on, onChange, children }) {
   return (
-    <label className="relative block cursor-pointer">
-      <input type="checkbox" checked={on} onChange={onChange} className="sr-only" />
-      <span className="choice-tile">{children}</span>
+    <label className="tu-tile">
+      <input type="checkbox" checked={on} onChange={onChange} />
+      {children}
     </label>
   )
 }

@@ -19,7 +19,7 @@ export default function Waiting({ visible, label }) {
     >
       <span
         aria-hidden="true"
-        className="block h-px w-24 animate-pulse rounded-sm bg-[color:var(--paper-ink-faint)]"
+        className="block h-px w-24 animate-pulse rounded-sm bg-[color:var(--tu-soft,var(--paper-ink-faint))]"
       />
       {visible &&
         (label ? (

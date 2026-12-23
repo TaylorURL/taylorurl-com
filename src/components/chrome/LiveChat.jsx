@@ -13,9 +13,7 @@ import { useMediaQuery } from '@hooks/chrome/useMediaQuery'
 import Portrait from '@components/people/Portrait'
 import { BIO_NAME } from '@lib/utils/mail/BioUtility.js'
 import { faultMessage } from '@utils/errors/FaultUtility'
-
-// No `data-ground` on either shell: a ground fixes light colors on its subtree,
-// which would paint a white box over a dark theme.
+import './LiveChat.css'
 
 const MAX_CHARS = 2000
 const COMPOSER_MAX_PX = 132
@@ -140,7 +138,7 @@ function Typing() {
   )
 }
 
-function Bubble({ turn, index, roomy }) {
+function Bubble({ turn, index }) {
   const mine = turn.role === 'visitor'
 
   return (
@@ -150,20 +148,7 @@ function Bubble({ turn, index, roomy }) {
       transition={{ duration: 0.28, ease: EASE, delay: Math.min(index, 1) * 0.04 }}
       className={`flex ${mine ? 'justify-end' : 'justify-start'}`}
     >
-      <div
-        className={`max-w-[88%] space-y-2 px-3.5 py-2.5 leading-relaxed ${
-          roomy ? 'text-[15px]' : 'text-[14px]'
-        } ${
-          mine
-            ? 'bg-[color:var(--accent-fill)] text-[color:var(--on-accent)]'
-            : 'bg-[color:var(--surface-2)] text-[color:var(--paper-ink)]'
-        }`}
-        style={{
-          borderRadius: 'var(--r-card)',
-          borderBottomRightRadius: mine ? 'var(--r-tiny)' : undefined,
-          borderBottomLeftRadius: mine ? undefined : 'var(--r-tiny)',
-        }}
-      >
+      <div className={`tu-msg max-w-[88%] space-y-2 ${mine ? 'is-you' : 'is-me'}`}>
         {String(turn.body)
           .split(/\n{2,}/)
           .map((line, part) => (
@@ -195,7 +180,7 @@ function Conversation({
 
   return (
     <>
-      <header
+      <div
         className={`flex shrink-0 items-center gap-3 border-b border-[color:var(--paper-hairline)] px-4 ${
           roomy ? 'py-2.5' : 'py-3.5'
         }`}
@@ -214,7 +199,7 @@ function Conversation({
           <button
             type="button"
             onClick={onRestart}
-            className={`flex ${control} shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-[var(--r-tiny)] text-[color:var(--paper-ink-mute)] transition-colors duration-150 hover:bg-[color:var(--surface-2)] hover:text-[color:var(--paper-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
+            className={`flex ${control} shrink-0 cursor-pointer touch-manipulation items-center justify-center text-[color:var(--paper-ink-mute)] transition-colors duration-150 hover:bg-[color:var(--surface-2)] hover:text-[color:var(--paper-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
             aria-label="Start Over"
             title="Start Over"
           >
@@ -225,12 +210,12 @@ function Conversation({
         <button
           type="button"
           onClick={onClose}
-          className={`flex ${control} shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-[var(--r-tiny)] text-[color:var(--paper-ink-mute)] transition-colors duration-150 hover:bg-[color:var(--surface-2)] hover:text-[color:var(--paper-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
+          className={`flex ${control} shrink-0 cursor-pointer touch-manipulation items-center justify-center text-[color:var(--paper-ink-mute)] transition-colors duration-150 hover:bg-[color:var(--surface-2)] hover:text-[color:var(--paper-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
           aria-label="Close Chat"
         >
           <X className={roomy ? 'h-5 w-5' : 'h-4 w-4'} strokeWidth={1.5} />
         </button>
-      </header>
+      </div>
 
       <div
         ref={streamRef}
@@ -264,7 +249,7 @@ function Conversation({
                   <button
                     type="button"
                     onClick={() => onSay(prompt)}
-                    className={`w-full cursor-pointer touch-manipulation rounded-[var(--r-control)] text-left leading-snug text-[color:var(--paper-ink)] ring-1 ring-[color:var(--paper-hairline-strong)] transition-colors duration-150 hover:bg-[color:var(--surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    className={`w-full cursor-pointer touch-manipulation text-left leading-snug text-[color:var(--paper-ink)] ring-1 ring-[color:var(--paper-hairline-strong)] transition-colors duration-150 hover:bg-[color:var(--surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                       roomy ? 'px-4 py-3 text-[15px]' : 'px-3 py-2 text-[13px]'
                     }`}
                   >
@@ -277,7 +262,7 @@ function Conversation({
         )}
 
         {turns.map((turn, index) => (
-          <Bubble key={turn.id} turn={turn} index={index} roomy={roomy} />
+          <Bubble key={turn.id} turn={turn} index={index} />
         ))}
 
         {sending && <Typing />}
@@ -309,15 +294,13 @@ function Conversation({
             placeholder="Ask a question"
             maxLength={MAX_CHARS}
             style={{ maxHeight: `${COMPOSER_MAX_PX}px` }}
-            className={`field flex-1 resize-none py-2.5 leading-snug disabled:opacity-60 ${
-              roomy ? 'text-[16px]' : ''
-            }`}
+            className={`tu-chat-field min-h-[48px] w-full flex-1 resize-none px-4 py-2.5 text-[16px] leading-snug disabled:cursor-not-allowed disabled:opacity-60`}
           />
           <button
             type="button"
             onClick={() => onSay(draft)}
             disabled={sending || !draft.trim()}
-            className={`flex shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-[var(--r-control)] bg-[color:var(--accent-fill)] text-[color:var(--on-accent)] transition-[background-color,opacity,transform] duration-150 hover:bg-[color:var(--accent-fill-hi)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40 ${
+            className={`flex shrink-0 cursor-pointer touch-manipulation items-center justify-center bg-[color:var(--accent-fill)] text-[color:var(--on-accent)] transition-[background-color,opacity,transform] duration-150 hover:bg-[color:var(--accent-fill-hi)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-40 ${
               roomy ? 'h-12 w-12' : 'h-11 w-11'
             }`}
             aria-label="Send"
@@ -334,14 +317,14 @@ function Conversation({
             <div className="grid grid-cols-2 gap-2">
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="flex h-11 touch-manipulation items-center justify-center gap-2 rounded-[var(--r-control)] text-[14px] font-medium text-[color:var(--paper-ink)] ring-1 ring-[color:var(--paper-hairline-strong)] transition-colors duration-150 active:bg-[color:var(--surface-2)]"
+                className="flex h-11 touch-manipulation items-center justify-center gap-2 text-[14px] font-medium text-[color:var(--paper-ink)] ring-1 ring-[color:var(--paper-hairline-strong)] transition-colors duration-150 active:bg-[color:var(--surface-2)]"
               >
                 <Mail className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 Email Trenton
               </a>
               <a
                 href={COMPANY_PHONE_HREF}
-                className="flex h-11 touch-manipulation items-center justify-center gap-2 rounded-[var(--r-control)] text-[14px] font-medium text-[color:var(--paper-ink)] ring-1 ring-[color:var(--paper-hairline-strong)] transition-colors duration-150 active:bg-[color:var(--surface-2)]"
+                className="flex h-11 touch-manipulation items-center justify-center gap-2 text-[14px] font-medium text-[color:var(--paper-ink)] ring-1 ring-[color:var(--paper-hairline-strong)] transition-colors duration-150 active:bg-[color:var(--surface-2)]"
               >
                 <Phone className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                 Call Trenton
@@ -384,6 +367,7 @@ export default function LiveChat({ startOpen = false }) {
   const composer = useRef(null)
   const stream = useRef(null)
   const greeted = useRef(false)
+  const openedItself = useRef(false)
   const leaving = useRef(null)
 
   const handheld = useHandheld()
@@ -395,7 +379,9 @@ export default function LiveChat({ startOpen = false }) {
   useEffect(() => {
     if (up !== true || greeted.current) return
     greeted.current = true
-    if (startOpen && !handheld) setOpen(true)
+    if (!startOpen || handheld) return
+    openedItself.current = true
+    setOpen(true)
   }, [up, startOpen, handheld])
 
   // Aborted on unmount so a closed tab reads as a cancelled send, not an unreachable assistant.
@@ -455,7 +441,10 @@ export default function LiveChat({ startOpen = false }) {
       sheet.current?.focus({ preventScroll: true })
       return undefined
     }
-    const timer = setTimeout(() => composer.current?.focus(), 260)
+    // Nobody asked for the panel that opens itself, so it must not move the page to its field.
+    const preventScroll = openedItself.current
+    openedItself.current = false
+    const timer = setTimeout(() => composer.current?.focus({ preventScroll }), 260)
     return () => clearTimeout(timer)
   }, [open, handheld])
 
@@ -542,7 +531,7 @@ export default function LiveChat({ startOpen = false }) {
               exit={reducedMotion ? { opacity: 0 } : { transform: 'translateY(100%)' }}
               transition={{ duration: reducedMotion ? 0 : 0.34, ease: EASE }}
               style={visible ? { top: visible.top, height: visible.height } : undefined}
-              className="fixed inset-x-0 top-0 z-[var(--z-modal)] flex h-[100dvh] flex-col overflow-hidden bg-[color:var(--surface-1)] focus:outline-none"
+              className="tu tu-chat fixed inset-x-0 top-0 z-[var(--z-modal)] flex h-[100dvh] flex-col overflow-hidden bg-[color:var(--surface-1)] focus:outline-none"
             >
               {body}
             </m.div>
@@ -555,9 +544,9 @@ export default function LiveChat({ startOpen = false }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.3, ease: EASE }}
-              style={{ transformOrigin: 'bottom right', borderRadius: 'var(--r-feature)' }}
-              /* Sits above the back-to-top button as well as the launcher, so it covers neither. */
-              className="fixed bottom-40 right-6 z-[var(--z-drawer)] flex max-h-[min(34rem,calc(100dvh-12rem))] w-[min(23.5rem,calc(100vw-3rem))] flex-col overflow-hidden bg-[color:var(--surface-1)] shadow-[var(--lift)] ring-1 ring-[color:var(--paper-hairline)]"
+              style={{ transformOrigin: 'bottom right' }}
+              /* Low in the corner, over its own launcher, so the top of the page stays readable. */
+              className="tu tu-chat fixed bottom-6 right-6 z-[calc(var(--z-drawer)+1)] flex max-h-[min(34rem,calc(100dvh-8rem))] w-[min(21.5rem,calc(100vw-3rem))] flex-col overflow-hidden bg-[color:var(--surface-1)] ring-1 ring-[color:var(--paper-hairline)]"
             >
               {body}
             </m.div>
@@ -573,8 +562,9 @@ export default function LiveChat({ startOpen = false }) {
         transition={{ duration: 0.34, ease: EASE, delay: 0.4 }}
         whileTap={{ scale: 0.94 }}
         aria-expanded={open}
+        tabIndex={open && !handheld ? -1 : undefined}
         aria-label={open ? 'Close Chat' : 'Chat with the Assistant'}
-        className="fixed bottom-6 right-4 z-[var(--z-drawer)] flex h-14 w-14 cursor-pointer touch-manipulation items-center justify-center rounded-full bg-[color:var(--accent-fill)] text-[color:var(--on-accent)] shadow-[var(--lift)] transition-colors duration-200 hover:bg-[color:var(--accent-fill-hi)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:right-6"
+        className={`tu-chat tu-chat-open ${open ? 'is-behind' : ''} fixed bottom-6 right-4 z-[var(--z-drawer)] flex h-14 w-14 cursor-pointer touch-manipulation items-center justify-center bg-[color:var(--accent-fill)] text-[color:var(--on-accent)] transition-colors duration-200 hover:bg-[color:var(--accent-fill-hi)] focus-visible:outline-none sm:right-6`}
       >
         <AnimatePresence mode="wait" initial={false}>
           {open ? (

@@ -1,8 +1,4 @@
-import {
-  ALL_SERVICES,
-  INCLUDED_SERVICES,
-  SOFTWARE_SERVICES,
-} from '@constants/pages/ServiceConstants'
+import { ALL_SERVICES } from '@constants/pages/ServiceConstants'
 import { SERVICE_PAGES as TAYLORWEBSITE_PAGES } from '../taylorwebsite/TaylorwebsiteServiceDetailConstants.js'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
@@ -10,10 +6,13 @@ import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants
 // fit the 155 characters a search result shows.
 const DETAIL = {
   'new-website': {
+    look: 'rows',
+    closing: 'Hi Trenton. I need a website for my business.',
     title: 'Designed around your business, not a template.',
     description:
       'A custom website for a Baytown or Houston business: designed, written, built, and launched from scratch. I quote the job before work starts.',
     lede: 'Design, writing, build, domain, and launch all happen here, whether you have never had a site or you have a page somebody set up years ago and walked away from.',
+    lead: 'Design, writing, build, domain, and launch all happen here. Pick a client and see how little two of them share.',
     facts: [
       { label: 'How long', value: 'Two to four weeks' },
       { label: 'Price', value: 'One build fee, then a monthly' },
@@ -51,11 +50,14 @@ const DETAIL = {
       'One fee to build it, paid once before the work begins, then a monthly to host it, watch it, change it, and carry on the search work. What moves both is how big the whole project is, so you get the two figures in writing and agree to them before anything starts.',
     example: {
       host: 'dickinsonbayoufleeting.com',
-      line: 'Two gated waterfront yards let by the month, with the rate and the phone number on every screen, because a phone on one bar out on a dock is what the site has to load on.',
+      line: 'Two gated waterfront yards let by the month, with the rates on the home page and the phone number on every screen, because a phone on one bar out on a dock is what the site has to load on.',
     },
     related: ['redesign', 'online-tools', 'care'],
   },
   redesign: {
+    look: 'pairs',
+    ground: 'navy',
+    closing: 'Hi Trenton. My site looks old and I want it rebuilt.',
     title: 'Rebuilt from the frame up.',
     description:
       'Rebuilding a small business site that stopped bringing work in. New design, new pages, old addresses still working, two to four weeks start to finish.',
@@ -84,7 +86,7 @@ const DETAIL = {
       },
       {
         title: 'Faster pages',
-        body: 'Built to load quickly on a phone on mobile data, which is where most of your visitors are.',
+        body: 'Built to load quickly on a phone on mobile data.',
       },
       {
         title: 'A clean switch',
@@ -96,11 +98,14 @@ const DETAIL = {
       'One fee to rebuild it, paid once before the work begins, then a monthly to run it. I price it the way I price a new build.',
     example: {
       host: 'faded-barbershop.com',
+      shape: 'phone',
       line: 'Fades, beard shaping, and straight razor shaves on Main Street in Liberty. Friday is the walk-in day, which is the one thing most callers are ringing to find out.',
     },
     related: ['new-website', 'seo', 'care'],
   },
   care: {
+    look: 'lead',
+    closing: 'Hi Trenton. I need someone to keep my site running.',
     title: 'What the monthly pays for.',
     description:
       'Hosting, backups, security, changes any time, and realtime error monitoring. The monthly is what keeps the site online. No per-change fee.',
@@ -145,6 +150,8 @@ const DETAIL = {
     related: ['seo', 'business-email', 'new-website'],
   },
   'ad-tracking': {
+    look: 'pairs',
+    closing: 'Hi Trenton. I want to know which ad made the phone ring.',
     title: 'The tracking installed before the first ad runs.',
     description:
       'Meta Pixel, Google Ads tag, Tag Manager, and GA4 installed on a Baytown business website and firing on real leads, set up before you spend on ads.',
@@ -183,7 +190,6 @@ const DETAIL = {
     sections: [
       {
         id: 'early',
-        as: 'steps',
         title: 'Worth more in year two than it was at launch',
         items: [
           {
@@ -241,6 +247,8 @@ const DETAIL = {
     related: ['seo', 'online-tools', 'new-website'],
   },
   'desktop-apps': {
+    look: 'lead',
+    closing: 'Hi Trenton. My front desk needs its own software.',
     title: 'Software that lives on the computer at the counter.',
     description:
       'Desktop software for Windows and Mac, built for Baytown businesses: the front desk, the back office, the workshop, wired to the website and quoted in writing.',
@@ -279,7 +287,6 @@ const DETAIL = {
     sections: [
       {
         id: 'uses',
-        as: 'cards',
         title: 'What a local business runs on a desktop',
         items: [
           {
@@ -324,6 +331,9 @@ const DETAIL = {
     related: ['mobile-apps', 'automation', 'ai-integration'],
   },
   automation: {
+    look: 'rows',
+    ground: 'pale',
+    closing: 'Hi Trenton. I keep typing the same thing twice.',
     title: 'The work you still do by hand, done by software.',
     description:
       'Business automation for Baytown companies and freelancers: reports, follow-ups, and copying between systems, built to run on their own and quoted in writing.',
@@ -359,30 +369,26 @@ const DETAIL = {
         body: 'The code, the accounts, and the schedules in your name, so another engineer can pick it up after me.',
       },
     ],
-    sections: [
+    // Shown by the first screen, one line of its example to each.
+    uses: [
       {
-        id: 'uses',
-        as: 'cards',
-        title: 'What gets automated first',
-        items: [
-          {
-            title: 'Follow-ups',
-            body: 'The quote chased, the review asked for, the reminder sent the morning of the appointment, without anyone remembering to.',
-          },
-          {
-            title: 'The weekly numbers',
-            body: 'Sales, hours, and what is owed, pulled from where they live and put in front of you on a schedule.',
-          },
-          {
-            title: 'Copying between systems',
-            body: 'The order retyped into the accounts, the customer retyped into the mailing list. Each is entered once and the software copies it across.',
-          },
-          {
-            title: 'Invoicing and chasing',
-            body: 'The invoice sent when the job closes, and the reminder sent when it goes unpaid.',
-          },
-        ],
+        title: 'Follow-ups',
+        body: 'The quote chased, the review asked for, the reminder sent the morning of the appointment, without anyone remembering to.',
       },
+      {
+        title: 'The weekly numbers',
+        body: 'Sales, hours, and what is owed, pulled from where they live and put in front of you on a schedule.',
+      },
+      {
+        title: 'Copying between systems',
+        body: 'The order retyped into the accounts, the customer retyped into the mailing list. Each is entered once and the software copies it across.',
+      },
+      {
+        title: 'Invoicing and chasing',
+        body: 'The invoice sent when the job closes, and the reminder sent when it goes unpaid.',
+      },
+    ],
+    sections: [
       {
         id: 'who',
         as: 'question',
@@ -406,11 +412,14 @@ const DETAIL = {
     ask: { running: 'What does it cost?' },
     example: {
       host: 'smyrnatools.com',
+      shape: 'report',
       line: 'Every mixer, tractor, and trailer a concrete producer owns, the operators running them, and the plant figures they produce, behind one sign-in, with the weekly reports sent by role.',
     },
     related: ['ai-integration', 'desktop-apps', 'mobile-apps'],
   },
   'ai-integration': {
+    look: 'pairs',
+    closing: 'Hi Trenton. Here’s what eats my week:',
     title: 'AI built around how your business runs.',
     description:
       'AI integration for Baytown businesses. I set up AI to manage email, help with the daily work, and take repetitive jobs off your team.',
@@ -420,10 +429,7 @@ const DETAIL = {
       { label: 'Price', value: 'Quoted per project, after a call' },
       { label: 'AI usage', value: 'Billed to an account in your name' },
     ],
-    coversHeading: {
-      title: 'A few places it can start',
-      lede: 'These are examples. I work out with you what to build, because it depends on the business.',
-    },
+    coversTitle: 'A few places it can start',
     covers: [
       {
         title: 'Email management',
@@ -453,7 +459,6 @@ const DETAIL = {
     sections: [
       {
         id: 'how',
-        as: 'steps',
         title: 'A conversation first, then a plan for your business',
         items: [
           {
@@ -496,22 +501,32 @@ const DETAIL = {
       'I quote each project on its own and give you the figure in writing after we talk, before anything starts. After that you pay a monthly and I keep it running, and the AI provider bills its usage to an account in your name.',
     ask: { running: 'What does it cost?' },
     related: ['automation', 'business-email', 'desktop-apps'],
-    cta: 'Tell me what eats your week.',
   },
 }
 
+// How an owner would put it, by service slug.
+const SAID = {
+  'new-website': 'I need a website.',
+  redesign: 'My site looks ten years old.',
+  'online-tools': 'Let people book online.',
+  'business-email': 'I want email at my own name.',
+  'ad-tracking': 'Which ad made the phone ring?',
+  seo: 'Get me found on Google.',
+  care: 'Keep it running for me.',
+  'mobile-apps': 'We need a phone app.',
+  'desktop-apps': 'The office needs its own software.',
+  automation: 'I’m typing the same thing twice.',
+  'ai-integration': 'Could AI answer the easy ones?',
+}
+
 /** A service with, where the shared view renders it, its page. */
-const attach = service => ({ ...service, ...DETAIL[service.slug] })
+const attach = service => ({ ...service, said: SAID[service.slug], ...DETAIL[service.slug] })
 
 /**
  * The studio quotes each project, so its pages publish no offer; the subsidiary prices on the page.
  * The studio pages are built inside the branch: a top-level const with `.map()` is kept by the bundler even when unused.
  */
 export const SERVICE_PAGES = IS_SECOND_SITE ? TAYLORWEBSITE_PAGES : ALL_SERVICES.map(attach)
-
-export const INCLUDED_SERVICE_PAGES = IS_SECOND_SITE ? [] : INCLUDED_SERVICES.map(attach)
-
-export const SOFTWARE_SERVICE_PAGES = IS_SECOND_SITE ? [] : SOFTWARE_SERVICES.map(attach)
 
 /**
  * @param {string} slug - Last segment of a service page's path.

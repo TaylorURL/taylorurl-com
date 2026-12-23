@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
+import { readdirSync } from 'node:fs'
 import feedPlugin from './vite/services/plugins/FeedPluginService.js'
 import headOrderPlugin from './vite/services/plugins/HeadOrderPluginService.js'
 import inlineScriptPlugin from './vite/services/plugins/InlineScriptPluginService.js'
@@ -16,6 +17,12 @@ import { dayIn } from './lib/utils/time/ZoneUtility.js'
 // Stamped at build time in Central time: a year read in the browser could differ from the
 // prerendered markup and break hydration. `lib/constants/time/BuiltConstants.js` reads it.
 process.env.BUILD_YEAR = dayIn().slice(0, 4)
+
+// The captures saved at twice the width, so a page asks only for the ones that exist.
+const SHARP_CAPTURES = readdirSync(new URL('./public/portfolio', import.meta.url))
+  .filter(file => file.endsWith('-2x.webp'))
+  .map(file => `/portfolio/${file}`)
+  .join(' ')
 
 // API functions only run on Vercel, so the dev server proxies `/api` to the live deployment.
 // Set `API_ORIGIN` to point it elsewhere, such as a `vercel dev`.
@@ -40,6 +47,7 @@ export default defineConfig({
   define: {
     'process.env.SITE': JSON.stringify(process.env.SITE ?? 'taylorurl'),
     'process.env.BUILD_YEAR': JSON.stringify(process.env.BUILD_YEAR),
+    'import.meta.env.SHARP_CAPTURES': JSON.stringify(SHARP_CAPTURES),
   },
   plugins: [
     react(),
@@ -59,7 +67,6 @@ export default defineConfig({
   resolve: {
     alias: {
       '@components': path.resolve(__dirname, 'src/components'),
-      '@reactbits': path.resolve(__dirname, 'src/components/reactbits'),
       '@hooks': path.resolve(__dirname, 'src/hooks'),
       '@views': path.resolve(__dirname, 'src/views'),
       '@constants': path.resolve(__dirname, 'src/constants'),

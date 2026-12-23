@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
-import ConsoleShell from '@components/accounts/ConsoleShell'
 import SEO from '@components/seo/SEO'
-import Waiting from '@components/app-shell/Waiting'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
-import { useToast } from '@hooks/chrome/useToast'
 import { useSession } from '@hooks/sessions/useSession'
-import AuthShell, { Field } from './parts/AuthShell'
-import { AUTH_ASIDE, AUTH_LINK, AUTH_QUIET } from '../../constants/auth/AuthStyleConstants'
+import AuthShell, { AuthWait, Field } from './parts/AuthShell'
+import ChangeDraft from './parts/ChangeDraft'
 import { nextScreen } from '../../utils/auth/AuthScreenUtility'
 
 export default function LoginView() {
@@ -27,17 +24,11 @@ export default function LoginView() {
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [recovery, setRecovery] = useState(false)
-  const toast = useToast()
   const location = useLocation()
   const drawn = useRef(false)
 
-  // Sign-in errors aren't tied to one field, so they're read from the session in one place, not at each call.
-  // Clearing stops the same error showing twice when the screen changes.
-  useEffect(() => {
-    if (!error) return
-    toast(error, 'error')
-    clearError()
-  }, [error, toast, clearError])
+  // The session outlives this screen, so an old error must not be waiting when it opens again.
+  useEffect(() => clearError, [clearError])
 
   const next = location.state?.from || '/console'
 
@@ -72,11 +63,14 @@ export default function LoginView() {
           path="/login"
           noIndex
         />
-        <ConsoleShell>
-          <Waiting visible={wait.visible} label="Checking session" />
-        </ConsoleShell>
+        <AuthWait visible={wait.visible} label="Checking session" />
       </>
     )
+  }
+
+  const cancel = () => {
+    clearError()
+    return signOut()
   }
 
   if (screen.current === 'code') {
@@ -98,6 +92,8 @@ export default function LoginView() {
           }
           formName="two-factor"
           autoComplete="off"
+          fault={error}
+          scene={<ChangeDraft />}
           busy={working}
           submitLabel="Verify"
           busyLabel="Checking"
@@ -119,10 +115,10 @@ export default function LoginView() {
             autoComplete="one-time-code"
             autoFocus
           />
-          <p className={AUTH_ASIDE}>
+          <p className="tu-auth-aside">
             <button
               type="button"
-              className={AUTH_LINK}
+              className="tu-act is-text"
               onClick={() => {
                 setRecovery(open => !open)
                 setCode('')
@@ -131,7 +127,7 @@ export default function LoginView() {
             >
               {recovery ? 'Use Authenticator Code' : 'Use Recovery Code'}
             </button>
-            <button type="button" className={AUTH_QUIET} onClick={signOut}>
+            <button type="button" className="tu-act is-text" onClick={cancel}>
               Cancel
             </button>
           </p>
@@ -153,6 +149,8 @@ export default function LoginView() {
         title="Sign in."
         blurb="See the traffic figures for your site."
         formName="sign-in"
+        fault={error}
+        scene={<ChangeDraft />}
         busy={working}
         submitLabel="Sign In"
         busyLabel="Signing In"
@@ -176,8 +174,8 @@ export default function LoginView() {
             onChange={setPassword}
             autoComplete="current-password"
           />
-          <p className={AUTH_ASIDE}>
-            <Link to="/forgot-password" className={AUTH_LINK}>
+          <p className="tu-auth-aside">
+            <Link to="/forgot-password" className="tu-act is-text">
               Forgot Password
             </Link>
           </p>

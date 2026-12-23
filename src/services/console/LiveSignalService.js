@@ -1,7 +1,7 @@
 // A private per-site channel signals only that a visitor arrived, moved or left; details are read again from the collector.
 
 // Wrapped because Safari throws when setTimeout or clearTimeout is called as a method of another object.
-export const pageTimers = {
+const pageTimers = {
   set: (run, ms) => setTimeout(run, ms),
   clear: id => clearTimeout(id),
 }

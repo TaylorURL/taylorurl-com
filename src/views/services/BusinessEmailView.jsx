@@ -1,6 +1,8 @@
 import SEO from '@components/seo/SEO'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
+import AddressExample from './parts/examples/AddressExample'
+import ServiceActions from './parts/ServiceActions'
 import ServiceLanding from './parts/ServiceLanding'
 
 // Optional chaining: the second site's prerender loads this module, where the service record is null.
@@ -102,15 +104,20 @@ export default function BusinessEmailView() {
           },
         ]}
       />
-      <ServiceLanding
+      <AddressExample
         title="Mail that reads as the business."
         lead="An address at your own domain instead of yourbusiness@gmail.com, with mailboxes, forwarding, aliases, and the move off whatever runs it today."
-        facts={FACTS}
+        actions={<ServiceActions />}
+      />
+      <ServiceLanding
         covers={COVERS}
+        look="rows"
         sections={SECTIONS}
-        questions={QUESTIONS}
+        cost={QUESTIONS[1]}
+        facts={FACTS}
+        questions={QUESTIONS.slice(0, 1)}
         related={relatedServices(SLUG, RELATED)}
-        cta="Get the address set up."
+        closing="Hi Trenton. I want email at my own business name."
       />
     </div>
   )

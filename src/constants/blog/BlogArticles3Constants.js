@@ -6,7 +6,6 @@ export const BLOG_ARTICLES_3 = [
       'Your logo is the first thing a customer sees, on your site, your Google listing, and your invoices. Four checks tell you whether yours is doing the work.',
     category: 'Design',
     date: 'October 8, 2025',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -36,7 +35,6 @@ export const BLOG_ARTICLES_3 = [
       'Google reviews are free and they move your ranking. Ask right after a job goes well, by text, with a short message and a link that opens the review box.',
     category: 'SEO',
     date: 'October 22, 2025',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -70,7 +68,6 @@ export const BLOG_ARTICLES_3 = [
       'Your website never calls in sick and never goes home. What a good one owes you, what a stale one costs you, and how to tell which you have.',
     category: 'Business',
     date: 'November 5, 2025',
-    readTime: '4 min read',
     content: [
       {
         type: 'p',
@@ -100,7 +97,6 @@ export const BLOG_ARTICLES_3 = [
       'More than half of mobile visitors leave a page that takes longer than three seconds. What slows a site down, what a slow second costs, and how to check yours.',
     category: 'Site Speed',
     date: 'November 19, 2025',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -134,7 +130,6 @@ export const BLOG_ARTICLES_3 = [
       'Some developers can back up what they say and some cannot. The green flags, the red flags, and the questions to ask before you sign.',
     category: 'Tips for Owners',
     date: 'December 17, 2025',
-    readTime: '6 min read',
     content: [
       {
         type: 'p',
@@ -168,7 +163,6 @@ export const BLOG_ARTICLES_3 = [
       'Website colors register before a single word is read. What each color says, the mistake that makes a homepage loud, and how to pick a palette.',
     category: 'Design',
     date: 'January 7, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -202,7 +196,6 @@ export const BLOG_ARTICLES_3 = [
       'Bounce rate is the share of visitors who land and leave without touching anything. What counts as normal, why they bounce, and how to fix it.',
     category: 'Site Speed',
     date: 'January 21, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',
@@ -236,7 +229,6 @@ export const BLOG_ARTICLES_3 = [
       'If your site has a contact form it collects personal information, and that carries obligations most small businesses have not met.',
     category: 'Business',
     date: 'February 4, 2026',
-    readTime: '4 min read',
     content: [
       {
         type: 'p',
@@ -270,7 +262,6 @@ export const BLOG_ARTICLES_3 = [
       'Structured data hands Google a fact instead of a paragraph to guess at. On a parts catalog it is the difference between being found and being described.',
     category: 'SEO',
     date: 'February 18, 2026',
-    readTime: '5 min read',
     content: [
       {
         type: 'p',

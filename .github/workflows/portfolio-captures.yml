@@ -7,8 +7,9 @@ name: Portfolio captures
 # and opens a pull request when a shot has moved, so a stale preview is caught by
 # the run rather than by a visitor holding the page against the live site.
 #
-# The shots are rendered by thum.io, the same service the portfolio already
-# falls back to, so no browser runs here.
+# The shots are taken in the Chrome that GitHub's Ubuntu runner already carries,
+# so nothing is installed for it. Each desktop shot has a double-width file beside
+# it, which the script rewrites only along with the shot itself.
 
 on:
   schedule:
@@ -31,10 +32,15 @@ permissions:
 jobs:
   recapture:
     runs-on: ubuntu-latest
+    # Every client takes about 16 minutes in all.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+          # The log dates each kept picture by its last commit.
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -49,9 +55,13 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq webp
       - name: Check the portfolio against the live sites
         run: npm run audit:portfolio
+      # A client's site being down turns the run red above or in the capture's own
+      # list, and the other clients' pictures still land.
       - name: Recapture every preview
+        if: ${{ !cancelled() }}
         run: npm run capture:portfolio
       - name: Land whatever moved
+        if: ${{ !cancelled() }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -60,7 +70,7 @@ jobs:
             echo "Every preview still matches its live site."
             exit 0
           fi
-          moved=$(git diff --name-only -- public/portfolio | wc -l | tr -d ' ')
+          moved=$(git diff --name-only -- public/portfolio ':!public/portfolio/*-2x.webp' | wc -l | tr -d ' ')
           branch="portfolio-captures/$(date -u +%Y-%m-%d)"
           # Pinned rather than copied off the branch. Reading the last author
           # makes this run inherit whatever identity landed most recently, so a

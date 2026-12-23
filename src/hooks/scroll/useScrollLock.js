@@ -11,11 +11,10 @@ export function useScrollLock(holding = true) {
     const held = window.scrollY
     const root = document.documentElement
     const heldOverflow = root.style.overflow
+    // The root only: a body that hides its overflow too takes the sticky header off the screen.
     root.style.overflow = 'hidden'
-    document.body.style.overflow = 'hidden'
     return () => {
       root.style.overflow = heldOverflow
-      document.body.style.overflow = ''
       window.scrollTo({ top: held, behavior: 'instant' })
     }
   }, [holding])

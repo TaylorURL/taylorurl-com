@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import { useToast } from '@hooks/chrome/useToast'
 import { supabase } from '@services/supabase/SupabaseService'
 import { faultMessage } from '@utils/errors/FaultUtility'
-import AuthShell, { Field } from './parts/AuthShell'
-import { AUTH_NOTE } from '../../constants/auth/AuthStyleConstants'
+import AuthShell, { Field, Note } from './parts/AuthShell'
+import Envelope from './parts/Envelope'
+import Lock from './parts/Lock'
 
 const STATUS_ID = 'reset-status'
 // Supabase's minimum, checked here so the visitor learns it before submitting.
@@ -46,8 +46,8 @@ export default function ResetPasswordView() {
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [fault, setFault] = useState(null)
   const navigate = useNavigate()
-  const toast = useToast()
 
   useEffect(() => {
     let cancelled = false
@@ -79,12 +79,12 @@ export default function ResetPasswordView() {
     }
     setBusy(true)
     setError(null)
+    setFault(null)
     const { error: cause } = await supabase.auth.updateUser({ password })
     setBusy(false)
-    // This error is about the link or account, not a field, so it goes in the corner.
-
+    // This error is about the link or account, not a field.
     if (cause) {
-      toast(faultMessage(cause, 'That password could not be saved. Try again.'), 'error')
+      setFault(faultMessage(cause, 'That password could not be saved. Try again.'))
       return
     }
     setStage('done')
@@ -104,17 +104,16 @@ export default function ResetPasswordView() {
       <>
         {head}
         <AuthShell
-          framed
           title="Set a new password."
           blurb="Checking the link."
           busy
           submitLabel="Set Password"
           busyLabel="Checking"
           onSubmit={() => {}}
+          ground="pale"
+          scene={<Lock need={MIN_PASSWORD} typed={0} />}
         >
-          <p className={AUTH_NOTE} role="status">
-            Reading the link from your email.
-          </p>
+          <Note>Reading the link from your email.</Note>
         </AuthShell>
       </>
     )
@@ -125,7 +124,6 @@ export default function ResetPasswordView() {
       <>
         {head}
         <AuthShell
-          framed
           title="Set a new password."
           blurb="This link has expired or has already been used."
           busy={false}
@@ -133,11 +131,13 @@ export default function ResetPasswordView() {
           busyLabel="Opening"
           onSubmit={() => navigate('/forgot-password')}
           alternative={{ to: '/login', lead: 'Know your password?', label: 'Sign In' }}
+          ground="navy"
+          scene={<Envelope state="spent" />}
         >
-          <p className={AUTH_NOTE} role="status">
+          <Note>
             A reset link works once and expires an hour after it is sent. Ask for another and use
             the newest email.
-          </p>
+          </Note>
         </AuthShell>
       </>
     )
@@ -147,22 +147,26 @@ export default function ResetPasswordView() {
     <>
       {head}
       <AuthShell
-        framed
         title="Set a new password."
         blurb="Choose the password you will sign in with."
         statusId={STATUS_ID}
         error={error}
+        fault={fault}
         busy={busy || stage === 'done'}
         submitLabel="Set Password"
         busyLabel={stage === 'done' ? 'Opening the Console' : 'Saving'}
         onSubmit={submit}
         alternative={{ to: '/login', lead: 'Know your password?', label: 'Sign In' }}
+        ground="pale"
+        scene={
+          <Lock
+            need={MIN_PASSWORD}
+            typed={password.length}
+            shut={password.length >= MIN_PASSWORD && password === confirm}
+          />
+        }
       >
-        {stage === 'done' && (
-          <p className={AUTH_NOTE} role="status">
-            Your password is set. The console opens next.
-          </p>
-        )}
+        {stage === 'done' && <Note>Your password is set. The console opens next.</Note>}
         <Field
           id="reset-password"
           label="New password"

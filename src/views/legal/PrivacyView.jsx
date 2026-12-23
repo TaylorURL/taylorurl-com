@@ -1,9 +1,9 @@
-import LegalPage from '@components/page-bands/LegalPage'
 import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { BRAND_NAME, COMPANY_PHONE, SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
 import { PRIVACY as SECOND_SITE } from '@constants/taylorwebsite/TaylorwebsiteLegalConstants'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
+import LegalDocument from './parts/LegalDocument'
 
 // Opens on who owns the data: taylorurl.com data belongs to the studio, client-site data to the client,
 // so a client's customer knows whom to contact.
@@ -142,21 +142,14 @@ export default function PrivacyView() {
           { name: 'Privacy Policy', path: '/privacy' },
         ])}
       />
-      <LegalPage
+      <LegalDocument
         {...DOC}
         footer={{
           heading: 'Asking About Your Data',
           body: (
             <>
-              Write to{' '}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="text-[color:var(--link)] underline underline-offset-[3px] hover:text-ink"
-              >
-                {SUPPORT_EMAIL}
-              </a>{' '}
-              or call {COMPANY_PHONE}. A request to see, correct or delete what we hold costs
-              nothing.
+              Write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> or call{' '}
+              {COMPANY_PHONE}. A request to see, correct or delete what we hold costs nothing.
             </>
           ),
         }}

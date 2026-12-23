@@ -1,0 +1,150 @@
+/* A bill: one column, black on white, the amount due the largest thing on it. */
+.tu-pay {
+  min-height: calc(100dvh - 72px);
+  padding-top: clamp(32px, 5vw, 72px);
+}
+.tu-pay > * {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.tu-pay h1 {
+  font-size: clamp(38px, 5vw, 68px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.tu-pay-lead {
+  margin-top: 18px;
+  color: var(--tu-soft);
+}
+.tu-pay :is(h2, fieldset) {
+  margin-top: 44px;
+}
+.tu-pay :is(h2, legend) {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.tu-pay-lines {
+  margin-top: 10px;
+  border-top: 2px solid var(--tu-ink);
+}
+.tu-pay-lines > * {
+  display: block;
+  border-bottom: 1px solid var(--tu-line);
+}
+.tu-pay-lines > label {
+  cursor: pointer;
+}
+.tu-pay-lines > label:has(:checked) {
+  background: var(--tu-pale);
+  box-shadow:
+    -14px 0 0 var(--tu-pale),
+    14px 0 0 var(--tu-pale);
+}
+@media (hover: hover) {
+  .tu-pay-lines > label:hover b:first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+.tu-pay-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 18px;
+  padding: 16px 0;
+  line-height: 1.35;
+}
+label > .tu-pay-line {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: 0 14px;
+}
+.tu-pay-line b {
+  font-size: 20px;
+  font-weight: 600;
+}
+.tu-pay-line span {
+  display: block;
+  margin-top: 3px;
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-pay-line input {
+  width: 26px;
+  height: 26px;
+  accent-color: var(--tu-blue);
+}
+.tu-pay-due {
+  margin-top: 52px;
+  border-top: 6px solid var(--tu-ink);
+}
+.tu-pay-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 20px;
+  padding: 18px 0 12px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.tu-pay-today b {
+  font-size: clamp(56px, 8vw, 92px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.tu-pay-sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 6px 0;
+}
+.tu-pay-theirs {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tu-line);
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-pay-theirs p:first-child {
+  font-weight: 600;
+}
+.tu-pay-saving {
+  margin-top: 22px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.tu-pay-saving b {
+  color: var(--tu-blue);
+}
+.tu-pay-terms {
+  margin-top: 18px;
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-pay-due .tu-act {
+  width: 100%;
+  min-height: 72px;
+  margin-top: 26px;
+  font-size: 24px;
+}
+.tu-pay-refused {
+  margin-top: 14px;
+  color: #b3151f;
+  font-weight: 600;
+}
+.tu-pay.is-notice h1 {
+  padding-top: 28px;
+  border-top: 6px solid var(--tu-ink);
+}
+.tu-pay.is-notice .tu-pay-lead {
+  max-width: 760px;
+  font-size: clamp(19px, 1.75vw, 24px);
+}
+.tu-pay .tu-acts {
+  margin-top: 32px;
+}

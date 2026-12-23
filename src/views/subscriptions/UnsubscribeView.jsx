@@ -5,6 +5,7 @@ import { unsubscribeToken } from '@services/leads/SubscriptionService'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import SubscriptionShell from './parts/SubscriptionShell'
 import UnsubscribeForm from './parts/UnsubscribeForm'
+import './UnsubscribeView.css'
 
 // Leads with the fact the reader came for: the address is still on the list.
 const NOT_TAKEN_OFF = 'That address could not be taken off the list just now.'

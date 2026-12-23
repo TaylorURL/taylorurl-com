@@ -1,57 +1,30 @@
-import { useParams } from 'react-router-dom'
-import { CallToAction } from '@components/kit/CallToAction'
-import { CheckList } from '@components/kit/CheckList'
-import { FactList } from '@components/kit/FactList'
-import { Grid } from '@components/kit/Grid'
-import { LinkCard } from '@components/kit/LinkCard'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Questions } from '@components/kit/Questions'
-import { Section } from '@components/kit/Section'
-import { SectionHead } from '@components/kit/SectionHead'
-import { WorkCard } from '@components/kit/WorkCard'
-import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
+import './industries.css'
+import { Link, useParams } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
 import NotFoundView from '@views/errors/NotFoundView'
-import ClientExample from '@components/portfolio/ClientExample'
-import {
-  LAUNCH_FACTS,
-  asHeading,
-  detailOf,
-  joinNames,
-  sentenceCase,
-  studyHref,
-} from '@utils/portfolio/WorkUtility'
+import { ActionLink } from '@components/site/ActionLink'
+import { Answer } from '@components/site/Answer'
+import { Band } from '@components/site/Band'
+import { CallLink } from '@components/site/CallLink'
+import { Closing } from '@components/site/Closing'
+import { Question } from '@components/site/Question'
+import { RuledList } from '@components/site/RuledList'
+import { ClientExample, ClientRows } from '@components/portfolio/ClientExample'
+import { LAUNCH_FACTS, asHeading, sentenceCase } from '@utils/portfolio/WorkUtility'
+import { COMPANY_PHONE, START_LINK } from '@constants/navigation/NavigationConstants'
 import { TOOL_NOTE, toolsForTrade, tradeById } from '@constants/towns-and-trades/TradeConstants'
 import { INDUSTRY_SLUGS } from '@constants/towns-and-trades/IndustryConstants'
 import { industryCopyFor } from '@constants/towns-and-trades/IndustryDetailConstants'
 import { AREAS } from '@constants/towns-and-trades/AreaConstants'
-import { LOCAL_PORTFOLIO, portfolioProofFor } from '@constants/portfolio/PortfolioConstants'
+import { PORTFOLIO_PROJECTS, portfolioProofFor } from '@constants/portfolio/PortfolioConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
-
-// More client sites than this reads like a directory, not proof.
-const WORK_LIMIT = 3
-
-/**
- * Local work shown for a trade with no client of its own. Starts at the trade's own spot
- * in the list and wraps, so trades don't all show the same three sites.
- * @param {number} index Where the trade sits in `INDUSTRY_SLUGS`.
- * @returns {Array<object>} Portfolio entries, in draw order.
- */
-function localProofAt(index) {
-  const total = LOCAL_PORTFOLIO.length
-  if (total <= WORK_LIMIT) return LOCAL_PORTFOLIO
-  const start = ((index % total) + total) % total
-  return Array.from({ length: WORK_LIMIT }, (_, step) => LOCAL_PORTFOLIO[(start + step) % total])
-}
+import { alsoLive, nearestWork } from '@constants/towns-and-trades/NearestWorkConstants'
+import { exampleFor } from '@constants/towns-and-trades/TradeExampleConstants'
+import TradeExample from './parts/TradeExample'
 
 /** A trade's name inside a sentence: "barber shop", but "HVAC" as it is. */
 function inSentence(name) {
   return name === name.toUpperCase() ? name : name.toLowerCase()
-}
-
-/** "a barber shop", "an HVAC", "an auto repair". */
-function withArticle(word) {
-  return `${/^(?:[aeiou]|HVAC)/i.test(word) ? 'an' : 'a'} ${word}`
 }
 
 // A trade that no town names gets all the towns.
@@ -60,53 +33,27 @@ function townsFor(trade) {
   return named.length ? named : AREAS
 }
 
+const projectsOf = slugs =>
+  slugs.map(slug => PORTFOLIO_PROJECTS.find(project => project.slug === slug))
+
+/** The client sites to show: this trade's own, or the nearest in shape. */
+function workFor(trade) {
+  const own = portfolioProofFor(trade.id)
+  if (own.length) return own
+  return projectsOf(nearestWork(trade.id))
+}
+
 // A slug no group names renders the not-found state rather than a half-built page.
 export default function IndustryView() {
   const { slug } = useParams()
-  const index = INDUSTRY_SLUGS.indexOf(slug)
-  const trade = index >= 0 ? tradeById(slug) : null
+  const trade = INDUSTRY_SLUGS.includes(slug) ? tradeById(slug) : null
   const copy = trade ? industryCopyFor(trade.id) : null
 
   if (!trade || !copy) return <NotFoundView />
 
-  const tools = toolsForTrade(trade)
-  const ownTools = tools.filter(tool => trade.tools.includes(tool.id))
   const named = inSentence(trade.name)
   const leading = named.charAt(0).toUpperCase() + named.slice(1)
-
-  const matches = portfolioProofFor(trade.id)
-  const towns = townsFor(trade)
-
-  const facts = [
-    {
-      label: 'Works alongside',
-      value: joinNames((ownTools.length ? ownTools : tools).map(tool => tool.name)),
-    },
-    ...LAUNCH_FACTS,
-  ]
-
-  const questions = [
-    {
-      q: `What does ${withArticle(named)} site have to get right?`,
-      a: (
-        <>
-          <p>{copy.needsDescription}</p>
-          <p>{copy.buildDescription}</p>
-        </>
-      ),
-    },
-    {
-      q: 'Does it work with the software I already use?',
-      a: (
-        <>
-          <p>{copy.toolsDescription}</p>
-          <p>{TOOL_NOTE}</p>
-        </>
-      ),
-    },
-    { q: `Why does the town matter for ${withArticle(named)} site?`, a: copy.townsDescription },
-    { q: 'What do you need from me to start?', a: copy.ctaDescription },
-  ]
+  const [lead, ...more] = workFor(trade)
 
   return (
     <>
@@ -148,69 +95,92 @@ export default function IndustryView() {
         ]}
       />
 
-      <PageIntro
-        title={copy.heroTitle}
-        lead={copy.heroDescription}
-        media={<FactList items={facts} />}
-      />
-
-      <Section label="What the site does" className="!pt-6">
-        <SectionHead title={asHeading(copy.needsTitle)} />
-        <div className="grid gap-5 md:grid-cols-2">
-          <div className={`${CARD} p-6 sm:p-8`}>
-            <h3 className={`${TYPE.h3} mb-6`}>What the site has to do</h3>
-            <CheckList items={trade.needs} />
-          </div>
-          <div className={`${CARD} p-6 sm:p-8`}>
-            <h3 className={`${TYPE.h3} mb-6`}>{asHeading(copy.buildTitle)}</h3>
-            <CheckList
-              items={copy.build.map(item => ({ ...item, title: sentenceCase(item.title) }))}
-            />
+      <Band ground="blue" className="tu-trade-top">
+        <h1>{copy.heroTitle}</h1>
+        <div className="tu-trade-say">
+          <p>{copy.heroDescription}</p>
+          <div className="tu-acts">
+            <CallLink place="intro" kind="fill">
+              Call {COMPANY_PHONE}
+            </CallLink>
+            <ActionLink to={START_LINK.to} kind="text">
+              {START_LINK.label}
+            </ActionLink>
           </div>
         </div>
-      </Section>
+        <TradeExample key={trade.id} trade={trade} />
+      </Band>
 
-      {matches.length > 0 ? (
-        <ClientExample
-          label="Live work"
-          project={matches[0]}
-          title={asHeading(copy.workTitle)}
-          body={copy.workDescription}
-          more={matches.slice(1, WORK_LIMIT)}
-        />
-      ) : (
-        <Section label="Live work">
-          <SectionHead title={asHeading(copy.workTitle)} />
-          <Grid cols={3}>
-            {localProofAt(index).map(project => (
-              <WorkCard
-                key={project.slug}
-                project={project}
-                to={studyHref(project)}
-                detail={detailOf(project)}
-              />
-            ))}
-          </Grid>
-        </Section>
+      <Band className="tu-trade-pages">
+        <div>
+          <Answer as="h2" size="large">
+            {asHeading(copy.needsTitle)}
+          </Answer>
+          <p>{copy.needsDescription}</p>
+          <h3>{asHeading(copy.buildTitle)}</h3>
+          <p>{copy.buildDescription}</p>
+        </div>
+        <ul>
+          {copy.build.map(item => (
+            <li key={item.title}>
+              <b>{sentenceCase(item.title)}</b>
+              <p>{item.body}</p>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
+      <ClientExample
+        project={lead}
+        named={!lead.trades.includes(trade.id)}
+        title={asHeading(copy.workTitle)}
+        body={copy.workDescription}
+      />
+      {more.length > 0 && (
+        <ClientRows title="Also live" projects={more} named={projectsOf(alsoLive(trade.id))} />
       )}
 
-      <Section label="Questions">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14">
-          <h2 className={TYPE.h2}>Questions</h2>
-          <Questions items={questions} />
+      <Band ground="pale" className="tu-trade-tools">
+        <Question>Does it work with {toolsForTrade(trade)[0].name}?</Question>
+        <div className="tu-trade-answer">
+          <Answer>{copy.toolsTitle}</Answer>
+          <div>
+            <p>{copy.toolsDescription}</p>
+            <ul>
+              {toolsForTrade(trade).map(tool => (
+                <li key={tool.id}>{tool.name}</li>
+              ))}
+            </ul>
+            <p className="tu-trade-small">{TOOL_NOTE}</p>
+          </div>
         </div>
-      </Section>
+      </Band>
 
-      <Section label="Towns">
-        <SectionHead title={`${leading} sites, town by town`} />
-        <Grid cols={4} className="grid-cols-2">
-          {towns.map(area => (
-            <LinkCard key={area.slug} to={`/areas/${area.slug}`} title={area.name} />
+      <Band className="tu-trade-start">
+        <Question>
+          <span>I run {exampleFor(trade.id).who}.</span> <span>How do I get a website?</span>
+        </Question>
+        <div className="tu-trade-answer">
+          <Answer>{copy.ctaDescription}</Answer>
+          <RuledList
+            items={LAUNCH_FACTS.map(({ label, value }) => ({ title: label, detail: value }))}
+          />
+        </div>
+      </Band>
+
+      <Band ground="navy" className="tu-trade-towns">
+        <h2>{leading} sites, town by town</h2>
+        <p>{copy.townsDescription}</p>
+        <ul>
+          {townsFor(trade).map(area => (
+            <li key={area.slug}>
+              <Link to={`/areas/${area.slug}`}>{area.name}</Link>
+            </li>
           ))}
-        </Grid>
-      </Section>
+        </ul>
+      </Band>
 
-      <CallToAction title={`Start your ${named} site.`} />
+      <Closing text={`Hi Trenton. I run ${exampleFor(trade.id).who} and I need a website.`} />
     </>
   )
 }

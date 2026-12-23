@@ -2,7 +2,6 @@ import { createContext, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { AlertCircle, Check, X } from 'lucide-react'
 import { EASE } from '@constants/animations/AnimationConstants'
-import { GROUNDS } from '@constants/themes/GroundConstants'
 
 /** Carries the `addToast` dispatcher that ToastProvider supplies. */
 export const ToastContext = createContext(null)
@@ -69,8 +68,8 @@ export function ToastProvider({ children }) {
                 animate={{ opacity: 1, transform: 'translateY(0px)' }}
                 exit={{ opacity: 0, transform: 'translateY(12px)' }}
                 transition={{ duration: 0.2, ease: EASE }}
-                {...GROUNDS.dark.attrs}
-                className={`flex items-start gap-3 rounded-[var(--r-card)] border bg-bg px-5 py-3.5 text-ink shadow-[var(--lift)] ${
+                data-ground="dark"
+                className={`flex items-start gap-3 rounded-[var(--r-card)] border bg-bg px-5 py-3.5 text-ink ${
                   isError ? 'border-[color:var(--danger-edge)]' : 'border-hair-strong'
                 }`}
               >

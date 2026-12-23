@@ -68,7 +68,6 @@ const NOT_SERVED = {
     'portfolio',
     'site-icons',
     'social',
-    'home',
     'images/reviews',
     'images/email',
     'images/bbb-accredited-business-black.png',

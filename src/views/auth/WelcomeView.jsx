@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import ConsoleShell from '@components/accounts/ConsoleShell'
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import Waiting from '@components/app-shell/Waiting'
+import { ActionLink } from '@components/site/ActionLink'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
 import { useSession } from '@hooks/sessions/useSession'
 import { supabase } from '@services/supabase/SupabaseService'
 import { claimCheckout } from '@services/checkout/CheckoutClaimService'
-import { BUTTONS } from '@constants/kit/KitStyleConstants'
-import AuthShell from './parts/AuthShell'
+import AuthShell, { AuthWait } from './parts/AuthShell'
+import AuthNext from './parts/AuthNext'
 import { welcomeScreen } from '../../utils/auth/AuthScreenUtility'
 
 // The session id stays in the address so a refresh can still find the buyer's address.
@@ -74,9 +73,7 @@ export default function WelcomeView() {
           path="/welcome"
           noIndex
         />
-        <ConsoleShell>
-          <Waiting visible={wait.visible} label="Opening your build" />
-        </ConsoleShell>
+        <AuthWait visible={wait.visible} label="Opening your build" />
       </>
     )
   }
@@ -103,12 +100,10 @@ export default function WelcomeView() {
         }
         formName="welcome"
         bought
-        business={buyer?.business}
+        scene={<AuthNext business={buyer?.business} />}
         alternative={{ to: '/login', lead: 'Already have a password?', label: 'Sign In' }}
       >
-        <Link to={passwordHref} className={`${BUTTONS.primary} w-full`}>
-          Set a Password
-        </Link>
+        <ActionLink to={passwordHref}>Set a Password</ActionLink>
       </AuthShell>
     </>
   )

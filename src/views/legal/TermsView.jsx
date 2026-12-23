@@ -1,4 +1,3 @@
-import LegalPage from '@components/page-bands/LegalPage'
 import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import {
@@ -9,6 +8,7 @@ import {
 } from '@constants/navigation/NavigationConstants'
 import { TERMS as SECOND_SITE } from '@constants/taylorwebsite/TaylorwebsiteLegalConstants'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
+import LegalDocument from './parts/LegalDocument'
 
 // A fixed grace period after a failed payment, so a client can plan and the term never depends on someone remembering.
 const GRACE_DAYS = 10
@@ -205,20 +205,14 @@ export default function TermsView() {
           { name: 'Terms of Service', path: '/terms' },
         ])}
       />
-      <LegalPage
+      <LegalDocument
         {...DOC}
         footer={{
           heading: 'Questions About These Terms',
           body: (
             <>
               Ask before you sign rather than after. Write to{' '}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="text-[color:var(--link)] underline underline-offset-[3px] hover:text-ink"
-              >
-                {SUPPORT_EMAIL}
-              </a>{' '}
-              or call {COMPANY_PHONE}.
+              <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> or call {COMPANY_PHONE}.
             </>
           ),
         }}

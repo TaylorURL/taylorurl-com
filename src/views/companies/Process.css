@@ -1,0 +1,191 @@
+/* One square is one day: 28 across, then the time after launch. Down the side on a phone. */
+.tu-process {
+  --day: 26px;
+}
+.tu-process-key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  font-weight: 600;
+}
+.tu-process-key::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: var(--tu-blue);
+}
+.tu-process-weeks {
+  display: none;
+}
+.tu-process-steps {
+  margin-top: 36px;
+}
+.tu-process-steps > li {
+  display: grid;
+  grid-template: auto auto 1fr / 22px minmax(0, 1fr);
+  column-gap: 20px;
+  padding-bottom: 44px;
+  background: linear-gradient(var(--tu-line), var(--tu-line)) 10px 0 / 2px 100% no-repeat;
+}
+.tu-process-steps > li:last-child {
+  padding-bottom: 0;
+}
+.tu-process-bar {
+  position: relative;
+  grid-row: 1 / 4;
+  align-self: start;
+  height: calc(var(--days) * var(--day));
+  background: repeating-linear-gradient(
+    var(--tu-blue) 0 calc(var(--day) - 4px),
+    var(--tu-white) 0 var(--day)
+  );
+}
+.tu-process-bar.is-open {
+  height: 100%;
+  background: var(--tu-navy);
+}
+/* Launch day. */
+.tu-process-bar.is-live::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 4px;
+  height: 22px;
+  background: var(--tu-mark);
+}
+.tu-process-steps h2 {
+  font-size: clamp(30px, 3.1vw, 46px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.tu-process-when {
+  margin-top: 6px;
+  color: var(--tu-blue);
+  font-size: 20px;
+  font-weight: 600;
+}
+.tu-process-parts {
+  display: grid;
+  gap: 16px 36px;
+  margin-top: 16px;
+}
+.tu-process-parts dt {
+  font-weight: 700;
+}
+.tu-process-parts dd {
+  max-width: 24em;
+  font-size: 19px;
+}
+
+@media (min-width: 900px) {
+  .tu-process {
+    --day: calc((100vw - 2 * var(--tu-gut)) / 30);
+    padding-bottom: clamp(56px, 7vw, 108px);
+  }
+  .tu-process-weeks,
+  .tu-process-steps > li {
+    display: grid;
+    grid-template-columns: repeat(30, minmax(0, 1fr));
+  }
+  .tu-process-weeks {
+    position: sticky;
+    z-index: 1;
+    top: var(--nav-height);
+    margin-top: 40px;
+    border-bottom: 2px solid var(--tu-navy);
+    background: var(--tu-white);
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .tu-process-weeks span {
+    grid-column: span 7;
+    padding: 12px 0 10px;
+  }
+  .tu-process-weeks span:last-child {
+    grid-column: span 2;
+  }
+  .tu-process-steps {
+    margin-top: 0;
+    padding-top: 28px;
+  }
+  .tu-process-steps > li {
+    grid-template-rows: auto;
+    column-gap: 0;
+    padding-bottom: 60px;
+    /* The whole four weeks behind each step, so its length reads against them. */
+    background: repeating-linear-gradient(
+        90deg,
+        var(--tu-pale) 0 calc(var(--day) - 4px),
+        var(--tu-white) 0 var(--day)
+      )
+      0 0 / calc(28 * var(--day)) calc(var(--day) - 4px) no-repeat;
+  }
+  .tu-process-bar {
+    grid-row: 1;
+    grid-column: var(--from) / span var(--days);
+    align-self: start;
+    height: calc(var(--day) - 4px);
+    background: repeating-linear-gradient(
+      90deg,
+      var(--tu-blue) 0 calc(var(--day) - 4px),
+      var(--tu-white) 0 var(--day)
+    );
+  }
+  .tu-process-bar.is-open {
+    height: calc(var(--day) - 4px);
+    margin-right: calc(-1 * var(--tu-gut));
+  }
+  .tu-process-bar.is-live::after {
+    inset: 0 4px 0 auto;
+    width: calc(var(--day) - 4px);
+    height: auto;
+  }
+  .tu-process-name,
+  .tu-process-parts {
+    grid-column: var(--text) / span 15;
+    padding: 0 24px 0 0;
+  }
+  .tu-process-name {
+    display: flex;
+    grid-row: 2;
+    align-items: baseline;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .tu-process-when {
+    margin: 0;
+  }
+  .tu-process-parts {
+    grid-row: 3;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 14px;
+    margin: 0;
+  }
+}
+
+.tu-process-bring {
+  display: grid;
+  gap: 28px clamp(40px, 6vw, 96px);
+}
+.tu-process-bring h2 {
+  font-size: clamp(32px, 4.3vw, 62px);
+  letter-spacing: -0.035em;
+}
+.tu-process-bring li {
+  padding: 14px 0;
+  border-top: 2px solid var(--tu-line);
+  font-size: clamp(21px, 2vw, 29px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tu-process-bring li:first-child {
+  border: 0;
+  padding-top: 0;
+}
+@media (min-width: 900px) {
+  .tu-process-bring {
+    grid-template-columns: 5fr 6fr;
+  }
+}

@@ -1,11 +1,19 @@
-import { CallToAction } from '@components/kit/CallToAction'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Questions } from '@components/kit/Questions'
-import { Section } from '@components/kit/Section'
-import { SectionHead } from '@components/kit/SectionHead'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ActionLink } from '@components/site/ActionLink'
+import { Band } from '@components/site/Band'
+import { ClientShot } from '@components/site/ClientShot'
+import { Closing } from '@components/site/Closing'
+import { Fields } from '@components/site/Fields'
+import { Message } from '@components/site/Message'
+import { Opening } from '@components/site/Opening'
+import { Question } from '@components/site/Question'
 import SEO from '@components/seo/SEO'
-import { PORTFOLIO_AVERAGES } from '@constants/portfolio/PortfolioConstants'
+import { ABOUT } from '@constants/pages/AboutConstants'
+import { PORTFOLIO_AVERAGES, PORTFOLIO_PROJECTS } from '@constants/portfolio/PortfolioConstants'
 import { breadcrumbSchema, faqSchema } from '@constants/seo/SEOConstants'
+import { retryable } from '@utils/loading/RetryImageUtility'
+import './FAQ.css'
 
 const FAQ_CATEGORIES = [
   {
@@ -17,7 +25,7 @@ const FAQ_CATEGORIES = [
       },
       {
         q: 'Who do you build websites for?',
-        a: 'Small businesses around Baytown and Houston. Live right now: a barber shop, a print shop, a barge fleeting yard on the bay, an industrial scale repair shop, a real estate agent, and a youth football league. If you serve a local area and most of your work comes from people near you, you are the kind of client I work with.',
+        a: 'Small businesses around Baytown and Houston. Live right now: a barber shop, a print shop, a barge fleeting yard on the bay, an industrial scale repair shop, a real estate agent, and a youth football camp. If you serve a local area and most of your work comes from people near you, you are the kind of client I work with.',
       },
       {
         q: 'How long does a build take?',
@@ -81,8 +89,91 @@ const FAQ_CATEGORIES = [
   },
 ]
 
-// Native disclosures, so every answer is in the prerendered page and the FAQPage schema even when closed.
+const ALL = FAQ_CATEGORIES.flatMap(category => category.questions)
+
+/** Words offered under the box. Each is in at least one answer. */
+const TRIES = ['cost', 'how long', 'photos', 'domain', 'WordPress', 'monthly']
+
+const wordsOf = typed => typed.toLowerCase().replaceAll("'", '’').split(/\s+/).filter(Boolean)
+
+const holds = ({ q, a }, words) => {
+  const text = `${q} ${a}`.toLowerCase()
+  return words.every(word => text.includes(word))
+}
+
+// The sites the answer on who they are for names.
+const NAMED = [
+  ['faded-barber-shop', 'phone'],
+  ['impressiva-printing'],
+  ['dylan-jordan-real-estate'],
+  ['dickinson-bayou-fleeting'],
+  ['setx-football'],
+].map(([slug, shape]) => ({ shape, project: PORTFOLIO_PROJECTS.find(site => site.slug === slug) }))
+
+function NamedSites() {
+  return (
+    <ul className="tu-faq-sites">
+      {NAMED.map(({ project, shape }) => (
+        <li key={project.slug}>
+          <Link to={`/portfolio/${project.slug}`}>
+            <ClientShot project={project} shape={shape} sizes="(min-width: 900px) 36vw, 100vw" />
+            <span>{project.name}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Me() {
+  return (
+    <img
+      className="tu-faq-me"
+      src="/images/trenton-taylor-photo-720.webp"
+      srcSet="/images/trenton-taylor-photo-720.webp 720w, /images/trenton-taylor-photo-1440.webp 1440w"
+      sizes="(min-width: 900px) 60vw, 180vw"
+      alt={ABOUT.photo.alt}
+      width="1440"
+      height="786"
+      loading="lazy"
+      decoding="async"
+      {...retryable()}
+    />
+  )
+}
+
+/** The picture that belongs to an answer, by its question. */
+const PICTURES = {
+  'Who do you build websites for?': NamedSites,
+  'How is this different from working with an agency?': Me,
+}
+
+/** The text with every looked-for word marked. */
+function Marked({ words, children }) {
+  if (!words.length) return children
+  const any = words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+  return children
+    .split(new RegExp(`(${any})`, 'gi'))
+    .map((part, index) => (index % 2 ? <mark key={index}>{part}</mark> : part))
+}
+
+// Every answer is open in the prerendered page; the box only hides what does not match.
 export default function FAQView() {
+  const [typed, setTyped] = useState('')
+  const answers = useRef(null)
+  const words = wordsOf(typed)
+  const groups = FAQ_CATEGORIES.map(category => ({
+    ...category,
+    questions: category.questions.filter(item => holds(item, words)),
+  })).filter(category => category.questions.length)
+  const found = groups.reduce((sum, category) => sum + category.questions.length, 0)
+
+  const submit = event => {
+    event.preventDefault()
+    answers.current.scrollIntoView()
+    answers.current.focus({ preventScroll: true })
+  }
+
   return (
     <>
       <SEO
@@ -94,29 +185,99 @@ export default function FAQView() {
             { name: 'Home', path: '/' },
             { name: 'FAQ', path: '/faq' },
           ]),
-          faqSchema(FAQ_CATEGORIES.flatMap(cat => cat.questions)),
+          faqSchema(ALL),
         ]}
       />
 
-      <PageIntro
+      <Opening
+        className="tu-faq-top"
         title="What owners ask before they hire me."
         lead="Timelines, what it costs, who owns the site, and what happens after launch."
+      >
+        <Fields as="form" role="search" className="tu-faq-find" onSubmit={submit}>
+          <div>
+            <label htmlFor="faq-find">Find a question</label>
+            <input
+              id="faq-find"
+              type="search"
+              autoComplete="off"
+              enterKeyHint="search"
+              placeholder="Type a word"
+              value={typed}
+              onChange={event => setTyped(event.target.value)}
+              onKeyDown={event => event.key === 'Escape' && setTyped('')}
+            />
+            <p className="tu-hint" role="status">
+              {words.length ? `${found} of ${ALL.length} questions` : `${ALL.length} questions`}
+            </p>
+          </div>
+          <div className="tu-faq-tries">
+            {TRIES.map(word => (
+              <button
+                key={word}
+                type="button"
+                className="tu-act is-text"
+                onClick={() => setTyped(word)}
+              >
+                {word}
+              </button>
+            ))}
+          </div>
+        </Fields>
+      </Opening>
+
+      <div ref={answers} tabIndex={-1} className="tu-faq">
+        {groups.map(({ title, questions }) => (
+          <Band
+            key={title}
+            ground={title === FAQ_CATEGORIES[1].title ? 'pale' : 'white'}
+            className="tu-faq-group"
+          >
+            <h2>{title}</h2>
+            <ul>
+              {questions.map(({ q, a }) => {
+                const Picture = PICTURES[q]
+                return (
+                  <li key={q} className={q === ALL[0].q ? 'tu-faq-first' : undefined}>
+                    {q === ALL[0].q ? (
+                      <Question as="h3">
+                        <Marked words={words}>{q}</Marked>
+                      </Question>
+                    ) : (
+                      <Message as="h3" size="large">
+                        <Marked words={words}>{q}</Marked>
+                      </Message>
+                    )}
+                    <p>
+                      <Marked words={words}>{a}</Marked>
+                    </p>
+                    {Picture && <Picture />}
+                  </li>
+                )
+              })}
+            </ul>
+          </Band>
+        ))}
+        {!found && (
+          <Band className="tu-faq-group">
+            <h2>Nothing here says that.</h2>
+            <div className="tu-acts mt-8">
+              <ActionLink href="#text-me">Ask me instead</ActionLink>
+              <button type="button" className="tu-act is-text" onClick={() => setTyped('')}>
+                Show every question
+              </button>
+            </div>
+          </Band>
+        )}
+      </div>
+
+      <Closing
+        text={
+          found
+            ? 'Hi Trenton. I have a question your page doesn’t answer.'
+            : `Hi Trenton. I have a question about ${typed.trim()}.`
+        }
       />
-
-      {FAQ_CATEGORIES.map((category, index) => (
-        <Section
-          key={category.title}
-          label={category.title}
-          tight
-          className={index === 0 ? '!pt-6' : ''}
-          inner="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
-        >
-          <SectionHead title={category.title} className="self-start lg:mb-0" />
-          <Questions items={category.questions} />
-        </Section>
-      ))}
-
-      <CallToAction title="Still have a question?" />
     </>
   )
 }

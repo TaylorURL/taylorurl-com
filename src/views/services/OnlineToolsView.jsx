@@ -1,13 +1,14 @@
 import SEO from '@components/seo/SEO'
-import { TextLink } from '@components/kit/TextLink'
-import { TYPE } from '@constants/kit/KitStyleConstants'
+import { ActionLink } from '@components/site/ActionLink'
 import { ToolPaypal } from '@components/marks/ToolPaypal'
 import { ToolSquare } from '@components/marks/ToolSquare'
 import { ToolStripe } from '@components/marks/ToolStripe'
 import { serves } from '@constants/navigation/NavigationConstants'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
-import ServiceLanding, { ItemAnswer, NameList } from './parts/ServiceLanding'
+import BookingExample from './parts/examples/BookingExample'
+import ServiceActions from './parts/ServiceActions'
+import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
 
 // Has its own view because it must name the payment and booking accounts.
 // ServiceDetailConstants still holds its name, summary and path, so cards, menus and the sitemap need not know.
@@ -56,7 +57,7 @@ const PLATFORMS = [
   { name: 'ServiceTitan' },
   { name: 'QuickBooks' },
   { name: 'Toast' },
-  { name: 'Anything else with an API', quiet: true },
+  { name: 'Anything else with an API' },
 ]
 
 const PLATFORM_NOTE =
@@ -65,8 +66,19 @@ const PLATFORM_NOTE =
 function Platforms() {
   return (
     <>
-      <NameList items={PLATFORMS} className="lg:!grid-cols-3" />
-      <p className={`${TYPE.small} mt-6 max-w-[640px]`}>{PLATFORM_NOTE}</p>
+      <p className="tu-sv-platforms-lead">
+        Each one is opened in your business’s name and set up inside your own account. Nothing holds
+        the site hostage to an account somebody else owns.
+      </p>
+      <ul className="tu-sv-platforms">
+        {PLATFORMS.map(({ name, mark: Mark }) => (
+          <li key={name}>
+            {Mark && <Mark aria-hidden="true" />}
+            {name}
+          </li>
+        ))}
+      </ul>
+      <p className="tu-sv-tag">{PLATFORM_NOTE}</p>
     </>
   )
 }
@@ -75,14 +87,13 @@ const SECTIONS = [
   {
     id: 'platforms',
     title: 'The accounts the money and the bookings run through',
-    lede: 'Each one is opened in your business’s name and set up inside your own account. Nothing holds the site hostage to an account somebody else owns.',
     content: <Platforms />,
   },
 ]
 
 const EXAMPLE = {
   host: 'baytowngokarts.com',
-  line: 'Kart heats, bounce houses, and a party room in Baytown. Ticket bundles and party rentals go into a cart and out through Stripe Checkout, so a parent planning Saturday can book without calling.',
+  line: 'Kart heats, bounce houses, and a party room in Baytown. Ticket bundles and party packages go into a cart and out through Stripe Checkout, and a call locks in the party date.',
 }
 
 const FIT = [
@@ -119,7 +130,9 @@ const QUESTIONS = [
         </p>
         {PROCESS && (
           <p>
-            <TextLink to={PROCESS.to} label={PROCESS.label} />
+            <ActionLink to={PROCESS.to} kind="text">
+              {PROCESS.label}
+            </ActionLink>
           </p>
         )}
       </>
@@ -159,16 +172,21 @@ export default function OnlineToolsView() {
           },
         ]}
       />
-      <ServiceLanding
+      <BookingExample
         title="Take the booking while you are on a job."
         lead="A slot booked from a phone at night, an order placed ahead, and the money landing in your account. Built into the site and wired to the software you already run."
-        facts={FACTS}
+        actions={<ServiceActions />}
+      />
+      <ServiceLanding
         covers={COVERS}
+        look="lead"
         sections={SECTIONS}
         example={EXAMPLE}
-        questions={QUESTIONS}
+        cost={QUESTIONS[2]}
+        facts={FACTS}
+        questions={QUESTIONS.slice(0, 2)}
         related={relatedServices(SLUG, RELATED)}
-        cta="Take the booking on the site."
+        closing="Hi Trenton. I want people to book on my site."
       />
     </div>
   )

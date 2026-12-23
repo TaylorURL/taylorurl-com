@@ -1,17 +1,25 @@
-import { CallToAction } from '@components/kit/CallToAction'
-import { Grid } from '@components/kit/Grid'
-import { LinkCard } from '@components/kit/LinkCard'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Section } from '@components/kit/Section'
-import { SectionHead } from '@components/kit/SectionHead'
+import './industries.css'
+import { Link } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
+import { ActionLink } from '@components/site/ActionLink'
+import { Band } from '@components/site/Band'
+import { CallLink } from '@components/site/CallLink'
+import { ClientShot } from '@components/site/ClientShot'
+import { Closing } from '@components/site/Closing'
+import { detailOf, studyHref } from '@utils/portfolio/WorkUtility'
+import { COMPANY_PHONE, START_LINK } from '@constants/navigation/NavigationConstants'
 import { TRADES } from '@constants/towns-and-trades/TradeConstants'
 import { groupsWith } from '@constants/towns-and-trades/IndustryConstants'
 import { AREAS } from '@constants/towns-and-trades/AreaConstants'
+import { portfolioProofFor } from '@constants/portfolio/PortfolioConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
+import TradeScene from './parts/TradeScene'
 
 const DESCRIPTION =
   'Website work by trade around Baytown and Houston. What each kind of site has to do, the software it runs beside, and the local work already live.'
+
+// The pictures under the title, left to right. A narrower window drops them from the end.
+const STRIP = ['roofing', 'printing', 'towing', 'restaurant', 'auto-repair', 'law-firm']
 
 export default function IndustriesView() {
   const groups = groupsWith(TRADES)
@@ -48,43 +56,87 @@ export default function IndustriesView() {
         ]}
       />
 
-      <PageIntro
-        title="Websites built around your trade."
-        lead="Each trade has a page: what the site has to do, the software it runs beside, and the work already live nearby."
-      />
+      <Band className="tu-trades-top">
+        <h1>Websites built around your trade.</h1>
+        <div>
+          <p>
+            Each trade has a page: what the site has to do, the software it runs beside, and the
+            work already live nearby.
+          </p>
+          <div className="tu-acts">
+            <CallLink place="intro" kind="fill">
+              Call {COMPANY_PHONE}
+            </CallLink>
+            <ActionLink to={START_LINK.to} kind="text">
+              {START_LINK.label}
+            </ActionLink>
+          </div>
+        </div>
+      </Band>
+      <div className="tu-trades-strip">
+        {STRIP.map(id => (
+          <TradeScene key={id} trade={id} />
+        ))}
+      </div>
 
-      {groups.map((group, index) => (
-        <Section
-          key={group.id}
-          id={group.id}
-          label={group.name}
-          tight
-          className={index === 0 ? '!pt-4' : ''}
-        >
-          <SectionHead title={group.name} />
-          <Grid cols={3}>
-            {group.trades.map(trade => (
-              <LinkCard
-                key={trade.id}
-                to={`/industries/${trade.id}`}
-                title={trade.name}
-                body={trade.needs[0]}
-              />
-            ))}
-          </Grid>
-        </Section>
-      ))}
+      {groups.map((group, index) => {
+        const live = group.trades.flatMap(trade =>
+          portfolioProofFor(trade.id).filter(project => project.kind === 'client')
+        )
+        return (
+          <Band
+            key={group.id}
+            id={group.id}
+            ground={index % 2 ? 'pale' : 'white'}
+            className={`tu-trades-group ${live.length || group.trades.length < 5 ? '' : 'is-long'}`.trim()}
+          >
+            <div className="tu-trades-about">
+              <h2>{group.name}</h2>
+              <p>{group.summary}</p>
+              {live.length > 0 && (
+                <Link to={studyHref(live[0])}>
+                  <ClientShot project={live[0]} sizes="(min-width: 1000px) 34vw, 100vw" />
+                  <span>
+                    <b>{live[0].name}</b> {detailOf(live[0])}
+                  </span>
+                </Link>
+              )}
+            </div>
+            <ul className="tu-trades-list">
+              {group.trades.map(trade => {
+                const client = portfolioProofFor(trade.id).find(
+                  project => project.kind === 'client'
+                )
+                return (
+                  <li key={trade.id}>
+                    <Link to={`/industries/${trade.id}`}>
+                      <TradeScene trade={trade.id} />
+                      <span>
+                        <b>{trade.name}</b>
+                        <span>{trade.needs[0]}</span>
+                        {client && <em>Live: {client.name}</em>}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </Band>
+        )
+      })}
 
-      <Section id="industries-towns" label="Towns" tight>
-        <SectionHead title="Towns these sites get built for" />
-        <Grid cols={4} className="grid-cols-2">
+      <Band ground="navy" id="industries-towns" className="tu-trade-towns">
+        <h2>Towns these sites get built for</h2>
+        <ul>
           {AREAS.map(area => (
-            <LinkCard key={area.slug} to={`/areas/${area.slug}`} title={area.name} />
+            <li key={area.slug}>
+              <Link to={`/areas/${area.slug}`}>{area.name}</Link>
+            </li>
           ))}
-        </Grid>
-      </Section>
+        </ul>
+      </Band>
 
-      <CallToAction title="Tell me about your shop." />
+      <Closing text="Hi Trenton. I run a small business and I need a website." />
     </>
   )
 }

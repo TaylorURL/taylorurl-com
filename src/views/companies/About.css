@@ -1,0 +1,124 @@
+.tu-about-top {
+  padding: 0 0 clamp(40px, 5vw, 72px);
+}
+.tu-about-top img {
+  width: 100%;
+  aspect-ratio: 1.34;
+  object-fit: cover;
+  object-position: right;
+}
+.tu-about-name {
+  --px: clamp(7px, 0.9vw, 13px);
+  position: relative;
+  margin: -0.8em 0 0 var(--tu-gut);
+  padding: 0.24em 0.36em calc(0.3em + 2 * var(--px));
+  font-size: min(9.6vw, 118px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.tu-about-lead {
+  display: grid;
+  gap: 24px;
+  padding: 24px var(--tu-gut) 0;
+}
+.tu-about-lead > p {
+  font-size: clamp(21px, 1.75vw, 27px);
+  line-height: 1.35;
+}
+.tu-about-caption {
+  max-width: 36em;
+  margin-top: 32px;
+  padding: 0 var(--tu-gut);
+  color: var(--tu-soft);
+}
+@media (min-width: 900px) {
+  .tu-about-top {
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1fr) min(66%, max(640px, 125svh - 180px));
+  }
+  .tu-about-top img {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .tu-about-name {
+    grid-area: 2 / 1 / 3 / 3;
+    align-self: end;
+    margin-bottom: -0.62em;
+  }
+  .tu-about-lead {
+    grid-area: 1 / 1 / 2 / 2;
+    padding: clamp(32px, 4.4vw, 64px) 32px 0 var(--tu-gut);
+  }
+  .tu-about-caption {
+    grid-area: 3 / 2 / 4 / 3;
+    margin-top: 88px;
+    padding-left: 0;
+  }
+}
+
+.tu-about-texts {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.tu-about-texts .tu-msg {
+  --px: clamp(6px, 0.75vw, 11px);
+  font-size: clamp(27px, 4.3vw, 62px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+.tu-about-texts + .tu-answer {
+  margin-top: 40px;
+}
+
+.tu-about-why,
+.tu-about-place {
+  display: grid;
+  gap: 28px clamp(40px, 6vw, 96px);
+}
+.tu-about-why > div {
+  display: grid;
+  gap: 1em;
+  max-width: 32em;
+  font-size: clamp(19px, 1.5vw, 22px);
+  line-height: 1.5;
+}
+.tu-about-why h2 {
+  max-width: 100%;
+  font-size: clamp(32px, 4.3vw, 62px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.tu-about-place a {
+  display: inline-block;
+  margin: -9px 0;
+  padding: 9px 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.tu-about-place h2 {
+  font-size: min(15.5vw, 190px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+.tu-about-place > div {
+  display: grid;
+  gap: 20px;
+  align-content: end;
+  max-width: 30em;
+}
+@media (min-width: 900px) {
+  .tu-about-why {
+    grid-template-columns: 5fr 6fr;
+  }
+  .tu-about-place > div {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px clamp(40px, 6vw, 96px);
+    max-width: none;
+  }
+}

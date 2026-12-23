@@ -1,0 +1,50 @@
+/* taylor.website's accent. The studio's blue ground, its buttons and the visitor's voice turn yellow
+   and navy here; blue is left to the logo and to links in long text. Same names as site.css, one
+   class heavier, so every shared page takes it with no change of its own. */
+
+.tu-shell :is(.tu, .tu-on-white, .tu-on-pale) {
+  --tu-pale: #f3f1ea;
+  --tu-you: #ffd52e;
+  --tu-you-ink: #071a3d;
+  --tu-act: #071a3d;
+  --tu-act-hi: #ffd52e;
+  --tu-act-hi-ink: #071a3d;
+  --accent: #071a3d;
+}
+.tu-shell .tu-on-blue {
+  --tu-ground: #ffd52e;
+  --tu-ink: #071a3d;
+  --tu-soft: #2c3b5c;
+  --tu-line: #071a3d;
+  --tu-mark: #fff;
+  --tu-you: #071a3d;
+  --tu-you-ink: #fff;
+  --tu-me: #fff;
+  --tu-me-ink: #071a3d;
+  --tu-act: #071a3d;
+  --tu-act-ink: #fff;
+  --tu-act-hi: #fff;
+  --tu-act-hi-ink: #071a3d;
+  --accent: #071a3d;
+}
+.tu-shell .tu-on-navy {
+  --tu-you: #ffd52e;
+  --tu-you-ink: #071a3d;
+  --tu-act: #ffd52e;
+  --tu-act-ink: #071a3d;
+}
+.tu-shell .tu-on-blue .tu-fields {
+  --tu-edge: #071a3d;
+}
+/* This site's button says more than the studio's, and ran the phone icon over the logo. */
+@media (max-width: 400px) {
+  .tu-shell .tu-bar-end .tu-act {
+    padding: 0 9px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 371px) {
+  .tu-shell .tu-bar-call {
+    display: none;
+  }
+}

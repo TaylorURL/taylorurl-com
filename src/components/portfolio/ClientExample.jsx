@@ -1,44 +1,73 @@
-import { DeviceShowcase } from '@components/kit/DeviceShowcase'
-import { Grid } from '@components/kit/Grid'
-import { Section } from '@components/kit/Section'
-import { TextLink } from '@components/kit/TextLink'
-import { WorkCard } from '@components/kit/WorkCard'
-import { TYPE } from '@constants/kit/KitStyleConstants'
-import { detailOf, studyHref } from '../../utils/portfolio/WorkUtility'
+import './client-example.css'
+import { Link } from 'react-router-dom'
+import { ActionLink } from '@components/site/ActionLink'
+import { Answer } from '@components/site/Answer'
+import { Band } from '@components/site/Band'
+import { ClientBand } from '@components/site/ClientBand'
+import { ClientShot } from '@components/site/ClientShot'
+import { clientFact } from '@constants/portfolio/ClientFactConstants'
+import { detailOf, studyHref } from '@utils/portfolio/WorkUtility'
 
-/** One client site as a trade or town page's example: summary, laptop and phone shots, links, and more sites as cards. */
-export default function ClientExample({ project, title, body, more = [], moreTitle, label }) {
+/**
+ * One client's site across the page in its own colours, as a town or trade page's proof. `named` says
+ * whose it is, for a `body` that doesn't.
+ */
+export function ClientExample({ project, title, body, named = false }) {
   return (
-    <Section label={label}>
-      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-14">
-        <div className="min-w-0">
-          <h2 className={TYPE.h2}>{title}</h2>
-          {body && <p className={`${TYPE.body} mt-4`}>{body}</p>}
-          <div className="mt-7 flex flex-wrap gap-x-7 gap-y-3">
-            {project.hasStudy && <TextLink to={studyHref(project)} label="Read the Case Study" />}
-            <TextLink href={project.url} label="Visit the Site" />
-          </div>
-        </div>
-        <div className="min-w-0">
-          <DeviceShowcase project={project} />
-        </div>
-      </div>
-
-      {more.length > 0 && (
-        <div className="mt-16 sm:mt-20">
-          {moreTitle && <h3 className={`${TYPE.h3} mb-6`}>{moreTitle}</h3>}
-          <Grid cols={3}>
-            {more.map(site => (
-              <WorkCard
-                key={site.slug}
-                project={site}
-                to={studyHref(site)}
-                detail={detailOf(site)}
-              />
-            ))}
-          </Grid>
-        </div>
+    <ClientBand project={project} className="tu-proof">
+      <Answer as="h2">{title}</Answer>
+      <p>{body}</p>
+      {named && (
+        <p>
+          <b>{project.name}.</b> {clientFact(project)}
+        </p>
       )}
-    </Section>
+      <div className="tu-acts">
+        <ActionLink to={studyHref(project)}>See how it was built</ActionLink>
+        <ActionLink href={project.url} kind="text">
+          {project.displayUrl}
+        </ActionLink>
+      </div>
+    </ClientBand>
+  )
+}
+
+/**
+ * More client sites, one to a row, then the `named` ones as links by name. `visit` adds a link to each
+ * row's live site.
+ */
+export function ClientRows({ title, projects, named = [], visit = false }) {
+  return (
+    <Band className="tu-more">
+      <h2>{title}</h2>
+      <ul>
+        {projects.map(project => (
+          <li key={project.slug}>
+            <Link to={studyHref(project)}>
+              <ClientShot project={project} sizes="(min-width: 900px) 42vw, 100vw" />
+              <span>
+                <b>{project.name}</b>
+                <small>{detailOf(project)}</small>
+              </span>
+              <span>{clientFact(project)}</span>
+            </Link>
+            {visit && (
+              <ActionLink href={project.url} kind="text">
+                {project.displayUrl}
+              </ActionLink>
+            )}
+          </li>
+        ))}
+      </ul>
+      {named.length > 0 && (
+        <ul className="tu-more-named">
+          {named.map(project => (
+            <li key={project.slug}>
+              <Link to={studyHref(project)}>{project.name}</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Band>
   )
 }

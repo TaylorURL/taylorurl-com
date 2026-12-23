@@ -1,7 +1,7 @@
-import LegalPage from '@components/page-bands/LegalPage'
 import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { BRAND_NAME, SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
+import LegalDocument from './parts/LegalDocument'
 
 // Limits reselling the code, not commercial use: running the business is what every client's site is for.
 const RESTRICTIONS = [
@@ -51,9 +51,9 @@ It is not about your business, your content, or your customers. The short versio
         {RESTRICTIONS.map((item, index) => (
           <div key={item.title}>
             <h3>
-              <span className="tabular-nums">{index + 1}.</span> {item.title}
+              <span>{index + 1}.</span> {item.title}
             </h3>
-            <p className="!mt-2">{item.description}</p>
+            <p>{item.description}</p>
           </div>
         ))}
       </div>
@@ -101,7 +101,7 @@ export default function LicenseView() {
         ])}
         noIndex
       />
-      <LegalPage
+      <LegalDocument
         title="License"
         description="What you may do with the software behind your site, and what stays with us."
         effectiveDate="September 4, 2026"
@@ -119,20 +119,15 @@ export default function LicenseView() {
           body: (
             <>
               For licensing questions or permissions, contact us at{' '}
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="text-[color:var(--link)] underline underline-offset-[3px] hover:text-ink"
-              >
-                {SUPPORT_EMAIL}
-              </a>
+              <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
             </>
           ),
         }}
       >
-        <p className="mt-8 text-[14px] leading-[1.5] text-ink-mute">
+        <p>
           Copyright (c) 2026 TaylorURL LLC, a Texas limited liability company. All rights reserved.
         </p>
-      </LegalPage>
+      </LegalDocument>
     </>
   )
 }

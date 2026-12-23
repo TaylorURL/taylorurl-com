@@ -1,10 +1,11 @@
-import { Check } from 'lucide-react'
-import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import { clock, creep } from '@utils/tools/ProgressUtility'
+import { useState } from 'react'
+import { MINUTE_MS, clock, scaleOf } from '@utils/tools/ProgressUtility'
+
+const TICKS = [10, 20, 30, 40, 50, 60]
 
 /**
- * Progress for a check that takes about a minute. The bar is an estimate that never fills until
- * the report arrives; the elapsed clock is exact.
+ * Progress for a check that takes about a minute, drawn on the time it is taking. Each stage fills
+ * the scale from when it began to when it ended, and the hand stands at now.
  *
  * @param {object} props
  * @param {string} props.address The address being read, shown as typed.
@@ -14,68 +15,65 @@ import { clock, creep } from '@utils/tools/ProgressUtility'
  * @param {string} [props.note] What the reader is told about the wait.
  */
 export default function CheckProgress({ address, elapsed, stages, at, note }) {
-  const share = creep(elapsed)
   const current = Math.min(Math.max(at, 0), stages.length - 1)
+  const [began, setBegan] = useState([0])
+  if (began.length <= current) {
+    setBegan([...began, ...Array(current + 1 - began.length).fill(elapsed)])
+  }
+
+  const scale = scaleOf(elapsed)
+  const along = ms => `${(ms / scale) * 100}%`
 
   return (
-    <div className={`${CARD} p-6 sm:p-8`}>
-      <p className={TYPE.label}>Checking</p>
-      <p className="mt-1.5 break-all text-[17px] font-medium text-ink">{address}</p>
-
-      <div className="mt-7 flex items-baseline justify-between gap-4">
-        <span className={TYPE.small}>Elapsed</span>
-        <span aria-hidden="true" className="text-[15px] font-medium tabular-nums text-ink">
-          {clock(elapsed)}
-        </span>
-      </div>
+    <div className="tu-check">
+      <p className="tu-check-what">
+        Checking <b>{address}</b>
+      </p>
 
       <div
-        className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]"
+        className="tu-check-bar"
         role="progressbar"
+        aria-label="The check"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuetext="Working"
       >
-        {/* State updates four times a second; the short CSS transition keeps the bar from stepping. */}
-        <div
-          className="h-full w-full origin-left rounded-full bg-[var(--blue)] transition-transform duration-200 ease-linear"
-          style={{ transform: `scaleX(${share})` }}
-        />
+        {began.slice(0, current + 1).map((from, index) => (
+          <i
+            key={stages[index]}
+            style={{ left: along(from), width: along((began[index + 1] ?? elapsed) - from) }}
+          />
+        ))}
+        {TICKS.map(second => (
+          <span
+            key={second}
+            className={second * 1000 < elapsed ? 'is-past' : undefined}
+            style={{ right: `${100 - ((second * 1000) / scale) * 100}%` }}
+          >
+            {second === MINUTE_MS / 1000 ? '1 min' : second}
+          </span>
+        ))}
+        <b aria-hidden="true" style={{ left: along(elapsed) }}>
+          <small>{clock(elapsed)}</small>
+        </b>
       </div>
 
-      <ol className="mt-7 space-y-3.5">
-        {stages.map((label, index) => {
-          const done = index < current
-          const inHand = index === current
-          return (
-            <li key={label} className="flex items-start gap-3">
-              <span className="mt-[3px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/[0.06]">
-                {done ? (
-                  <Check
-                    className="h-3 w-3 text-[color:var(--link)]"
-                    strokeWidth={3}
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className={`block h-1.5 w-1.5 rounded-full ${
-                      inHand ? 'bg-[var(--blue)]' : 'bg-white/[0.18]'
-                    }`}
-                  />
-                )}
-              </span>
-              <span
-                className={`text-[15px] leading-[1.55] ${inHand ? 'text-ink' : 'text-ink-mute'}`}
-              >
-                {label}
-              </span>
-            </li>
-          )
-        })}
+      <ol className="tu-check-stages">
+        {stages.map((label, index) => (
+          <li
+            key={label}
+            className={index < current ? 'is-done' : index === current ? 'is-now' : undefined}
+          >
+            {label}
+            <span aria-hidden="true">
+              {index < current && clock(began[index + 1] ?? elapsed)}
+              {index === current && 'Now'}
+            </span>
+          </li>
+        ))}
       </ol>
 
-      {note && <p className={`${TYPE.small} mt-7`}>{note}</p>}
+      {note && <p className="tu-check-note">{note}</p>}
 
       <p role="status" aria-live="polite" className="sr-only">
         {stages[current]}

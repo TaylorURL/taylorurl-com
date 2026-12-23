@@ -1,0 +1,225 @@
+/* A case study: the name on the client's loudest colour, standing on their whole site. */
+
+.tu-study-top {
+  padding: 0;
+}
+.tu-study-top .tu-shot {
+  aspect-ratio: 375 / 600;
+}
+.tu-study-name {
+  padding: 26px var(--tu-gut) 28px;
+}
+.tu-study-name h1 {
+  font-size: min(13.6vw, 64px);
+  font-weight: 700;
+  line-height: 0.93;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.tu-study-name h1.is-long {
+  font-size: min(11.4vw, 56px);
+}
+.tu-study-lead {
+  max-width: 24em;
+  margin-top: 14px;
+  font-size: clamp(19px, 1.75vw, 27px);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.tu-study-visit-it {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 18px;
+  font-weight: 600;
+}
+.tu-study-does h2,
+.tu-study-visit h2,
+.tu-study-build h2,
+.tu-study-speed h2,
+.tu-study-said h2 {
+  font-size: clamp(36px, 4.8vw, 74px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.tu-study-does div {
+  margin-top: 24px;
+}
+.tu-study-does p {
+  max-width: 36em;
+  line-height: 1.5;
+}
+.tu-study-does p + p {
+  margin-top: 1.1em;
+}
+.tu-study-does p:first-child {
+  font-size: clamp(21px, 2.1vw, 32px);
+  font-weight: 500;
+  line-height: 1.32;
+}
+.tu-study-rows {
+  margin-top: 28px;
+}
+.tu-study-rows li {
+  padding: 20px 0 24px;
+  border-top: 2px solid var(--tu-line);
+}
+.tu-study-rows h3 {
+  font-size: clamp(23px, 2.1vw, 32px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.tu-study-rows p {
+  max-width: 34em;
+  margin-top: 8px;
+}
+.tu-study-build > p {
+  padding-top: 20px;
+  border-top: 2px solid var(--tu-line);
+  font-weight: 600;
+}
+.tu-study-speed > p {
+  max-width: 36em;
+  margin-top: 16px;
+}
+/* Two figures, each in its own half: without the rule they read as one number. */
+.tu-study-speed dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 32px;
+}
+.tu-study-speed dl > div + div {
+  padding-left: 3.4vw;
+  border-left: 2px solid var(--tu-line);
+}
+.tu-study-speed dt {
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 600;
+}
+.tu-study-speed dd {
+  margin: 0.12em 0 0 -0.04em;
+  font-size: 25vw;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.07em;
+}
+.tu-study-said figure {
+  margin-top: 28px;
+}
+.tu-study-next h2 {
+  font-size: clamp(34px, 3.6vw, 62px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+/* A header is a fifth of a phone capture's width, and a fifteenth of a desktop one's. */
+:is(.tu-study-top, .tu-study-visit) .is-under-header .tu-shot {
+  margin-top: -20%;
+}
+/* Drawn a little large, so a capture that ends in the next section's white is cut before it, and
+   clipped by as much as it grows, so it stays in its own frame. */
+.tu-study-next .tu-shot {
+  --out: calc(100% - 100% / 1.17);
+  clip-path: inset(0 var(--out) var(--out) 0);
+  transform: scale(1.17);
+  transform-origin: left top;
+}
+.tu-study-next.is-under-header .tu-shot {
+  --out: calc(100% - 100% / 1.12);
+  clip-path: inset(var(--out) var(--out) 0 0);
+  transform: scale(1.12);
+  transform-origin: left bottom;
+}
+/* The button has no second colour to change to on a ground this loud. */
+.tu-study-top .tu-act.is-fill:hover {
+  text-decoration: underline;
+}
+@media (max-width: 759px) {
+  .tu-study-pair .tu-site + .tu-site,
+  .tu-study-visit .tu-site {
+    display: none;
+  }
+}
+@media (min-width: 760px) {
+  .tu-study-top .tu-shot {
+    aspect-ratio: 1.7;
+  }
+  .tu-study-top .is-under-header .tu-shot {
+    margin-top: -6.6%;
+  }
+  .tu-study-name {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 48px;
+    padding: clamp(24px, 2.4vw, 44px) var(--tu-gut) clamp(28px, 2.8vw, 52px);
+  }
+  .tu-study-name h1 {
+    font-size: clamp(48px, 6.6vw, 124px);
+  }
+  .tu-study-name h1.is-long {
+    font-size: clamp(38px, 5.2vw, 98px);
+  }
+  /* On the two columns above it. The phone picture is as wide as makes it the desktop one's height. */
+  .tu-study-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    padding: 0 var(--tu-gut);
+  }
+  .tu-study-pair .tu-site {
+    max-width: var(--widest);
+  }
+  .tu-study-pair .tu-site + .tu-site {
+    width: calc(100% * 7 / 5 * 0.625 / 1.6);
+    max-width: calc(var(--widest) * 0.625 / 1.6);
+  }
+  .tu-study-pair .tu-shot {
+    aspect-ratio: 1.6;
+  }
+  .tu-study-pair .tu-site + .tu-site .tu-shot {
+    aspect-ratio: 0.625;
+  }
+  .tu-study-lead {
+    margin-top: 6px;
+  }
+  .tu-study-does {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+  }
+  .tu-study-does div {
+    margin-top: 0;
+  }
+  /* The phone capture runs the height of the band, at the size a phone shows it. */
+  .tu-study-visit {
+    display: grid;
+    grid-template-columns: clamp(260px, 28vw, 420px) minmax(0, 1fr);
+    gap: clamp(40px, 7vw, 120px);
+  }
+  .tu-study-build .tu-study-rows li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
+  }
+  .tu-study-build .tu-study-rows p {
+    margin-top: 0;
+  }
+  .tu-study-speed {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 0 48px;
+    align-items: end;
+  }
+  .tu-study-speed > p {
+    margin: 0;
+  }
+  .tu-study-speed dl {
+    grid-column: 1 / -1;
+    margin-top: clamp(40px, 4.4vw, 72px);
+  }
+}

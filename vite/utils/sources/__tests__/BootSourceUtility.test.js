@@ -456,85 +456,20 @@ check(
   'a report is filed without settling its message and stack, so the attempt number is what it is grouped by'
 )
 
-// Images that will retry carry `data-retry`, so the reporter holds their errors. It must come off before the last attempt,
-// or a capture that is truly missing is never reported.
-const FRAME = readFileSync(path.join(APP, 'hooks/mockups/useCaptureLadder.js'), 'utf8')
-check(
-  /'data-retry':/.test(FRAME),
-  'the capture ladder no longer marks the rungs it is still climbing, so a capture fetched on the second ask is filed as a fault the reader met'
-)
-check(
-  /CAPTURE_ASKS - 1 - attempt/.test(FRAME),
-  "the capture ladder counts its remaining asks some other way; the attribute has to be gone before the last ask at this site's own file or a missing capture reports nothing"
-)
-check(
-  /left > 0 \? \{ 'data-retry'/.test(FRAME),
-  'the capture ladder carries data-retry on a rung with nothing after it, so a capture that has genuinely gone missing is held rather than filed'
-)
-
-// Every capture frame must use the shared ladder; a frame that writes its own drifts.
-for (const frame of ['views/home/parts/CaptureShot.jsx']) {
-  const source = readFileSync(path.join(APP, frame), 'utf8')
-  check(
-    /useCaptureLadder/.test(source),
-    `${frame} draws a capture without the shared ladder, so one dropped request is a fault filed against a file that is answering and a hole in the page the reader keeps`
-  )
-  check(
-    !/portfolioScreenshotServiceUrl/.test(source),
-    `${frame} reaches for the screenshot service itself, which is the end of a ladder it is no longer climbing`
-  )
-}
-
-// On the home page the capture is all the frame holds, so a spent ladder must fall back to a plate, not an empty device.
-const PLANE = readFileSync(path.join(APP, 'views/home/parts/CaptureShot.jsx'), 'utf8')
-check(
-  /CapturePlate/.test(PLANE) && /if \(!source\) return/.test(PLANE),
-  'the home page capture frame draws nothing once its ladder is spent, so a capture no address can answer for leaves an empty device beside the claim the work is live'
-)
-check(
-  /setMet\(true\)/.test(PLANE) && /loaded \|\| !met/.test(PLANE),
-  "the home page capture frame no longer holds a failed picture transparent, so the browser's broken-image mark stands on the band for as long as the frame waits to ask again"
-)
-
-// Outages last 2-3 seconds, so the capture frame must use retryImage's measured waits, not shorter ones of its own.
-check(
-  /RETRY_WAITS_MS/.test(FRAME) && !/RETRY_DELAY_MS/.test(FRAME),
-  "the capture frame names its own retry waits again; they have to come from retryImage's measured ladder or the frame gives up inside the stall that took the first ask"
-)
-check(
-  /CAPTURE_ASKS = RETRY_WAITS_MS\.length \+ 1/.test(FRAME),
-  'the capture frame counts its asks apart from the ladder it climbs, so a rung can be added to one without the other and the last wait is spent on an ask that is never made'
-)
-check(
-  /export const RETRY_WAITS_MS/.test(
-    readFileSync(path.join(APP, 'utils/loading/RetryImageUtility.js'), 'utf8')
-  ),
-  'retryImage no longer publishes its waits, so the capture frames have nothing to read and will name their own again'
-)
-
 // A `srcset` image needs the ladder to rewrite srcset too, because the browser ignores `src` when srcset has width descriptors.
-const SHOT = readFileSync(path.join(APP, 'components/mockups/PaletteShot.jsx'), 'utf8')
-check(
-  /data-retry=\{String\(RETRY_ATTEMPTS\)\}/.test(SHOT) && /onError=/.test(SHOT),
-  'a process shot is drawn with no ladder, so one dropped request takes it off the home page until the reader clears their cache'
-)
-check(
-  /naturalWidth !== 0/.test(SHOT),
-  'a process shot that settled before React attached its handler is never read, and these routes are rendered to markup at build time, so that race is lost often rather than rarely'
-)
 const LADDER = readFileSync(path.join(APP, 'utils/loading/RetryImageUtility.js'), 'utf8')
 check(
   /getAttribute\('srcset'\)/.test(LADDER) && /removeAttribute\('srcset'\)/.test(LADDER),
   'the ladder moves src alone; an element choosing between cuts ignores src, so every rung would be a request the browser never makes'
 )
 
-// Kit pictures are unhashed /public files, so they need the ladder too.
-const KIT = ['components/kit/SiteShot.jsx', 'components/kit/Logo.jsx'].map(file =>
+// The screenshots and the wordmark are unhashed /public files, so they need the ladder too.
+const PICTURES = ['components/site/ClientShot.jsx', 'components/kit/Logo.jsx'].map(file =>
   readFileSync(path.join(APP, file), 'utf8')
 )
 check(
-  KIT.every(source => /\{\.\.\.retryable\(\)\}/.test(source)),
-  'the kit draws its screenshots and wordmark with no ladder, so one dropped request takes a picture off every page that draws it until the reader’s cache lets go'
+  PICTURES.every(source => /\{\.\.\.retryable\(\)\}/.test(source)),
+  'the site draws its screenshots and wordmark with no ladder, so one dropped request takes a picture off every page that draws it until the reader’s cache lets go'
 )
 
 // The inline boot in each prerendered head is outside src, so it is run here with stubs. A SyntaxError means an old

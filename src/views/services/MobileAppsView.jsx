@@ -1,6 +1,8 @@
 import SEO from '@components/seo/SEO'
 import { AREA_SERVED, BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
 import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
+import AppExample from './parts/examples/AppExample'
+import ServiceActions from './parts/ServiceActions'
 import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
 
 // Optional chaining: the second site's prerender loads this module, where the service record is null.
@@ -60,8 +62,6 @@ const USES = [
     body: 'Invoices, appointment history, and documents in one place a customer can open without calling.',
   },
 ]
-
-const SECTIONS = [{ id: 'uses', title: 'What a local business puts in an app', items: USES }]
 
 const FIT = [
   {
@@ -123,15 +123,21 @@ export default function MobileAppsView() {
           },
         ]}
       />
+      <AppExample
+        title="An app for the customers who keep coming back."
+        lead="For iPhone and Android. Booking, ordering, loyalty, or the tool your crew carries on the job. Built alongside the site, wired to it, and priced in writing before any work starts."
+        actions={<ServiceActions />}
+        uses={USES}
+      />
       <ServiceLanding
-        title="An iOS and Android app for the customers who keep coming back."
-        lead="Booking, ordering, loyalty, or the tool your crew carries on the job. Built alongside the site, wired to it, and priced in writing before any work starts."
-        facts={FACTS}
         covers={COVERS}
-        sections={SECTIONS}
-        questions={QUESTIONS}
+        look="lead"
+        ground="pale"
+        cost={QUESTIONS[2]}
+        facts={FACTS}
+        questions={QUESTIONS.slice(0, 2)}
         related={relatedServices(SLUG, RELATED)}
-        cta="Get your app on both stores."
+        closing="Hi Trenton. I want an app for my customers."
       />
     </div>
   )

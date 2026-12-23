@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import Beasties from 'beasties'
 import { createServer } from 'vite'
+import { headFor } from './HeadOrderPluginService.js'
 import { bootSource } from '../../utils/sources/BootSourceUtility.js'
 import { sheetRecovery } from '../../utils/sources/SheetSourceUtility.js'
 import { PRERENDER_ROUTES } from '../../constants/routes/SiteRouteConstants.js'
@@ -12,7 +13,8 @@ const BODY_CLOSE_TAG = '</body>'
 const CONTAINER_STAMP = ' data-beasties-container'
 
 // Inlines the CSS each route needs and loads the full sheet without blocking paint.
-// Rules keyed on data-/aria- attributes and font faces are always inlined: they apply after load (theme, scroll state).
+// Rules keyed on data-/aria- attributes or :target and font faces are always inlined: they apply after load
+// (theme, scroll state, a link to part of the page).
 function inliner(outDir, base) {
   return new Beasties({
     path: outDir,
@@ -21,7 +23,7 @@ function inliner(outDir, base) {
     pruneSource: false,
     inlineFonts: true,
     preloadFonts: false,
-    allowRules: [/\[(data|aria)-/],
+    allowRules: [/\[(data|aria)-/, /:target/],
     reduceInlineStyles: false,
     mergeStylesheets: false,
     logLevel: 'silent',
@@ -136,7 +138,7 @@ export default function prerenderPlugin() {
             file => !headInner.includes(file)
           )
           const head =
-            headInner +
+            headFor(headInner, route) +
             routeCss
               .map(file => `<link rel="stylesheet" crossorigin href="${base}${file}">`)
               .join('')

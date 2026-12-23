@@ -1,41 +1,93 @@
-import { CallToAction } from '@components/kit/CallToAction'
-import { Grid } from '@components/kit/Grid'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Section } from '@components/kit/Section'
-import { SectionHead } from '@components/kit/SectionHead'
-import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Answer } from '@components/site/Answer'
+import { Band } from '@components/site/Band'
+import { Message } from '@components/site/Message'
 import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@constants/seo/SEOConstants'
 import {
   COMPANY_PHONE,
   COMPANY_PHONE_HREF,
+  START_LINK,
   SUPPORT_EMAIL,
 } from '@constants/navigation/NavigationConstants'
+import { assistantUpNow } from '@services/live-chat/LiveChatService'
+import './Live.css'
 
-const TRAITS = [
-  {
-    title: 'Open when the question is',
-    body: 'The question usually comes to you after the shop has closed. The assistant is there then, and the answer does not wait until Monday.',
-  },
-  {
-    title: 'It knows the work',
-    body: 'What a build involves, what is included after it launches, who the sites are for, how the domain stays in your name. Ask it plainly and it answers plainly.',
-  },
-  {
-    title: 'It hands you over',
-    body: 'Anything about your specific shop, your timeline or your number goes to me. Leave an address in the box and it reaches me while you are still on the page.',
-  },
-  {
-    title: 'It stays in its lane',
-    body: 'It will not quote you a price it cannot stand behind, promise a date, or talk about anybody else it has worked with. When it does not know, it says so.',
-  },
+const QUESTIONS = [
+  'What does a build involve?',
+  'What is included after it launches?',
+  'Who are the sites for?',
+  'Whose name is the domain in?',
 ]
 
-const LINK = 'text-[color:var(--link)] underline underline-offset-[3px] hover:text-ink'
+// The layout draws the chat's corner button only while the assistant answers, so the button being
+// there is the sign that it is up.
+const cornerButton = () => document.querySelector('.tu-chat-open')
 
-// The chat is mounted by the layout, which opens it here when it shows as a side panel.
+/** Runs `then` with the first thing `find` returns, now or once the page has drawn it. */
+function whenDrawn(find, then) {
+  const now = find()
+  if (now) {
+    then(now)
+    return () => {}
+  }
+  const watch = new MutationObserver(() => {
+    const drawn = find()
+    if (!drawn) return
+    watch.disconnect()
+    then(drawn)
+  })
+  watch.observe(document.body, { childList: true, subtree: true })
+  return () => watch.disconnect()
+}
+
+// The chat keeps its own draft, so the question goes in the way typing would.
+function type(field, text) {
+  Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, text)
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+  field.focus({ preventScroll: true })
+}
+
+/**
+ * Whether the assistant can be offered, and a way to open its chat with a question typed in it.
+ * @returns {[boolean, (question?: string) => void]}
+ */
+function useAssistantChat() {
+  const [down, setDown] = useState(false)
+  const leave = useRef(() => {})
+
+  useEffect(() => {
+    let gone = false
+    assistantUpNow().then(up => {
+      if (!gone && !up && !cornerButton()) setDown(true)
+    })
+    const stop = whenDrawn(cornerButton, () => setDown(false))
+    return () => {
+      gone = true
+      stop()
+      leave.current()
+    }
+  }, [])
+
+  const ask = useCallback(question => {
+    leave.current()
+    leave.current = whenDrawn(cornerButton, button => {
+      const field = () => document.getElementById('live-chat-message')
+      if (!field()) button.click()
+      leave.current = whenDrawn(field, box => question && type(box, question))
+    })
+  }, [])
+
+  return [!down, ask]
+}
+
+// The chat is mounted by the layout, which opens it here when it shows as a side panel. Live.css
+// sets that panel inside the blue message.
 
 export default function LiveView() {
+  const [offered, ask] = useAssistantChat()
+
   return (
     <>
       <SEO
@@ -50,35 +102,77 @@ export default function LiveView() {
         ]}
       />
 
-      <PageIntro
-        title="The assistant answers first. I answer next."
-        lead="The assistant in the corner of every page answers at any hour, and hands you to me when the answer needs a person."
-      />
+      <Band ground="pale" className={`tu-live ${offered ? 'has-chat' : ''}`.trim()}>
+        <div className="tu-live-head">
+          <h1>Ask about your site any time.</h1>
+          <p>
+            {offered && 'The assistant answers first, at any hour. It is a program. '}
+            Call, text or send the form, and it comes to me.
+          </p>
+        </div>
 
-      <Section label="What it can answer" className="!pt-6">
-        <SectionHead title="What it can answer" />
-        <Grid cols={2}>
-          {TRAITS.map(trait => (
-            <div key={trait.title} className={`${CARD} p-6 sm:p-7`}>
-              <h3 className={TYPE.h3}>{trait.title}</h3>
-              <p className={`${TYPE.body} mt-2`}>{trait.body}</p>
+        {offered && (
+          <div className="tu-msg is-you tu-live-talk">
+            <div className="tu-on-blue">
+              <h2>Ask the assistant</h2>
+              <ul>
+                {QUESTIONS.map(question => (
+                  <li key={question}>
+                    <Message as="button" type="button" onClick={() => ask(question)}>
+                      {question}
+                    </Message>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="tu-act is-text" onClick={() => ask()}>
+                Type your own question
+              </button>
             </div>
-          ))}
-        </Grid>
-        <p className={`${TYPE.body} mt-8`}>
-          Straight to me:{' '}
-          <a className={LINK} href={`mailto:${SUPPORT_EMAIL}`}>
-            {SUPPORT_EMAIL}
-          </a>{' '}
-          or{' '}
-          <a className={`${LINK} whitespace-nowrap`} href={COMPANY_PHONE_HREF}>
-            {COMPANY_PHONE}
-          </a>
-          .
-        </p>
-      </Section>
+          </div>
+        )}
 
-      <CallToAction title="Tell me what the business does and what has to change." />
+        <div className="tu-live-reach">
+          <ul>
+            <li>
+              <a className="tu-act is-fill" href={COMPANY_PHONE_HREF} data-call-place="cta">
+                <b>Call me</b>
+                <span>{COMPANY_PHONE}</span>
+              </a>
+            </li>
+            <li>
+              <a className="tu-act is-fill" href={COMPANY_PHONE_HREF.replace('tel:', 'sms:')}>
+                <b>Text me</b>
+                <span>{COMPANY_PHONE}</span>
+              </a>
+            </li>
+            <li>
+              <Link className="tu-act is-fill" to={START_LINK.to}>
+                <b>Send the form</b>
+                <span>{START_LINK.label}</span>
+              </Link>
+            </li>
+          </ul>
+          <p>
+            Email works too: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          </p>
+        </div>
+      </Band>
+
+      {offered && (
+        <Band ground="navy" className="tu-live-limits">
+          <Answer as="h2">What the assistant leaves to me</Answer>
+          <div>
+            <p>
+              Your price, your dates, and anything about your specific shop. Leave an address in the
+              box and it reaches me while you are still on the page.
+            </p>
+            <p>
+              It will not quote a price it cannot stand behind, promise a date, or talk about
+              anybody else it has worked with. When it does not know, it says so.
+            </p>
+          </div>
+        </Band>
+      )}
     </>
   )
 }

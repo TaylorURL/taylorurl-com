@@ -1,6 +1,6 @@
 import { IS_SECOND_SITE, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 import { STATIC_ROUTES as SECOND_SITE_ROUTES } from '../../../lib/constants/site/TaylorwebsiteRouteConstants.js'
-import { PORTFOLIO_PROJECTS, portfolioPreviewSrc } from '@constants/portfolio/PortfolioConstants'
+import { PORTFOLIO_PROJECTS } from '@constants/portfolio/PortfolioConstants'
 import {
   INCLUDED_SERVICES,
   SERVICE_LINES,
@@ -65,7 +65,6 @@ const serviceEntry = service => ({
   mark: SERVICE_MARKS[service.slug],
 })
 
-// Each column is one whole list, so adding a row cannot shift a split point.
 const WEBSITE_ENTRIES = SERVICE_LINES.map(serviceEntry)
 const INCLUDED_ENTRIES = INCLUDED_SERVICES.map(serviceEntry)
 const SOFTWARE_ENTRIES = SOFTWARE_SERVICES.map(serviceEntry)
@@ -82,7 +81,7 @@ const FEATURED_STUDIES = [
   },
   {
     displayUrl: 'baytowngokarts.com',
-    summary: 'Booking and party rentals for a Baytown go-kart track.',
+    summary: 'Tickets and party packages for a Baytown go-kart track.',
   },
 ]
 
@@ -105,7 +104,6 @@ const CASE_STUDY_ENTRIES = IS_SECOND_SITE
           to: `/portfolio/${studySlug(project)}`,
           label: project.name,
           summary,
-          shot: portfolioPreviewSrc(project, 'desktop'),
         }
       )
     }).filter(Boolean)
@@ -121,24 +119,21 @@ const BLOG_SERIES_ENTRIES = IS_SECOND_SITE
       mark: SERIES_MARKS[series.mark],
     }))
 
-export const FACEBOOK_URL = FACEBOOK_PAGE_URL
+const FACEBOOK_URL = FACEBOOK_PAGE_URL
 
 // Kept here, not in `@data`: Instagram holds no reviews, so nothing else has to match it.
-export const INSTAGRAM_URL = 'https://www.instagram.com/taylorwebdev/'
+const INSTAGRAM_URL = 'https://www.instagram.com/taylorwebdev/'
 
-// Built from the review registry; a network with no address is dropped. `summarised` drops row
-// summaries the column head already says. Uses the build-time key so the other site drops it.
-const reviewColumn = (head, link, summarised) => ({
-  head,
-  items: IS_SECOND_SITE
+// Built from the review registry; a network with no address is dropped. Uses the build-time key so the other site drops it.
+const reviewLinks = (link, summarised) =>
+  IS_SECOND_SITE
     ? []
     : reviewSourcesWith(link).map(source => ({
         href: source[link],
         label: source.label,
         summary: summarised ? source.holds : undefined,
         mark: REVIEW_SOURCE_MARKS[source.key],
-      })),
-})
+      }))
 
 // The accreditation leads when a profile exists, else the platform with the most review text, so the card is never empty.
 // Written against the build-time key so the bundler drops this data from the other site's chunk.
@@ -151,91 +146,54 @@ const REVIEW_FEATURE = featureSource && {
   label: featureSource.longLabel,
   summary: featureSource.featureLine,
   mark: REVIEW_SOURCE_MARKS[featureSource.key],
-  tone: featureSource.key,
-  // unsplash.com/photos/XU84U7xhQ_4
-  image: '/images/menu/reviews.webp',
-  marks: reviewSourcesWith('reads')
-    .filter(source => source.key !== featureSource.key)
-    .map(source => ({
-      key: source.key,
-      label: source.label,
-      mark: REVIEW_SOURCE_MARKS[source.key],
-    })),
 }
 
-// `kind: 'tiles'` takes `per` cards a row; `dense`, `span` and `rows` place it, with `*Wide` values
-// above `wideAt` px. /start is left out because the bar's own button opens it.
+// What search lists for each part of the site, by name. /start is left out because the bar's own button opens it.
 const STUDIO_NAV_GROUPS = [
   {
     key: 'services',
     label: 'Services',
-    // Heads mark which pages are included, so a page of its own does not read as a second bill.
-    grid: 2,
-    gridWide: 4,
-    wideAt: 960,
-    columns: [
-      { head: 'Websites', items: WEBSITE_ENTRIES, kind: 'tiles', per: 2, span: 2 },
-      { head: 'Included With Every Site', items: INCLUDED_ENTRIES, dense: true },
-      { head: 'Separate Projects', items: SOFTWARE_ENTRIES, dense: true },
-    ],
+    items: [...WEBSITE_ENTRIES, ...INCLUDED_ENTRIES, ...SOFTWARE_ENTRIES],
     feature: {
       to: '/services',
       label: 'All Services',
       summary: 'What each one covers, what keeps it running, and how long it takes.',
       mark: MarkIndex,
-      // unsplash.com/photos/FhWWzP6LAkY
-      image: '/images/menu/services.webp',
     },
   },
   {
-    key: 'work',
     label: 'Work',
-    grid: 2,
-    gridWide: 4,
-    wideAt: 1150,
-    columns: [
-      { head: 'Case Studies', items: CASE_STUDY_ENTRIES, kind: 'tiles', per: 3, span: 2 },
+    items: [
+      ...CASE_STUDY_ENTRIES,
       {
-        head: 'How It Runs',
-        dense: true,
-        items: [
-          {
-            to: '/process',
-            label: 'The Process',
-            summary: 'Six steps from the first call to launch day.',
-            mark: MarkSteps,
-          },
-          {
-            to: '/about',
-            label: 'About Trenton',
-            summary: 'How TaylorURL started, how I work, and how to reach me.',
-            mark: MarkSquare,
-          },
-          {
-            to: '/console/status',
-            label: 'System Status',
-            summary: 'Live uptime for every site under care.',
-            mark: MarkPulse,
-          },
-        ],
+        to: '/process',
+        label: 'The Process',
+        summary: 'Six steps from the first call to launch day.',
+        mark: MarkSteps,
       },
       {
-        head: 'Trades and Towns',
-        dense: true,
-        items: [
-          {
-            to: '/industries',
-            label: 'Industries',
-            summary: 'What the site has to do for your trade, a page per trade.',
-            mark: MarkTrade,
-          },
-          {
-            to: '/areas',
-            label: 'Service Areas',
-            summary: 'Baytown, Houston, and the towns around them, a page each.',
-            mark: MarkArea,
-          },
-        ],
+        to: '/about',
+        label: 'About Trenton',
+        summary: 'How TaylorURL started, how I work, and how to reach me.',
+        mark: MarkSquare,
+      },
+      {
+        to: '/console/status',
+        label: 'System Status',
+        summary: 'Live uptime for every site under care.',
+        mark: MarkPulse,
+      },
+      {
+        to: '/industries',
+        label: 'Industries',
+        summary: 'What the site has to do for your trade, a page per trade.',
+        mark: MarkTrade,
+      },
+      {
+        to: '/areas',
+        label: 'Service Areas',
+        summary: 'Baytown, Houston, and the towns around them, a page each.',
+        mark: MarkArea,
       },
     ],
     feature: {
@@ -243,119 +201,65 @@ const STUDIO_NAV_GROUPS = [
       label: 'Recent Work',
       summary: 'Live sites built for businesses around Baytown and Houston.',
       mark: MarkStack,
-      // unsplash.com/photos/n6zRhE0eJJA
-      image: '/images/menu/work.webp',
     },
   },
   {
-    key: 'reviews',
     label: 'Reviews',
-    grid: 5,
-    gridWide: 7,
-    wideAt: 960,
-    columns: [
-      { ...reviewColumn('Read the Reviews', 'reads', true), span: 3, rows: 2, rowsWide: 1 },
-      { ...reviewColumn('Leave a Review', 'writes', false), span: 2, dense: true },
+    items: [
+      ...reviewLinks('reads', true),
+      ...reviewLinks('writes', false),
       {
-        head: 'The Work Behind Them',
-        span: 2,
-        dense: true,
-        items: [
-          {
-            to: '/portfolio',
-            label: 'Recent Work',
-            summary: 'The sites the reviews are about, all of them live.',
-            mark: MarkStack,
-          },
-          {
-            href: FACEBOOK_URL,
-            label: 'Follow Along',
-            summary: 'What is being built, posted as it goes live.',
-            mark: MarkFacebook,
-          },
-          {
-            href: INSTAGRAM_URL,
-            label: 'See the Builds',
-            summary: 'The same work in pictures, a site at a time.',
-            mark: MarkInstagram,
-          },
-        ],
+        to: '/portfolio',
+        label: 'Recent Work',
+        summary: 'The sites the reviews are about, all of them live.',
+        mark: MarkStack,
+      },
+      {
+        href: FACEBOOK_URL,
+        label: 'Follow Along',
+        summary: 'What is being built, posted as it goes live.',
+        mark: MarkFacebook,
+      },
+      {
+        href: INSTAGRAM_URL,
+        label: 'See the Builds',
+        summary: 'The same work in pictures, a site at a time.',
+        mark: MarkInstagram,
       },
     ],
     feature: REVIEW_FEATURE,
   },
   {
-    key: 'tools',
     label: 'Tools',
-    grid: 2,
-    gridWide: 4,
-    wideAt: 960,
-    columns: [
-      {
-        head: 'Free Tools',
-        items: TOOL_ENTRIES,
-        kind: 'tiles',
-        per: 2,
-        perWide: 4,
-        span: 2,
-        spanWide: 3,
-      },
-      // Kept apart from the free tools; wording comes from the service data.
-      {
-        head: 'Built to Order',
-        span: 2,
-        spanWide: 1,
-        items: SOFTWARE_ENTRIES.filter(entry => entry.to.endsWith('/automation')),
-      },
-    ],
+    items: [...TOOL_ENTRIES, ...SOFTWARE_ENTRIES.filter(entry => entry.to.endsWith('/automation'))],
     feature: {
       to: '/tools',
       label: 'All Tools',
       summary: 'Free tools that run in your browser, with no account and no fee.',
       mark: MarkIndex,
-      // unsplash.com/photos/FjtWczJWRlc
-      image: '/images/menu/tools.webp',
     },
   },
   {
-    key: 'resources',
     label: 'Resources',
-    grid: 3,
-    gridWide: 4,
-    wideAt: 960,
-    columns: [
+    items: [
+      ...BLOG_SERIES_ENTRIES,
       {
-        head: 'Article Series',
-        items: BLOG_SERIES_ENTRIES,
-        kind: 'tiles',
-        per: 2,
-        perWide: 3,
-        span: 2,
-        spanWide: 3,
+        to: '/faq',
+        label: 'Questions and Answers',
+        summary: 'What a site costs, how long it takes, and who owns it when it is done.',
+        mark: MarkQuery,
       },
       {
-        head: 'Answers',
-        span: 1,
-        items: [
-          {
-            to: '/faq',
-            label: 'Questions and Answers',
-            summary: 'What a site costs, how long it takes, and who owns it when it is done.',
-            mark: MarkQuery,
-          },
-          {
-            to: '/live',
-            label: 'Ask the Assistant',
-            summary: 'A question about the work answered at whatever hour you thought of it.',
-            mark: MarkNow,
-          },
-          {
-            to: '/contact',
-            label: 'Get in Touch',
-            summary: 'Say what the business needs. You usually get a reply within the hour.',
-            mark: MarkTalk,
-          },
-        ],
+        to: '/live',
+        label: 'Ask the Assistant',
+        summary: 'A question about the work answered at whatever hour you thought of it.',
+        mark: MarkNow,
+      },
+      {
+        to: '/contact',
+        label: 'Get in Touch',
+        summary: 'Say what the business needs. You usually get a reply within the hour.',
+        mark: MarkTalk,
       },
     ],
     feature: {
@@ -363,20 +267,8 @@ const STUDIO_NAV_GROUPS = [
       label: 'The Blog',
       summary: 'Plain-English pieces on websites, Google, and getting more customers.',
       mark: MarkPage,
-      // unsplash.com/photos/2PMdixMFvvU
-      image: '/images/menu/resources.webp',
     },
   },
-]
-
-// A thumb cannot browse forty-six links, so phones get six index pages.
-// Reviews and status stay in the footer: there is no /reviews page and status is for current clients.
-const STUDIO_DRAWER_LINKS = [
-  { to: '/services', label: 'Services', mark: MarkFrame },
-  { to: '/portfolio', label: 'Work', mark: MarkStack },
-  { to: '/tools', label: 'Free Tools', mark: MarkPanel },
-  { to: '/about', label: 'About', mark: MarkSquare },
-  { to: '/contact', label: 'Contact', mark: MarkTalk },
 ]
 
 // Runs down the first column then the second. Pages another footer column reaches are not repeated.
@@ -446,9 +338,7 @@ const isOffSite = target => typeof target === 'string' && target.includes('://')
 const served = links =>
   IS_SECOND_SITE ? links.filter(link => isOffSite(link.href) || SERVED.has(link.to)) : links
 
-/** Empty on the second site, so the bar draws DRAWER_LINKS as plain links; filtered panels would be near-empty. */
 export const NAV_GROUPS = IS_SECOND_SITE ? [] : STUDIO_NAV_GROUPS
-export const DRAWER_LINKS = served(STUDIO_DRAWER_LINKS)
 export const PRIMARY_LINKS = served(STUDIO_PRIMARY_LINKS)
 export const LEGAL_LINKS = served(STUDIO_LEGAL_LINKS)
 

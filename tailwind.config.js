@@ -14,13 +14,40 @@ function tinted(property) {
 
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}', '!./src/**/__tests__/**'],
+  // Words from the copy and the code that happen to be utility names, and are never used as one.
+  blocklist: [
+    '!grid',
+    '!visible',
+    'blur',
+    'container',
+    'contents',
+    'filter',
+    'grow',
+    'invisible',
+    'resize',
+    'ring',
+    'shrink',
+    'static',
+    'table',
+    'transform',
+    'transition',
+    'visible',
+  ],
+  // Nothing uses these, and each one adds its variables to every element.
+  corePlugins: {
+    backdropFilter: false,
+    borderSpacing: false,
+    contain: false,
+    filter: false,
+    gradientColorStops: false,
+    scrollSnapType: false,
+  },
   theme: {
     extend: {
       colors: {
         accent: {
           DEFAULT: tinted('--accent'),
           hi: tinted('--accent-hi'),
-          lo: tinted('--accent-lo'),
         },
         ink: {
           DEFAULT: tinted('--ink'),
@@ -34,8 +61,6 @@ export default {
           soft: tinted('--paper-ink-soft'),
         },
         bg: tinted('--bg'),
-        // Black under either setting, not the page ground at an alpha.
-        scrim: tinted('--scrim-ink'),
       },
       // The metric-matched fallback in src/styles/index.css, so lines don't move when Geist loads.
       fontFamily: {
@@ -56,27 +81,6 @@ export default {
       // The stylesheet's own curves, named here so the utility and the custom property can't drift.
       transitionTimingFunction: {
         'out-soft': 'var(--ease-out-soft)',
-        'in-out-soft': 'var(--ease-in-out-soft)',
-      },
-      animation: {
-        'fade-in-up': 'fadeInUp 0.25s var(--ease-out-soft) forwards',
-        marquee: 'marquee 28s linear infinite',
-        // How long the home page shows each review; the bar under the quotes fills over this.
-        'review-hold': 'reviewHold 7s linear forwards',
-      },
-      keyframes: {
-        fadeInUp: {
-          '0%': { opacity: '0', transform: 'translateY(14px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-        marquee: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-50%)' },
-        },
-        reviewHold: {
-          '0%': { transform: 'scaleX(0)' },
-          '100%': { transform: 'scaleX(1)' },
-        },
       },
     },
   },

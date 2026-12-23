@@ -5,34 +5,20 @@ import { DeferredWaiting } from '../app-shell/Waiting'
 import LateChrome from '../app-shell/LateChrome'
 import Footer from './Footer'
 import { matchViewKeys } from '@constants/routes/RouteConstants'
-import { announceGroundChange } from '@hooks/themes/useOnDarkBackground'
 import { recordCall, recordPageView } from '@services/leads/ConversionService'
 import { counted } from '../../utils/analytics/CountedUtility.js'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
-
-// Factories live at module level so each stays one function for the life of the page.
-// An inline arrow would be a new factory every render and rebuild the piece on each navigation.
-const loadSectionIndicator = () => import('./SectionIndicator')
-
-// The studio home is one board with nothing to scroll; only the second site's home has bands.
-const HAS_SECTION_MARKS = IS_SECOND_SITE
+// Read as text, so the studio's build, which never draws it, carries none of it.
+import secondLook from '../../styles/taylorwebsite.css?inline'
 
 // `/api/live-chat` is not in the second site's `apiAllowlist`; skipping the mount saves a 404 on every page.
 const HAS_ASSISTANT = !IS_SECOND_SITE
 
-// Gated on the constant so a build without the assistant leaves the chunk out entirely.
-const loadLiveChat = HAS_ASSISTANT ? () => import('./LiveChat') : null
+const ACCOUNT_VIEWS = ['Login', 'Welcome', 'ForgotPassword', 'ResetPassword']
 
-// Mounts inside the route's suspense boundary so it fires once the new page is on screen.
-// The second reading, a frame later, catches backgrounds set by a webfont or image.
-function GroundSignal() {
-  useEffect(() => {
-    announceGroundChange()
-    const frame = requestAnimationFrame(announceGroundChange)
-    return () => cancelAnimationFrame(frame)
-  }, [])
-  return null
-}
+// At module level so it stays one function for the life of the page: an inline arrow would rebuild the
+// piece on each navigation. Gated on the constant so a build without the assistant leaves the chunk out entirely.
+const loadLiveChat = HAS_ASSISTANT ? () => import('./LiveChat') : null
 
 /**
  * Page key for the transition and scroll reset: every console URL counts as one page.
@@ -67,13 +53,18 @@ function Arrival({ onArrive }) {
 
 export default function Layout() {
   const location = useLocation()
-  const isHome = location.pathname === '/'
   // Uses the route table, not the path text: an unknown `/console/...` URL is the not-found page,
   // which is prerendered with the bar and footer and must hydrate with them.
   const views = matchViewKeys(location.pathname)
   const isConsole = views.includes('Console')
-  const isAuth = views.includes('Login') || views.includes('Welcome')
+  // The account screens wear the public look and draw their own way home.
+  const isAuth = ACCOUNT_VIEWS.some(key => views.includes(key))
   const bare = isConsole || isAuth
+
+  useEffect(() => {
+    document.querySelector('meta[name="theme-color"]').content = isConsole ? '#141413' : '#ffffff'
+  }, [isConsole])
+
   const mainRef = useRef(null)
   // Holds the deferred pieces until hydration. The prerender resolves lazy imports once per process,
   // so ungated they would appear on some prerendered pages and break hydration.
@@ -122,18 +113,22 @@ export default function Layout() {
   }, [])
 
   return (
-    <div className={`min-h-dvh text-ink-paper ${bare ? '' : 'wa-shell'}`.trim()}>
+    <div className={`min-h-dvh text-ink-paper ${isConsole ? '' : 'tu-shell'}`.trim()}>
+      {IS_SECOND_SITE && (
+        <style href="taylorwebsite" precedence="site">
+          {secondLook}
+        </style>
+      )}
       <a
         href="#main-content"
-        className="sr-only transition-colors duration-200 ease-out-soft hover:bg-[color:var(--accent-fill-hi)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-skip)] focus:rounded-[var(--r-control)] focus:bg-[color:var(--accent-fill)] focus:px-4 focus:py-2.5 focus:text-[15px] focus:font-semibold focus:text-[color:var(--on-accent)] focus:shadow-[var(--raise)]"
+        className="sr-only transition-colors duration-200 ease-out-soft hover:bg-[color:var(--accent-fill-hi)] focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-skip)] focus:rounded-[var(--r-control)] focus:bg-[color:var(--accent-fill)] focus:px-4 focus:py-2.5 focus:text-[15px] focus:font-semibold focus:text-[color:var(--on-accent)]"
       >
         Skip to Main Content
       </a>
       {!bare && <Navigation />}
-      <main id="main-content" ref={mainRef} tabIndex={-1} className={bare ? undefined : 'wa-main'}>
+      <main id="main-content" ref={mainRef} tabIndex={-1} className={isConsole ? undefined : 'tu'}>
         <div key={routeKey}>
           <Suspense fallback={<DeferredWaiting />}>
-            <GroundSignal />
             <Arrival onArrive={arrive} />
             <Outlet />
           </Suspense>
@@ -145,7 +140,6 @@ export default function Layout() {
       {HAS_ASSISTANT && !bare && adopted && (
         <LateChrome load={loadLiveChat} startOpen={location.pathname === '/live'} />
       )}
-      {HAS_SECTION_MARKS && isHome && adopted && <LateChrome load={loadSectionIndicator} />}
     </div>
   )
 }

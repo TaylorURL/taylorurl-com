@@ -1,0 +1,346 @@
+/* The account screens: the form on white, and beside it a drawing in whole squares of what the form
+   does. Yellow is only ever the part that just changed. */
+
+.tu-auth {
+  --px: 6px;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--tu-ground);
+}
+.tu-auth-wait {
+  --paper-ink-faint: var(--tu-soft);
+}
+.tu-auth-side {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--tu-gut);
+}
+.tu-auth-bar {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tu-auth-home {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+.tu-auth-back {
+  gap: 8px;
+  font-size: 16px;
+}
+.tu-auth-back:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.tu-auth-main {
+  padding: 20px 0 28px;
+}
+.tu-auth h1 {
+  font-size: clamp(64px, 8.4vw, 132px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+}
+.tu-auth h1.is-long {
+  font-size: clamp(42px, 4.7vw, 74px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.tu-auth-blurb {
+  margin-top: 12px;
+  color: var(--tu-soft);
+  overflow-wrap: anywhere;
+}
+.tu-auth form {
+  gap: 16px;
+  margin-top: 24px;
+}
+.tu-auth-field {
+  position: relative;
+}
+.tu-auth-field > button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  width: 54px;
+  align-items: center;
+  justify-content: center;
+  color: var(--tu-navy);
+}
+.tu-fields .tu-auth-field > input:not(:last-child) {
+  padding-right: 58px;
+}
+.tu-auth-aside,
+.tu-auth-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 24px;
+}
+.tu-auth-other {
+  gap: 0 8px;
+}
+.tu-auth-aside .tu-act,
+.tu-auth-other .tu-act {
+  font-size: 17px;
+}
+.tu-auth form > .is-fill {
+  width: 100%;
+  min-height: 58px;
+  font-size: 20px;
+}
+.tu-auth form > button:disabled {
+  background: var(--tu-navy);
+  color: #fff;
+}
+.tu-auth-note {
+  font-weight: 400;
+  line-height: 1.4;
+}
+.tu-auth-status {
+  min-height: 1.4em;
+  color: var(--tu-fault);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.tu-auth-fault:empty {
+  display: none;
+}
+.tu-auth-fault .tu-msg {
+  --tu-me: #b3151f;
+  --tu-me-ink: #fff;
+}
+.tu-auth-up {
+  min-height: 1.4em;
+  margin: auto 0 28px;
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-auth-up b {
+  color: var(--tu-ink);
+}
+
+.tu-auth-scene {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tu-ground);
+}
+.tu-auth-say {
+  max-width: 15em;
+  font-size: clamp(27px, 3vw, 46px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+.tu-auth-scene svg {
+  display: block;
+  shape-rendering: crispedges;
+}
+.tu-auth-scene .is-white {
+  fill: #fff;
+}
+.tu-auth-scene .is-pale {
+  fill: var(--tu-pale);
+}
+.tu-auth-scene .is-blue {
+  fill: var(--tu-blue);
+}
+.tu-auth-scene .is-deep {
+  fill: var(--tu-deep);
+}
+.tu-auth-scene .is-navy {
+  fill: var(--tu-navy);
+}
+.tu-auth-scene .is-mark {
+  fill: var(--tu-mark);
+}
+
+/* ---- The shop: its sign is the change ---- */
+
+.tu-shop {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.tu-shop svg {
+  width: 100%;
+  min-height: 190px;
+  flex: 1 1 0;
+}
+.tu-shop .is-wall {
+  fill: #9fbdea;
+}
+.tu-shop-sign {
+  position: relative;
+  padding: 18px var(--tu-gut) 20px;
+  background: var(--tu-mark);
+  color: var(--tu-navy);
+  font-size: clamp(30px, 3.7vw, 58px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.tu-shop-sign > * {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 16em;
+  padding-bottom: 0.12em;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  text-wrap: balance;
+}
+.tu-shop-sign .is-long {
+  max-width: none;
+  font-size: 0.62em;
+  line-height: 1.12;
+}
+
+.tu-draft-talk {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 28px var(--tu-gut) 30px;
+}
+.tu-draft-talk h2 {
+  font-size: clamp(27px, 3vw, 46px);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+.tu-draft-talk textarea {
+  display: block;
+  width: 100%;
+  padding: 14px 16px;
+  background: #fff;
+  color: var(--tu-navy);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.3;
+  resize: none;
+}
+.tu .tu-draft-talk textarea:focus-visible {
+  outline-color: var(--tu-ink);
+}
+.tu-draft-talk textarea::placeholder {
+  color: #5a6a8a;
+  opacity: 1;
+}
+.tu-draft-site {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.tu-draft-address {
+  padding: 10px var(--tu-gut);
+  background: var(--tu-navy);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* ---- The email ---- */
+
+.tu-mail {
+  position: relative;
+  width: min(100%, 720px);
+}
+.tu-mail p {
+  position: absolute;
+  right: 7%;
+  bottom: 8%;
+  left: 7%;
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--tu-navy);
+  font-size: clamp(20px, 2.3vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.tu-mail .is-line {
+  fill: #d3dff4;
+}
+.tu-mail .is-seal {
+  fill: var(--tu-blue);
+}
+.tu-mail.is-sent .is-seal {
+  fill: var(--tu-mark);
+}
+.tu-mail .is-hole {
+  fill: #fff;
+}
+.tu-mail.is-sent .is-hole {
+  fill: var(--tu-navy);
+}
+.tu-mail.is-spent {
+  width: min(100%, 560px);
+}
+.tu-auth-scene:has(.tu-mail, .tu-lock) {
+  justify-content: center;
+  gap: 32px;
+  padding: 36px var(--tu-gut) 44px;
+}
+
+/* ---- The lock ---- */
+
+.tu-lock {
+  width: min(62vw, 420px);
+  max-height: 60vh;
+}
+.tu-lock-bow {
+  fill: var(--tu-navy);
+}
+.tu-lock:not(.is-shut) .tu-lock-bow {
+  transform: translateY(-6px);
+}
+
+/* ---- After a payment ---- */
+
+.tu-build {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.tu-build-next {
+  padding: 20px var(--tu-gut) 32px;
+  background: var(--tu-ground);
+}
+.tu-build-next .tu-rows > li:first-child {
+  border-top: 0;
+}
+.tu-build-next .tu-rows > li:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 900px) {
+  .tu-auth {
+    --tu-gut: clamp(32px, 4.2vw, 60px);
+    display: grid;
+    grid-template-columns: minmax(400px, 43%) minmax(0, 1fr);
+  }
+  .tu-auth-bar {
+    min-height: 84px;
+  }
+  .tu-auth-main {
+    margin: auto 0;
+    padding: 24px 0;
+  }
+  .tu-auth-up {
+    margin: 0 0 28px;
+  }
+  .tu-draft-talk {
+    padding-top: 34px;
+  }
+}

@@ -1,26 +1,30 @@
+import './areas.css'
 import { Fragment } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { CallToAction } from '@components/kit/CallToAction'
-import { FactList } from '@components/kit/FactList'
-import { Grid } from '@components/kit/Grid'
-import { LinkCard } from '@components/kit/LinkCard'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Prose } from '@components/kit/Prose'
-import { Section } from '@components/kit/Section'
-import { SectionHead } from '@components/kit/SectionHead'
-import { TYPE } from '@constants/kit/KitStyleConstants'
 import SEO from '@components/seo/SEO'
 import NotFoundView from '@views/errors/NotFoundView'
-import ClientExample from '@components/portfolio/ClientExample'
-import { LAUNCH_FACTS, asHeading, joinNames } from '@utils/portfolio/WorkUtility'
+import { ActionLink } from '@components/site/ActionLink'
+import { Answer } from '@components/site/Answer'
+import { Band } from '@components/site/Band'
+import { CallLink } from '@components/site/CallLink'
+import { Closing } from '@components/site/Closing'
+import { Question } from '@components/site/Question'
+import { RuledList } from '@components/site/RuledList'
+import { ClientExample, ClientRows } from '@components/portfolio/ClientExample'
+import { asHeading, joinNames } from '@utils/portfolio/WorkUtility'
 import {
   areaBySlug,
   townSlug,
   workInTown,
   workNear,
 } from '@constants/towns-and-trades/AreaConstants'
+import { COMPANY_PHONE, START_LINK } from '@constants/navigation/NavigationConstants'
+import { SERVICE_LINES } from '@constants/pages/ServiceConstants'
 import { TRADES } from '@constants/towns-and-trades/TradeConstants'
+import { PORTFOLIO_PROJECTS } from '@constants/portfolio/PortfolioConstants'
 import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { widthOf } from '@utils/type/TextWidthUtility'
+import TownOpening from './parts/TownOpening'
 
 // More than this many extra sites and the block reads as a directory, not proof.
 const ALSO_LIMIT = 3
@@ -50,10 +54,9 @@ export default function AreaView() {
   const local = workInTown(area.name)
   const lead = local[0] || workNear(area)
   const alsoLocal = local.slice(1, 1 + ALSO_LIMIT)
-  // Leaves out work that only reaches the town, so the line names businesses that trade here.
-  const filedHere = local.filter(
-    project => project.town === area.name || project.slug === profile?.client
-  )
+  const opening = profile?.opening
+  const reaching = PORTFOLIO_PROJECTS.find(project => project.slug === opening?.client)
+  const isHere = project => project.town === area.name
   // One entry has only a printed "Pasadena, Texas", so the town is read off that.
   // workNear picks by trade and speed, so the sentence says where, not how near.
   const leadTown = lead && (lead.town || lead.location?.split(',')[0])
@@ -67,20 +70,8 @@ export default function AreaView() {
     profile?.search ||
     `Custom websites for small businesses in ${area.name}, Texas. Design, build, hosting, and getting found on Google, built in Baytown.`
 
-  const facts = [
-    counties.length > 0 && {
-      label: counties.length > 1 ? 'Counties' : 'County',
-      value: joinNames(counties),
-    },
-    filedHere.length > 0
-      ? { label: 'Live here', value: joinNames(filedHere.map(project => project.name)) }
-      : lead && { label: 'Example site', value: [lead.name, leadTown].filter(Boolean).join(', ') },
-    LAUNCH_FACTS[0],
-  ].filter(Boolean)
-
   const workTitle =
-    profile?.work?.title ||
-    (local.length ? `Work already live in ${area.name}` : `Work already live near ${area.name}`)
+    profile?.work?.title || `Work already live in ${local.length ? area.name : leadTown}`
   const workBody =
     profile?.work?.description ||
     (leadTown
@@ -125,55 +116,99 @@ export default function AreaView() {
         ]}
       />
 
-      <PageIntro
-        title={`Websites for ${area.name} businesses.`}
-        lead={
-          profile?.lede ||
-          `Custom sites for the shops, trades, restaurants, and independent pros working in ${area.name}, built and looked after from Baytown.`
-        }
-        media={<FactList items={facts} />}
-      />
+      <Band
+        className={/[gjpqy]/.test(area.name) ? 'tu-town-top' : 'tu-town-top is-level'}
+        style={{ '--town-ems': widthOf(area.name) }}
+      >
+        <h1>
+          <span>Websites for</span> <b>{area.name}</b> <span>businesses.</span>
+        </h1>
+        <div className="tu-town-say">
+          <p>
+            {profile?.lede ||
+              `Custom sites for the shops, trades, restaurants, and independent pros working in ${area.name}, built and looked after from Baytown.`}
+          </p>
+          <div className="tu-acts">
+            <CallLink place="intro" kind="fill">
+              Call {COMPANY_PHONE}
+            </CallLink>
+            <ActionLink to={START_LINK.to} kind="text">
+              {START_LINK.label}
+            </ActionLink>
+          </div>
+        </div>
+      </Band>
 
-      {lead && (
-        <ClientExample
-          label="Live work"
-          project={lead}
-          title={asHeading(workTitle)}
-          body={workBody}
-          more={alsoLocal}
-          moreTitle={`More work in ${area.name}`}
-        />
+      {opening ? (
+        <TownOpening area={area} project={reaching} />
+      ) : (
+        lead && <ClientExample project={lead} title={asHeading(workTitle)} body={workBody} />
       )}
 
       {profile && (
-        <Section label={`The work in ${area.name}`}>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-14">
-            <h2 className={TYPE.h2}>{asHeading(profile.local.title)}</h2>
-            <Prose className="min-w-0 [&>p:first-child]:mt-0">
+        <Band ground="pale" className="tu-town-local">
+          <Question>Do you know {area.name}?</Question>
+          <div>
+            <Answer as="h3">{asHeading(profile.local.title)}</Answer>
+            <div className="tu-town-words">
               {profile.local.body.map(paragraph => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
               {nearby.length > 0 && <Coverage places={nearby} />}
-            </Prose>
+              <p>
+                {area.name} is in {joinNames(counties)}{' '}
+                {counties.length > 1 ? 'counties' : 'County'}.
+              </p>
+            </div>
           </div>
-        </Section>
+        </Band>
       )}
 
-      <Section label="Trades">
-        <SectionHead title={`Common work around ${area.name}`} />
-        <Grid cols={3}>
-          {trades.map(trade => (
-            <LinkCard
-              key={trade.id}
-              to={`/industries/${trade.id}`}
-              title={trade.name}
-              body={trade.needs[0]}
-            />
-          ))}
-        </Grid>
-      </Section>
+      {opening && (
+        <ClientRows
+          title="Sites I built nearby"
+          visit
+          projects={[...new Set([reaching, lead].filter(Boolean))]}
+        />
+      )}
 
-      <CallToAction title={`Start a site for ${area.name}.`} />
+      {alsoLocal.length > 0 && (
+        <ClientRows
+          title={`More work in ${alsoLocal.every(isHere) ? '' : 'and around '}${area.name}`}
+          projects={alsoLocal}
+        />
+      )}
+
+      <Band ground="navy" className="tu-town-trades">
+        <h2>Common work around {area.name}</h2>
+        <RuledList
+          size="large"
+          items={trades.map(trade => ({
+            title: trade.name,
+            detail: trade.needs[0],
+            to: `/industries/${trade.id}`,
+          }))}
+        />
+      </Band>
+
+      <Band className="tu-town-services">
+        <div>
+          <Answer as="h2">What I build in {area.name}</Answer>
+          {profile && <p>{profile.close}</p>}
+        </div>
+        <ul>
+          {SERVICE_LINES.map(service => (
+            <li key={service.slug}>
+              <Link to={service.path}>{service.name}</Link>
+            </li>
+          ))}
+          <li>
+            <Link to="/services">All Services</Link>
+          </li>
+        </ul>
+      </Band>
+
+      <Closing text={`Hi Trenton. My business is in ${area.name} and I need a website.`} />
     </>
   )
 }

@@ -1,10 +1,8 @@
 import { useParams } from 'react-router-dom'
-import { CallToAction } from '@components/kit/CallToAction'
-import { DeviceShowcase } from '@components/kit/DeviceShowcase'
-import { FactRow } from '@components/kit/FactRow'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Prose } from '@components/kit/Prose'
-import { Section } from '@components/kit/Section'
+import { ActionLink } from '@components/site/ActionLink'
+import { Band } from '@components/site/Band'
+import { ClientBand } from '@components/site/ClientBand'
+import { Closing } from '@components/site/Closing'
 import SEO from '@components/seo/SEO'
 import ClientTestimonialCard from '@components/reviews/ClientTestimonialCard'
 import NotFoundView from '@views/errors/NotFoundView'
@@ -12,17 +10,31 @@ import { formatMeasuredDate, portfolioPreviewSrc } from '@constants/portfolio/Po
 import { portfolioStudyBySlug } from '@constants/portfolio/PortfolioStudyConstants'
 import { reviewFor } from '@constants/reputation/ReviewConstants'
 import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
-import { placeOf } from '../../utils/portfolio/WorkUtility'
+import { placeOf, studyHref } from '@utils/portfolio/WorkUtility'
+import { SitePicture } from './parts/SitePicture'
+import {
+  cropOf,
+  loudOf,
+  nextOnWalk,
+  whatAndWhere,
+  worldOf,
+} from '@constants/portfolio/WalkConstants'
+import './CaseStudy.css'
 
-const STUDY_HEADING = 'text-[24px] font-medium leading-[1.3] tracking-[-0.02em] text-ink'
+// Past this many characters a name is set smaller, so it stays within two lines.
+const LONG_NAME = 26
 
 function Entries({ items }) {
-  return items.map(item => (
-    <div key={item.title}>
-      <h3>{item.title}</h3>
-      <p className="!mt-2">{item.body}</p>
-    </div>
-  ))
+  return (
+    <ul className="tu-study-rows">
+      {items.map(item => (
+        <li key={item.title}>
+          <h3>{item.title}</h3>
+          <p>{item.body}</p>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 // A studio product is labelled as one, so it never passes as a client job.
@@ -32,14 +44,8 @@ function Study({ project }) {
   const studyUrl = `${SITE_URL}/portfolio/${slug}`
   const measured = formatMeasuredDate(pagespeed.measured)
   const review = reviewFor(project.displayUrl)
-  const place = project.kind === 'product' ? null : placeOf(project)
-
-  const facts = [
-    { label: project.kind === 'product' ? 'Studio product' : 'Business', value: study.sector },
-    place && { label: 'Town', value: place },
-    { label: 'Google speed', value: `${pagespeed.mobile} mobile · ${pagespeed.desktop} desktop` },
-    { label: 'Live site', value: project.displayUrl, href: project.url },
-  ].filter(Boolean)
+  const place = placeOf(project)
+  const next = nextOnWalk(slug)
 
   return (
     <>
@@ -79,51 +85,89 @@ function Study({ project }) {
         ]}
       />
 
-      <PageIntro
-        title={project.name}
-        lead={study.summary}
-        media={<DeviceShowcase project={project} eager />}
-      />
+      <section className="tu-band tu-study-top" style={loudOf(project)}>
+        <div className="tu-study-name">
+          <h1 className={project.name.length > LONG_NAME ? 'is-long' : undefined}>
+            {project.name}
+          </h1>
+          <div>
+            <p className="tu-study-lead">{study.summary}</p>
+            <div className="tu-study-visit-it">
+              <ActionLink href={project.url} target="_blank" rel="noopener noreferrer">
+                Visit {project.displayUrl}
+              </ActionLink>
+              <p>{[...new Set([study.sector, place])].filter(Boolean).join(', ')}</p>
+            </div>
+          </div>
+        </div>
+        {project.widest ? (
+          <div className="tu-study-pair" style={{ '--widest': `${project.widest}px` }}>
+            <SitePicture project={project} eager sizes={`min(${project.widest}px, 52vw)`} />
+            <SitePicture project={project} wide="phone" />
+          </div>
+        ) : (
+          <SitePicture project={project} eager />
+        )}
+      </section>
 
-      <Section tight label="The facts" className="!pt-0">
-        <FactRow
-          items={facts}
-          className={`max-sm:!grid-cols-1 sm:max-lg:!grid-cols-2 ${facts.length < 4 ? 'lg:!grid-cols-3' : ''}`.trim()}
-        />
-      </Section>
-
-      <Section narrow label="The study" className="!pt-6">
-        <Prose className="[&>h2:first-child]:mt-0">
-          <h2>What the business does</h2>
+      <Band ground="white" className="tu-study-does">
+        <h2>What the business does</h2>
+        <div>
           {study.business.map(paragraph => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+        </div>
+      </Band>
 
+      <Band ground="pale" className="tu-study-visit">
+        <SitePicture project={project} wide="phone" />
+        <div>
           <h2>What a visitor can do here</h2>
           <Entries items={study.site} />
+        </div>
+      </Band>
 
-          <h2>How it is put together</h2>
-          <Entries items={study.build} />
-          <p>Built with {study.stack.join(', ')}.</p>
+      <Band ground="white" className="tu-study-build">
+        <h2>How it is put together</h2>
+        <Entries items={study.build} />
+        <p>Built with {study.stack.join(', ')}.</p>
+      </Band>
 
-          <h2>How fast it loads</h2>
-          <p>
-            {project.displayUrl} scores {pagespeed.mobile} on mobile and {pagespeed.desktop} on
-            desktop in Google PageSpeed Insights, out of 100, measured on {measured}. A single
-            Lighthouse run moves by several points between calls, so each figure is the median of{' '}
-            {pagespeed.runs} runs.
-          </p>
-        </Prose>
-
-        {review && (
-          <div className="mt-14">
-            <h2 className={`${STUDY_HEADING} mb-6`}>What the client said</h2>
-            <ClientTestimonialCard review={review} />
+      <section className="tu-band tu-study-speed" style={worldOf(project)}>
+        <h2>How fast it loads</h2>
+        <p>
+          Google PageSpeed Insights scores for {project.displayUrl}, out of 100, measured on{' '}
+          {measured}. A single Lighthouse run moves by several points between calls, so each figure
+          is the median of {pagespeed.runs} runs.
+        </p>
+        <dl>
+          <div>
+            <dt>Mobile</dt>
+            <dd>{pagespeed.mobile}</dd>
           </div>
-        )}
-      </Section>
+          <div>
+            <dt>Desktop</dt>
+            <dd>{pagespeed.desktop}</dd>
+          </div>
+        </dl>
+      </section>
 
-      <CallToAction title="Want your business built like this?" />
+      {review && (
+        <Band ground="pale" className="tu-study-said">
+          <h2>What the client said</h2>
+          <ClientTestimonialCard review={review} />
+        </Band>
+      )}
+
+      <ClientBand project={next} className={`tu-study-next ${cropOf(next)}`.trim()}>
+        <h2>Next: {next.name}</h2>
+        <p>{whatAndWhere(next)}</p>
+        <ActionLink to={studyHref(next)}>
+          How it was built<span className="sr-only">: {next.name}</span>
+        </ActionLink>
+      </ClientBand>
+
+      <Closing text="Hi Trenton. I want my business built like this." />
     </>
   )
 }

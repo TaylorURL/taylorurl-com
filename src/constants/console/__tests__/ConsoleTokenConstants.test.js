@@ -1,5 +1,5 @@
-// Checks the console uses only palette tokens, so it works in light and dark mode. Two-factor codes
-// stay on white on purpose.
+// Checks the console uses only palette tokens and that they stay readable. Two-factor codes stay on
+// white on purpose.
 
 import { readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
@@ -69,15 +69,11 @@ check('the one colour fixed on purpose, the QR code, is still drawn', () => {
   }
 })
 
-check('both palettes tell the browser which scheme it is drawing into', () => {
+check('the palette tells the browser which scheme it is drawing into', () => {
   const css = readFileSync(join(ROOT, PALETTES), 'utf8')
-  const light = css.slice(css.indexOf("[data-theme='console'] {"))
-  same(/^[^}]*color-scheme:\s*light/s.test(light), true, 'the light palette declares color-scheme')
-  const dark = css.slice(css.indexOf(":root[data-theme='dark'] [data-theme='console'] {"))
-  same(/^[^}]*color-scheme:\s*dark/s.test(dark), true, 'the dark palette declares color-scheme')
+  const scope = css.slice(css.indexOf("[data-theme='console'] {"))
+  same(/^[^}]*color-scheme:\s*dark/s.test(scope), true, 'the palette declares color-scheme')
 })
-
-/* Contrast floors are checked on both palettes: a scan for hexes cannot catch a token that only passes in one. */
 
 function paint(value, ground) {
   const parse = text => {
@@ -116,8 +112,8 @@ function contrast(value, ground) {
   return (high + 0.05) / (low + 0.05)
 }
 
-// The light block has no theme, so it applies on both settings and the dark block layers over it.
-function palettes() {
+// The site's tokens with the console's own laid over them.
+function palette() {
   const text = readFileSync(join(ROOT, PALETTES), 'utf8')
   const body = selector => {
     const at = text.indexOf(selector + ' {')
@@ -139,14 +135,7 @@ function palettes() {
       found.set(hit[1], hit[2].trim())
     return found
   }
-  const root = read(body(':root'))
-  const rootDark = read(body(":root[data-theme='dark']"))
-  const conLight = read(body("[data-theme='console']"))
-  const conDark = read(body(":root[data-theme='dark'] [data-theme='console']"))
-  return {
-    light: new Map([...root, ...conLight]),
-    dark: new Map([...root, ...rootDark, ...conLight, ...conDark]),
-  }
+  return new Map([...read(body(':root')), ...read(body("[data-theme='console']"))])
 }
 
 function value(map, name) {
@@ -177,23 +166,16 @@ const FLOORS = [
   ['--danger-fill', 3, 'a state dot'],
 ]
 
-check('every channel clears its floor on both settings, not just on one', () => {
-  const { light, dark } = palettes()
+check('every channel clears its floor', () => {
+  const map = palette()
   const short = []
   for (const [name, floor, what] of FLOORS) {
-    for (const [setting, map] of [
-      ['light', light],
-      ['dark', dark],
-    ]) {
-      for (const ground of GROUNDS) {
-        const got = contrast(value(map, name), value(map, ground))
-        if (got === null) {
-          short.push(`${name} on ${ground} (${setting}): could not be read`)
-        } else if (got < floor) {
-          short.push(
-            `${name} on ${ground} (${setting}): ${got.toFixed(2)} against a floor of ${floor} - ${what}`
-          )
-        }
+    for (const ground of GROUNDS) {
+      const got = contrast(value(map, name), value(map, ground))
+      if (got === null) {
+        short.push(`${name} on ${ground}: could not be read`)
+      } else if (got < floor) {
+        short.push(`${name} on ${ground}: ${got.toFixed(2)} against a floor of ${floor} - ${what}`)
       }
     }
   }

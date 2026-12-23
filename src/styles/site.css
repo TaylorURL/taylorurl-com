@@ -1,0 +1,1013 @@
+/* The public site's look: one conversation. The logo is drawn in whole squares, so what is said and
+   what is pressed have stepped corners cut on the same square (--px), and everything else is square.
+   Blue is the ground and the visitor's voice. Yellow (--tu-mark) appears only where a message has
+   just changed something, or on the one thing being pointed at.
+   Nothing here changes a :root token: the signed-in screens read those. */
+
+@font-face {
+  font-family: 'Radio Canada Big';
+  src: url('/fonts/radio-canada-big-variable.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* Arial cut to the face's own widths and line box, one step for each end of the weight axis. */
+/* The critical CSS step keeps only faces with a file, so the stand-ins name one after the local fonts. */
+@font-face {
+  font-family: 'Radio Canada Fallback';
+  src:
+    local('Arial'),
+    local('Liberation Sans'),
+    url('/fonts/radio-canada-big-variable.woff2') format('woff2-variations');
+  font-display: swap;
+  font-weight: 400 550;
+  size-adjust: 99.68%;
+  ascent-override: 99.82%;
+  descent-override: 30.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Radio Canada Fallback';
+  src:
+    local('Arial Bold'),
+    local('Liberation Sans Bold'),
+    url('/fonts/radio-canada-big-variable.woff2') format('woff2-variations');
+  font-display: swap;
+  font-weight: 551 700;
+  size-adjust: 94.55%;
+  ascent-override: 105.24%;
+  descent-override: 32.26%;
+  line-gap-override: 0%;
+}
+
+.tu,
+.tu-chat {
+  --tu-blue: #0052c9;
+  --tu-deep: #003b94;
+  --tu-navy: #071a3d;
+  --tu-pale: #e8eff9;
+  --tu-white: #ffffff;
+  --tu-mark: #ffd52e;
+}
+.tu {
+  --tu-gut: clamp(20px, 4.2vw, 60px);
+  --px: 6px;
+  --tu-face: 'Radio Canada Big', 'Radio Canada Fallback', system-ui, sans-serif;
+  font-family: var(--tu-face);
+  font-feature-settings: normal;
+  font-size: 18px;
+  line-height: 1.45;
+  color-scheme: light;
+}
+.tu :is(h1, h2, h3, h4) {
+  font-family: var(--tu-face);
+  font-feature-settings: normal;
+}
+
+/* The base layer paints fields, autofill and table heads from these. */
+.tu {
+  --paper: #fff;
+  --paper-field: #fff;
+  --paper-ink: var(--tu-navy);
+}
+
+/* ---- Grounds: each sets the ink, the lines, both message colours and the button for itself ---- */
+
+.tu,
+.tu-on-white,
+.tu-on-pale {
+  --tu-ground: var(--tu-white);
+  --tu-ink: var(--tu-navy);
+  --tu-soft: #3d4f73;
+  --tu-line: rgb(7 26 61 / 0.18);
+  --tu-you: var(--tu-blue);
+  --tu-you-ink: #fff;
+  --tu-me: var(--tu-pale);
+  --tu-me-ink: var(--tu-navy);
+  --tu-act: var(--tu-blue);
+  --tu-act-ink: #fff;
+  --tu-act-hi: var(--tu-navy);
+  --tu-act-hi-ink: #fff;
+  /* The base layer's focus rings read this one. */
+  --accent: var(--tu-blue);
+  color: var(--tu-ink);
+}
+.tu-on-pale {
+  --tu-ground: var(--tu-pale);
+  --tu-me: var(--tu-white);
+}
+.tu-on-blue,
+.tu-on-navy {
+  --tu-ground: var(--tu-blue);
+  --tu-ink: #fff;
+  --tu-soft: #d3dff4;
+  --tu-line: rgb(255 255 255 / 0.32);
+  --tu-you: #fff;
+  --tu-you-ink: var(--tu-navy);
+  --tu-me: var(--tu-deep);
+  --tu-me-ink: #fff;
+  --tu-act: #fff;
+  --tu-act-ink: var(--tu-blue);
+  --tu-act-hi: var(--tu-navy);
+  --tu-act-hi-ink: #fff;
+  --accent: #fff;
+  color: var(--tu-ink);
+}
+.tu-on-navy {
+  --tu-ground: var(--tu-navy);
+  --tu-you: var(--tu-blue);
+  --tu-you-ink: #fff;
+  --tu-me: var(--tu-pale);
+  --tu-me-ink: var(--tu-navy);
+  --tu-act: var(--tu-blue);
+  --tu-act-ink: #fff;
+  --tu-act-hi: #fff;
+  --tu-act-hi-ink: var(--tu-navy);
+}
+.tu-band {
+  padding: clamp(40px, 7vw, 108px) var(--tu-gut);
+  background: var(--tu-ground);
+}
+
+/* The first paint waits for the first screens only. The bands below them are laid out a second later:
+   a value like this one switches halfway through an animation, and nothing is held back after it. */
+@keyframes tu-late {
+  from {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 800px;
+  }
+}
+.tu-band ~ .tu-band ~ .tu-band,
+.tu-shell > footer {
+  animation: tu-late 2s;
+}
+/* A page opened at one of its parts is laid out whole, so it lands on that part. */
+:root:has(:target) :is(.tu-band, .tu-foot) {
+  animation: none;
+}
+/* ---- What is said ---- */
+
+.tu-msg {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.62em 0.85em calc(0.62em + 2 * var(--px));
+  font-weight: 500;
+  line-height: 1.25;
+}
+.tu-msg.is-you {
+  margin-left: auto;
+  background: var(--tu-you);
+  color: var(--tu-you-ink);
+  clip-path: polygon(
+    var(--px) 0,
+    calc(100% - var(--px)) 0,
+    calc(100% - var(--px)) var(--px),
+    100% var(--px),
+    100% 100%,
+    calc(100% - var(--px)) 100%,
+    calc(100% - var(--px)) calc(100% - var(--px)),
+    calc(100% - 3 * var(--px)) calc(100% - var(--px)),
+    calc(100% - 3 * var(--px)) calc(100% - 2 * var(--px)),
+    var(--px) calc(100% - 2 * var(--px)),
+    var(--px) calc(100% - 3 * var(--px)),
+    0 calc(100% - 3 * var(--px)),
+    0 var(--px),
+    var(--px) var(--px)
+  );
+}
+.tu-msg.is-me {
+  background: var(--tu-me);
+  color: var(--tu-me-ink);
+  clip-path: polygon(
+    var(--px) 0,
+    calc(100% - var(--px)) 0,
+    calc(100% - var(--px)) var(--px),
+    100% var(--px),
+    100% calc(100% - 3 * var(--px)),
+    calc(100% - var(--px)) calc(100% - 3 * var(--px)),
+    calc(100% - var(--px)) calc(100% - 2 * var(--px)),
+    calc(3 * var(--px)) calc(100% - 2 * var(--px)),
+    calc(3 * var(--px)) calc(100% - var(--px)),
+    var(--px) calc(100% - var(--px)),
+    var(--px) 100%,
+    0 100%,
+    0 var(--px),
+    var(--px) var(--px)
+  );
+}
+.tu-msg.is-large {
+  font-size: clamp(22px, 2.1vw, 31px);
+}
+.tu-question {
+  --px: clamp(8px, 0.85vw, 12px);
+  max-width: 8.4em;
+  padding: 0.38em 0.6em calc(0.42em + 2 * var(--px));
+  font-size: clamp(34px, 5vw, 72px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.tu-question + * {
+  margin-top: 36px;
+}
+@media (min-width: 760px) {
+  .tu-question {
+    max-width: 100%;
+  }
+}
+.tu-answer {
+  max-width: 22em;
+  font-size: clamp(25px, 2.9vw, 42px);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.tu-answer.is-large {
+  max-width: 13em;
+  font-size: clamp(34px, 5.4vw, 78px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ---- Buttons and links ---- */
+
+.tu-act {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 600;
+  text-underline-offset: 6px;
+}
+.tu-act.is-fill,
+.tu-act.is-line {
+  min-height: 52px;
+  justify-content: center;
+  padding: 0 26px;
+  text-align: center;
+}
+.tu-act.is-fill {
+  background: var(--tu-act);
+  color: var(--tu-act-ink);
+}
+.tu-act.is-fill:hover {
+  background: var(--tu-act-hi);
+  color: var(--tu-act-hi-ink);
+}
+.tu-act.is-line {
+  position: relative;
+  isolation: isolate;
+  background: var(--tu-ink);
+  color: var(--tu-ink);
+}
+.tu-act.is-line::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  background: var(--tu-ground);
+}
+.tu-act.is-line:hover {
+  color: var(--tu-ground);
+}
+.tu-act.is-line:hover::before {
+  background: var(--tu-ink);
+}
+.tu-act.is-fill,
+.tu-act.is-line,
+.tu-act.is-line::before {
+  clip-path: polygon(
+    var(--px) 0,
+    calc(100% - var(--px)) 0,
+    calc(100% - var(--px)) var(--px),
+    100% var(--px),
+    100% calc(100% - var(--px)),
+    calc(100% - var(--px)) calc(100% - var(--px)),
+    calc(100% - var(--px)) 100%,
+    var(--px) 100%,
+    var(--px) calc(100% - var(--px)),
+    0 calc(100% - var(--px)),
+    0 var(--px),
+    var(--px) var(--px)
+  );
+}
+.tu-act.is-text {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.tu-act.is-text:hover {
+  text-decoration-thickness: 4px;
+}
+.tu-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+}
+.tu :is(a, button, input, select, textarea, summary):focus-visible {
+  clip-path: none;
+  border-radius: 0;
+  outline: 3px solid currentcolor;
+  outline-offset: 3px;
+}
+/* These wear their own colours, so the ring takes the ink of the ground they sit on. */
+.tu :is(.tu-act, .tu-msg, input, select, textarea, [aria-pressed]):focus-visible {
+  outline-color: var(--tu-ink);
+}
+/* Buttons in a group touch, so the ring is drawn over the next one. */
+.tu :is([role='group'], .tu-sv-month li) > [aria-pressed]:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- The top of a page ---- */
+
+.tu-opening {
+  padding-top: clamp(32px, 4.4vw, 64px);
+}
+.tu-opening h1 {
+  font-size: min(13vw, 122px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+.tu-opening.is-long h1 {
+  max-width: 14em;
+  font-size: clamp(38px, 6vw, 92px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.tu-opening-side {
+  display: grid;
+  gap: 24px;
+  margin-top: 20px;
+}
+.tu-opening-lead {
+  max-width: 27em;
+  font-size: clamp(19px, 1.75vw, 27px);
+  line-height: 1.35;
+}
+.tu-opening-with {
+  min-width: 0;
+  margin-top: 32px;
+}
+@media (min-width: 900px) {
+  .tu-opening.is-span h1 {
+    font-size: min(8.4vw, 150px);
+  }
+  .tu-opening.is-span.is-long h1 {
+    font-size: clamp(38px, 6vw, 92px);
+  }
+  .tu-opening.is-span .tu-opening-side {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 40px;
+    margin-top: 28px;
+  }
+  .tu-opening.is-span .tu-opening-with {
+    margin-top: 48px;
+  }
+}
+
+/* ---- A client's site ---- */
+
+.tu-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--tu-navy);
+  object-fit: cover;
+  object-position: top;
+}
+.tu-client {
+  display: grid;
+  padding: 0;
+}
+.tu-client-words {
+  display: grid;
+  align-self: center;
+  justify-items: start;
+  gap: 8px;
+  padding: 30px var(--tu-gut) 34px;
+}
+.tu-client-words .tu-act {
+  margin-top: 16px;
+}
+.tu-client > .tu-shot {
+  aspect-ratio: 4 / 3;
+  object-position: left top;
+}
+@media (min-width: 900px) {
+  .tu-client {
+    grid-template-columns: minmax(300px, 29%) minmax(0, 1fr);
+  }
+  .tu-client-words {
+    padding-right: 36px;
+  }
+  .tu-client > .tu-shot {
+    height: 100%;
+    aspect-ratio: 16 / 10;
+    order: 1;
+  }
+}
+
+/* ---- Rows on rules ---- */
+
+.tu-rows > li {
+  border-top: 2px solid var(--tu-line);
+}
+.tu-rows > li:last-child {
+  border-bottom: 2px solid var(--tu-line);
+}
+.tu-row {
+  display: grid;
+  min-height: 60px;
+  align-content: center;
+  gap: 2px 32px;
+  padding: 14px 0;
+}
+.tu-row b {
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.tu-row span {
+  color: var(--tu-soft);
+}
+a.tu-row:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.tu-rows.is-large .tu-row {
+  padding: 22px 0;
+}
+.tu-rows.is-large b {
+  font-size: clamp(26px, 3.6vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+@media (min-width: 760px) {
+  .tu-row {
+    grid-template-columns: 5fr 7fr;
+    align-items: baseline;
+  }
+  .tu-rows.has-meta .tu-row {
+    grid-template-columns: 5fr 7fr 8em;
+  }
+  .tu-row span:nth-child(3) {
+    text-align: right;
+  }
+}
+
+/* ---- Forms ---- */
+
+.tu-fields {
+  --tu-edge: var(--tu-navy);
+  --tu-fault: #b3151f;
+  display: grid;
+  gap: 22px;
+}
+.tu-on-blue .tu-fields,
+.tu-on-navy .tu-fields {
+  --tu-edge: transparent;
+  --tu-fault: #fff;
+}
+.tu-fields :is(label, legend) {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.tu-fields :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range']) {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  background-color: #fff;
+  box-shadow: inset 0 0 0 2px var(--tu-edge);
+  color: var(--tu-navy);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.tu-fields ::placeholder {
+  color: #5a6a8a;
+  opacity: 1;
+}
+.tu-fields :is(input, select, textarea):disabled {
+  opacity: 0.6;
+}
+.tu-fields [aria-invalid='true'] {
+  box-shadow: inset 0 0 0 4px #b3151f !important;
+}
+.tu-fields :is([type='checkbox'], [type='radio']) {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--tu-blue);
+}
+.tu-fields .tu-tile {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--tu-edge);
+  color: var(--tu-navy);
+  cursor: pointer;
+}
+.tu-fields .tu-tile:has(:checked) {
+  background: var(--tu-navy);
+  color: #fff;
+}
+.tu-fields .tu-tile:has(:focus-visible) {
+  outline: 3px solid var(--tu-ink);
+  outline-offset: 3px;
+}
+.tu-hint {
+  margin-top: 6px;
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-error {
+  margin-top: 6px;
+  color: var(--tu-fault);
+  font-size: 16px;
+  font-weight: 600;
+}
+:is(.tu-on-blue, .tu-on-navy) .tu-error {
+  width: fit-content;
+  padding: 4px 10px;
+  background: #8c1119;
+}
+
+/* ---- Long text ---- */
+
+.tu-read {
+  max-width: 35em;
+  font-size: 19px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+.tu-read > * + * {
+  margin-top: 1.1em;
+}
+.tu-read :is(h2, h3) {
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.tu-read h2 {
+  margin-top: 1.7em;
+  font-size: clamp(28px, 2.6vw, 38px);
+}
+.tu-read h3 {
+  margin-top: 1.6em;
+  font-size: 24px;
+}
+.tu-read :is(h2, h3) + * {
+  margin-top: 0.6em;
+}
+.tu-read a {
+  color: var(--tu-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.tu-read a:hover {
+  text-decoration-thickness: 4px;
+}
+.tu-read img {
+  width: 100%;
+  height: auto;
+}
+.tu-read figcaption {
+  margin-top: 8px;
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+
+/* ---- The end of a page ---- */
+
+.tu-closing h2 {
+  font-size: min(13vw, 132px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.045em;
+}
+.tu-closing textarea {
+  display: block;
+  width: 100%;
+  margin-top: 32px;
+  padding: 18px 20px;
+  background: #fff;
+  color: var(--tu-navy);
+  font-size: clamp(22px, 2.6vw, 38px);
+  font-weight: 500;
+  line-height: 1.25;
+  resize: vertical;
+}
+.tu-closing-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 12px;
+}
+.tu-closing-acts .tu-act:not(.is-text) {
+  min-height: 64px;
+  font-size: 20px;
+}
+@media (hover: none) {
+  .tu-closing-acts .tu-act:not(.is-text) {
+    width: 100%;
+  }
+  .tu-closing-acts .is-fill {
+    background: var(--tu-navy);
+    color: #fff;
+  }
+  .tu-closing-acts .is-line {
+    order: -1;
+    color: var(--tu-blue);
+  }
+  .tu-closing-acts .is-line::before {
+    background: #fff;
+  }
+}
+
+/* ---- The shell ---- */
+
+/* Keeps the focus ring of a control at the bottom edge on the screen. */
+html:has(.tu-shell) {
+  scroll-padding-bottom: 12px;
+}
+html:has(.tu-shell),
+html:has(.tu-shell) body {
+  background: #fff;
+}
+.tu-shell {
+  background: #fff;
+}
+/* The skip link: without this it is the one line that asks for the console's face. */
+.tu-shell > a:first-child {
+  font-family: 'Radio Canada Big', sans-serif;
+}
+.tu-shell > main {
+  overflow: clip;
+}
+/* The page is focused after each navigation so the keyboard starts at the content; it is not a
+   control, so it draws no ring. */
+.tu-shell > main:focus-visible {
+  outline: none;
+}
+
+/* ---- Header ---- */
+
+.tu-header {
+  --px: 4px;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  background: #fff;
+  font-size: 17px;
+}
+.tu-header.is-raised {
+  box-shadow: 0 1px 0 var(--tu-navy);
+}
+.tu-bar {
+  display: flex;
+  min-height: var(--nav-height);
+  /* Text set larger takes a second line here, so nothing leaves the screen. */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 8px;
+  padding: 0 var(--tu-gut);
+}
+.tu-bar-start,
+.tu-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tu-bar-end {
+  padding: 8px 0;
+}
+.tu-bar-start > a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+}
+.tu-burger {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+}
+.tu-burger span {
+  position: absolute;
+  top: 21px;
+  left: 12px;
+  width: 20px;
+  height: 2px;
+  background: currentcolor;
+  transform: translateY(-4px);
+  transition: transform 0.2s;
+}
+.tu-burger span + span {
+  transform: translateY(4px);
+}
+.tu-burger[aria-expanded='true'] span {
+  transform: rotate(45deg);
+}
+.tu-burger[aria-expanded='true'] span + span {
+  transform: rotate(-45deg);
+}
+.tu-links {
+  display: none;
+}
+.tu-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.tu-chev {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s;
+}
+:is(.tu-link, .tu-panel a, .tu-sheet a, .tu-foot a):hover,
+.tu-header [aria-current='page'],
+.tu-link[aria-expanded='true'] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.tu-link[aria-expanded='true'] .tu-chev {
+  transform: scaleY(-1);
+}
+.tu-drop {
+  position: relative;
+  display: flex;
+  height: var(--nav-height);
+  align-items: center;
+}
+.tu-panel {
+  position: absolute;
+  top: calc(100% - 8px);
+  left: -26px;
+  width: 260px;
+  padding: 14px 24px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--tu-navy);
+  visibility: hidden;
+}
+.tu-drop.is-open .tu-panel {
+  visibility: visible;
+}
+.tu-panel a {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.tu-header .tu-act {
+  white-space: nowrap;
+}
+.tu-header .tu-act.is-fill {
+  min-height: 46px;
+  padding: 0 20px;
+}
+@media (max-width: 363px) {
+  .tu-header .tu-act.is-fill {
+    padding: 0 14px;
+  }
+}
+.tu-icon {
+  display: none;
+}
+.tu-bar-call {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tu-bar-call span,
+.tu-bar-end > .is-text {
+  display: none;
+}
+@media (max-width: 351px) {
+  .tu-bar-call {
+    display: none;
+  }
+}
+.tu-sheet {
+  position: absolute;
+  inset: 100% 0 auto;
+  /* The bar takes a second line when text is set larger, so the menu fills what is left under it. */
+  height: calc(100dvh - 100%);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+}
+.tu-sheet > ul,
+.tu-sheet > div:first-child {
+  padding: 6px var(--tu-gut) 32px;
+}
+.tu-sheet-row {
+  display: flex;
+  width: 100%;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--tu-line);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.tu-sheet-row.is-back {
+  justify-content: flex-start;
+  margin-bottom: 12px;
+}
+.tu-sheet-sub {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  font-size: 19px;
+  font-weight: 500;
+}
+.tu-sheet-foot {
+  display: grid;
+  gap: 14px;
+  margin-top: auto;
+  padding: 16px var(--tu-gut) calc(36px + env(safe-area-inset-bottom));
+  background: var(--tu-ground);
+}
+.tu-sheet-search {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+@media (min-width: 1177px) {
+  .tu-bar-start,
+  .tu-bar-end {
+    flex: 1;
+  }
+  .tu-bar-end {
+    justify-content: flex-end;
+    gap: 18px;
+  }
+  .tu-burger,
+  .tu-sheet {
+    display: none;
+  }
+  .tu-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(24px, 2.6vw, 40px);
+  }
+  .tu-links > li {
+    display: flex;
+    align-items: center;
+  }
+  .tu-icon {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+  .tu-bar-end > .is-text {
+    display: inline-flex;
+    font-weight: 500;
+    text-decoration: none;
+  }
+}
+@media (min-width: 1340px) {
+  .tu-bar-call span {
+    display: inline;
+  }
+}
+
+/* ---- Footer ---- */
+
+.tu-foot {
+  background: #fff;
+  padding: clamp(44px, 5vw, 64px) var(--tu-gut) 28px;
+}
+.tu-foot-top {
+  display: grid;
+  gap: 20px;
+}
+.tu-foot-logo {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.tu-foot-reach > p:first-of-type {
+  max-width: 24em;
+  margin-top: 8px;
+  color: var(--tu-soft);
+}
+.tu-foot-direct {
+  display: grid;
+  margin-top: 22px;
+}
+.tu-foot-direct a {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+}
+.tu-foot-direct a:first-child {
+  font-size: clamp(34px, 3.4vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.tu-foot-direct span {
+  color: var(--tu-soft);
+}
+.tu-foot-social {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 0 -12px;
+}
+.tu-foot-social a {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+}
+.tu-foot-pages {
+  columns: 2;
+  column-gap: 20px;
+}
+.tu-foot-pages > div {
+  padding-bottom: 14px;
+  break-inside: avoid;
+}
+.tu-foot-pages p {
+  font-weight: 700;
+}
+.tu-foot-pages a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  line-height: 1.25;
+  padding-block: 5px;
+}
+.tu-foot-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 26px;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 2px solid var(--tu-navy);
+  font-size: 16px;
+}
+.tu-foot-legal a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+}
+@media (min-width: 1000px) {
+  .tu-foot-top {
+    grid-template-columns: 5fr 7fr;
+  }
+  .tu-foot-pages {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+}
+@media (min-width: 1000px) and (hover: hover) {
+  .tu-foot-pages a {
+    min-height: 0;
+    padding: 7px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tu * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

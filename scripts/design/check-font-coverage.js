@@ -260,6 +260,11 @@ const FACES = [
   ['public/fonts/geist-mono-variable.woff2', 'Geist Mono'],
 ]
 
+// The public pages' face, cut to what those pages write. It carries no insured blocks: a letter it
+// lacks in a name from the database falls back by itself.
+const PUBLIC_FACE = ['public/fonts/radio-canada-big-variable.woff2', 'Radio Canada Big']
+const CONSOLE_ONLY = 'src/views/console/'
+
 const written = writtenCharacters()
 const show = cp => `U+${cp.toString(16).toUpperCase().padStart(4, '0')}`
 
@@ -323,6 +328,37 @@ for (const [family, size] of sizes) {
   check(size < 48_000, `${family} is ${size} bytes, which is not a subset`)
 }
 
+{
+  const [file, family] = PUBLIC_FACE
+  const full = path.join(ROOT, file)
+  const tables = woff2Tables(full)
+  const covered = mappedCodepoints(tables.get('cmap'))
+  for (let cp = 0x20; cp <= 0x7e; cp += 1) {
+    check(covered.has(cp), `${family} has no glyph for ${show(cp)}`)
+  }
+  for (const [cp, where] of written) {
+    if (ABSENT_UPSTREAM.has(cp) || where.startsWith(CONSOLE_ONLY)) continue
+    check(
+      covered.has(cp),
+      `${family} has no glyph for ${show(cp)} ${JSON.stringify(String.fromCodePoint(cp))}, written at ${where}`
+    )
+  }
+  const fvar = tables.get('fvar')
+  const axes = fvar?.readUInt16BE(4)
+  check(
+    Boolean(fvar) &&
+      fvar.toString('latin1', axes, axes + 4) === 'wght' &&
+      fvar.readInt32BE(axes + 4) / 65536 <= 400 &&
+      fvar.readInt32BE(axes + 12) / 65536 >= 700,
+    `${family} no longer varies on weight from 400 to 700`
+  )
+  sizes.push([family, statSync(full).size, covered.size])
+  check(
+    statSync(full).size < 20_000,
+    `${family} is ${statSync(full).size} bytes, which is not a subset`
+  )
+}
+
 await finish()
 
 console.log(
@@ -331,5 +367,5 @@ console.log(
     sizes
       .map(([family, size, mapped]) => `${family} ${size} bytes over ${mapped} codepoints`)
       .join(', ') +
-    `; both keep a 100-900 weight axis with gvar, ss01 and ss02, and the sans keeps tnum.`
+    `; the two Geist faces keep a 100-900 weight axis with gvar, ss01 and ss02, and the sans keeps tnum.`
 )

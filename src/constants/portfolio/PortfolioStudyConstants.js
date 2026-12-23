@@ -31,7 +31,7 @@ const STUDY_BODIES = {
       },
       {
         title: 'Plant efficiency, scored and reported',
-        body: 'Plant efficiency scoring, live dashboards, and weekly role-based reports across regions, with charts, maps, and export to Excel and PDF.',
+        body: 'Plant efficiency scoring, live dashboards, and weekly role-based reports across regions, with charts and export to Excel.',
       },
     ],
     build: [
@@ -40,8 +40,8 @@ const STUDY_BODIES = {
         body: 'The browser never mutates the database directly. Writes travel through edge functions, and Postgres row-level security decides what an account can read.',
       },
       {
-        title: 'Three themes, described once',
-        body: 'Light, dark, and gray themes come from one set of semantic tokens, so a surface is described once rather than three times.',
+        title: 'Two themes, described once',
+        body: 'Light and dark themes come from one set of semantic tokens, so a surface is described once rather than twice.',
       },
       {
         title: 'Watched in production',
@@ -55,7 +55,6 @@ const STUDY_BODIES = {
       'Tailwind CSS 3',
       'Supabase',
       'Recharts',
-      'Leaflet',
       'Sentry',
       'Vercel',
     ],
@@ -63,22 +62,22 @@ const STUDY_BODIES = {
   'speedway-146': {
     title: 'Speedway 146 Go-Kart Site, Baytown TX',
     description:
-      'How the Speedway 146 website works: kart heats, bounce houses, and party bookings sold through Stripe, with a staff back office on the same app.',
+      'How the Speedway 146 website works: race tickets, wristbands, and party packages sold through Stripe, with a staff back office on the same app.',
     summary:
       'An outdoor go-kart speedway on TX-146 that sells its own tickets, packages, and parties.',
     sector: 'Recreation',
     business: [
-      'Speedway 146 is an outdoor go-kart track at 6750 TX-146 in Baytown, open Thursday through Sunday. Heats run five minutes, adults race adults and kids race kids, and the timer stops for a breakdown or a caution so a racer gets the full five.',
+      'Speedway 146 is an outdoor go-kart track at 6750 TX-146 in Baytown, open Friday through Sunday. Heats run five minutes, adults race adults and kids race kids, and the timer stops for a breakdown or a caution so a racer gets the full five.',
       'The track is not only karts. Indoor bounce houses run alongside it, and a private party room seats up to sixty guests with twenty racing wristbands included.',
     ],
     site: [
       {
         title: 'Pricing that answers before the call',
-        body: 'Wristbands, party packages, and bounce house rates are laid out on one page, including the Thursday special that runs two and a half hours of unlimited racing for a flat price.',
+        body: 'Wristbands, party packages, and bounce house rates are laid out on one page, including the wristband that runs two and a half hours of unlimited racing for a flat price.',
       },
       {
         title: 'A cart and a checkout',
-        body: 'Ticket bundles, double-seater packages, and party rentals go into a cart and out through Stripe Checkout, rather than stopping at a phone number.',
+        body: 'Ticket bundles, wristbands, and party packages go into a cart and out through Stripe Checkout, rather than stopping at a phone number.',
       },
       {
         title: 'Every party question, answered',
@@ -86,7 +85,7 @@ const STUDY_BODIES = {
       },
       {
         title: 'Orders and revenue on the same app',
-        body: 'The same app carries an authenticated panel for orders and revenue, plus a live traffic dashboard, both reading straight from Postgres.',
+        body: 'The same app carries an authenticated panel for orders and revenue, plus a dashboard of the site’s own traffic, both reading straight from Postgres.',
       },
     ],
     build: [
@@ -104,22 +103,22 @@ const STUDY_BODIES = {
   'impressiva-printing': {
     title: 'Impressiva Printing Order Portal',
     description:
-      'How the Impressiva Printing site works: a print catalog, a client portal for artwork and proofs, and an admin panel that runs jobs to press.',
+      'How the Impressiva Printing site works: a print catalog, a client portal for artwork and proofs, and an admin panel that runs the jobs.',
     summary:
-      'A print shop storefront, and behind it the preflight, proof, and press pipeline the floor already runs.',
+      'A print shop storefront, and behind it the artwork, proof, and job pipeline the floor already runs.',
     sector: 'Custom printing',
     business: [
-      'Impressiva Printing is a custom print studio in Pasadena. The floor runs offset, digital, screen, direct-to-film, and wide-format presses, which is what lets one shop take a job from a hundred business cards through to a ten-foot vinyl banner.',
-      'Press and paper covers cards, flyers, posters, and packaging. Wide format and apply covers banners, apparel, stickers, and storefront signage.',
+      'Impressiva Printing is a custom print shop in Pasadena. It does screen printing and embroidery on shirts, hoodies, hats, and company uniforms.',
+      'The same shop makes banners and signs, stickers, vehicle wraps, window graphics, engraved cups, business cards, and flyers.',
     ],
     site: [
       {
         title: 'A catalog written in the shop’s own terms',
-        body: 'Stocks from 14pt card through 32pt board, 13oz and 18oz vinyl, and SBS packaging board, with the finishes named: soft-touch lamination, spot UV, foil, die-cutting, rounded corners.',
+        body: 'Each thing the shop makes has a page of its own, from screen printing and embroidery to vehicle wraps, stickers, and business cards.',
       },
       {
         title: 'The job flow, stated up front',
-        body: 'What file to send, what bleed to leave, that the studio preflights it and returns a proof, and that the job only goes on press once the proof is approved.',
+        body: 'What to send for a quote, that the shop returns a proof, and that nothing is made until the proof is approved.',
       },
       {
         title: 'The customer watches the job move',
@@ -127,7 +126,7 @@ const STUDY_BODIES = {
       },
       {
         title: 'The same pipeline from any device',
-        body: 'Staff work the same pipeline from an admin panel on any device: preflight artwork, send proofs, run jobs to press, and keep the customer book.',
+        body: 'Staff work the same pipeline from an admin panel on any device: check artwork, send proofs, run jobs, and keep the customer book.',
       },
     ],
     build: [
@@ -137,7 +136,7 @@ const STUDY_BODIES = {
       },
       {
         title: 'Artwork travels with the order',
-        body: 'A file is read into the order record itself, print-ready PDFs alongside PNG, JPEG, WebP, SVG, and GIF, with a four-megabyte cap per file so one row stays a sane size.',
+        body: 'A file is read into the order record itself, print-ready PDFs alongside PNG, JPEG, and SVG.',
       },
     ],
     stack: ['React 19', 'Vite 7', 'Tailwind CSS 3', 'Supabase', 'Vercel'],
@@ -195,7 +194,7 @@ const STUDY_BODIES = {
       'A listing search for Dayton and Liberty County, with the agent’s own dashboard behind it.',
     sector: 'Real estate',
     business: [
-      'Dylan Jordan is an agent with RE/MAX Excellence, working Dayton, Texas and the towns around it in Liberty County.',
+      'Dylan Jordan is an agent with RE/MAX Excellence in Dayton, Texas, working Liberty County and the towns around it.',
       'The site handles both sides of the trade: buyers searching what is on the market, and sellers looking for what a home is worth.',
     ],
     site: [
@@ -248,7 +247,7 @@ const STUDY_BODIES = {
       'A family-run tree service in Pasadena, on a site built around the jobs it takes and the towns it works.',
     sector: 'Tree service',
     business: [
-      'Terry Lloyd started Southeast Arbor Care in Pasadena, Texas, in 2000. The work is removal, trimming and pruning, stump grinding, storm and emergency calls, lot clearing, and tree health work such as deep-root feeding and cabling.',
+      'Terry Lloyd started Southeast Arbor Care in Pasadena, Texas, in 1991. The work is removal, trimming and pruning, stump grinding, storm and emergency calls, lot clearing, and tree health work such as deep-root feeding and cabling.',
       'The trucks work Pasadena, Deer Park, La Porte, Clear Lake and Webster, Baytown, and the southeast side of Houston inside Beltway 8. Southeast Arbor Care answers storm calls after hours.',
     ],
     site: [
@@ -334,29 +333,30 @@ const STUDY_BODIES = {
   'deluxfit-by-angie': {
     title: 'DeluxFit by Angie Booking Site',
     description:
-      'How the DeluxFit by Angie site works: memberships, online coaching, and live training sold through Stripe, with a member portal and a coach dashboard.',
-    summary: 'A personal trainer’s site that sells the plan and then holds the whole relationship.',
+      'How the DeluxFit by Angie site works: a membership paid through Stripe, sessions booked by date and time, a member portal, and a coach dashboard.',
+    summary:
+      'A personal trainer’s site that sells the membership, books the sessions, and gives members one place to sign in.',
     sector: 'Fitness coaching',
     business: [
-      'DeluxFit by Angie is the practice of a certified personal trainer, offering memberships, online coaching, and live one-to-one training.',
+      'DeluxFit by Angie is the practice of a certified personal trainer, offering memberships and live one-to-one training, with online coaching coming soon.',
       'Most trainer sites sell a service and then hand the client off to a spreadsheet and a text thread. This one keeps both sides in the same application.',
     ],
     site: [
       {
         title: 'Three ways in, priced',
-        body: 'Membership, online coaching, and single sessions each have a page that says what it is, and the live training program has one of its own.',
+        body: 'Membership, single sessions, and the live training program each have a page that says what it is. Online coaching is listed with its price and marked coming soon.',
       },
       {
-        title: 'The public pages take payment',
-        body: 'The public funnel closes the sale through Stripe rather than stopping at an inquiry.',
+        title: 'The membership is paid on the site',
+        body: 'The membership is paid through Stripe. A session is booked by date and time, and ends at a confirmed booking rather than a checkout.',
       },
       {
-        title: 'Everything the client bought, in one sign-in',
-        body: 'The buyer signs in to their plan, their nutrition, their progress, their bookings, and a message thread with the coach.',
+        title: 'One sign-in for members',
+        body: 'A member signs in to the training library, their progress, and their bookings.',
       },
       {
         title: 'The coach works from the same data',
-        body: 'The other side of that same data: clients, plans, bookings, nutrition, staff, and the content on the public pages.',
+        body: 'The other side of that same data: clients, bookings, staff, and the content on the public pages.',
       },
     ],
     build: [
@@ -374,7 +374,7 @@ const STUDY_BODIES = {
   'hollingshead-harbor': {
     title: 'Hollingshead Harbor Marine Site',
     description:
-      'How the Hollingshead Harbor site works: bulk cargo, vessel and barge charter, a fleet listing, and a one-page employment application built for a phone.',
+      'How the Hollingshead Harbor site works: bulk cargo, vessel and barge charter, a fleet page, and a one-page employment application built for a phone.',
     summary:
       'The marine division of SRM, its thirteen-harbor network, and an application a deckhand can finish on a phone.',
     sector: 'Marine transportation',
@@ -388,8 +388,8 @@ const STUDY_BODIES = {
         body: 'Position, contact details, four employers, personal history, and a signed acknowledgment, all on a single screen. Most applicants fill this in on a phone standing on a dock, and they do not come back for a second attempt.',
       },
       {
-        title: 'The fleet, listed',
-        body: 'An equipment page covering what the division runs, so a charter inquiry starts from what is available.',
+        title: 'The fleet, on a page of its own',
+        body: 'An equipment page covering the towboats and barges the division runs. A charter inquiry starts from the route and the tonnage, and the office answers with the equipment that fits.',
       },
       {
         title: 'Who the company is',
@@ -518,7 +518,7 @@ const STUDY_BODIES = {
     build: [
       {
         title: 'A page is a page',
-        body: 'Each route is its own HTML file, assembled at build time from shared partials. There is no client-side router and no application to boot before the first word is readable.',
+        body: 'Each route is its own HTML file, written at build time, so there is no application to boot before the first word is readable.',
       },
       {
         title: 'Translation keyed on the English',
@@ -529,7 +529,7 @@ const STUDY_BODIES = {
         body: 'Both resolve in an inline script in the head, so a stored choice never arrives as a flash of the other one.',
       },
     ],
-    stack: ['Vite', 'Static HTML', 'CSS custom properties', 'Vercel'],
+    stack: ['React 19', 'React Router 7', 'Vite 7', 'Tailwind CSS 3', 'Vercel'],
   },
   'setx-football': {
     title: 'SETX Football Camp Sign-Up Site',
@@ -540,12 +540,12 @@ const STUDY_BODIES = {
     sector: 'Youth sports',
     business: [
       'SETX Football Camp is a community camp in Daisetta, Liberty County, run over two half-days for kids ages five to twelve. There are no tryouts and no bench, so a camper who has never played gets the same reps as one who has played for years.',
-      'The camp states that every coach on the field has cleared a background check, and the shirts, drinks, and snacks each camper goes home with are paid for by the local businesses on the sponsor wall.',
+      'The camp states that every coach on the field has cleared a background check, and the drinks and snacks on the sideline are paid for by the local businesses on the sponsor wall.',
     ],
     site: [
       {
         title: 'Register without an account first',
-        body: 'A parent fills in the registration and the shirt order and pays, without being made to create a login before they can start.',
+        body: 'A parent fills in the registration and the shirt order without being made to create a login before they can start. Payment comes after sign-up.',
       },
       {
         title: 'A shirt order with a live total',

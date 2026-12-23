@@ -1,10 +1,9 @@
-import { Button } from '@components/kit/Button'
-import { Container } from '@components/kit/Container'
-import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
-import { useAnnounceGround } from '@hooks/themes/useOnDarkBackground'
+import { ActionLink } from '@components/site/ActionLink'
+import { Band } from '@components/site/Band'
+import { Message } from '@components/site/Message'
 
 /**
- * The card both list pages report into.
+ * Where the unsubscribe page reports what happened, as an answer.
  *
  * @param {object} props
  * @param {string} props.heading
@@ -13,25 +12,21 @@ import { useAnnounceGround } from '@hooks/themes/useOnDarkBackground'
  *   has to do, set between the detail and the two ways onward
  */
 export default function SubscriptionShell({ heading, body, children }) {
-  useAnnounceGround()
-
   return (
-    <section data-ground="dark" className="glow">
-      <Container narrow className="flex min-h-[calc(100dvh-80px)] items-center py-12 sm:py-20">
-        <div className={`${CARD} mx-auto w-full max-w-[640px] p-6 sm:p-10`}>
-          <h1 className={TYPE.h2}>{heading}</h1>
-          {body && <p className={`${TYPE.body} mt-3`}>{body}</p>}
-          {children}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button to="/" className="w-full sm:w-auto">
-              Return to Home
-            </Button>
-            <Button to="/contact" variant="secondary" className="w-full sm:w-auto">
-              Get in Touch
-            </Button>
-          </div>
-        </div>
-      </Container>
-    </section>
+    <Band ground="pale" className="tu-list">
+      <Message as="h1" from="me">
+        {heading}
+      </Message>
+      {body && <p>{body}</p>}
+      {children}
+      <div className="tu-acts">
+        <ActionLink to="/" kind={children ? 'text' : 'fill'}>
+          Return to Home
+        </ActionLink>
+        <ActionLink to="/contact" kind="text">
+          Get in Touch
+        </ActionLink>
+      </div>
+    </Band>
   )
 }

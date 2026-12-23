@@ -98,7 +98,7 @@ const DETAIL = {
         availability: 'https://schema.org/InStock',
         priceSpecification: {
           '@type': 'PriceSpecification',
-          minPrice: asDecimal(TRACKING_FEE),
+          minPrice: /* @__PURE__ */ asDecimal(TRACKING_FEE),
           priceCurrency: 'USD',
         },
       },
@@ -149,7 +149,7 @@ const DETAIL = {
         availability: 'https://schema.org/InStock',
         priceSpecification: {
           '@type': 'UnitPriceSpecification',
-          minPrice: asDecimal(OUTBOUND_MONTHLY),
+          minPrice: /* @__PURE__ */ asDecimal(OUTBOUND_MONTHLY),
           priceCurrency: 'USD',
           unitCode: 'MON',
         },
@@ -161,4 +161,8 @@ const DETAIL = {
   },
 }
 
-export const SERVICE_PAGES = SERVICE_LINES.map(line => ({ ...line, ...DETAIL[line.slug] }))
+// Marked pure so a build that never reads it drops it: the studio must not ship this copy.
+export const SERVICE_PAGES = /* @__PURE__ */ SERVICE_LINES.map(line => ({
+  ...line,
+  ...DETAIL[line.slug],
+}))

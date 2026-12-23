@@ -1,4 +1,4 @@
-// Google's page loads report no progress, so the bar is an estimate that never reaches the end on its own.
+// Google's page loads report no progress, so the bar shows the time passed and never reaches the end.
 
 // Finish times measured from real runs: site reads in seconds, then the phone reading, then desktop.
 export const STAGES = [
@@ -8,23 +8,26 @@ export const STAGES = [
   { label: 'Loading it again the way a desktop would', doneBy: Infinity },
 ]
 
-/** Typical run length in milliseconds; sets the bar's pace only. */
-export const TYPICAL_MS = 45_000
-
 /** Redraw interval, short enough that the elapsed count ticks like a clock. */
 export const TICK_MS = 250
 
+/** A run is drawn on a minute, which most of them finish inside. */
+export const MINUTE_MS = 60_000
+
+/** How far along the scale the hand may get before the scale grows. */
+const FURTHEST = 0.8
+
 /**
- * How full to draw the bar; never reaches 1 so a slow run still shows movement.
+ * How much time the scale shows. It grows with a slow run, so the hand never reaches the end.
  * @param {number} elapsed - Milliseconds since the run started.
- * @returns {number} A share between 0 and 1, exclusive of 1.
+ * @returns {number} Milliseconds from one end of the scale to the other.
  */
-export function creep(elapsed) {
-  return 1 - Math.exp(-Math.max(0, elapsed) / (TYPICAL_MS / 1.6))
+export function scaleOf(elapsed) {
+  return Math.max(MINUTE_MS, elapsed / FURTHEST)
 }
 
 /**
- * Which stage is running, keyed on time, not bar fill: the eased bar skips short stages.
+ * Which stage is running, keyed on time.
  * @param {number} elapsed - Milliseconds since the run started.
  * @returns {number} Index into `STAGES`.
  */

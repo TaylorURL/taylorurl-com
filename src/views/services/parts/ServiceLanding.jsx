@@ -1,193 +1,200 @@
-import { CallToAction } from '@components/kit/CallToAction'
-import { CheckList } from '@components/kit/CheckList'
-import { DeviceShowcase } from '@components/kit/DeviceShowcase'
-import { FactList } from '@components/kit/FactList'
-import { Grid } from '@components/kit/Grid'
-import { LinkCard } from '@components/kit/LinkCard'
-import { PageIntro } from '@components/kit/PageIntro'
-import { Questions } from '@components/kit/Questions'
-import { Section } from '@components/kit/Section'
-import { SectionHead } from '@components/kit/SectionHead'
-import { Steps } from '@components/kit/Steps'
-import { TextLink } from '@components/kit/TextLink'
-import { CARD, TYPE } from '@constants/kit/KitStyleConstants'
+import { Link } from 'react-router-dom'
+import { ActionLink } from '@components/site/ActionLink'
+import { Answer } from '@components/site/Answer'
+import { Band } from '@components/site/Band'
+import { ClientBand } from '@components/site/ClientBand'
+import { ClientShot } from '@components/site/ClientShot'
+import { Closing } from '@components/site/Closing'
+import { Message } from '@components/site/Message'
+import { Question } from '@components/site/Question'
+import { RuledList } from '@components/site/RuledList'
 import { CLIENT_PROJECTS } from '@constants/portfolio/PortfolioConstants'
+import { reviewFor } from '@constants/reputation/ReviewConstants'
+import { placeOf, studyHref, tradeOf } from '@utils/portfolio/WorkUtility'
 import { IS_SECOND_SITE } from '../../../../lib/constants/site/CurrentSiteConstants.js'
+import { clientColors } from '@utils/portfolio/ClientColorUtility'
+import ReportExample from './examples/ReportExample'
+import './ServiceStyles.css'
 
-/** A list of ticks in one card, in two columns on a wide screen. */
-export function CoverList({ items }) {
-  const half = Math.ceil(items.length / 2)
-  return (
-    <div className={`${CARD} grid gap-x-12 gap-y-3.5 p-6 sm:p-8 md:grid-cols-2`}>
-      <CheckList items={items.slice(0, half)} />
-      <CheckList items={items.slice(half)} />
-    </div>
-  )
-}
-
-/** Short headed facts, a card each, as many across as there are. */
-export function FactCards({ items }) {
-  const cols = items.length >= 4 ? 4 : Math.max(items.length, 2)
-  return (
-    <Grid cols={cols}>
-      {items.map(item => (
-        <div key={item.title} className={`${CARD} p-6`}>
-          <h3 className={TYPE.h3}>{item.title}</h3>
-          <p className={`${TYPE.body} mt-2`}>{item.body}</p>
-        </div>
-      ))}
-    </Grid>
-  )
-}
-
-/**
- * Names in columns inside one card. A quiet item names a kind of thing, not a company.
- *
- * @param {{ items: (string | { name: string, mark?: Function, quiet?: boolean })[] }} props
- */
-export function NameList({ items, className = '' }) {
-  return (
-    <ul
-      className={`${CARD} grid grid-cols-2 gap-x-6 gap-y-3.5 p-6 sm:grid-cols-3 sm:p-8 lg:grid-cols-5 ${className}`.trim()}
-    >
-      {items.map(item => {
-        const { name, mark: Mark, quiet } = typeof item === 'string' ? { name: item } : item
-        return (
-          <li
-            key={name}
-            className={`flex items-center gap-2.5 text-[16px] leading-snug ${quiet ? 'text-ink-mute' : 'text-ink'}`}
-          >
-            {Mark && <Mark className="h-[18px] w-[18px] shrink-0 text-ink-soft" />}
-            {name}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-/**
- * The answer to a question whose answer is a few headed facts: a sentence, if
- * there is one, then each fact under its own short heading.
- */
+/** The answer to a question whose answer is a few headed facts, after a sentence if there is one. */
 export function ItemAnswer({ lede, items }) {
   return (
     <>
       {lede && <p>{lede}</p>}
       {items.map(item => (
         <p key={item.title}>
-          <span className="block font-medium text-ink">{item.title}</span>
-          {item.body}
+          <b>{item.title}</b> {item.body}
         </p>
       ))}
     </>
   )
 }
 
-/** The subsidiary has no portfolio; IS_SECOND_SITE folds at build time so the list never reaches its bundle. */
-function Example({ example }) {
-  const project = IS_SECOND_SITE
-    ? null
-    : CLIENT_PROJECTS.find(entry => entry.displayUrl === example.host)
-  if (!project) return null
+/** What the work includes, set one of three ways so two service pages do not read alike. */
+function Covers({ title, items, look = 'rows', ground }) {
   return (
-    <Section label={`Example: ${project.name}`}>
-      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-        <div className="min-w-0">
-          <h2 className={TYPE.h2}>{project.name}</h2>
-          <p className={`${TYPE.body} mt-3`}>{example.line}</p>
-          <div className="mt-6">
-            {project.hasStudy ? (
-              <TextLink to={`/portfolio/${project.slug}`} label="Read the Case Study" />
-            ) : (
-              <TextLink to="/portfolio" label="See All Work" />
-            )}
-          </div>
-        </div>
-        <DeviceShowcase project={project} />
-      </div>
-    </Section>
+    <Band ground={ground} id="covers" className={`tu-sv-covers is-${look}`}>
+      <Answer as="h2" size="large">
+        {title}
+      </Answer>
+      <ul>
+        {items.map(item => (
+          <li key={item.title}>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+          </li>
+        ))}
+      </ul>
+    </Band>
+  )
+}
+
+/** The subsidiary has no portfolio; IS_SECOND_SITE folds at build time so the list never reaches its bundle. */
+function Client({ host, line, shape }) {
+  const project = IS_SECOND_SITE ? null : CLIENT_PROJECTS.find(entry => entry.displayUrl === host)
+  if (!project) return null
+  const review = reviewFor(host)
+  const words = (
+    <>
+      <Answer as="h2">{project.name}</Answer>
+      <p>{[tradeOf(project), placeOf(project)].filter(Boolean).join(', ')}</p>
+      <p>{line}</p>
+      <ActionLink to={studyHref(project)}>See the work</ActionLink>
+    </>
+  )
+  return (
+    <>
+      {shape ? (
+        <section
+          className="tu-band tu-sv-client"
+          aria-label={project.name}
+          style={clientColors(project)}
+        >
+          <div className="tu-client-words">{words}</div>
+          {shape === 'report' ? <ReportExample /> : <ClientShot project={project} shape="phone" />}
+        </section>
+      ) : (
+        <ClientBand project={project} className="tu-sv-shown">
+          {words}
+        </ClientBand>
+      )}
+      {review && (
+        <Band ground="navy" className="tu-sv-review">
+          <figure>
+            <Message from="me" as="blockquote" size="large">
+              {review.quote}
+            </Message>
+            <figcaption>
+              <b>{review.name}</b>, {review.business}
+            </figcaption>
+          </figure>
+        </Band>
+      )}
+    </>
   )
 }
 
 /**
- * The page every service is drawn on.
+ * Everything under a service page's first screen.
  *
  * @param {object} props
- * @param {string} props.title - The headline, a short sentence.
- * @param {string} [props.lead] - The sentence under it.
- * @param {{ label: string, value: string }[]} [props.facts] - Beside the headline.
- * @param {(string | { title: string, body?: string })[]} props.covers - What the work includes.
- * @param {string} [props.coversTitle] - The heading over it.
- * @param {object[]} [props.sections] - `{ id, title, lede?, as?, items?, content? }`,
- *   drawn as cards, as numbered `steps`, or as the `content` given.
- * @param {{ host: string, line: string }} [props.example] - A client site that shows the work.
- * @param {{ q: string, a: import('react').ReactNode }[]} [props.questions]
- * @param {object[]} [props.related] - Service pages to point on to.
- * @param {string} [props.cta] - The closing panel's title.
+ * @param {{ title: string, body: string }[]} props.covers What the work includes.
+ * @param {string} [props.coversTitle]
+ * @param {'rows' | 'lead' | 'pairs'} [props.look] How that list is set.
+ * @param {'white' | 'pale' | 'navy'} [props.ground] The ground it is set on.
+ * @param {{ id: string, title: string, items?: object[], content?: import('react').ReactNode }[]} [props.sections]
+ * @param {{ host: string, line: string, shape?: 'phone' | 'report' }} [props.example] A client site that shows the work.
+ * @param {{ q: string, a: import('react').ReactNode }} props.cost The question about money, asked first.
+ * @param {{ label: string, value: string }[]} [props.facts] Beside the cost.
+ * @param {{ q: string, a: import('react').ReactNode }[]} props.questions The rest of them.
+ * @param {object[]} props.related Service pages to point on to.
+ * @param {string} props.closing The message the reader would send.
  */
 export default function ServiceLanding({
-  title,
-  lead,
-  facts,
   covers,
   coversTitle = 'What you get',
+  look,
+  ground = 'white',
   sections = [],
   example,
-  questions = [],
-  related = [],
-  cta,
+  cost,
+  facts,
+  questions,
+  related,
+  closing,
 }) {
   return (
     <>
-      <PageIntro
-        title={title}
-        lead={lead}
-        media={
-          facts?.length > 0 && <FactList items={facts} className="lg:ml-auto lg:max-w-[420px]" />
-        }
-      />
-
-      <Section id="covers" label={coversTitle} className="!pt-4 sm:!pt-6">
-        <SectionHead title={coversTitle} />
-        <CoverList items={covers} />
-      </Section>
+      <Covers title={coversTitle} items={covers} look={look} ground={ground} />
 
       {sections.map(section => (
-        <Section key={section.id} id={section.id} label={section.title}>
-          <SectionHead title={section.title} />
-          {section.content ??
-            (section.as === 'steps' ? (
-              <Steps items={section.items} />
-            ) : (
-              <FactCards items={section.items} />
-            ))}
-        </Section>
+        <Band
+          key={section.id}
+          id={section.id}
+          ground={ground === 'pale' ? 'white' : 'pale'}
+          className="tu-sv-section"
+        >
+          <Answer as="h2" size="large">
+            {section.title}
+          </Answer>
+          {section.content ?? (
+            <RuledList
+              size="large"
+              items={section.items.map(({ title, body }) => ({ title, detail: body }))}
+            />
+          )}
+        </Band>
       ))}
 
-      {example && <Example example={example} />}
+      {example && <Client {...example} />}
 
-      {questions.length > 0 && (
-        <Section id="questions" label="Questions">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-14">
-            <h2 className={TYPE.h2}>Questions</h2>
-            <Questions items={questions} />
-          </div>
-        </Section>
-      )}
+      <Band id="questions">
+        <Question>{cost.q}</Question>
+        <div className="tu-sv-cost">
+          <p>{cost.a}</p>
+          {facts && (
+            <dl>
+              {facts.map(fact => (
+                <div key={fact.label}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        <ul className="tu-sv-asked">
+          {questions.map(({ q, a }) => (
+            <li key={q}>
+              <details>
+                <summary>{q}</summary>
+                <div>{typeof a === 'string' ? <p>{a}</p> : a}</div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </Band>
 
       {related.length > 0 && (
-        <Section label="More services">
-          <SectionHead title="More services" link={{ to: '/services', label: 'All Services' }} />
-          <Grid cols={related.length === 2 ? 2 : 3}>
+        <Band ground="pale" className="tu-sv-related">
+          <h2>You can also ask</h2>
+          <ul>
             {related.map(page => (
-              <LinkCard key={page.slug} to={page.path} title={page.name} body={page.summary} />
+              <li key={page.slug}>
+                <Link to={page.path} className="tu-msg is-you">
+                  {page.said && <span>{page.said}</span>}
+                  {page.said ? <small>{page.name}</small> : page.name}
+                </Link>
+              </li>
             ))}
-          </Grid>
-        </Section>
+          </ul>
+          <ActionLink to="/services" kind="text">
+            All Services
+          </ActionLink>
+        </Band>
       )}
 
-      <CallToAction title={cta} />
+      <Closing text={closing} />
     </>
   )
 }

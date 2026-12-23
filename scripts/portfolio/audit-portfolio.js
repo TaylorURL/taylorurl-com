@@ -12,7 +12,7 @@ import {
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '../..')
 const PUBLIC_DIR = resolve(ROOT, 'public')
-const DEVICES = ['desktop', 'phone']
+const DEVICES = ['desktop', 'desktop-2x', 'phone']
 
 // Every folder that holds captures, with the file type in each, so removed entries leave nothing.
 const CAPTURE_DIRS = [{ dir: 'portfolio', ext: '.webp' }]
