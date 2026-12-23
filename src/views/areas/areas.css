@@ -288,7 +288,7 @@
 /* On a phone the opening fills the first screen, down to the first town, and its picture comes after. */
 @media (max-width: 759px) {
   .tu-towns h1 {
-    font-size: min(13.61vw, 52px);
+    font-size: min(9.6vw, 52px);
     line-height: 1.08;
   }
   .tu-towns-say {

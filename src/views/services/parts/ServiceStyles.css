@@ -78,7 +78,7 @@
 /* On a phone the words and the choices fill the first screen, and the picture comes after. */
 @media (max-width: 759px) {
   .tu .tu-sv-trades h1 {
-    font-size: min(12.06vw, 52px);
+    font-size: min(9.6vw, 52px);
   }
   .tu-sv-trades .tu-opening-lead {
     font-size: 21px;

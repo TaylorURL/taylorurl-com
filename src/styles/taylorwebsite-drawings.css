@@ -120,9 +120,8 @@
   .tw-systems {
     grid-template-columns: 1fr clamp(40px, 7vw, 110px) 1fr;
   }
-  /* It starts at the field itself, across the first system's padding. */
   .tw-wire {
-    --in: clamp(22px, 2.03vw, 31px);
+    --in: 0px;
     width: calc(100% + var(--in));
     height: 2px;
     align-self: center;
@@ -285,6 +284,7 @@
   gap: 14px;
   padding: 24px;
 }
+/* The one field here is level with the wire, so the wire starts at the field. */
 .is-still .tw-wire {
   --in: 24px;
 }
