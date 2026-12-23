@@ -1,5 +1,5 @@
 {
-  "src": ["src", "lib", "vite", "api"],
+  "src": ["src", "lib", "vite", "api", "supabase/functions"],
   "entry": ["src/main.jsx", "src/EntryServer.jsx", "src/App.jsx"],
   "acronyms": ["SEO", "QR", "FAQ", "CTA", "BBB", "LLMS"],
   "names": ["Trenton", "Trent", "Taylor"],
