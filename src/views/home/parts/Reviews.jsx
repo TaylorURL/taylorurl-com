@@ -60,7 +60,7 @@ export default function Reviews() {
           <Said key={host} review={reviewFor(host)} />
         ))}
       </div>
-      <p className="tu-standing">
+      <div className="tu-standing">
         <a href={reviewSource('google').reads} target="_blank" rel="noopener noreferrer">
           <BrandLogo name="google" tile />
           {google.rating.toFixed(1)} on Google
@@ -79,7 +79,7 @@ export default function Reviews() {
             />
           </a>
         )}
-      </p>
+      </div>
     </Band>
   )
 }
