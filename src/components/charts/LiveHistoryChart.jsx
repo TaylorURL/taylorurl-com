@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { formatInstant } from '@lib/utils/time/ZoneUtility.js'
 import { fullCount } from '../../utils/analytics/AnalyticsFormatUtility'
 import { ChartTooltip } from './ChartTooltip'
 import {
@@ -21,15 +22,13 @@ import {
 
 /** The clock a point is labelled with, at the grain the range came back at. */
 function clockLabel(at, step) {
-  const when = new Date(at)
-  if (step <= 60) return when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-  return when.toLocaleString(undefined, { weekday: 'short', hour: 'numeric' })
+  if (step <= 60) return formatInstant(at, { hour: 'numeric', minute: '2-digit' })
+  return formatInstant(at, { weekday: 'short', hour: 'numeric' })
 }
 
-function dayLabel(at, step) {
-  const when = new Date(at)
-  if (step <= 60) return when.toLocaleTimeString(undefined, { hour: 'numeric' })
-  return when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+function tickLabel(at, step) {
+  if (step <= 60) return formatInstant(at, { hour: 'numeric' })
+  return formatInstant(at, { month: 'short', day: 'numeric' })
 }
 
 /** Visitors on the sites at once across the window, one reading per step of the record. */
@@ -50,7 +49,7 @@ export function LiveHistoryChart({ points, step, fill }) {
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis
             dataKey="at"
-            tickFormatter={value => dayLabel(value, step)}
+            tickFormatter={value => tickLabel(value, step)}
             tick={AXIS}
             tickLine={false}
             axisLine={{ stroke: GRID }}
