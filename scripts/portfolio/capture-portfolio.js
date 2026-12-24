@@ -11,7 +11,16 @@
  * Visits are read-only: anything but a GET, and every analytics tag, is refused.
  */
 import { execFile, spawn } from 'node:child_process'
-import { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import {
+  access,
+  appendFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -727,13 +736,11 @@ async function main() {
   }
 
   const kept = []
-  const answered = new Set()
   for (const project of selected) {
     for (const name of Object.keys(DEVICES)) {
       const label = `${project.displayUrl} (${name})`
       try {
         const written = await captureWithRetries(project, name)
-        answered.add(project)
         console.log(`${label}: ${written.length ? `wrote ${written.join(', ')}` : 'unchanged'}`)
       } catch (error) {
         kept.push(`${label}, picture of ${await dateOf(project, name)}: ${error.message}`)
@@ -745,9 +752,24 @@ async function main() {
   if (kept.length > 0) {
     console.log(`\nKept the old file for ${kept.length} view(s):`)
     for (const line of kept) console.log(`  ${line}`)
+    await writeSummary(kept)
   }
-  // One client's bad night must not hold back the others' pictures; every client's is a fault here.
-  if (answered.size === 0) process.exitCode = 1
+  // A kept picture is a preview that may no longer match its live site, so the run goes red
+  // for Job Watch to ticket. The workflow still lands the views that did answer.
+  if (kept.length > 0) process.exitCode = 1
+}
+
+/** The kept views on the run's summary page, where a ticket for the red run points. */
+async function writeSummary(kept) {
+  const summary = process.env.GITHUB_STEP_SUMMARY
+  if (!summary) return
+  const lines = [
+    `### Kept the old picture for ${kept.length} view(s)`,
+    '',
+    ...kept.map(line => `- ${line}`),
+    '',
+  ]
+  await appendFile(summary, lines.join('\n'))
 }
 
 await main()
