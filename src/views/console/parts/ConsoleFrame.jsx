@@ -546,6 +546,7 @@ export default function ConsoleFrame() {
 
   const context = {
     bulk: !siteId,
+    days,
     detail,
     knownSites,
     live,

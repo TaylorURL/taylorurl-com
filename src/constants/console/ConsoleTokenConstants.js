@@ -15,6 +15,7 @@ export const CELL_END = 'pl-1 pr-3 py-3 text-[14px] text-right'
 // The chart reserves its height before recharts measures, so the panel does not grow when data arrives.
 export const CHART_HEIGHT = {
   traffic: 220,
+  live: 160,
 }
 
 // Measured from the real rows; only the first visit uses them. Re-measure when a row gains a cell, or the page jumps on load.
