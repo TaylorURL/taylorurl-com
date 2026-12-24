@@ -13,7 +13,7 @@ const TIMEOUT_MS = 8000
 const HELD_MS = 3000
 const LIVE_HELD_MS = 0
 
-const VIEWS = new Set(['live', 'overview', 'site'])
+const VIEWS = new Set(['live', 'live-history', 'overview', 'site'])
 
 // Parses the body here because callers sharing one read share the answer, and a body reads only once.
 async function askCollector(url, authorization) {
@@ -42,7 +42,7 @@ export default async function handler(request, response) {
     return
   }
 
-  const { view = 'overview', days, site, sites, path } = request.query
+  const { view = 'overview', days, site, sites, path, minutes } = request.query
   if (!VIEWS.has(view)) {
     response.status(400).json({ error: 'unknown view' })
     return
@@ -55,6 +55,7 @@ export default async function handler(request, response) {
   // sites may come comma-joined or as a repeated parameter; the collector reads comma-joined.
   if (sites) url.searchParams.set('sites', Array.isArray(sites) ? sites.join(',') : sites)
   if (path) url.searchParams.set('path', path)
+  if (minutes) url.searchParams.set('minutes', minutes)
 
   try {
     const ask = view === 'live' ? liveCollector : collector
