@@ -1,4 +1,8 @@
+import { useMemo } from 'react'
+import { useAnalyticsFeed } from '@hooks/console/useAnalyticsFeed'
 import { useConsole } from '@hooks/console/useConsole'
+import { useSession } from '@hooks/sessions/useSession'
+import { LiveHistoryChart } from '../../../../components/charts/LiveHistoryChart'
 import { TrafficChart } from '../../../../components/charts/TrafficChart'
 import { fullCount } from '../../../../utils/analytics/AnalyticsFormatUtility'
 import { visitorGroups } from '../../../../utils/console/OnNowUtility'
@@ -9,6 +13,7 @@ import { EmptyRow } from '../../../../components/console/EmptyRow'
 import { Panel } from '../../../../components/console/Panel'
 import { PanelBody } from '../../../../components/console/PanelBody'
 import { PanelFill } from '../../../../components/console/PanelFill'
+import { PanelFoot } from '../../../../components/console/PanelFoot'
 import { RankedList } from '../../../../components/console/RankedList'
 import { SectionNotice } from '../../../../components/console/SectionNotice'
 import { SkeletonBox } from '../../../../components/console/SkeletonBox'
@@ -27,6 +32,57 @@ import { SiteIcon } from '../../../../components/console/SiteIcon'
 
 // Must match the table head's columns so placeholder rows line up.
 const SITE_CELLS = [CELL_TIGHT, CELL_END, CELL_END]
+
+// The record keeps a month of minutes, so the longer windows show the last 30 days of it.
+const LIVE_SPAN = {
+  1: { minutes: 1440, label: 'last 24 hours' },
+  7: { minutes: 10080, label: 'last 7 days' },
+  30: { minutes: 43200, label: 'last 30 days' },
+  90: { minutes: 43200, label: 'last 30 days' },
+}
+
+// The record gains one reading a minute, so a slower poll than the live count is enough.
+const LIVE_HISTORY_POLL_MS = 60_000
+
+function LiveOverTime({ area }) {
+  const { days, siteIds } = useConsole()
+  const { session } = useSession()
+  const span = LIVE_SPAN[days] ?? LIVE_SPAN[1]
+  const params = useMemo(() => ({ minutes: span.minutes, sites: siteIds }), [span, siteIds])
+  const recorded = useAnalyticsFeed({
+    token: session?.access_token ?? null,
+    view: 'live-history',
+    params,
+    intervalMs: LIVE_HISTORY_POLL_MS,
+  })
+  const points = recorded.data?.points || []
+  const step = recorded.data?.step_minutes ?? 15
+  const peak = recorded.data?.peak ?? null
+
+  return (
+    <Panel area={area} title="On at once" aside={span.label} busy={recorded.loading}>
+      <PanelFill minHeight={CHART_HEIGHT.live}>
+        {recorded.loading ? (
+          <SkeletonBox height="100%" className="px-2 py-3" />
+        ) : recorded.error ? (
+          <EmptyFill>{recorded.error}</EmptyFill>
+        ) : points.length > 1 ? (
+          <div className="px-2 py-3">
+            <LiveHistoryChart points={points} step={step} fill />
+          </div>
+        ) : (
+          <EmptyFill>Nothing has been recorded over this window yet.</EmptyFill>
+        )}
+      </PanelFill>
+      <PanelFoot>
+        <span>Counted every minute.</span>
+        {!recorded.loading && !recorded.error && peak ? (
+          <span>Most at once: {fullCount(peak)}</span>
+        ) : null}
+      </PanelFoot>
+    </Panel>
+  )
+}
 
 function OnNow({ area }) {
   const { bulk, live, liveLoading, liveNow, liveSites, siteIds } = useConsole()
@@ -176,11 +232,11 @@ export default function OverviewView() {
     <ConsolePage
       areas={
         bulk
-          ? ['chart chart now', 'sites pages sources']
-          : ['chart chart now', 'pages pages sources']
+          ? ['chart chart now', 'history history now', 'sites pages sources']
+          : ['chart chart now', 'history history now', 'pages pages sources']
       }
       cols="minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)"
-      rows="minmax(0,1.1fr) minmax(0,1fr)"
+      rows="minmax(0,1.1fr) minmax(0,0.8fr) minmax(0,1fr)"
     >
       <Panel
         area="chart"
@@ -202,6 +258,8 @@ export default function OverviewView() {
       </Panel>
 
       <OnNow area="now" />
+
+      <LiveOverTime area="history" />
 
       {bulk && <YourSites area="sites" />}
 
