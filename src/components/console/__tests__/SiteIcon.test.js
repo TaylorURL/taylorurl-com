@@ -1,16 +1,17 @@
 // Guards two contracts split across files: SiteIcon marks favicon guesses with `data-probe` and
-// index.html's error collector holds them instead of filing them; every registered icon host has a PNG.
+// ErrorReporterService.js holds them instead of filing them; every registered icon host has a PNG.
 
 import { readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect as check, finish } from '../../../../scripts/harness/checks.js'
 import { read } from '../../../../scripts/harness/files.js'
+import { pageSource } from '../../../../vite/services/plugins/PageScriptPluginService.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 
 const ICON = 'src/components/console/SiteIcon.jsx'
-const COLLECTOR = 'index.html'
+const COLLECTOR = 'src/services/errors/ErrorReporterService.js'
 const REGISTRY = 'src/utils/console/SiteIconUtility.js'
 const ICONS = 'public/site-icons'
 
@@ -24,7 +25,7 @@ check(
   `${ICON} decides what a probe is some other way; a captured or remembered mark must not carry data-probe`
 )
 
-const collector = read(COLLECTOR)
+const collector = pageSource()
 check(
   /hasAttribute\('data-probe'\)/.test(collector),
   `${COLLECTOR} no longer reads data-probe, so the console's favicon guesses are filed as defects on the client's site`

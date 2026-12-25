@@ -10,6 +10,7 @@ import {
 } from '../TrustpilotConstants.js'
 import { STANDING_MAX_AGE_DAYS, TRUSTPILOT_STANDING } from '../TrustpilotStandingConstants.js'
 import { fail, finish, is } from '../../../../scripts/harness/checks.js'
+import { pageSource } from '../../../../vite/services/plugins/PageScriptPluginService.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const NOW = Date.parse(`${TRUSTPILOT_STANDING.capturedAt}T12:00:00Z`)
@@ -187,7 +188,7 @@ const handlerSource = readFileSync(
   new URL('../../../../api/trustpilot.js', import.meta.url),
   'utf8'
 )
-const page = readFileSync(new URL('../../../../index.html', import.meta.url), 'utf8')
+const page = pageSource()
 const collector = handlerSource.match(/ERROR_REPORT_URL\s*=\s*'([^']+)'/)?.[1]
 const reporter = page.match(/var endpoint\s*=\s*'([^']+)'/)?.[1]
 if (!collector) fail('the endpoint names no error collector')

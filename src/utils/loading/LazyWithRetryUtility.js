@@ -43,7 +43,7 @@ function refetch(error) {
   if (!found) return null
   const address = new URL(found[0])
   spent += 1
-  // One parameter: settled() in index.html drops `retry` whole so every report dedupes to the built address.
+  // One parameter: settled() in ErrorReporterService.js drops `retry` whole so every report dedupes to the built address.
   address.searchParams.set('retry', `${spent}.${TOKEN}`)
   return import(/* @vite-ignore */ address.href)
 }

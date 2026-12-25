@@ -70,7 +70,7 @@ function ClientAvatar({ name, business, displayUrl }) {
     .map(part => part[0])
     .join('')
   /* Read before `retryImage` removes the attribute. Gives up only when no retries remain,
-     the same test index.html uses to report the fault. */
+     the same test FailedElementUtility.js uses to report the fault. */
   function lost(event) {
     const recovering = Number(event.currentTarget.getAttribute('data-retry') || 0) > 0
     retryImage(event)

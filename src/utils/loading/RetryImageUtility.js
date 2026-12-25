@@ -1,5 +1,5 @@
 // Retries critical images at fresh `retry` addresses, because a re-set `src` is answered from
-// cache. settled() in index.html strips `retry` so reports dedupe to the built address.
+// cache. settled() in ErrorReporterService.js strips `retry` so reports dedupe to the built address.
 
 // The quick rung covers a dropped request; the 5 s rung outlasts the 2-3 s outages seen in practice.
 const WAITS_MS = [350, 5000]
@@ -11,7 +11,7 @@ let spent = 0
 const TOKEN = Math.random().toString(36).slice(2, 8)
 
 /**
- * Attempts left, kept on the element as `data-retry`: index.html's capture listener runs before this
+ * Attempts left, kept on the element as `data-retry`: ErrorReporterService.js's capture listener runs before this
  * handler and reads it to decide whether a failure is still recovering, so it must be in the markup.
  */
 export const RETRY_ATTEMPTS = WAITS_MS.length

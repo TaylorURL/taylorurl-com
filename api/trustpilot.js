@@ -18,7 +18,7 @@ const REQUEST_TIMEOUT_MS = 4000
 const REPORT_TIMEOUT_MS = 2000
 const DAY_MS = 24 * 60 * 60 * 1000
 
-// Must match the reporter URL in index.html; check-trustpilot compares them.
+// Must match the reporter URL in ErrorReporterService.js; check-trustpilot compares them.
 const ERROR_REPORT_URL = 'https://sunday.tail1f78d7.ts.net/report'
 
 // Failures cache five minutes: recovery shows fast, an outage still spares the origin.
