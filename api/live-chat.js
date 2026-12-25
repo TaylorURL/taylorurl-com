@@ -8,16 +8,21 @@ import { readBody } from '../lib/utils/http/BodyUtility.js'
 import { reach } from '../lib/services/http/ReachService.js'
 import { createClient } from '@supabase/supabase-js'
 import { callerAddress, callerHash, callerWindow } from '../lib/utils/http/RateUtility.js'
-import { countOf } from '../lib/services/db/RowService.js'
-import { notice, sendNotice } from '../lib/services/mail/NoticeService.js'
+import {
+  abuseNotice,
+  leadNotice,
+  mailUnrecorded,
+  outageNotice,
+  tell,
+} from '../lib/services/live-chat/LiveChatNoticeService.js'
+import { countSince, record, turnsOn } from '../lib/services/live-chat/LiveChatRecordService.js'
 import { overCeiling, retryAfter } from '../lib/utils/live-chat/LiveChatLimitUtility.js'
-import { contactIn, leaked, REFUSAL, screen } from '../lib/utils/live-chat/LiveChatScreenUtility.js'
+import { leaked, REFUSAL, screen } from '../lib/utils/live-chat/LiveChatScreenUtility.js'
 
 export const config = { maxDuration: 60 }
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://gujgtjqqurildqurpffh.supabase.co'
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
-const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
 
 const AGENT_URL = process.env.LIVE_AGENT_URL || ''
 const AGENT_SECRET = process.env.LIVE_AGENT_SECRET || ''
@@ -61,9 +66,6 @@ const BURST = callerWindow({ limit: 12, windowMs: 5 * 60 * 1000 })
 const OUTAGE_QUIET_MS = 60 * 60 * 1000
 let outageToldAt = 0
 
-// Stands in for the table's `notified` flag when the turn could not be recorded.
-const MAILED = new Set()
-
 const OFFLINE =
   'The assistant is not answering right now, which is on this end and not on yours. ' +
   'Trenton reads everything that reaches trenton@taylorurl.com and answers (936) 391-1956. ' +
@@ -74,16 +76,6 @@ function connect() {
   return createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
-}
-
-function countSince(db, since, caller) {
-  let query = db
-    .from('live_chat_messages')
-    .select('id', { count: 'exact', head: true })
-    .eq('role', 'visitor')
-    .gte('created_at', new Date(since).toISOString())
-  if (caller) query = query.eq('caller_hash', caller)
-  return countOf(query)
 }
 
 /** @returns {Promise<{reply: string, session: string, cost: number}>} */
@@ -208,74 +200,6 @@ export async function knockedTwice(knockOn) {
     if (ask < REACH_ASKS - 1) await new Promise(rest => setTimeout(rest, REACH_RETRY_MS))
   }
   return false
-}
-
-// A failed notice is logged, never allowed to break the reply.
-async function tell(notice) {
-  if (!RESEND_API_KEY) return
-  try {
-    await sendNotice(notice, RESEND_API_KEY)
-  } catch (cause) {
-    console.error('live-chat: notifying: %s', cause.message)
-  }
-}
-
-function leadNotice({ email, phone, entryPath, transcript, session }) {
-  const rows = [
-    ['Email', email || 'not given'],
-    ['Phone', phone || 'not given'],
-    ['Started on', entryPath || 'unknown'],
-    ['Thread', session],
-  ]
-  return notice({
-    label: 'Live chat lead',
-    subject: `Live chat lead${email ? ` from ${email}` : ''}`,
-    rows,
-    body: transcript,
-    ...(email ? { replyTo: email } : {}),
-  })
-}
-
-function abuseNotice({ labels, entryPath, message, session, caller }) {
-  const rows = [
-    ['Caught', labels.join(', ')],
-    ['Started on', entryPath || 'unknown'],
-    ['Thread', session || 'none yet'],
-    ['Connection', caller || 'not recorded'],
-  ]
-  return notice({
-    label: 'Live chat',
-    subject: `Live chat: ${labels.join(', ')} attempt`,
-    rows,
-    body: message,
-  })
-}
-
-function outageNotice(said) {
-  const rows = [
-    ['Service', 'the live chat assistant'],
-    ['Reached', AGENT_URL || '(no host configured)'],
-  ]
-  const body = [
-    'The chat widget is answering visitors with the offline message and still taking addresses.',
-    '',
-    said,
-  ].join('\n')
-  return notice({
-    label: 'Service',
-    subject: 'Live chat assistant is not answering',
-    rows,
-    body,
-  })
-}
-
-// Once per address for the life of the instance.
-async function mailUnrecorded(message, { entryPath, transcript, session }) {
-  const left = contactIn(message)
-  const mark = left.email || left.phone
-  if (!mark || MAILED.has(mark)) return
-  MAILED.add(mark)
-  await tell(leadNotice({ email: left.email, phone: left.phone, entryPath, transcript, session }))
 }
 
 export default async function handler(request, response) {
@@ -406,7 +330,7 @@ export default async function handler(request, response) {
   if (fault) {
     if (Date.now() - outageToldAt > OUTAGE_QUIET_MS) {
       outageToldAt = Date.now()
-      await tell(outageNotice(fault))
+      await tell(outageNotice(fault, AGENT_URL))
     }
     // No session id from upstream means no row, so the address goes by mail.
     await mailUnrecorded(message, {
@@ -470,89 +394,4 @@ export default async function handler(request, response) {
 
   response.setHeader('Cache-Control', 'private, no-store')
   response.status(200).json({ reply, session: answer.session })
-}
-
-async function turnsOn(db, session) {
-  const { data } = await db
-    .from('live_chat_sessions')
-    .select('turns')
-    .eq('id', session)
-    .maybeSingle()
-  return data?.turns || 0
-}
-
-// A turn with no session (a refusal before any upstream call) has nothing to attach to,
-// so it is not recorded. Returns null on failure.
-async function record(db, { session, caller, entryPath, message, reply, read, cost }) {
-  if (!session) return null
-
-  try {
-    const left = contactIn(message)
-
-    const { data: existing } = await db
-      .from('live_chat_sessions')
-      .select('turns, cost_usd, flagged, flag_labels, lead_email, lead_phone, notified')
-      .eq('id', session)
-      .maybeSingle()
-
-    const email = left.email || existing?.lead_email || null
-    const phone = left.phone || existing?.lead_phone || null
-    const labels = [...new Set([...(existing?.flag_labels || []), ...read.labels])]
-
-    const { error } = await db.from('live_chat_sessions').upsert(
-      {
-        id: session,
-        caller_hash: caller,
-        entry_path: existing ? undefined : entryPath,
-        last_at: new Date().toISOString(),
-        turns: (existing?.turns || 0) + 1,
-        cost_usd: Number(existing?.cost_usd || 0) + Number(cost || 0),
-        flagged: Boolean(existing?.flagged) || read.verdict !== 'clear',
-        flag_labels: labels,
-        lead_email: email,
-        lead_phone: phone,
-        notified: Boolean(existing?.notified) || Boolean(email || phone),
-      },
-      { onConflict: 'id' }
-    )
-    if (error) throw error
-
-    const { error: messagesError } = await db.from('live_chat_messages').insert([
-      {
-        session_id: session,
-        role: 'visitor',
-        body: message,
-        verdict: read.verdict,
-        labels: read.labels,
-        caller_hash: caller,
-      },
-      { session_id: session, role: 'assistant', body: reply, labels: [] },
-    ])
-    if (messagesError) throw messagesError
-
-    // The notice goes out once, on the turn the address first appears.
-    const fresh = (left.email || left.phone) && !existing?.notified
-    if (!fresh) return { lead: null }
-
-    const transcript = await threadOf(db, session)
-    return {
-      lead: { email, phone, entryPath: entryPath || existing?.entry_path, transcript, session },
-    }
-  } catch (cause) {
-    console.error('live-chat: recording: %s', cause.message)
-    return null
-  }
-}
-
-async function threadOf(db, session) {
-  const { data } = await db
-    .from('live_chat_messages')
-    .select('role, body')
-    .eq('session_id', session)
-    .order('created_at', { ascending: true })
-    .limit(60)
-
-  return (data || [])
-    .map(row => `${row.role === 'visitor' ? 'Visitor' : 'Assistant'}: ${row.body}`)
-    .join('\n\n')
 }
