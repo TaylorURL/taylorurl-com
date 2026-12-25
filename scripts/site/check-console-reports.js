@@ -3,11 +3,14 @@
  * Checks that the page's reporter rules extension and in-app script output as the browser's,
  * not the site's, and that the site's own output still reports. Run: npm run check:console-reports
  */
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
-import { pageSource } from '../../vite/services/plugins/PageScriptPluginService.js'
 import { cases, expect as check, fail, finish } from '../harness/checks.js'
 
-const PAGE = pageSource()
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const PAGE = readFileSync(path.join(ROOT, 'index.html'), 'utf8')
 
 const scripts = [...PAGE.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1])
 const reporter = scripts.find(source => source.includes('/report'))
