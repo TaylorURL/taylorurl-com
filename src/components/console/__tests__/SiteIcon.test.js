@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect as check, finish } from '../../../../scripts/harness/checks.js'
 import { read } from '../../../../scripts/harness/files.js'
+import { pageSource } from '../../../../vite/services/plugins/PageScriptPluginService.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 
@@ -24,7 +25,7 @@ check(
   `${ICON} decides what a probe is some other way; a captured or remembered mark must not carry data-probe`
 )
 
-const collector = read(COLLECTOR)
+const collector = pageSource()
 check(
   /hasAttribute\('data-probe'\)/.test(collector),
   `${COLLECTOR} no longer reads data-probe, so the console's favicon guesses are filed as defects on the client's site`

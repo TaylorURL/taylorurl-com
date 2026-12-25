@@ -1,13 +1,14 @@
 // Reads the built head, not index.html: the IDs arrive through %SITE_X% tokens.
 
 import { readFileSync } from 'node:fs'
+import { pageSource } from '../../../../vite/services/plugins/PageScriptPluginService.js'
 import { withSiteHead } from '../../../../vite/services/plugins/SiteHeadPluginService.js'
 import { taylorurl, taylorwebsite } from '../../../../lib/constants/site/SiteRegistryConstants.js'
 import { adsSendTo } from '../ConversionService.js'
 import { counted } from '../../../utils/analytics/CountedUtility.js'
 import { fail, finish, is } from '../../../../scripts/harness/checks.js'
 
-const TEMPLATE = readFileSync(new URL('../../../../index.html', import.meta.url), 'utf8')
+const TEMPLATE = pageSource()
 const PRIVACY = readFileSync(
   new URL('../../../views/legal/PrivacyView.jsx', import.meta.url),
   'utf8'

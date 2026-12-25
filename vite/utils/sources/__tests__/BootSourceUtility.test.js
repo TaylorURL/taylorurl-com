@@ -9,6 +9,7 @@ import { bootSource } from '../BootSourceUtility.js'
 import { SHEET_HANDLER, sheetRecovery, sheetSource } from '../SheetSourceUtility.js'
 import { cases, expect as check, fail, finish } from '../../../../scripts/harness/checks.js'
 import { filesUnder } from '../../../../scripts/harness/files.js'
+import { pageSource } from '../../../services/plugins/PageScriptPluginService.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 const APP = path.join(ROOT, 'src')
@@ -249,7 +250,7 @@ if (laddering) {
   )
 
   // The reporter in index.html must publish these, because nothing under src can see inside its closure.
-  const published = readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+  const published = pageSource()
   check(
     /left: function \(\) \{\s*return departures/.test(published),
     'the departure count stays inside the reporter, so the chunk ladder cannot tell a torn-down request from a missing file'
@@ -358,7 +359,7 @@ if (searching) {
 }
 
 // Retry markers change on every attempt, so the reporter strips them before filing, or one missing file becomes many separate faults.
-const PAGE = readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+const PAGE = pageSource()
 
 function lift(name) {
   const opens = PAGE.indexOf(`function ${name}(`)
