@@ -7,13 +7,13 @@ import Waiting from '@components/app-shell/Waiting'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
 import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
-import { SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
 import { useAnalyticsFeed } from '@hooks/console/useAnalyticsFeed'
 import { useLiveSignal } from '@hooks/console/useLiveSignal'
 import { SAMPLE_BUSINESS, usePreviewClient } from '@hooks/console/usePreviewClient'
 import { useSession } from '@hooks/sessions/useSession'
 import { askWithLadder } from '@services/sessions/SessionReadService'
 import { supabase } from '@services/supabase/SupabaseService'
+import { ConnectionLost } from './shell/ConnectionLost'
 import { ConsoleBar } from './shell/ConsoleBar'
 import { ConsoleSidebar } from './shell/ConsoleSidebar'
 import { ConsoleStrip } from './shell/ConsoleStrip'
@@ -23,17 +23,16 @@ import {
   sectionHref,
 } from '../../../constants/console/ConsoleSectionConstants'
 import PreviewStrip from './shell/PreviewStrip'
-import { Panel } from '../../../components/console/Panel'
+import { UnassignedNotice } from './shell/UnassignedNotice'
 import { Figures } from './Figures'
-import {
-  bucketLabel,
-  bucketTitle,
-  compactCount,
-  duration,
-  fullCount,
-  percent,
-} from '../../../utils/analytics/AnalyticsFormatUtility'
+import { trafficFiguresOf } from '../../../utils/analytics/TrafficFigureUtility'
 import { withCountedPages } from '../../../utils/analytics/CountedUtility'
+import {
+  keepNarrow,
+  keepScope,
+  storedNarrow,
+  storedScope,
+} from '../../../utils/console/ConsoleStorageUtility'
 
 // Only the caption on the first frame uses this; the payload's real window replaces it.
 const LIVE_WINDOW_SECONDS = 90
@@ -55,37 +54,9 @@ function liveWindowLabel(seconds) {
 // Without this toast, being signed out looks like being thrown out for no reason.
 const SESSION_GONE = 'Your session ended. Sign in to pick up where you were.'
 
-// Different from SESSION_GONE: the session's state is unknown, not over.
-const SESSION_UNREAD = 'Your session could not be checked. Your connection dropped, so try again.'
-
 // Only reachable while a new route is being added to SECTIONS.
 const CONSOLE_META =
   'The traffic and uptime figures for every site TaylorURL builds and looks after: who is reading, which pages they open, and where they arrive from.'
-
-const NARROW_KEY = 'taylorurl_console_narrow'
-
-// Stored as IDs joined by commas; empty means every site.
-const SCOPE_KEY = 'taylorurl_console_scope'
-
-// Read after the first render, not during it: routes are prerendered with the defaults, and a
-// first render that differs makes React throw away the served HTML.
-function storedNarrow() {
-  try {
-    return window.localStorage.getItem(NARROW_KEY) === 'true'
-  } catch {
-    // Private browsing refuses the read.
-    return false
-  }
-}
-
-function storedScope() {
-  try {
-    const held = window.localStorage.getItem(SCOPE_KEY) || ''
-    return held.split(',').filter(Boolean)
-  } catch {
-    return []
-  }
-}
 
 export default function ConsoleFrame() {
   const {
@@ -149,11 +120,7 @@ export default function ConsoleFrame() {
 
   useEffect(() => {
     if (!adopted) return
-    try {
-      window.localStorage.setItem(NARROW_KEY, String(narrow))
-    } catch {
-      // Private browsing refuses the write; the column starts wide next time.
-    }
+    keepNarrow(narrow)
   }, [adopted, narrow])
 
   useEffect(() => {
@@ -229,12 +196,7 @@ export default function ConsoleFrame() {
 
   useEffect(() => {
     if (!adopted) return
-    try {
-      if (scopeKey) window.localStorage.setItem(SCOPE_KEY, scopeKey)
-      else window.localStorage.removeItem(SCOPE_KEY)
-    } catch {
-      // Private browsing refuses the write; the console opens on every site next time.
-    }
+    keepScope(scopeKey)
   }, [adopted, scopeKey])
 
   const pickSite = useCallback(next => {
@@ -342,144 +304,20 @@ export default function ConsoleFrame() {
   )
   const grain = detail?.grain || overview.data?.grain || 'day'
 
-  const trafficFigures = useMemo(() => {
-    const drawn = key =>
-      series.length > 1
-        ? {
-            kind: 'series',
-            points: series.map(point => ({
-              at: bucketLabel(point.bucket, grain),
-              value: point[key] || 0,
-              text: fullCount(point[key] || 0),
-            })),
-          }
-        : null
-
-    const visitors = totals?.visitors || 0
-    const fresh = Math.min(totals?.new_visitors || 0, visitors)
-    const back = Math.max(0, visitors - fresh)
-    const sessions = totals?.sessions || 0
-    const pageviews = totals?.pageviews || 0
-    const bounced = Math.round((sessions * (totals?.bounce_rate || 0)) / 100)
-    const stayed = Math.max(0, sessions - bounced)
-    const perVisitor = visitors ? pageviews / visitors : 0
-    const perSession = sessions ? pageviews / sessions : 0
-    const busiest = series.length
-      ? series.reduce((top, point) => (point.pageviews > top.pageviews ? point : top))
-      : null
-
-    return [
-      {
-        key: 'live',
-        label: 'Online Now',
-        gloss:
-          'People on the site right now, each counted once however many tabs, browsers or devices they have open on one connection.',
-        value: String(liveNow),
-        caption: 'updates as it happens',
-        window: liveWindow,
-        tone: liveNow > 0 ? 'accent' : 'plain',
-        pulse: liveNow > 0,
-        loading: live.loading,
-      },
-      {
-        key: 'visitors',
-        label: 'Visitors',
-        gloss: 'People, counted once each however often they came back.',
-        value: compactCount(visitors),
-        caption: `${compactCount(fresh)} first time`,
-        window: windowLabel,
+  const trafficFigures = useMemo(
+    () =>
+      trafficFiguresOf({
+        grain,
+        liveLoading: live.loading,
+        liveNow,
+        liveWindow,
         loading,
-        facts: [
-          [compactCount(fresh), 'first time'],
-          [compactCount(back), 'came back'],
-          perVisitor ? [perVisitor.toFixed(1), 'pages each'] : null,
-        ].filter(Boolean),
-        room: visitors
-          ? {
-              kind: 'parts',
-              parts: [
-                {
-                  key: 'visitors',
-                  label: 'First time',
-                  value: fresh,
-                  text: compactCount(fresh),
-                  tone: 'accent',
-                },
-                { label: 'Came back', value: back, text: compactCount(back) },
-              ],
-            }
-          : null,
-      },
-      {
-        key: 'pageviews',
-        label: 'Pageviews',
-        gloss:
-          'Every page a visit opened, each counted once in that visit however often it was reopened.',
-        value: compactCount(pageviews),
-        caption: perVisitor ? `${perVisitor.toFixed(1)} per visitor` : null,
-        window: windowLabel,
-        loading,
-        facts: [
-          perVisitor ? [perVisitor.toFixed(1), 'per visitor'] : null,
-          perSession ? [perSession.toFixed(1), 'per session'] : null,
-          busiest ? [bucketTitle(busiest.bucket, grain), 'busiest'] : null,
-        ].filter(Boolean),
-        room: drawn('pageviews'),
-      },
-      {
-        key: 'sessions',
-        label: 'Sessions',
-        gloss: 'A visit, not a person. One person coming back twice is two.',
-        value: compactCount(sessions),
-        caption: perSession ? `${perSession.toFixed(1)} pages each` : null,
-        window: windowLabel,
-        loading,
-        facts: [
-          perSession ? [perSession.toFixed(1), 'pages each'] : null,
-          [compactCount(bounced), 'left on the first page'],
-          [duration(totals?.avg_session_ms), 'average length'],
-        ].filter(Boolean),
-        room: drawn('sessions'),
-      },
-      {
-        key: 'avg',
-        label: 'Avg Session',
-        gloss: 'First hit to last, averaged across every session in the window.',
-        value: duration(totals?.avg_session_ms),
-        caption: sessions ? `across ${compactCount(sessions)} sessions` : null,
-        window: windowLabel,
-        loading,
-      },
-      {
-        key: 'bounce',
-        label: 'Bounce',
-        gloss: 'The share of sessions that left after one page.',
-        value: percent(totals?.bounce_rate),
-        caption: sessions ? `${compactCount(bounced)} of ${compactCount(sessions)}` : null,
-        window: windowLabel,
-        loading,
-        facts: [
-          [compactCount(bounced), 'left on the first page'],
-          [compactCount(stayed), 'opened another'],
-        ],
-        room: sessions
-          ? {
-              kind: 'parts',
-              parts: [
-                {
-                  key: 'bounce',
-                  label: 'Left after one',
-                  value: bounced,
-                  text: compactCount(bounced),
-                  tone: 'warn',
-                },
-                { label: 'Opened another', value: stayed, text: compactCount(stayed) },
-              ],
-            }
-          : null,
-      },
-    ]
-  }, [grain, live.loading, liveNow, liveWindow, loading, series, totals, windowLabel])
+        series,
+        totals,
+        windowLabel,
+      }),
+    [grain, live.loading, liveNow, liveWindow, loading, series, totals, windowLabel]
+  )
 
   // Status needs no session, so crawlers and first paint get the board instead of the wait.
   if (sessionWait.blocked && !onStatus) {
@@ -496,23 +334,7 @@ export default function ConsoleFrame() {
     return (
       <ConsoleShell>
         <SEO title={head.title} description={head.description} path={location.pathname} noIndex />
-        <div
-          role="alert"
-          className="flex min-h-dvh flex-col items-center justify-center gap-6 px-6 text-center"
-        >
-          <p className="section-label text-accent">Connection Lost</p>
-          <h1 className="display-5 max-w-md font-semibold leading-[1.1] tracking-tightest [text-wrap:balance]">
-            {faultMessage(null, SESSION_UNREAD)}
-          </h1>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <button className="btn btn-primary" type="button" onClick={retryRead}>
-              Try Again
-            </button>
-            <a className="btn btn-secondary" href="/console/status">
-              Go to Status
-            </a>
-          </div>
-        </div>
+        <ConnectionLost onRetry={retryRead} />
       </ConsoleShell>
     )
   }
@@ -649,18 +471,7 @@ export default function ConsoleFrame() {
 
             <div className="console-work" ref={workRef} tabIndex={-1}>
               {publicOnly || !figures ? null : unassigned ? (
-                <Panel title="Your Sites">
-                  <p className="px-5 py-10 text-center text-[13px] text-paper-soft">
-                    No sites are linked to this account yet.{' '}
-                    <a
-                      href={`mailto:${SUPPORT_EMAIL}`}
-                      className="text-accent hover:text-[color:var(--accent-hi)]"
-                    >
-                      Ask us to connect yours
-                    </a>{' '}
-                    and its figures appear here.
-                  </p>
-                </Panel>
+                <UnassignedNotice />
               ) : (
                 <Figures
                   figures={trafficFigures}
