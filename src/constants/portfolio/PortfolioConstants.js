@@ -29,7 +29,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Pasadena, Texas',
     description:
       'Shirts, hats, banners, stickers, and business cards, all made in one Pasadena shop. Customers upload the artwork, approve the proof, and follow the job through the pipeline the floor runs on.',
-    pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2026-12-22' },
+    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-25' },
     hasStudy: true,
   },
   {
@@ -103,7 +103,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Houston, Texas',
     description:
       'A membership and one-to-one sessions, each priced on a page of its own. The membership is paid through Stripe, and a session is booked by date and time. A member signs in to the same app for the training library, their progress, and their bookings.',
-    pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2026-12-18' },
+    pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2026-12-25' },
     hasStudy: true,
   },
   {
@@ -192,7 +192,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Baytown, Texas',
     description:
       'Every mixer, tractor, and trailer a concrete producer owns, plus the operators running them and the plant figures they produce, behind one sign-in. The public side of the site is the door and nothing else.',
-    pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2026-12-24' },
+    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-25' },
     hasStudy: true,
     // Their page is a 1280 px video, which looks smeared any wider than this.
     widest: 720,
