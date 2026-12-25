@@ -7,7 +7,9 @@ import { read } from './BootSourceUtility.Callers.test.js'
 import './BootSourceUtility.Recovery.test.js'
 import './BootSourceUtility.Reports.test.js'
 import './BootSourceUtility.Boot.test.js'
-import './BootSourceUtility.Sheet.test.js'
+
+// Loaded once the boot checks end: a static import runs while they are still waiting.
+await import('./BootSourceUtility.Sheet.test.js')
 
 await finish({ hint: 'a chunk that has gone is the deploy working; the page it was on carries on' })
 
