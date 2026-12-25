@@ -15,7 +15,12 @@ import {
   outageNotice,
   tell,
 } from '../lib/services/live-chat/LiveChatNoticeService.js'
-import { countSince, record, turnsOn } from '../lib/services/live-chat/LiveChatRecordService.js'
+import {
+  countSince,
+  hold,
+  record,
+  turnsOn,
+} from '../lib/services/live-chat/LiveChatRecordService.js'
 import { overCeiling, retryAfter } from '../lib/utils/live-chat/LiveChatLimitUtility.js'
 import { leaked, REFUSAL, screen } from '../lib/utils/live-chat/LiveChatScreenUtility.js'
 
@@ -318,6 +323,8 @@ export default async function handler(request, response) {
     return
   }
 
+  const held = await hold(db, { session: asked, caller, entryPath, message, read })
+
   let answer = null
   let fault = null
   try {
@@ -332,7 +339,7 @@ export default async function handler(request, response) {
       outageToldAt = Date.now()
       await tell(outageNotice(fault, AGENT_URL))
     }
-    // No session id from upstream means no row, so the address goes by mail.
+    // The held turn waits unanswered in the table; the address also goes by mail.
     await mailUnrecorded(message, {
       entryPath,
       transcript: `Visitor: ${message}\n\nThe assistant was offline when this arrived.`,
@@ -367,6 +374,7 @@ export default async function handler(request, response) {
     reply,
     read,
     cost: answer.cost,
+    held,
   })
 
   if (read.verdict === 'watch') {
