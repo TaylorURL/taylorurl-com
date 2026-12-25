@@ -1,5 +1,5 @@
 // Guards two contracts split across files: SiteIcon marks favicon guesses with `data-probe` and
-// index.html's error collector holds them instead of filing them; every registered icon host has a PNG.
+// ErrorReporterService.js holds them instead of filing them; every registered icon host has a PNG.
 
 import { readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
