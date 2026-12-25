@@ -7,6 +7,7 @@ import headOrderPlugin from './vite/services/plugins/HeadOrderPluginService.js'
 import inlineScriptPlugin from './vite/services/plugins/InlineScriptPluginService.js'
 import llmsPlugin from './vite/services/plugins/LLMSPluginService.js'
 import sitemapPlugin from './vite/services/plugins/SitemapPluginService.js'
+import pageScriptPlugin from './vite/services/plugins/PageScriptPluginService.js'
 import prerenderPlugin from './vite/services/plugins/PrerenderPluginService.js'
 import reviewSchemaPlugin from './vite/services/plugins/ReviewSchemaPluginService.js'
 import siteHeadPlugin from './vite/services/plugins/SiteHeadPluginService.js'
@@ -51,7 +52,9 @@ export default defineConfig({
   },
   plugins: [
     react(),
-    // First. It fills in the origin the review-schema plugin then looks the
+    // First: it writes the page's inline scripts in, and they carry site tokens.
+    pageScriptPlugin(),
+    // Next: it fills in the origin the review-schema plugin then looks the
     // business node up by, and cuts that node entirely for a site that has none.
     siteHeadPlugin(),
     reviewSchemaPlugin(),

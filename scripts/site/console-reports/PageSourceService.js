@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { pageSource } from '../../../vite/services/plugins/PageScriptPluginService.js'
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
-export const PAGE = readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+export const PAGE = pageSource()
 
 export const scripts = [...PAGE.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(match => match[1])
