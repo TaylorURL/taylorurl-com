@@ -11,7 +11,7 @@ import { pageSource } from '../../../../vite/services/plugins/PageScriptPluginSe
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 
 const ICON = 'src/components/console/SiteIcon.jsx'
-const COLLECTOR = 'index.html'
+const COLLECTOR = 'src/services/errors/ErrorReporterService.js'
 const REGISTRY = 'src/utils/console/SiteIconUtility.js'
 const ICONS = 'public/site-icons'
 

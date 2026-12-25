@@ -162,7 +162,7 @@ if (laddering) {
     'a forgiven attempt is asked again straight away rather than when the document is back, so it fails again for the same reason and the forgiveness buys one more refusal'
   )
 
-  // The reporter in ErrorReporterService.js must publish these, because nothing under src can see inside its closure.
+  // The reporter in ErrorReporterService.js must publish these, because its closure hides them.
   const published = pageSource()
   check(
     /left: function \(\) \{\s*return departures/.test(published),
