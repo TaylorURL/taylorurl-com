@@ -150,11 +150,16 @@ export async function work({ db, counts }, now = new Date()) {
   counts.examined = outcome.sent.length + outcome.already.length + outcome.failed.length
   counts.changed = outcome.sent.length
 
+  // `runJob` saves only `error` on the run, so what was given up goes there for Job Watch to raise.
+  const gaveUp = []
+  if (outcome.failed.length)
+    gaveUp.push(`the letter(s) for ${outcome.failed.join(', ')} did not send`)
+  if (!outcome.complete) gaveUp.push('Stripe\u2019s open invoices were not read to the end')
+
   return {
     due: true,
     ...outcome,
-    // Without this flag, a failed run looks the same as a quiet one.
-    needsAttention: outcome.failed.length > 0 || !outcome.complete,
+    ...(gaveUp.length ? { error: gaveUp.join('; ') } : {}),
     note: `${outcome.sent.length} reminder(s) sent, ${outcome.already.length} already sent today, ${outcome.failed.length} failed${outcome.complete ? '' : '; Stripe\u2019s open invoices were not read to the end'}.`,
   }
 }
