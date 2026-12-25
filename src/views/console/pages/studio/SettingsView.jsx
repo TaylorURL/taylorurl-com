@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Copy, ShieldCheck } from 'lucide-react'
 import { supabase } from '@services/supabase/SupabaseService'
 import { useSession } from '@hooks/sessions/useSession'
 import { useMfa } from '@hooks/sessions/useMfa'
@@ -15,25 +14,17 @@ import { Metric } from '../../../../components/console/Metric'
 import { Panel } from '../../../../components/console/Panel'
 import { PanelBody } from '../../../../components/console/PanelBody'
 import { PanelFoot } from '../../../../components/console/PanelFoot'
-import { SkeletonBar } from '../../../../components/console/SkeletonBar'
 import { ViewNav } from '../../../../components/console/ViewNav'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
-import {
-  BUTTON,
-  CONTROL_H,
-  FIELD,
-  MONO_LABEL,
-  QUIET,
-} from '../../../../constants/console/ConsoleTokenConstants'
+import { BUTTON, MONO_LABEL } from '../../../../constants/console/ConsoleTokenConstants'
+import { BODY, DANGER, HINT } from '../../../../constants/console/SettingsTokenConstants'
+import { SettingsConfirm } from '../../parts/SettingsConfirm'
+import { SettingsTextField } from '../../parts/SettingsTextField'
+import { SettingsTwoFactor } from '../../parts/SettingsTwoFactor'
 import { ZONE } from '@lib/utils/time/ZoneUtility.js'
 
 // Supabase's minimum, checked here so the form fails before the server does.
 const MIN_PASSWORD = 6
-
-const DANGER = `${MONO_LABEL} ${CONTROL_H} inline-flex cursor-pointer touch-manipulation items-center justify-center rounded-[var(--console-radius-sm)] border border-[color:var(--danger-hairline)] px-3.5 text-[color:var(--danger-on-paper)] transition-colors duration-150 hover:bg-[color:var(--danger-wash)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40`
-// Long lines and wide labels are hard to read, so text and fields cap their width inside the card.
-const HINT = 'max-w-[34rem] text-[13px] leading-relaxed text-paper-soft'
-const BODY = 'flex flex-col gap-4 px-5 py-4'
 
 // Rows are as tall as their cards and no taller, so a button stays near its field. The 0 floor
 // lets a card scroll inside itself on a short screen instead of being cut off.
@@ -42,52 +33,6 @@ const HALVES = 'minmax(0,1fr) minmax(0,1fr)'
 // The two-factor card holds a QR code beside its secret, so it gets the wider share; equal shares
 // push the secret under the code at laptop width.
 const SIGNIN_COLS = 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)'
-
-function TextField({
-  id,
-  label,
-  type = 'text',
-  value,
-  onChange,
-  autoComplete,
-  placeholder,
-  measure = 'w-full max-w-[30rem]',
-}) {
-  return (
-    <div className={measure}>
-      <label htmlFor={id} className={`${MONO_LABEL} text-paper-faint`}>
-        {label}
-      </label>
-      <input
-        id={id}
-        type={type}
-        value={value}
-        autoComplete={autoComplete}
-        placeholder={placeholder}
-        onChange={event => onChange(event.target.value)}
-        className={`${FIELD} mt-1.5`}
-      />
-    </div>
-  )
-}
-
-function Confirm({ prompt, label, onConfirm, onCancel, busy, held }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-[color:var(--danger-hairline)] bg-[color:var(--danger-wash)] px-5 py-3">
-      <p className="max-w-[30rem] text-[13px] leading-relaxed text-[color:var(--danger-ink-on-wash)]">
-        {prompt}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={DANGER} onClick={onConfirm} disabled={busy || held}>
-          {label}
-        </button>
-        <button type="button" className={QUIET} onClick={onCancel} disabled={busy}>
-          Cancel
-        </button>
-      </div>
-    </div>
-  )
-}
 
 function at(stamp) {
   if (!stamp) return null
@@ -260,7 +205,7 @@ export default function SettingsView() {
         <Board area="board" areas={['profile account']} cols={HALVES} rows={ROW}>
           <Panel title="Profile" aside="The name shown on this account" area="profile">
             <PanelBody className={BODY}>
-              <TextField
+              <SettingsTextField
                 id="settings-name"
                 label="Display Name"
                 value={name}
@@ -302,7 +247,7 @@ export default function SettingsView() {
                 A change is confirmed from both addresses before it takes effect. Sign-in keeps
                 working on the old one until then.
               </p>
-              <TextField
+              <SettingsTextField
                 id="settings-email"
                 label="Email Address"
                 type="email"
@@ -321,7 +266,7 @@ export default function SettingsView() {
           <Panel title="Password" aside="What this account signs in with" area="password">
             <PanelBody className={BODY}>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-4">
-                <TextField
+                <SettingsTextField
                   id="settings-password"
                   label="New Password"
                   type="password"
@@ -329,7 +274,7 @@ export default function SettingsView() {
                   onChange={setPassword}
                   autoComplete="new-password"
                 />
-                <TextField
+                <SettingsTextField
                   id="settings-password-confirm"
                   label="Confirm Password"
                   type="password"
@@ -346,187 +291,16 @@ export default function SettingsView() {
             </PanelFoot>
           </Panel>
 
-          <Panel
-            title="Two-Factor Authentication"
-            aside={enrolled ? 'On' : 'Off'}
-            busy={mfa.busy}
-            loading={mfa.loading}
-            area="twofactor"
-          >
-            <PanelBody className={BODY}>
-              {mfa.error && (
-                <p className="text-[13px] text-[color:var(--danger-on-paper)]" role="status">
-                  {mfa.error}
-                </p>
-              )}
-
-              {mfa.codes && (
-                <div className="border-hair-paper-strong max-w-[34rem] rounded-[var(--console-radius-sm)] border px-4 py-4">
-                  <p className={`${MONO_LABEL} text-paper-faint`}>Recovery Codes</p>
-                  <p className={`${HINT} mt-2`}>
-                    Each of these signs in once if the authenticator is out of reach. Keep them
-                    somewhere other than the phone the codes protect. They are shown here and
-                    nowhere else.
-                  </p>
-                  <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-[13px] text-ink-paper">
-                    {mfa.codes.map(code => (
-                      <li key={code} className="tabular-nums tracking-[0.08em]">
-                        {code}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {mfa.enrolment ? (
-                <>
-                  <p className={HINT}>
-                    Scan this with an authenticator app, then type the six-digit code it shows to
-                    finish turning two-factor authentication on.
-                  </p>
-                  <div className="flex max-w-[34rem] flex-wrap items-start gap-5">
-                    <img
-                      src={mfa.enrolment.qr}
-                      alt="QR code carrying the two-factor secret"
-                      width="180"
-                      height="180"
-                      className="console-qr border-hair-paper-strong rounded-[var(--console-radius-sm)] border p-2"
-                    />
-                    <div className="min-w-[9rem] flex-1">
-                      <p className={`${MONO_LABEL} text-paper-faint`}>Secret</p>
-                      <p className="mt-1.5 break-all font-mono text-[13px] tracking-[0.08em] text-ink-paper">
-                        {mfa.enrolment.secret}
-                      </p>
-                      <p className={`${HINT} mt-2`}>
-                        Type this into the app by hand where a camera is not an option.
-                      </p>
-                      <div className="mt-3">
-                        <TextField
-                          id="settings-enrol-code"
-                          label="Authentication Code"
-                          value={enrolCode}
-                          onChange={setEnrolCode}
-                          autoComplete="one-time-code"
-                          placeholder="000000"
-                          measure="w-full max-w-[10rem]"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : mfa.loading ? (
-                <p className={HINT}>
-                  <SkeletonBar className="w-full max-w-[34rem]" />
-                </p>
-              ) : enrolled ? (
-                <p className={`${HINT} flex items-start gap-2`}>
-                  <ShieldCheck
-                    className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <span>
-                    Signing in asks for a code from the authenticator app after the password.
-                  </span>
-                </p>
-              ) : (
-                <p className={HINT}>
-                  A code from an authenticator app, asked for after the password, so a stolen
-                  password is not enough on its own. Ten single-use recovery codes come with it.
-                </p>
-              )}
-            </PanelBody>
-
-            {mfa.loading ? null : mfa.codes ? (
-              <PanelFoot>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" className={QUIET} onClick={copyCodes}>
-                    <Copy className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    Copy Codes
-                  </button>
-                  <button type="button" className={BUTTON} onClick={mfa.dismissCodes}>
-                    I Saved These
-                  </button>
-                </div>
-              </PanelFoot>
-            ) : mfa.enrolment ? (
-              <PanelFoot>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    className={BUTTON}
-                    disabled={mfa.busy || !enrolCode.trim()}
-                    onClick={() =>
-                      mfa.confirm(enrolCode).then(ok => {
-                        if (!ok) return
-                        setEnrolCode('')
-                        toast('Two-factor authentication is on.')
-                      })
-                    }
-                  >
-                    Turn On
-                  </button>
-                  <button
-                    type="button"
-                    className={QUIET}
-                    disabled={mfa.busy}
-                    onClick={() => {
-                      setEnrolCode('')
-                      mfa.cancel()
-                    }}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </PanelFoot>
-            ) : enrolled ? (
-              asking === 'mfa' ? (
-                <Confirm
-                  prompt="Removing the factor leaves the password as the only thing guarding this account, and the recovery codes stop working."
-                  label="Remove It"
-                  busy={mfa.busy}
-                  onCancel={() => setAsking(null)}
-                  onConfirm={() =>
-                    mfa.remove(mfa.factors[0].id).then(ok => {
-                      setAsking(null)
-                      if (ok) toast('Two-factor authentication is off.')
-                    })
-                  }
-                />
-              ) : (
-                <PanelFoot>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      className={QUIET}
-                      disabled={mfa.busy}
-                      onClick={() =>
-                        mfa.regenerate().then(ok => {
-                          if (ok) toast('A new set of recovery codes is ready.')
-                        })
-                      }
-                    >
-                      New Recovery Codes
-                    </button>
-                    <button
-                      type="button"
-                      className={DANGER}
-                      disabled={mfa.busy}
-                      onClick={() => setAsking('mfa')}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </PanelFoot>
-              )
-            ) : (
-              <PanelFoot>
-                <button type="button" className={BUTTON} onClick={mfa.begin} disabled={mfa.busy}>
-                  Turn On
-                </button>
-              </PanelFoot>
-            )}
-          </Panel>
+          <SettingsTwoFactor
+            mfa={mfa}
+            enrolled={enrolled}
+            enrolCode={enrolCode}
+            setEnrolCode={setEnrolCode}
+            asking={asking}
+            setAsking={setAsking}
+            copyCodes={copyCodes}
+            toast={toast}
+          />
         </Board>
       ) : null}
 
@@ -557,7 +331,7 @@ export default function SettingsView() {
               </p>
             </PanelBody>
             {asking === 'sessions' ? (
-              <Confirm
+              <SettingsConfirm
                 prompt="Every device signed in as this account is signed out, and each one has to sign in again."
                 label="Sign Out Everywhere"
                 busy={busy}
@@ -594,7 +368,7 @@ export default function SettingsView() {
                   <p className={HINT}>
                     Type <span className="font-mono text-ink-paper">{email}</span> below to confirm.
                   </p>
-                  <TextField
+                  <SettingsTextField
                     id="settings-delete-confirm"
                     label="Email Address"
                     value={typedAddress}
@@ -605,7 +379,7 @@ export default function SettingsView() {
               )}
             </PanelBody>
             {asking === 'delete' ? (
-              <Confirm
+              <SettingsConfirm
                 prompt="This closes the account and cannot be reversed."
                 label="Delete Account"
                 busy={busy}
