@@ -1,5 +1,7 @@
 // Monday letters to clients with an invoice a week or more overdue (the same rule that takes a site offline).
 // Cron fires at both UTC hours 9 AM Central can fall on; the billing_reminders unique (customer, day) row stops a second letter.
+// Who is left alone and which bills have had all their letters come from two database views the
+// client billing monitor reads too: billing_left_alone and billing_letters_spent.
 
 import { holdsSite } from '../lib/utils/billing/OverdueUtility.js'
 import { runJob } from '../lib/services/jobs/JobRuntimeService.js'
@@ -13,7 +15,6 @@ import {
 } from '../lib/utils/mail/OverdueReminderUtility.js'
 import { ownsSchedules } from '../lib/constants/site/CurrentSiteConstants.js'
 import { stripeList } from '../lib/services/stripe/StripeReadService.js'
-import { isClient, loadRoster } from '../lib/services/stripe/RosterService.js'
 import { clockIn, dayIn } from '../lib/utils/time/ZoneUtility.js'
 
 /** Prefers the read-only key; see api/payments-admin.js. */
@@ -51,14 +52,26 @@ export async function remind({ db, list, send, now }) {
   const late = open.rows.filter(invoice => holdsSite(invoice, now))
   if (!late.length) return outcome
 
-  // The studio's own card and never-clients are skipped whatever they owe.
-  const roster = await loadRoster(db)
-  if (!roster) throw new Error('the roster could not be read')
+  // Never-clients and customers whose site is exempt are left alone whatever they owe.
+  const { data: aloneRows, error: aloneError } = await db
+    .from('billing_left_alone')
+    .select('stripe_customer')
+    .limit(1000)
+  if (aloneError) throw new Error(`the left-alone list could not be read: ${aloneError.message}`)
+  const leftAlone = new Set((aloneRows || []).map(row => row.stripe_customer))
+
+  // A bill that has had its letters is the monitor's to raise with the owner, not ours to chase.
+  const { data: spentRows, error: spentError } = await db
+    .from('billing_letters_spent')
+    .select('invoice')
+    .limit(1000)
+  if (spentError) throw new Error(`the spent letters could not be read: ${spentError.message}`)
+  const spent = new Set((spentRows || []).map(row => row.invoice))
 
   const owedBy = new Map()
   for (const invoice of late) {
     const id = customerOf(invoice)
-    if (!id) continue
+    if (!id || leftAlone.has(id) || spent.has(invoice.number || invoice.id)) continue
     if (!owedBy.has(id)) owedBy.set(id, [])
     owedBy.get(id).push(invoice)
   }
@@ -74,7 +87,6 @@ export async function remind({ db, list, send, now }) {
   const day = dayIn(now)
   for (const [id, invoices] of owedBy) {
     const customer = customers.get(id) || { id }
-    if (!isClient(customer, roster)) continue
     const email = customer.email || invoices[0].customer_email
     if (!email) continue
     const numbers = invoices.map(invoice => invoice.number || invoice.id)
