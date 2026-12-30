@@ -1,0 +1,11 @@
+project_id = "gujgtjqqurildqurpffh"
+
+# verify_jwt decides whether Supabase turns away a request without a valid token before the function runs.
+[functions.analytics-tracker]
+verify_jwt = false
+
+[functions.ml-bridge-relay]
+verify_jwt = false
+
+[functions.site-speed-refresh]
+verify_jwt = false
