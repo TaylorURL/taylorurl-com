@@ -75,8 +75,8 @@ export default function BlogView() {
             alt="The first questions of the Hollingshead Harbor job application: position, experience, licenses and start date"
             width={1536}
             height={1440}
-            loading="lazy"
-            decoding="async"
+            fetchPriority="high"
+            decoding="sync"
             {...retryable()}
           />
           <figcaption>

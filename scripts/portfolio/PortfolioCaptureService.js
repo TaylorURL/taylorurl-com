@@ -38,6 +38,7 @@ const DEVICES = {
     files: [
       { suffix: 'desktop', width: 1200, height: 750, quality: 82 },
       { suffix: 'desktop-2x', width: 2400, height: 1500, quality: 60 },
+      { suffix: 'desktop-small', width: 800, height: 500, quality: 76 },
     ],
   },
   phone: {
