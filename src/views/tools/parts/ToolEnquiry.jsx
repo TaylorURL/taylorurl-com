@@ -4,7 +4,6 @@ import EnquirySend from '@components/conversion/EnquirySend'
 import { Answer } from '@components/site/Answer'
 import { Band } from '@components/site/Band'
 import { Fields } from '@components/site/Fields'
-import { Question } from '@components/site/Question'
 import { QUESTIONS } from '@lib/constants/enquiries/QuestionConstants.js'
 import { useToast } from '@hooks/chrome/useToast'
 import { useFormFields } from '@hooks/forms/useFormFields'
@@ -87,9 +86,9 @@ export default function ToolEnquiry({ summary, projectType, idPrefix, placeholde
 
   return (
     <Band ground="blue" className="tu-offer">
-      <Question>
+      <h2 className="tu-h2">
         {summary.length > 0 ? 'Can you fix this for me?' : 'Can you look after it?'}
-      </Question>
+      </h2>
       <div className="tu-offer-body">
         <div>
           <Answer>Yes. Tell me what you need and I will write back with a plan and a price.</Answer>

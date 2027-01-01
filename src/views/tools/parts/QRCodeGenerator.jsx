@@ -224,14 +224,10 @@ export default function QRCodeGenerator({ tool }) {
     }
   }
 
-  const code = grid && <QRCode grid={grid} dark={preset.dark} light={preset.light} />
-
   return (
     <>
-      <Band ground="white" className="tu-opening tu-qr">
-        <div className="tu-qr-head">
-          <h1>Make a QR code.</h1>
-        </div>
+      <Band ground="pale" className="tu-opening tu-qr">
+        <h1>Make a QR code.</h1>
 
         <Fields className="tu-qr-first">
           <TilePicker
@@ -271,9 +267,9 @@ export default function QRCodeGenerator({ tool }) {
           )}
         </Fields>
 
-        <div className="tu-on-blue tu-qr-made">
+        <div className="tu-qr-made">
           <div>
-            {code}
+            {grid && <QRCode grid={grid} dark={preset.dark} light={preset.light} />}
             {grid ? (
               <p className="tu-qr-does">
                 {payload ? `Scan it and a phone ${kind.does}` : `Example. This one ${kind.does}`}{' '}
@@ -337,18 +333,8 @@ export default function QRCodeGenerator({ tool }) {
         </Fields>
       </Band>
 
-      <Band ground="pale" className="tu-qr-print">
-        <h2>Before you print</h2>
-        {code && (
-          <ul className="tu-qr-sizes" aria-hidden="true">
-            {SIZES.map(entry => (
-              <li key={entry.id}>
-                {code}
-                {entry.note}
-              </li>
-            ))}
-          </ul>
-        )}
+      <Band className="tu-tool-notes">
+        <h2 className="tu-h2">Before you print</h2>
         <RuledList items={NOTES.map(({ title, body }) => ({ title, detail: body }))} />
       </Band>
 

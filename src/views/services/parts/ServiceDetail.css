@@ -1,0 +1,171 @@
+/* The studio's service pages, under the first screen. */
+
+.tu-sd .tu-rows {
+  margin-top: 24px;
+}
+.tu-sd .tu-row b {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.tu-sd .tu-more {
+  margin-top: 16px;
+}
+.tu-sd-related a.tu-row b {
+  color: var(--tu-blue);
+}
+
+/* ---- The client who has it ---- */
+
+.tu-sd-client-words {
+  display: grid;
+  gap: 12px;
+}
+.tu-sd-client-words p {
+  max-width: 36em;
+  color: var(--tu-soft);
+}
+.tu-sd-client-words h2 + p {
+  margin-top: 8px;
+}
+.tu-sd-client-words .tu-more {
+  margin-top: 4px;
+}
+.tu-sd-client .tu-shot {
+  margin-top: 20px;
+  border: 1px solid var(--tu-line);
+}
+@media (min-width: 900px) {
+  .tu-sd-client:not(.is-beside) .tu-sd-client-words {
+    grid-template-columns: 5fr 7fr;
+    gap: 28px;
+  }
+  .tu-sd-client:not(.is-beside) .tu-shot {
+    aspect-ratio: 1240 / 660;
+    margin-top: 28px;
+  }
+  .tu-sd-client.is-beside {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    gap: 56px;
+  }
+  .tu-sd-client.is-beside .tu-shot {
+    margin: 0;
+  }
+}
+
+.tu-sd-review blockquote {
+  max-width: 44em;
+}
+
+/* ---- Cost and questions ---- */
+
+.tu-sd-cost {
+  display: grid;
+  gap: 24px;
+}
+.tu-sd-cost div > p {
+  max-width: 34em;
+  margin-top: 16px;
+  font-size: clamp(18px, 1.4vw, 20px);
+  line-height: 1.45;
+}
+.tu-sd-cost dl > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--tu-line);
+}
+.tu-sd-cost dl > div:last-child {
+  border-bottom: 1px solid var(--tu-line);
+}
+.tu-sd-cost dt {
+  color: var(--tu-soft);
+}
+.tu-sd-cost dd {
+  font-weight: 620;
+}
+.tu-sd-asked {
+  margin-top: 36px;
+}
+.tu-sd-asked li {
+  display: grid;
+  gap: 8px;
+  padding: 20px 0;
+  border-top: 1px solid var(--tu-line);
+}
+.tu-sd-asked li:last-child {
+  padding-bottom: 0;
+}
+.tu-sd-asked li > div {
+  display: grid;
+  max-width: 38em;
+  gap: 12px;
+}
+.tu-sd-asked b {
+  display: block;
+  font-weight: 620;
+}
+.tu-sd-asked .tu-act {
+  color: var(--tu-blue);
+}
+@media (min-width: 900px) {
+  .tu-sd-cost {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+    gap: 64px;
+  }
+  .tu-sd-asked {
+    margin-top: 48px;
+  }
+  .tu-sd-asked li {
+    grid-template-columns: 5fr 7fr;
+    gap: 28px;
+    padding: 24px 0;
+  }
+}
+
+/* ---- The accounts a shop's money and bookings run through ---- */
+
+.tu-sd-platforms-lead {
+  max-width: 36em;
+  margin-top: 12px;
+  color: var(--tu-soft);
+}
+.tu-sd-platforms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 24px 0 16px;
+  border-top: 1px solid var(--tu-line);
+}
+.tu-sd-platforms li {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 10px;
+  padding-right: 12px;
+  border-bottom: 1px solid var(--tu-line);
+  font-weight: 620;
+  line-height: 1.25;
+}
+.tu-sd-platforms li:last-child {
+  grid-column: 1 / -1;
+}
+.tu-sd-platforms svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.tu-sd-note {
+  max-width: 48em;
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+@media (min-width: 900px) {
+  .tu-sd-platforms {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 32px;
+  }
+  .tu-sd-platforms li:last-child {
+    grid-column: auto;
+  }
+}

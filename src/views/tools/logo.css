@@ -1,0 +1,175 @@
+/* The logo background remover. */
+
+.tu-logo .tu-opening-lead {
+  margin-top: 14px;
+}
+.tu-logo-file {
+  margin-top: 20px;
+}
+.tu-pickfile {
+  display: grid;
+  min-height: 112px;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px dashed var(--tu-blue);
+  cursor: pointer;
+  text-align: center;
+}
+.tu-pickfile b {
+  color: var(--tu-blue);
+  font-size: 18px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.tu-pickfile span {
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-pickfile:is(:hover, .is-over) {
+  background: #f5f8fc;
+  border-style: solid;
+}
+.tu-pickfile:has(:focus-visible) {
+  outline: 3px solid var(--tu-navy);
+  outline-offset: 3px;
+}
+
+/* ---- The file, and what is left of it ---- */
+
+.tu-logo-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 24px;
+  border: 1px solid var(--tu-line);
+}
+.tu-logo-stage figure {
+  display: grid;
+  height: clamp(220px, 34vw, 400px);
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #d5deeb;
+}
+.tu-logo-stage figcaption {
+  padding: 8px 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--tu-line);
+  font-weight: 620;
+}
+.tu-logo-stage figure + figure {
+  border-left: 1px solid var(--tu-line);
+}
+.tu-logo-stage canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 16px;
+  object-fit: contain;
+}
+.tu-logo-stage .is-picking {
+  cursor: crosshair;
+  outline: 3px solid var(--tu-blue);
+  outline-offset: -3px;
+}
+
+/* ---- Settings and download ---- */
+
+.tu-logo-under,
+.tu-logo-set {
+  display: grid;
+  gap: 24px;
+}
+.tu-logo-set {
+  margin-top: 32px;
+}
+.tu-logo-under p {
+  margin-top: 14px;
+}
+.tu-logo-grounds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.tu-logo-grounds button {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #8394b3;
+  cursor: pointer;
+  font-weight: 620;
+}
+.tu-logo-grounds button + button {
+  border-left: 0;
+}
+.tu-logo-grounds .is-on {
+  background: var(--tu-navy);
+  color: #fff;
+}
+.tu-logo-more i {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #8394b3;
+  vertical-align: -3px;
+}
+.tu-logo-facts {
+  min-height: 3.2em;
+  color: var(--tu-soft);
+}
+.tu-logo-set > div {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.tu-logo-set > div > .tu-tile {
+  box-shadow: inset 0 0 0 1px #8394b3;
+}
+.tu-logo-set .tu-hint {
+  margin-top: 0;
+}
+.tu-logo-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 14px;
+}
+.tu-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.tu-slider input {
+  height: 44px;
+  grid-column: 1 / 3;
+  accent-color: var(--tu-blue);
+}
+.tu-slider span {
+  font-weight: 620;
+}
+@media (min-width: 900px) {
+  .tu-logo {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 56px;
+  }
+  .tu-logo-file {
+    display: grid;
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: end;
+    margin: 0;
+  }
+  .tu-logo-stage {
+    grid-column: 1 / 3;
+    margin-top: 32px;
+  }
+  .tu-logo-under,
+  .tu-logo-set {
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+  }
+  .tu-logo-slides {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 32px;
+  }
+}

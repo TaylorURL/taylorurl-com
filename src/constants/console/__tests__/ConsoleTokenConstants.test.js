@@ -72,7 +72,7 @@ check('the one colour fixed on purpose, the QR code, is still drawn', () => {
 check('the palette tells the browser which scheme it is drawing into', () => {
   const css = readFileSync(join(ROOT, PALETTES), 'utf8')
   const scope = css.slice(css.indexOf("[data-theme='console'] {"))
-  same(/^[^}]*color-scheme:\s*dark/s.test(scope), true, 'the palette declares color-scheme')
+  same(/^[^}]*color-scheme:\s*light/s.test(scope), true, 'the palette declares color-scheme')
 })
 
 function paint(value, ground) {
@@ -151,7 +151,7 @@ function value(map, name) {
 }
 
 // Text needs 4.5:1; dots, segments and other shapes need 3:1.
-const GROUNDS = ['--console-card-bg', '--console-rail-bg', '--paper-field']
+const GROUNDS = ['--console-card-bg', '--bg', '--paper-field']
 const FLOORS = [
   ['--paper-ink', 4.5, 'body copy'],
   ['--paper-ink-soft', 4.5, 'secondary copy'],

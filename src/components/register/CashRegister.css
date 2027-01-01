@@ -1,0 +1,33 @@
+.tu-register {
+  position: relative;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.tu-register:active {
+  cursor: grabbing;
+}
+.tu-register img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Larger than the still by the margin the scene is drawn with, and centred on it. */
+.tu-register canvas {
+  position: absolute;
+  top: -15%;
+  left: -15%;
+  width: 130%;
+  height: 130%;
+  opacity: 0;
+  pointer-events: none;
+}
+.tu-register :is(img, canvas) {
+  transition: opacity 0.25s;
+}
+.tu-register[data-moving] canvas {
+  opacity: 1;
+}
+.tu-register[data-moving] img {
+  opacity: 0;
+}

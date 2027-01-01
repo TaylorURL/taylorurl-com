@@ -1,22 +1,14 @@
-/** The shared tooltip card for console charts: the bucket, then one row per series. */
+/** The shared tooltip for console charts: the bucket, then one row per series. */
 export function ChartTooltip({ title, rows }) {
   return (
-    <div className="panel-static bg-paper px-3 py-2">
-      <p className="text-paper-faint font-mono text-[11px]">{title}</p>
-      <ul className="mt-1.5 space-y-1">
+    <div className="console-tooltip">
+      <p>{title}</p>
+      <ul>
         {rows.map(row => (
-          <li key={row.label} className="flex items-baseline gap-3 whitespace-nowrap text-[12px]">
-            <span className="flex items-center gap-1.5 text-paper-soft">
-              {row.color && (
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-2 w-2 rounded"
-                  style={{ background: row.color }}
-                />
-              )}
-              {row.label}
-            </span>
-            <span className="ml-auto font-mono font-semibold tabular-nums">{row.value}</span>
+          <li key={row.label}>
+            {row.color && <i aria-hidden="true" style={{ '--series': row.color }} />}
+            {row.label}
+            <b>{row.value}</b>
           </li>
         ))}
       </ul>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Band } from '@components/site/Band'
+import { Opening } from '@components/site/Opening'
+import { ExampleFrame } from './ExampleFrame'
 
 const MAIL = [
   {
@@ -48,39 +49,24 @@ function Row({ mail, done }) {
 /** The same six emails as they arrived and after they are sorted. */
 export default function InboxExample({ title, lead, actions }) {
   const [sorted, setSorted] = useState(true)
+  const views = [
+    { label: 'As It Came In', on: !sorted, to: false },
+    { label: 'Sorted', on: sorted, to: true },
+  ]
   return (
-    <Band ground="navy" className="tu-opening is-long tu-sv-ai">
-      <div className="tu-sv-ai-words">
-        <h1>{title}</h1>
-        <p className="tu-opening-lead">{lead}</p>
-        <div className="tu-acts">{actions}</div>
-      </div>
-      <div className="tu-sv-inbox">
-        <div className="tu-sv-inbox-top">
-          <p>An example inbox</p>
-          <div role="group" aria-label="Show the inbox">
-            <button
-              type="button"
-              className={sorted ? undefined : 'is-on'}
-              aria-pressed={!sorted}
-              onClick={() => setSorted(false)}
-            >
-              As it came in
+    <Opening title={title} lead={lead} actions={actions}>
+      <ExampleFrame caption="An example inbox" className="tu-ex-inbox">
+        <div className="tu-ex-tabs" role="group" aria-label="Show the inbox">
+          {views.map(({ label, on, to }) => (
+            <button key={label} type="button" aria-pressed={on} onClick={() => setSorted(to)}>
+              {label}
             </button>
-            <button
-              type="button"
-              className={sorted ? 'is-on' : undefined}
-              aria-pressed={sorted}
-              onClick={() => setSorted(true)}
-            >
-              Sorted
-            </button>
-          </div>
+          ))}
         </div>
         {sorted ? (
           PILES.map(pile => (
-            <div key={pile.key} className={`tu-sv-pile is-${pile.key}`}>
-              <p>{pile.name}</p>
+            <div key={pile.key} className="tu-ex-pile">
+              <p className={pile.key === 'you' ? 'tu-ex-mark' : undefined}>{pile.name}</p>
               <ul>
                 {MAIL.filter(mail => mail.to === pile.key).map(mail => (
                   <Row key={mail.about} mail={mail} done />
@@ -89,15 +75,13 @@ export default function InboxExample({ title, lead, actions }) {
             </div>
           ))
         ) : (
-          <div className="tu-sv-pile">
-            <ul>
-              {MAIL.map(mail => (
-                <Row key={mail.about} mail={mail} />
-              ))}
-            </ul>
-          </div>
+          <ul className="tu-ex-pile">
+            {MAIL.map(mail => (
+              <Row key={mail.about} mail={mail} />
+            ))}
+          </ul>
         )}
-      </div>
-    </Band>
+      </ExampleFrame>
+    </Opening>
   )
 }

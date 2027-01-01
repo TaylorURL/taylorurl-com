@@ -23,8 +23,8 @@ export function ClientShot({ project, shape = 'desktop', eager = false, sizes = 
       width={phone ? 375 : 1200}
       height={phone ? 812 : 750}
       loading={eager ? 'eager' : 'lazy'}
-      decoding="async"
-      fetchPriority={eager ? 'high' : undefined}
+      decoding={eager ? 'sync' : 'async'}
+      fetchPriority={eager ? 'high' : 'low'}
       className="tu-shot"
       {...retryable()}
     />

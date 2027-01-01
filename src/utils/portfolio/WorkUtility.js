@@ -11,6 +11,13 @@ export function placeOf(project) {
   return project.town ?? project.location?.split(',')[0].trim() ?? null
 }
 
+/** What they do and where, as one phrase. */
+export function whatAndWhere(project) {
+  const place = placeOf(project)
+  const trade = tradeOf(project)
+  return place ? `${trade}, ${project.kind === 'product' ? 'my own product' : place}` : trade
+}
+
 /** The small line under a card's name: what and where. */
 export function detailOf(project) {
   return [tradeOf(project), placeOf(project)].filter(Boolean).join(' · ')

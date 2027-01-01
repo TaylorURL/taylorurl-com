@@ -1,10 +1,11 @@
 import { Band } from './Band'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // Past this many characters a title is a sentence, and is set at a size a sentence can be read at.
 const LONG_TITLE = 30
 
 /**
- * The top of a page, with its h1.
+ * The top of a page, with its h1. taylorurl.com opens every page on the same pale ground.
  *
  * @param {object} props
  * @param {'white' | 'pale' | 'blue' | 'navy'} [props.ground]
@@ -17,7 +18,7 @@ export function Opening({ ground = 'blue', title, lead, actions, className = '',
   const long = typeof title !== 'string' || title.length > LONG_TITLE
   return (
     <Band
-      ground={ground}
+      ground={IS_SECOND_SITE ? ground : 'pale'}
       className={`tu-opening is-span ${long ? 'is-long' : ''} ${className}`.trim()}
     >
       <h1>{title}</h1>

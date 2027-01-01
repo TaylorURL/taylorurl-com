@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { MINUTE_MS, clock, scaleOf } from '@utils/tools/ProgressUtility'
-
-const TICKS = [10, 20, 30, 40, 50, 60]
+import { clock, scaleOf } from '@utils/tools/ProgressUtility'
 
 /**
- * Progress for a check that takes about a minute, drawn on the time it is taking. Each stage fills
- * the scale from when it began to when it ended, and the hand stands at now.
+ * Progress for a check that takes about a minute: the time so far, and each stage with the time it
+ * was finished at.
  *
  * @param {object} props
  * @param {string} props.address The address being read, shown as typed.
@@ -21,13 +19,13 @@ export default function CheckProgress({ address, elapsed, stages, at, note }) {
     setBegan([...began, ...Array(current + 1 - began.length).fill(elapsed)])
   }
 
-  const scale = scaleOf(elapsed)
-  const along = ms => `${(ms / scale) * 100}%`
-
   return (
     <div className="tu-check">
       <p className="tu-check-what">
-        Checking <b>{address}</b>
+        <span>
+          Checking <b>{address}</b>
+        </span>
+        <b aria-hidden="true">{clock(elapsed)}</b>
       </p>
 
       <div
@@ -38,24 +36,7 @@ export default function CheckProgress({ address, elapsed, stages, at, note }) {
         aria-valuemax={100}
         aria-valuetext="Working"
       >
-        {began.slice(0, current + 1).map((from, index) => (
-          <i
-            key={stages[index]}
-            style={{ left: along(from), width: along((began[index + 1] ?? elapsed) - from) }}
-          />
-        ))}
-        {TICKS.map(second => (
-          <span
-            key={second}
-            className={second * 1000 < elapsed ? 'is-past' : undefined}
-            style={{ right: `${100 - ((second * 1000) / scale) * 100}%` }}
-          >
-            {second === MINUTE_MS / 1000 ? '1 min' : second}
-          </span>
-        ))}
-        <b aria-hidden="true" style={{ left: along(elapsed) }}>
-          <small>{clock(elapsed)}</small>
-        </b>
+        <i style={{ width: `${(elapsed / scaleOf(elapsed)) * 100}%` }} />
       </div>
 
       <ol className="tu-check-stages">

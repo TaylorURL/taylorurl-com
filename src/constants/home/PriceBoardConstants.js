@@ -1,0 +1,51 @@
+/** What six clients sell from their sites, at the prices on them. `window` is the register's own wording. */
+export const PRICE_BOARD = [
+  {
+    host: 'baytowngokarts.com',
+    still: 'hero-speedway',
+    sells: 'Go-kart races',
+    price: '$13.99',
+    unit: 'a race',
+    window: { price: '$13.99', unit: 'One race' },
+  },
+  {
+    host: 'dickinsonbayoufleeting.com',
+    still: 'hero-dickinson',
+    sells: 'Waterfront yards',
+    price: '$4,100',
+    unit: 'a month',
+    window: { price: '$4,100', unit: 'One month' },
+  },
+  {
+    host: 'deluxfitbyangie.com',
+    still: 'hero-deluxfit',
+    sells: 'Training memberships',
+    price: '$14.99',
+    unit: 'a month',
+    window: { price: '$14.99', unit: 'One month' },
+  },
+  {
+    host: 'setxfootball.org',
+    still: 'hero-setx',
+    sells: 'Camp shirts',
+    price: '$5',
+    unit: 'a shirt',
+    window: { price: '$5.00', unit: 'One shirt' },
+  },
+  {
+    host: 'faded-barbershop.com',
+    still: 'hero-faded',
+    sells: 'Cuts, fades and shaves',
+    price: 'Book',
+    unit: 'a cut',
+    window: { price: 'Booked', unit: 'One cut' },
+  },
+  {
+    host: 'southeastarbor.com',
+    still: 'hero-arbor',
+    sells: 'Tree work',
+    price: 'Call',
+    unit: 'for an estimate',
+    window: { price: 'Call', unit: 'One estimate' },
+  },
+]

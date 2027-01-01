@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CheckProgress from '@components/conversion/CheckProgress'
 import CheckScope from '@components/conversion/CheckScope'
-import { Answer } from '@components/site/Answer'
 import { Band } from '@components/site/Band'
 import { Closing } from '@components/site/Closing'
 import { Fields } from '@components/site/Fields'
@@ -17,6 +16,7 @@ import { useElapsed } from '../../../hooks/tools/useElapsed'
 import { useHandedOver } from '../../../hooks/tools/useHandedOver'
 import { SearchPicture } from './SearchPicture'
 import ToolEnquiry from './ToolEnquiry'
+import '../presence.css'
 
 // Names the address, not the inner failure, because the address is what the visitor can fix.
 const NOT_READ = 'That address could not be read. Check the spelling and run it again.'
@@ -102,7 +102,6 @@ export default function GooglePresenceCheck({ tool }) {
   return (
     <>
       <Opening
-        ground="pale"
         className="tu-seen"
         title="See what Google sees."
         lead={!reading && !running && tool.lede}
@@ -149,9 +148,7 @@ export default function GooglePresenceCheck({ tool }) {
       {report ? (
         <>
           <Band ground="white" className="tu-found" label="The report">
-            <Answer as="h2" size="large">
-              {headlineFor(report)}
-            </Answer>
+            <h2 className="tu-h2">{headlineFor(report)}</h2>
             <p className="tu-found-from">Read from {reading.site.host} just now, worst first.</p>
             <Scores reading={reading} />
             <Findings findings={report.findings} />

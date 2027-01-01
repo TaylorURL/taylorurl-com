@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Opening } from '@components/site/Opening'
+import { ExampleFrame } from './ExampleFrame'
 import { ToolPaypal } from '@components/marks/ToolPaypal'
 import { ToolSquare } from '@components/marks/ToolSquare'
 import { ToolStripe } from '@components/marks/ToolStripe'
@@ -17,66 +18,64 @@ export default function BookingExample({ title, lead, actions }) {
   const [time, setTime] = useState('10:00')
   const [pay, setPay] = useState('Stripe')
   return (
-    <Opening ground="pale" title={title} lead={lead} actions={actions}>
-      <div className="tu-sv-book-stage">
-        <div className="tu-sv-book-site">
-          <p className="tu-sv-tag">An example: what your customer presses</p>
-          <p className="tu-sv-book-ask" id="book-time">
-            Tires, Thursday. What time?
-          </p>
-          <div className="tu-sv-book-times" role="group" aria-labelledby="book-time">
-            {HOURS.map(hour => (
-              <button
-                key={hour}
-                type="button"
-                disabled={hour in TAKEN}
-                className={hour === time ? 'is-on' : undefined}
-                aria-pressed={hour === time}
-                onClick={() => setTime(hour)}
-              >
-                {hour}
-              </button>
-            ))}
+    <Opening title={title} lead={lead} actions={actions}>
+      <ExampleFrame caption="An example. Your customer picks on one side, and it lands on the other.">
+        <div className="tu-ex-cols">
+          <div className="tu-ex-book">
+            <h2 className="tu-h3" id="book-time">
+              Tires, Thursday. What time?
+            </h2>
+            <div className="tu-ex-times" role="group" aria-labelledby="book-time">
+              {HOURS.map(hour => (
+                <button
+                  key={hour}
+                  type="button"
+                  disabled={hour in TAKEN}
+                  aria-pressed={hour === time}
+                  onClick={() => setTime(hour)}
+                >
+                  {hour}
+                </button>
+              ))}
+            </div>
+            <h2 className="tu-h3" id="book-pay">
+              Pay with
+            </h2>
+            <div className="tu-ex-times is-pay" role="group" aria-labelledby="book-pay">
+              {PAY.map(({ name, Mark }) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={name === pay}
+                  onClick={() => setPay(name)}
+                >
+                  <Mark aria-hidden="true" />
+                  {name}
+                </button>
+              ))}
+            </div>
           </div>
-          <p className="tu-sv-book-ask" id="book-pay">
-            Pay with
-          </p>
-          <div className="tu-sv-book-pays" role="group" aria-labelledby="book-pay">
-            {PAY.map(({ name, Mark }) => (
-              <button
-                key={name}
-                type="button"
-                className={name === pay ? 'is-on' : undefined}
-                aria-pressed={name === pay}
-                onClick={() => setPay(name)}
-              >
-                <Mark aria-hidden="true" />
-                {name}
-              </button>
-            ))}
+          <div className="tu-ex-day" aria-live="polite">
+            <h2 className="tu-h3">Your Thursday</h2>
+            <ol>
+              {HOURS.map(hour => (
+                <li key={hour} className={hour === time ? 'is-new' : undefined}>
+                  <b>{hour}</b>
+                  {hour === time ? (
+                    <span>
+                      Tires <small>Paid, into your {pay} account</small>
+                    </span>
+                  ) : (
+                    <span className={hour in TAKEN ? 'is-in' : undefined}>
+                      {TAKEN[hour] ?? 'Open'}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
-        <div className="tu-sv-book-day" aria-live="polite">
-          <p>Your Thursday</p>
-          <ol>
-            {HOURS.map(hour => (
-              <li
-                key={hour}
-                className={hour === time ? 'is-mark' : hour in TAKEN ? 'is-in' : undefined}
-              >
-                <b>{hour}</b>
-                {hour === time ? (
-                  <span>
-                    Tires <small>Paid, into your {pay} account</small>
-                  </span>
-                ) : (
-                  <span>{TAKEN[hour] ?? 'Open'}</span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
+      </ExampleFrame>
     </Opening>
   )
 }

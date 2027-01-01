@@ -1,110 +1,120 @@
 import { useState } from 'react'
-import { Band } from '@components/site/Band'
+import { Check } from 'lucide-react'
+import { Opening } from '@components/site/Opening'
+import { ExampleFrame } from './ExampleFrame'
 
-function Times() {
-  return (
-    <>
-      <p className="tu-sv-app-head">Book a chair</p>
-      <ul className="tu-sv-app-times">
-        {['9:00', '9:45', '10:30', '11:15', '1:00', '1:45'].map(time => (
-          <li key={time} className={time === '9:00' ? 'is-mark' : undefined}>
+const PUNCHED = 7
+
+const SCREENS = [
+  {
+    note: 'You’re booked for Tuesday at 9:00.',
+    head: 'Book a chair',
+    act: 'Book Tuesday, 9:00',
+    times: ['9:00', '9:45', '10:30', '11:15', '1:00', '1:45'],
+  },
+  {
+    note: 'That’s seven. Three to go.',
+    head: 'Three more and the next one’s free',
+    act: 'Show at the Counter',
+    punches: Array.from({ length: 10 }, (_, index) => index < PUNCHED),
+  },
+  {
+    note: 'Next stop is ready. Tap for the sheet.',
+    head: 'Water heater, 2nd stop',
+    act: 'Take the Photo',
+    rows: [
+      { text: 'Shut off the gas', done: true },
+      { text: 'Photo of the old unit', done: true },
+      { text: 'Photo of the new one' },
+      { text: 'Customer signs' },
+    ],
+  },
+  {
+    note: 'Your invoice is ready.',
+    head: 'Your account',
+    act: 'Pay the Invoice',
+    rows: [
+      { text: 'Invoice, ready to pay' },
+      { text: 'Next visit, Tuesday at 9:00' },
+      { text: 'Last visit, with photos' },
+      { text: 'Warranty' },
+    ],
+  },
+]
+
+function Screen({ times, punches, rows }) {
+  if (times) {
+    return (
+      <ul className="tu-ex-app-times">
+        {times.map((time, index) => (
+          <li key={time} className={index === 0 ? 'is-on' : undefined}>
             {time}
           </li>
         ))}
       </ul>
-      <p className="tu-sv-app-do">Book Tuesday, 9:00</p>
-    </>
-  )
-}
-
-function Punches() {
-  return (
-    <>
-      <p className="tu-sv-app-head">Three more and the next one’s free</p>
-      <ul className="tu-sv-app-punches">
-        {Array.from({ length: 10 }, (_, index) => (
-          <li key={index} className={index < 6 ? 'is-in' : index === 6 ? 'is-mark' : undefined} />
+    )
+  }
+  if (punches) {
+    return (
+      <ul className="tu-ex-app-punches">
+        {punches.map((done, index) => (
+          <li key={index} className={done ? 'is-on' : undefined}>
+            {done ? <Check strokeWidth={2.4} aria-hidden="true" /> : index + 1}
+          </li>
         ))}
       </ul>
-      <p className="tu-sv-app-do">Show at the counter</p>
-    </>
-  )
-}
-
-function JobSheet() {
+    )
+  }
   return (
-    <>
-      <p className="tu-sv-app-head">Water heater, 2nd stop</p>
-      <ul className="tu-sv-app-list">
-        <li className="is-in">Shut off the gas</li>
-        <li className="is-in">Photo of the old unit</li>
-        <li className="is-mark">Photo of the new one</li>
-        <li>Customer signs</li>
-      </ul>
-      <p className="tu-sv-app-do">Take the photo</p>
-    </>
+    <ul className="tu-ex-app-rows">
+      {rows.map(({ text, done }) => (
+        <li key={text} className={done ? 'is-done' : undefined}>
+          {text}
+          {done && <Check strokeWidth={2.4} aria-hidden="true" />}
+        </li>
+      ))}
+    </ul>
   )
 }
-
-function Papers() {
-  return (
-    <>
-      <p className="tu-sv-app-head">Your account</p>
-      <ul className="tu-sv-app-list is-plain">
-        <li className="is-mark">Invoice, ready to pay</li>
-        <li>Next visit, Tuesday at 9:00</li>
-        <li>Last visit, with photos</li>
-        <li>Warranty</li>
-      </ul>
-      <p className="tu-sv-app-do">Pay the invoice</p>
-    </>
-  )
-}
-
-const SCREENS = [Times, Punches, JobSheet, Papers]
-const NOTES = [
-  'You’re booked for Tuesday at 9:00.',
-  'That’s seven. Three to go.',
-  'Next stop is ready. Tap for the sheet.',
-  'Your invoice is ready.',
-]
 
 /** What a local business puts in an app: pick one and the phone shows it. */
 export default function AppExample({ title, lead, actions, uses }) {
   const [at, setAt] = useState(0)
-  const Screen = SCREENS[at]
+  const { note, head, act, ...screen } = SCREENS[at]
   return (
-    <Band ground="blue" className="tu-opening is-long tu-sv-app">
-      <div className="tu-sv-app-words">
-        <h1>{title}</h1>
-        <p className="tu-opening-lead">{lead}</p>
-        <div className="tu-acts">{actions}</div>
-      </div>
-      <div className="tu-sv-app-uses">
-        <h2>What a local business puts in an app</h2>
-        {uses.map((use, index) => (
-          <button
-            key={use.title}
-            type="button"
-            className={index === at ? 'is-on' : undefined}
-            aria-pressed={index === at}
-            onClick={() => setAt(index)}
+    <Opening title={title} lead={lead} actions={actions}>
+      <ExampleFrame caption="An example app. Pick what it’s for." className="tu-ex-app">
+        <div className="tu-ex-cols">
+          <div
+            className="tu-ex-options"
+            role="group"
+            aria-label="What a local business puts in an app"
           >
-            <b>{use.title}</b>
-            <span>{use.body}</span>
-          </button>
-        ))}
-      </div>
-      <div className="tu-sv-phone">
-        <p className="tu-sv-phone-note">
-          <b>Your Business</b> {NOTES[at]}
-        </p>
-        <div className="tu-sv-phone-app">
-          <p className="tu-sv-phone-top">Your Business</p>
-          <Screen />
+            {uses.map((use, index) => (
+              <button
+                key={use.title}
+                type="button"
+                aria-pressed={index === at}
+                onClick={() => setAt(index)}
+              >
+                <b>{use.title}</b>
+                <span>{use.body}</span>
+              </button>
+            ))}
+          </div>
+          <div className="tu-ex-phone-ground">
+            <div className="tu-ex-phone" aria-live="polite">
+              <p className="tu-ex-phone-note">
+                <b>Your Business</b>
+                {note}
+              </p>
+              <p className="tu-ex-phone-head">{head}</p>
+              <Screen {...screen} />
+              <p className="tu-ex-phone-act">{act}</p>
+            </div>
+          </div>
         </div>
-        <p className="tu-sv-tag">An example app</p>
-      </div>
-    </Band>
+      </ExampleFrame>
+    </Opening>
   )
 }

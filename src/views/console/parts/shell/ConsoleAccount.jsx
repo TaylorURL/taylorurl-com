@@ -88,12 +88,12 @@ export function ConsoleAccount({
       {open && (
         <div className="console-account-panel" role="menu">
           <div className="console-account-card">
-            <span className="console-account-tile console-account-tile-lg" aria-hidden="true">
+            <span className="console-account-tile" aria-hidden="true">
               {initialOf(email)}
             </span>
             <span className="console-account-who">
-              <span className="console-account-card-name">TaylorURL</span>
-              <span className="console-account-card-role">{email}</span>
+              <span className="console-account-name">TaylorURL</span>
+              <span className="console-account-role">{email}</span>
             </span>
             <span className="console-account-badge">{role === 'admin' ? 'Admin' : 'Client'}</span>
           </div>
@@ -133,11 +133,7 @@ export function ConsoleAccount({
 
               {filtering && (
                 <div className="console-account-filter">
-                  <Search
-                    className="h-3.5 w-3.5 flex-shrink-0"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
+                  <Search className="h-4 w-4 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
                   <input
                     type="search"
                     value={filter}

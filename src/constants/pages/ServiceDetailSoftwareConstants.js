@@ -2,7 +2,6 @@
 // result shows.
 export const SOFTWARE_DETAIL = {
   'desktop-apps': {
-    look: 'lead',
     closing: 'Hi Trenton. My front desk needs its own software.',
     title: 'Software that lives on the computer at the counter.',
     description:
@@ -87,8 +86,6 @@ export const SOFTWARE_DETAIL = {
   },
 
   automation: {
-    look: 'rows',
-    ground: 'pale',
     closing: 'Hi Trenton. I keep typing the same thing twice.',
     title: 'The work you still do by hand, done by software.',
     description:
@@ -168,14 +165,12 @@ export const SOFTWARE_DETAIL = {
     ask: { running: 'What does it cost?' },
     example: {
       host: 'smyrnatools.com',
-      shape: 'report',
       line: 'Every mixer, tractor, and trailer a concrete producer owns, the operators running them, and the plant figures they produce, behind one sign-in, with the weekly reports sent by role.',
     },
     related: ['ai-integration', 'desktop-apps', 'mobile-apps'],
   },
 
   'ai-integration': {
-    look: 'pairs',
     closing: 'Hi Trenton. Here’s what eats my week:',
     title: 'AI built around how your business runs.',
     description:

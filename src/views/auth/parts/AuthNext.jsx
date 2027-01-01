@@ -1,5 +1,4 @@
-import { RuledList } from '@components/site/RuledList'
-import Shop from './Shop'
+import RegisterScene from './RegisterScene'
 
 // The three asks listed here must match the ones seeded into every new project's tracker.
 const STEPS = [
@@ -21,13 +20,15 @@ const STEPS = [
 /** Beside the password link, after a payment. */
 export default function AuthNext({ business }) {
   return (
-    <div className="tu-build">
-      <Shop>
-        <h2>{business ? `The build for ${business} is open.` : 'Your build is open.'}</h2>
-      </Shop>
-      <div className="tu-build-next tu-on-navy">
-        <RuledList items={STEPS} />
-      </div>
-    </div>
+    <RegisterScene title={business ? `The build for ${business} is open.` : 'Your build is open.'}>
+      <ol className="tu-auth-next">
+        {STEPS.map(({ title, detail }) => (
+          <li key={title}>
+            <b>{title}</b>
+            {detail}
+          </li>
+        ))}
+      </ol>
+    </RegisterScene>
   )
 }

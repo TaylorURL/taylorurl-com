@@ -8,8 +8,6 @@ import { Message } from '@components/site/Message'
 import SitesUp from './SitesUp'
 import '../auth.css'
 
-const SHORT_TITLE = 10
-
 // Only errors about this field's value go in `describedBy`; other failures are the form's `fault`.
 export function Field({
   id,
@@ -74,12 +72,11 @@ export function AuthWait({ visible, label }) {
 }
 
 /**
- * Layout for the account screens: the form, and beside it a drawing of what the form does.
+ * Layout for the account screens: the form, and beside it the register.
  * @param statusId - Passing it draws a fixed-height status line for the form's own checks, so the button doesn't move.
  * @param fault - A failure that belongs to no one field, read out when it appears.
  * @param formName - A distinct name per step, or password managers offer to save a 2FA code as the password.
  * @param bought - For a buyer who just paid: no links away.
- * @param ground - The ground the drawing stands on.
  */
 export default function AuthShell({
   title,
@@ -95,7 +92,6 @@ export default function AuthShell({
   onSubmit,
   alternative,
   bought,
-  ground = 'blue',
   scene,
   children,
 }) {
@@ -119,7 +115,7 @@ export default function AuthShell({
         </div>
 
         <div className="tu-auth-main">
-          <h1 className={title.length > SHORT_TITLE ? 'is-long' : undefined}>{title}</h1>
+          <h1>{title}</h1>
           {blurb && <p className="tu-auth-blurb">{blurb}</p>}
 
           <Fields
@@ -165,7 +161,7 @@ export default function AuthShell({
         {!bought && <SitesUp />}
       </div>
 
-      <div className={`tu-auth-scene tu-on-${ground}`}>{scene}</div>
+      <div className="tu-auth-scene tu-on-pale">{scene}</div>
     </div>
   )
 }

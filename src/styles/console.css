@@ -1,117 +1,228 @@
-/* The console's own stylesheet, kept out of the site sheet so marketing pages don't load it.
-   Every value is a console-scope token; nothing here names a colour. */
+/* The console's own stylesheet, kept out of the site sheet so marketing pages don't load it. It is
+   the public site's price board turned to work: white boards ruled by 1px lines on the pale ground,
+   square corners, large tight figures. Every colour is a console-scope token. */
 
-/* The frame is one viewport tall and only .console-work scrolls, so the top bar keeps the site
-   and time pickers in view. Controls share one press, hover, focus and touch style. */
-.console-frame a,
-.console-frame button,
-.console-frame select {
+/* The same faces site.css declares, so these screens never depend on that sheet being loaded. */
+@font-face {
+  font-family: 'Radio Canada Big';
+  src: url('/fonts/radio-canada-big-variable.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Radio Canada Fallback';
+  src:
+    local('Arial'),
+    local('Liberation Sans'),
+    url('/fonts/radio-canada-big-variable.woff2') format('woff2-variations');
+  font-display: swap;
+  font-weight: 400 550;
+  size-adjust: 99.68%;
+  ascent-override: 99.82%;
+  descent-override: 30.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Radio Canada Fallback';
+  src:
+    local('Arial Bold'),
+    local('Liberation Sans Bold'),
+    url('/fonts/radio-canada-big-variable.woff2') format('woff2-variations');
+  font-display: swap;
+  font-weight: 551 700;
+  size-adjust: 94.55%;
+  ascent-override: 105.24%;
+  descent-override: 32.26%;
+  line-gap-override: 0%;
+}
+
+/* ---- Ground and type ---- */
+
+.console-ground {
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--paper-ink);
+  font-family: var(--console-face);
+  font-feature-settings: normal;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.console-ground :is(h1, h2, h3) {
+  font-family: var(--console-face);
+  font-feature-settings: normal;
+}
+
+/* Notices are drawn beside these screens, not inside them. */
+html:has([data-theme='console']) [data-ground='dark'] {
+  font-family: 'Radio Canada Big', 'Radio Canada Fallback', system-ui, sans-serif;
+}
+
+/* Strings a reader copies character by character. Figures stay in the page's face. */
+.console-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+}
+
+.console-label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.console-hint {
+  max-width: 34rem;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.console-none {
+  padding: 2.5rem 1.25rem;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+  text-align: center;
+}
+
+/* Colour and underline both: the text around it is already soft. */
+.console-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.console-link:hover {
+  color: var(--accent-hi);
+}
+
+/* ---- Controls: one height under a pointer, a finger's height on touch ---- */
+
+.console-button,
+.console-quiet,
+.console-danger,
+.console-select,
+.console-field {
+  min-height: 38px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  line-height: 1.3;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
-.console-frame a,
-.console-frame button,
-.console-frame select {
-  cursor: pointer;
+/* Repeated down a table, where a full-height one would set the row. */
+.console-quiet.is-small {
+  min-height: 32px;
+  padding-inline: 10px;
 }
 
-.console-frame button:disabled,
-.console-frame select:disabled {
-  cursor: not-allowed;
+@media (pointer: coarse) {
+  .console-button,
+  .console-quiet,
+  .console-quiet.is-small,
+  .console-danger,
+  .console-select,
+  .console-field {
+    min-height: 44px;
+  }
+
+  /* Under 16px an iPhone zooms the page to the field. */
+  .console-select,
+  .console-field {
+    font-size: 16px;
+  }
 }
 
-/* Press answers for every control in here, including the links, rather than
-   only the ones with a class of their own. */
-.console-frame a:active,
-.console-frame button:active {
-  transform: scale(0.98);
+.console-button,
+.console-quiet,
+.console-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-weight: 620;
+  white-space: nowrap;
+  transition:
+    background-color 150ms var(--ease-out-soft),
+    border-color 150ms var(--ease-out-soft),
+    color 150ms var(--ease-out-soft);
 }
 
-.console-frame a:hover {
+.console-button {
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+.console-button:hover:not(:disabled) {
+  background-color: var(--accent-fill-hi);
+}
+
+.console-quiet {
+  border-color: var(--console-field-edge);
+  background-color: var(--console-card-bg);
   color: var(--accent);
 }
 
-.console-frame a:focus-visible,
-.console-frame button:focus-visible,
-.console-frame select:focus-visible {
+.console-quiet:hover:not(:disabled) {
+  border-color: var(--accent);
+  background-color: var(--wash-paper);
+}
+
+.console-danger {
+  border-color: var(--danger);
+  background-color: var(--console-card-bg);
+  color: var(--danger);
+}
+
+.console-danger:hover:not(:disabled) {
+  background-color: var(--danger-wash);
+}
+
+:is(.console-button, .console-quiet, .console-danger, .console-select):disabled {
+  opacity: 0.55;
+}
+
+.console-select,
+.console-field {
+  padding: 6px 10px;
+  border-color: var(--console-field-edge);
+  background-color: var(--paper-field);
+  color: var(--paper-ink);
+}
+
+.console-select {
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.console-field {
+  width: 100%;
+}
+
+.console-field::placeholder {
+  color: var(--paper-ink-faint);
+  opacity: 1;
+}
+
+:is(.console-select, .console-field):hover {
+  border-color: var(--accent);
+}
+
+.console-ground :is(a, button, select, input, textarea, [tabindex='0']):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
-  transition: none;
 }
 
-/* A label on a control is a name, not a passage: selecting it on a
-   double-click is never what was meant. */
-.console-nav-item,
-.console-nav-group-head,
-.console-stat-label,
-.console-stat-caption,
-.figures-lede-label,
-.figures-lede-caption,
-.figures-tile-label,
-.figures-tile-caption,
-.figures-set,
-.console-segmented button,
-.console-foot-button,
-.console-brand-word,
-.console-card-head h2,
-.console-card-head p {
-  user-select: none;
+/* On a blue button the ring has to leave the blue to be seen. */
+.console-ground :is(.console-button, .console-signin):focus-visible {
+  outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .console-rail,
-  .console-nav-item,
-  .console-segmented button,
-  .console-scope-button,
-  .console-window-mini,
-  .console-foot-button,
-  .console-strip a,
-  .console-views button {
-    transition-duration: var(--motion-off);
-  }
-
-  .console-nav-item:active,
-  .console-segmented button:active,
-  .console-scope-button:active,
-  .console-window-mini:active,
-  .console-foot-button:active {
-    transform: none;
-  }
-
-  /* The bar's one animation stands for something it also says in words:
-     reading. Held still, the word carries it. */
-  .console-topbar[data-reading='true']::after {
-    animation: none;
-    transform: none;
-    background: var(--accent);
-    opacity: 0.5;
-  }
-}
-
-.console-ground {
-  background-color: var(--bg);
-  color: var(--paper-ink);
-  min-height: 100dvh;
-}
-
-/* The side padding grows with the window. The bar and the work share it, so card edges line up
-   with the headings above them. */
-@media (min-width: 1024px) {
-  .console-frame {
-    --console-pad: 2rem;
-  }
-}
-
-@media (min-width: 1728px) {
-  .console-frame {
-    --console-pad: 2.5rem;
-  }
-}
+/* ---- The frame: one window tall, and only .console-work scrolls ---- */
 
 .console-frame {
   display: grid;
-  gap: 0;
   grid-template-columns: var(--console-rail-w) minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
@@ -121,9 +232,14 @@
   --console-rail-w: 4.25rem;
 }
 
+@media (min-width: 1024px) {
+  .console-frame {
+    --console-pad: 1.75rem;
+  }
+}
+
 .console-main {
   display: flex;
-  gap: 0;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
@@ -136,36 +252,29 @@
   flex-direction: column;
   gap: var(--console-gap);
   overflow-y: auto;
-  /* Scrolls up and down only. Wide content scrolls inside its own card; a tooltip just past a tile
-     was enough to add a sideways scrollbar on phones. */
+  /* Wide content scrolls inside its own panel; a tooltip just past a tile was enough to add a
+     sideways scrollbar on phones. */
   overflow-x: hidden;
   overscroll-behavior: contain;
-  /* Same side padding as the bar. Extra space at the bottom so the last card isn't on the edge. */
-  padding: calc(var(--console-gap) * 1.5) var(--console-pad) calc(var(--console-gap) * 3);
+  padding: 1.25rem var(--console-pad) 2rem;
 }
 
-/* Fills the full width: tables read better wide, so no max width and no centring. */
+/* Panels keep their natural height; flex would squash them to fit instead of letting this scroll. */
 .console-work > * {
   width: 100%;
-}
-
-/* Cards keep their natural height; flex would squash them to fit instead of letting this scroll. */
-.console-work > * {
   flex-shrink: 0;
 }
 
 /* Gets focus when the section changes, so keyboard users land in the work. No focus ring. */
-.console-work:focus {
+.console-ground .console-work:focus-visible {
   outline: none;
 }
 
-/* Wraps the cards during a section change and copies the region's layout, so the gaps stay even. */
 .console-section {
   display: flex;
   width: 100%;
   flex-shrink: 0;
   flex-direction: column;
-  gap: var(--console-gap);
 }
 
 .console-section > * {
@@ -173,31 +282,10 @@
   flex-shrink: 0;
 }
 
-/* At desk width the section fits the screen under the figure strip, and long lists scroll inside
-   their card. Phones scroll as one column. */
-@media (min-width: 1024px) {
-  .console-work {
-    overflow: hidden;
-    padding-bottom: calc(var(--console-gap) * 1.5);
-  }
-
-  .console-work > .console-section {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-
-  .console-section > * {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-}
-
-/* One column below desk width. At desk width the section sets its own rows, columns and areas,
-   so each card gets exactly its cell. */
+/* One column below desk width. At desk width the section sets its own rows, columns and areas. */
 .console-page,
 .console-board {
   display: grid;
-  gap: var(--console-gap);
   min-width: 0;
 }
 
@@ -206,14 +294,36 @@
   min-width: 0;
 }
 
+/* At desk width the section fills the window under the figures and long lists scroll inside their
+   panel. On a window too short for that it keeps --page-min and the work scrolls instead. */
 @media (min-width: 1024px) {
+  .console-work > .console-section {
+    flex: 1 0 auto;
+  }
+
+  .console-section > * {
+    flex: 1 0 auto;
+  }
+
+  /* A notice standing alone is as tall as what it says. */
+  .console-section > .console-card {
+    flex: none;
+  }
+
+  .console-section > .console-page {
+    flex-basis: var(--page-min, 26rem);
+  }
+
   .console-page,
   .console-board {
-    height: 100%;
     min-height: 0;
     grid-template-areas: var(--board-areas);
     grid-template-columns: var(--board-cols, minmax(0, 1fr));
     grid-template-rows: var(--board-rows, minmax(0, 1fr));
+  }
+
+  .console-board {
+    height: 100%;
   }
 
   .console-page > *,
@@ -223,228 +333,626 @@
   }
 }
 
-/* The head and foot stay put; the body scrolls. Basis is auto so on phones the body isn't
-   squashed to nothing; min-height 0 lets it shrink in a desk-width cell. */
-.console-card-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/* Charts size to their box, so the box takes what's left in the card. The minimum height is for
-   phones, where the card has no set height. */
-.console-card-fill {
+.console-area {
   display: flex;
-  flex: 1 1 0;
-  min-height: var(--fill-floor, 0px);
+  min-width: 0;
+  min-height: 0;
   flex-direction: column;
 }
 
+.console-area[data-spaced='true'] {
+  gap: var(--console-gap);
+  padding-bottom: var(--console-gap);
+}
+
+/* Neighbours overlap by their shared line, which a scrolling box would clip. */
 @media (min-width: 1024px) {
-  .console-card-fill {
+  .console-area[data-scrolls='true'] {
+    overflow-y: auto;
+    margin-right: -1px;
+  }
+
+  .console-area[data-scrolls='true'] > .console-card {
+    flex-shrink: 0;
+    margin-right: 0;
+  }
+}
+
+.console-split,
+.console-split-side {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (min-width: 1024px) {
+  .console-split {
+    height: 100%;
+    grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+  }
+
+  .console-split-side {
+    height: 100%;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .console-split-side > * {
     min-height: 0;
   }
 }
 
-.console-card-fill > * {
-  flex: 1 1 0;
-  min-height: 0;
-  min-width: 0;
-}
+/* ---- The rail ---- */
 
 .console-sidebar {
   display: flex;
-  gap: 0;
-  height: 100dvh;
+  height: 100%;
   flex-direction: column;
   background-color: var(--console-rail-bg);
+  color: var(--console-rail-ink);
+}
+
+.console-rail {
+  min-height: 0;
 }
 
 .console-sidebar-head {
-  @apply flex items-center;
+  display: flex;
   height: var(--console-bar-h);
   flex-shrink: 0;
-  border-bottom: 1px solid var(--paper-hairline);
-  padding-inline: 0.5rem;
+  align-items: center;
+  border-bottom: 1px solid var(--console-rail-line);
 }
 
 .console-brand {
-  @apply flex min-h-[40px] min-w-0 flex-1 cursor-pointer items-center gap-2.5 px-2.5 transition-colors duration-150 ease-out-soft;
-  border-radius: var(--console-radius-sm);
-  color: var(--paper-ink);
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 18px;
 }
 
-.console-brand:hover {
-  background-color: var(--paper-field);
-  color: var(--accent);
-}
-
-/* The mark is a flat single-ink wordmark, so the ground it sits on decides its
-   colour, which --mark-invert carries. */
-.console-brand-logo {
-  height: 1.5rem;
-  width: auto;
-  flex-shrink: 0;
-  filter: brightness(0) invert(var(--mark-invert));
-}
-
-.console-brand-glyph {
-  height: 1.75rem;
-  width: 1.75rem;
-  flex-shrink: 0;
-  object-fit: contain;
-  filter: brightness(0) invert(var(--mark-invert));
-}
-
-.console-brand-rule {
-  height: 1rem;
-  width: 1px;
-  flex-shrink: 0;
-  background-color: var(--paper-hairline-strong);
-}
-
-.console-brand-word {
-  @apply truncate text-[13px] font-medium;
-  color: var(--paper-ink-mute);
-}
-
-.console-frame[data-narrow='true'] .console-collapse svg {
-  transform: rotate(180deg);
-}
-
-.console-sidebar-scroll {
-  @apply flex flex-1 flex-col overflow-y-auto py-3;
-  gap: var(--console-gap);
-  overscroll-behavior: contain;
-}
-
-/* Lines up with the labels below it, not the rail edge. The only tracked capitals in the console:
-   four one-word headings that act as signposts. */
-.console-nav-group-head {
-  @apply pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.07em];
-  padding-inline: 1.125rem;
-  color: var(--paper-ink-faint);
-}
-
-/* Same weight open or closed, so rows don't change width; the open state is shown by the ground. */
-.console-nav-item {
-  @apply relative mx-2 flex min-h-[32px] cursor-pointer items-center gap-2.5 text-[13.5px] font-medium tracking-[-0.01em] transition-colors duration-150 ease-out-soft;
-  padding-inline: 0.625rem 0.5rem;
-  border-radius: var(--console-radius-sm);
-  color: var(--paper-ink-soft);
-}
-
-.console-nav-item[data-collapsed='true'] {
-  @apply justify-center;
+.console-frame[data-narrow='true'] .console-brand {
+  justify-content: center;
   padding-inline: 0;
 }
 
-/* Taller rows on touch screens, where the column is the whole navigation. */
-@media (pointer: coarse) {
-  .console-nav-item {
-    @apply min-h-[44px];
-  }
+/* The mark is a flat single-ink wordmark, so white is an inversion rather than a second file. */
+.console-brand img {
+  flex-shrink: 0;
+  filter: brightness(0) invert(var(--mark-invert));
+}
 
-  .console-foot-button {
-    @apply min-h-[44px];
-  }
+.console-brand-logo {
+  width: auto;
+  height: 1.5rem;
+}
+
+.console-brand-glyph {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+
+.console-brand-word {
+  padding-left: 10px;
+  border-left: 1px solid var(--console-rail-line);
+  color: var(--console-rail-soft);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.console-sidebar-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block: 0.875rem;
+}
+
+.console-nav-group-head {
+  padding: 2px 18px 4px;
+  color: var(--console-rail-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.console-nav-item {
+  display: flex;
+  position: relative;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 18px 12px;
+  color: var(--console-rail-ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  transition: background-color 150ms var(--ease-out-soft);
+}
+
+.console-nav-item[data-collapsed='true'] {
+  justify-content: center;
+  padding-inline: 0;
 }
 
 .console-nav-mark {
-  @apply flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center;
-  color: var(--paper-ink-faint);
-  @apply transition-colors duration-150 ease-out-soft;
+  display: flex;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--console-rail-soft);
 }
 
 .console-nav-item[data-locked='true'] {
-  color: var(--paper-ink-faint);
+  color: var(--console-rail-soft);
 }
 
-/* Hover only with a real pointer: on touch, the last tapped row would stay highlighted. */
+/* Hover only with a real pointer: on touch, the last tapped row would stay lit. */
 @media (hover: hover) {
-  .console-nav-item:hover {
-    background-color: var(--console-row-hover);
-  }
-
-  .console-nav-item:hover .console-nav-mark {
-    color: var(--paper-ink-soft);
+  :is(.console-nav-item, .console-foot-button, .console-account-button, .console-brand):hover {
+    background-color: var(--console-rail-active);
   }
 }
 
-/* The open section shows in the accent three ways (wash, ink, side bar) so it reads at a glance.
-   The bar still shows when the rail is collapsed to icons. */
-.console-nav-item[aria-current='page'],
-.console-nav-item[aria-current='page']:hover {
+/* The ground says which section is open; the marker still says it once the rail is icons only. */
+.console-nav-item[aria-current='page'] {
   background-color: var(--console-rail-active);
-  color: var(--accent);
+  font-weight: 620;
 }
 
 .console-nav-item[aria-current='page']::before {
   content: '';
-  @apply absolute top-1/2 w-[3px] -translate-y-1/2 rounded-full;
-  left: -0.5rem;
-  height: 1rem;
-  background-color: var(--accent);
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 4px;
+  background-color: var(--console-mark);
 }
 
-.console-nav-item[aria-current='page'] .console-nav-mark,
-.console-nav-item[aria-current='page']:hover .console-nav-mark {
-  color: var(--accent);
+.console-nav-item[aria-current='page'] .console-nav-mark {
+  color: inherit;
 }
 
-.console-nav-item:active {
-  transform: scale(0.99);
+.console-ground .console-rail :is(a, button):focus-visible {
+  outline-color: var(--console-mark);
 }
 
-/* The account sits at the foot, where desk tools keep it, and its panel opens upward over the rail.
-   On a phone this is the bottom of the drawer, near the thumb. */
+.console-ground .console-rail .console-account-panel :is(a, button, input):focus-visible {
+  outline-color: var(--accent);
+}
+
 .console-sidebar-foot {
-  @apply flex flex-shrink-0 flex-col gap-1 px-2 py-2;
-  border-top: 1px solid var(--paper-hairline);
-}
-
-/* Signed out, only the desktop width control is left, so the foot hides on smaller screens. */
-.console-sidebar-foot[data-empty='true'] {
-  @apply hidden lg:flex;
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  border-top: 1px solid var(--console-rail-line);
 }
 
 .console-foot-button {
-  @apply flex min-h-[30px] w-full cursor-pointer items-center gap-2.5 px-2.5 text-[12.5px] transition-colors duration-150 ease-out-soft;
-  border-radius: var(--console-radius-sm);
-  color: var(--paper-ink-mute);
+  display: none;
+  min-height: 38px;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 18px;
+  border-top: 1px solid var(--console-rail-line);
+  color: var(--console-rail-soft);
+  font-size: 14px;
 }
 
-.console-foot-button kbd {
-  @apply ml-auto rounded-[var(--r-tiny)] px-1 py-px font-mono text-[10px] font-medium;
-  background-color: var(--paper-field);
-  box-shadow: 0 0 0 1px var(--paper-hairline);
-  color: var(--paper-ink-faint);
-}
-
-.console-foot-button:hover {
-  background-color: var(--console-row-hover);
-  color: var(--paper-ink);
+.console-foot-button svg {
+  width: 18px;
+  height: 16px;
 }
 
 .console-frame[data-narrow='true'] .console-foot-button {
-  @apply justify-center px-0;
+  justify-content: center;
+  padding-inline: 0;
 }
 
-.console-foot-button:active {
-  transform: scale(0.98);
+.console-frame[data-narrow='true'] .console-foot-button svg {
+  transform: rotate(180deg);
 }
 
-/* Desktop only: on a phone the column is a drawer that is open or closed. */
-.console-collapse {
-  @apply hidden lg:flex;
+/* Signed out there is no account row, so nothing stands above this one to rule it from. */
+.console-sidebar-foot[data-empty='true'] .console-foot-button {
+  border-top: 0;
 }
 
-/* Left: the section name and the site and time pickers. Right: where to go and refresh.
-   Nothing in the middle, which is far from the cursor on wide screens. */
+/* Desk only: on a phone the column is a drawer that is open or closed. */
+@media (min-width: 1024px) {
+  .console-foot-button {
+    display: flex;
+  }
+}
+
+@media (max-width: 1023px) {
+  .console-sidebar-foot[data-empty='true'] {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  :is(.console-nav-item, .console-foot-button) {
+    min-height: 46px;
+  }
+}
+
+/* ---- The account, at the foot of the rail ---- */
+
+.console-account-holder {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.console-account-button {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 18px;
+  color: var(--console-rail-ink);
+  text-align: left;
+  user-select: none;
+}
+
+.console-account-holder[data-collapsed] .console-account-button {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.console-account-button[aria-expanded='true'] {
+  background-color: var(--console-rail-active);
+}
+
+.console-account-tile {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.console-account-who {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.console-account-name,
+.console-account-role {
+  overflow: hidden;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.console-account-name {
+  font-size: 15px;
+  font-weight: 620;
+}
+
+.console-account-role {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+.console-account-chevron {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--console-rail-soft);
+}
+
+/* ---- What opens over the work: the account, the site list, the window list ---- */
+
+.console-account-panel,
+.console-scope-panel,
+.console-menu {
+  display: flex;
+  position: absolute;
+  z-index: var(--z-float);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--paper-ink);
+  background-color: var(--console-card-bg);
+  box-shadow: var(--console-float-shadow);
+  color: var(--paper-ink);
+}
+
+/* Opens upward. Capped at the window height; the site list scrolls so the account and sign-out
+   always stay on screen. */
+.console-account-panel {
+  right: 8px;
+  bottom: 100%;
+  left: 8px;
+  max-height: calc(100dvh - 5rem);
+  margin-bottom: 6px;
+}
+
+@media (min-width: 1024px) {
+  .console-account-panel {
+    right: auto;
+    width: 17.5rem;
+  }
+}
+
+.console-account-holder[data-collapsed] .console-account-panel {
+  bottom: 8px;
+  left: calc(100% + 8px);
+  margin-bottom: 0;
+}
+
+/* About one domain name wide. */
+.console-scope-panel {
+  top: 100%;
+  left: 0;
+  width: 20rem;
+  max-width: calc(100vw - 2 * var(--console-pad));
+  max-height: calc(100dvh - var(--console-bar-h) - 3rem);
+  margin-top: 6px;
+}
+
+.console-menu {
+  top: 100%;
+  right: 0;
+  width: 13rem;
+  margin-top: 6px;
+}
+
+.console-account-card {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+
+.console-account-badge {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.console-account-rows {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  border-top: 1px solid var(--paper-hairline);
+}
+
+/* The one block with no length. It gives up whatever the blocks above and below it need. */
+.console-account-switch {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.console-account-list,
+.console-scope-list {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.console-account-row,
+.console-scope-row,
+.console-menu-row {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 14px;
+  font-size: 15px;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  .console-account-row,
+  .console-scope-row,
+  .console-menu-row {
+    min-height: 46px;
+  }
+}
+
+:is(.console-account-row, .console-scope-row, .console-menu-row):hover {
+  background-color: var(--wash-paper-strong);
+}
+
+:is(.console-account-row, .console-scope-row, .console-menu-row)[aria-checked='true'] {
+  font-weight: 620;
+}
+
+.console-account-leave {
+  color: var(--danger);
+}
+
+.console-account-head {
+  flex-shrink: 0;
+  padding: 8px 14px 2px;
+  color: var(--paper-ink-faint);
+  font-size: 14px;
+}
+
+.console-account-glyph {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--paper-ink-soft);
+}
+
+.console-account-leave .console-account-glyph {
+  color: inherit;
+}
+
+.console-account-check,
+.console-menu-check {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--accent);
+}
+
+/* The count beside each row: how many sites the account has, or who is on a site right now. */
+.console-scope-note {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--paper-ink-faint);
+  font-size: 14px;
+}
+
+.console-scope-note + .console-account-check {
+  margin-left: 0;
+}
+
+.console-scope-note.is-live {
+  color: var(--accent);
+  font-weight: 620;
+}
+
+.console-account-filter,
+.console-scope-filter {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+  border-bottom: 1px solid var(--paper-hairline);
+  color: var(--paper-ink-faint);
+}
+
+:is(.console-account-filter, .console-scope-filter) input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  color: var(--paper-ink);
+  font-size: 16px;
+}
+
+:is(.console-account-filter, .console-scope-filter) input::placeholder {
+  color: var(--paper-ink-faint);
+  opacity: 1;
+}
+
+:is(.console-account-filter, .console-scope-filter) input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.console-account-none,
+.console-scope-none {
+  padding: 12px 14px;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+}
+
+/* Ticking adds a site to the scope; pressing the row replaces the scope. So the box is drawn as a
+   real checkbox. */
+.console-scope-box {
+  display: flex;
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--console-field-edge);
+  background-color: var(--paper-field);
+  cursor: pointer;
+}
+
+/* Missing the box would replace the whole scope, so its tap area is the row's full height. */
+.console-scope-box::before {
+  content: '';
+  position: absolute;
+  inset: -13px -8px;
+}
+
+.console-scope-box svg {
+  width: 12px;
+  height: 12px;
+}
+
+.console-scope-box:hover {
+  border-color: var(--accent);
+}
+
+.console-scope-box[data-on='true'] {
+  border-color: var(--accent-fill);
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+/* Every site gets a tile, so names line up even without an icon. */
+.console-site-icon {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px;
+  border: 1px solid var(--paper-hairline);
+  background-color: var(--paper-field);
+  object-fit: contain;
+}
+
+/* An icon that measured light at capture would vanish on white. */
+.console-site-icon[data-ground='dark'] {
+  border-color: var(--paper-ink);
+  background-color: var(--paper-ink);
+}
+
+.console-site-icon-letter {
+  padding: 0;
+  background-color: var(--wash-paper-strong);
+  color: var(--paper-ink-soft);
+  font-size: 14px;
+  font-weight: 620;
+  line-height: 1;
+}
+
+/* Every site at once is the whole set rather than one of it, so it is four tiles, not a mark. */
+.console-site-icon-all {
+  border: 0;
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0 0,
+    linear-gradient(var(--accent), var(--accent)) 100% 0,
+    linear-gradient(var(--accent), var(--accent)) 0 100%,
+    linear-gradient(var(--accent), var(--accent)) 100% 100%;
+  background-origin: content-box;
+  background-repeat: no-repeat;
+  background-size: 8px 8px;
+}
+
+/* ---- The bar ---- */
+
 .console-topbar {
-  @apply relative flex flex-shrink-0 items-center;
+  display: flex;
+  position: relative;
   height: var(--console-bar-h);
+  flex-shrink: 0;
+  align-items: center;
   border-bottom: 1px solid var(--paper-hairline);
   background-color: var(--console-bar-bg);
   padding-inline: var(--console-pad);
@@ -453,16 +961,19 @@
 /* A thin loading line along the bar's edge. It covers and moves nothing. */
 .console-topbar::after {
   content: '';
-  @apply pointer-events-none absolute inset-x-0 opacity-0;
+  position: absolute;
+  inset-inline: 0;
   bottom: -1px;
   height: 2px;
   background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  pointer-events: none;
   transition: opacity 150ms var(--ease-out-soft);
 }
 
 .console-topbar[data-reading='true']::after {
-  @apply opacity-100;
   animation: console-sweep 1.15s linear infinite;
+  opacity: 1;
 }
 
 @keyframes console-sweep {
@@ -474,242 +985,162 @@
   }
 }
 
-.console-topbar-inner {
-  @apply flex w-full items-center gap-3;
-}
-
+.console-topbar-inner,
 .console-context {
-  @apply flex min-w-0 flex-1 items-center gap-2.5;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
 }
 
 .console-title {
-  @apply flex min-w-0 items-baseline gap-1.5;
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
 }
 
-/* Smaller on phones so the longest name, System Status, fits beside the exit link. */
 .console-title h1 {
-  @apply min-w-0 truncate text-[17px] font-semibold tracking-tight sm:text-[15px];
+  overflow: hidden;
+  min-width: 0;
   color: var(--paper-ink);
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* Shows which menu group this section is in; the only cue when the rail is collapsed, which
-   persists across reloads. Hidden first when the bar runs short. */
+/* Which menu group this section is in; the only cue when the rail is collapsed, which persists
+   across reloads. */
 .console-crumb {
-  @apply hidden flex-shrink-0 items-baseline gap-1.5 text-[13px] font-medium lg:flex;
+  display: none;
+  flex-shrink: 0;
+  gap: 8px;
   color: var(--paper-ink-faint);
+  font-size: 15px;
 }
 
-.console-crumb-mark {
-  color: var(--paper-ink-ghost);
+@media (min-width: 1024px) {
+  .console-crumb {
+    display: flex;
+  }
 }
 
-/* Without it, the scope chip reads as part of the heading instead of a control. */
 .console-bar-sep {
-  @apply hidden h-5 w-px flex-shrink-0 sm:block;
+  display: none;
+  width: 1px;
+  height: 20px;
+  flex-shrink: 0;
   background-color: var(--paper-hairline-strong);
 }
 
-/* Both are drawn as controls (edge, ground, press) so they don't read as labels. */
+@media (min-width: 640px) {
+  .console-bar-sep {
+    display: block;
+  }
+}
+
 .console-scope,
 .console-window {
-  @apply relative flex min-w-0 flex-shrink-0;
+  display: flex;
+  position: relative;
+  min-width: 0;
+  flex-shrink: 0;
 }
 
 .console-scope-button,
-.console-window-mini {
-  @apply inline-flex min-w-0 cursor-pointer items-center gap-2 text-[13px] font-medium transition-[background-color,border-color,color] duration-150 ease-out-soft;
-  height: 2.25rem;
-  padding-inline: 0.625rem 0.5rem;
-  border-radius: 999px;
-  border: 1px solid var(--paper-hairline-strong);
+.console-window-mini,
+.console-segmented button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 10px;
+  border: 1px solid var(--console-field-edge);
   background-color: var(--console-card-bg);
   color: var(--paper-ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms var(--ease-out-soft),
+    border-color 150ms var(--ease-out-soft);
 }
 
-/* Taller for touch. The whole group changes at one width so the controls stay the same height. */
-@media (min-width: 768px) {
+:is(.console-scope-button, .console-window-mini):hover,
+:is(.console-scope-button, .console-window-mini)[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+@media (pointer: coarse) {
   .console-scope-button,
-  .console-window-mini {
-    height: 1.875rem;
+  .console-window-mini,
+  .console-segmented button {
+    min-height: 44px;
   }
 }
 
-.console-scope-button:hover,
-.console-window-mini:hover {
-  border-color: var(--paper-ink-ghost);
-}
-
-.console-scope-button[aria-expanded='true'],
-.console-window-mini[aria-expanded='true'] {
-  border-color: var(--accent);
-  background-color: var(--wash-accent);
-}
-
-.console-scope-button:active,
-.console-window-mini:active {
-  transform: scale(0.98);
-}
-
-/* A section that answers for the account rather than for a site states its
-   scope and offers no choice, so it is text rather than a chip. */
+/* A section that answers for the account rather than for a site states its scope and offers no
+   choice, so it is text rather than a control. */
 .console-scope-plain {
-  @apply min-w-0 truncate text-[13px] font-medium;
-  color: var(--paper-ink-mute);
-}
-
-.console-scope-button .console-site-icon {
-  @apply h-[18px] w-[18px] flex-shrink-0 p-[2px];
+  overflow: hidden;
+  min-width: 0;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .console-scope-chevron {
-  @apply h-3.5 w-3.5 flex-shrink-0;
-  color: var(--paper-ink-faint);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--paper-ink-soft);
 }
 
-/* Opens under the control that was pressed, about one domain name wide. */
-.console-scope-panel {
-  @apply absolute left-0 top-full z-[var(--z-float)] mt-1.5 flex w-[17rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden;
-  max-height: calc(100dvh - var(--console-bar-h) - 3rem);
-  border-radius: var(--console-radius);
-  background-color: var(--console-card-bg);
-  border: 1px solid var(--paper-hairline-strong);
-  box-shadow: var(--console-float-shadow);
-}
-
-/* The count beside each row: how many sites the account has, or who is on a site right now. */
-.console-scope-note {
-  @apply ml-auto flex-shrink-0 pl-2 font-mono text-[11px];
-  color: var(--paper-ink-faint);
-}
-
-.console-scope-note.is-live {
-  color: var(--accent);
-}
-
-/* Four time windows as buttons where they fit, behind one button where they don't. CSS picks
-   between both shapes, so server and browser render the same bar. */
-.console-window-wide {
-  @apply hidden md:inline-flex;
-}
-
-.console-window-mini {
-  @apply md:hidden;
-  font-variant-numeric: tabular-nums;
-}
-
+/* Four buttons where they fit, one button and a list where they don't. CSS picks between both
+   shapes, so server and browser render the same bar. */
 .console-segmented {
-  @apply inline-flex items-center gap-0.5 p-[3px];
-  border-radius: 999px;
-  background-color: var(--wash-paper-strong);
+  display: inline-flex;
 }
 
-.console-segmented button {
-  @apply h-6 cursor-pointer px-2.5 text-[12.5px] font-medium transition-[background-color,color,box-shadow] duration-150 ease-out-soft;
-  border-radius: 999px;
-  color: var(--paper-ink-mute);
+.console-segmented button + button {
+  margin-left: -1px;
 }
 
 .console-segmented button:hover {
-  color: var(--paper-ink);
+  background-color: var(--wash-paper-strong);
 }
 
 .console-segmented button[aria-pressed='true'] {
-  background-color: var(--console-card-bg);
-  color: var(--paper-ink);
-  box-shadow: var(--console-raise-shadow);
+  z-index: 1;
+  border-color: var(--accent-fill);
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
 }
 
-.console-segmented button:active {
-  transform: scale(0.97);
+.console-ground .console-segmented button:focus-visible {
+  z-index: 2;
+  outline-offset: 2px;
 }
 
-/* Taller segments on touch screens, matching the bar's chips. */
-@media (pointer: coarse) {
-  .console-segmented button {
-    height: 2.25rem;
+.console-segmented.console-window-wide {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .console-segmented.console-window-wide {
+    display: inline-flex;
   }
-}
 
-/* ── The views inside a section ───────────────────────────────────────── */
-
-/* Tabs on the page ground with one rule under them, not a card. They wrap instead of scrolling,
-   so no view is hidden off the edge. */
-.console-views {
-  @apply flex flex-wrap items-stretch gap-x-1;
-  border-bottom: 1px solid var(--paper-hairline);
-}
-
-.console-views button {
-  @apply relative -mb-px flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap px-3 text-[13.5px] font-medium transition-[color,border-color] duration-150 ease-out-soft;
-  border-bottom: 2px solid transparent;
-  color: var(--paper-ink-mute);
-}
-
-.console-views button:hover {
-  color: var(--paper-ink);
-}
-
-/* Ink plus an accent bar, the same mark the rail uses for the open section. */
-.console-views button[aria-current='page'] {
-  border-bottom-color: var(--accent);
-  color: var(--paper-ink);
-  font-weight: 600;
-}
-
-.console-views button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-  border-radius: var(--console-radius-sm);
-}
-
-.console-views-name {
-  @apply leading-none;
-}
-
-.console-views-count {
-  @apply rounded-full px-1.5 py-0.5 font-mono text-[11px] tabular-nums leading-none;
-  background-color: var(--wash-paper-strong);
-  color: var(--paper-ink-mute);
-}
-
-/* A deeper accent on the open tab, or the count would look like a hole in it. */
-.console-views button[aria-current='page'] .console-views-count {
-  background-color: var(--wash-accent);
-  color: var(--accent);
-}
-
-/* Matches the scope panel, since both pickers sit together. */
-.console-menu {
-  @apply absolute left-0 top-full z-[var(--z-float)] mt-1.5 flex w-[13rem] flex-col overflow-hidden py-1;
-  border-radius: var(--console-radius);
-  background-color: var(--console-card-bg);
-  border: 1px solid var(--paper-hairline-strong);
-  box-shadow: var(--console-float-shadow);
-}
-
-.console-menu-row {
-  @apply flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 px-3.5 text-left text-[14px] transition-colors duration-150 ease-out-soft;
-  color: var(--paper-ink);
-}
-
-.console-menu-row:hover {
-  background-color: var(--console-row-hover);
-}
-
-.console-menu-row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.console-menu-check {
-  @apply ml-auto h-3.5 w-3.5 flex-shrink-0;
-  color: var(--accent);
-}
-
-.console-tools {
-  @apply flex flex-shrink-0 items-center gap-2;
+  .console-window-mini {
+    display: none;
+  }
 }
 
 /* Only wraps where needed; elsewhere the controls are direct children so the gaps stay equal. */
@@ -717,377 +1148,645 @@
   display: contents;
 }
 
-/* On phones the name and its freshness take the first line and the two controls the second,
-   so the name is never cut to fit. */
-@media (max-width: 639px) {
-  .console-frame {
-    --console-bar-h: 5.5rem;
-  }
+/* The only filled control in the bar: signing in is all a signed-out reader can do here. */
+.console-signin {
+  display: inline-flex;
+  min-height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 16px;
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 620;
+}
 
-  /* A minimum height, not a fixed one, so a rare third row pushes the work down instead of
-     overlapping it. */
+.console-signin:hover {
+  background-color: var(--accent-fill-hi);
+}
+
+.console-drawer-toggle {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  margin-left: -12px;
+}
+
+@media (min-width: 1024px) {
+  .console-drawer-toggle {
+    display: none;
+  }
+}
+
+/* On phones the name takes the first line and the two controls the second, so neither is cut. */
+@media (max-width: 639px) {
   .console-topbar {
     height: auto;
     min-height: var(--console-bar-h);
-    padding-block: 0.5rem;
-  }
-
-  .console-topbar-inner {
-    @apply flex-wrap gap-x-2 gap-y-2;
+    padding-block: 6px;
   }
 
   .console-context {
-    @apply flex-wrap gap-x-2;
+    flex-wrap: wrap;
+    gap: 4px 4px;
   }
 
   /* Lets the name shrink on its line; otherwise it wraps to its own line and adds a row. */
   .console-title {
-    @apply min-w-0 flex-1;
+    flex: 1;
   }
 
   .console-narrowers {
-    @apply flex min-w-0 basis-full items-center gap-2;
+    display: flex;
+    min-width: 0;
+    flex-basis: 100%;
+    align-items: center;
+    gap: 8px;
   }
 
-  /* Against the first line rather than centred over both, so it reads as
-     belonging to the heading beside it. */
-  .console-tools {
-    @apply self-start;
+  .console-narrowers .console-scope {
+    flex-shrink: 1;
   }
-}
 
-/* Below 360px a long name gets its own line instead of being cut to five letters. */
-@media (max-width: 359px) {
-  .console-title {
-    @apply flex-none;
+  /* The list lines up with the row, not its own button, or a long site name pushes it off screen. */
+  .console-narrowers {
+    position: relative;
   }
-}
 
-/* On touch, a pseudo-element extends each 36px control's tap area by 4px, half the 8px gap, so
-   neighbouring tap areas meet without overlapping. */
-@media (pointer: coarse) {
-  .console-brand,
-  .console-drawer-toggle,
+  .console-window {
+    position: static;
+  }
+
+  .console-menu {
+    right: auto;
+    left: 0;
+  }
+
   .console-signin {
-    @apply relative;
-  }
-
-  .console-brand::before,
-  .console-drawer-toggle::before,
-  .console-signin::before {
-    content: '';
-    @apply absolute -inset-1;
+    min-height: 44px;
+    align-self: flex-start;
   }
 }
 
-.console-drawer-toggle {
-  @apply -ml-1 flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center transition-colors duration-150 ease-out-soft lg:hidden;
-  border-radius: var(--console-radius-sm);
-  color: var(--paper-ink-soft);
+/* On phones the sections also sit in a sideways-scrolling row under the bar, since switching is
+   the most common action. The drawer keeps the account and sites. */
+.console-strip {
+  display: flex;
+  flex-shrink: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-inline: calc(var(--console-pad) - 12px);
+  border-bottom: 1px solid var(--paper-hairline);
+  background-color: var(--console-bar-bg);
+  scrollbar-width: none;
 }
 
-.console-drawer-toggle:hover {
-  background-color: var(--wash-paper-strong);
-  color: var(--paper-ink);
+.console-strip::-webkit-scrollbar {
+  display: none;
 }
 
-/* Figures that are equals, laid in one row that fits what it holds. The figure strip below
-   promotes one figure instead; its `--cols` comes from the component. */
-.console-stats {
-  display: grid;
-  gap: var(--console-gap);
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-}
-
-@media (min-width: 640px) {
-  .console-stats {
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  }
-}
-
-/* One row at desk width: the section below is sized to the height the strip leaves. */
 @media (min-width: 1024px) {
-  .console-stats {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    grid-template-columns: none;
+  .console-strip {
+    display: none;
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .console-stat {
-    padding-inline: 1rem;
-  }
+.console-strip a {
+  display: flex;
+  min-height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 12px;
+  color: var(--paper-ink-soft);
+  font-size: 16px;
+  white-space: nowrap;
 }
 
-.console-stat {
-  @apply flex flex-col gap-1.5 px-5 py-4;
-  border-radius: var(--console-radius);
-  background-color: var(--console-card-bg);
-  box-shadow: var(--console-card-shadow);
-}
-
-.console-stat-label {
-  @apply flex items-center gap-2 text-[13px];
-  color: var(--paper-ink-mute);
-}
-
-.console-stat-value {
-  @apply min-h-[30px] text-[28px] font-semibold tabular-nums leading-none tracking-tight;
+.console-strip a[aria-current='page'] {
+  box-shadow: inset 0 -3px 0 var(--accent);
   color: var(--paper-ink);
+  font-weight: 620;
 }
 
-.console-stat[data-tone='accent'] .console-stat-value {
+.console-strip a svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.console-strip-rule {
+  width: 1px;
+  flex-shrink: 0;
+  margin: 12px 4px;
+  background-color: var(--paper-hairline-strong);
+}
+
+/* ---- The drawer ---- */
+
+.console-scrim {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background-color: var(--scrim);
+}
+
+@media (max-width: 1023px) {
+  .console-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Never narrow on a phone: it is a drawer that is either there or not. */
+  .console-frame,
+  .console-frame[data-narrow='true'] {
+    --console-rail-w: min(18rem, calc(100vw - 4rem));
+  }
+
+  .console-rail {
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: var(--z-drawer);
+    width: var(--console-rail-w);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform 200ms var(--ease-out-soft),
+      visibility 200ms;
+  }
+
+  .console-sidebar-head {
+    height: 3.5rem;
+  }
+
+  .console-frame[data-drawer='true'] .console-rail {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .console-frame[data-drawer='true'] .console-scrim {
+    display: block;
+  }
+}
+
+/* ---- Tabs inside a section ---- */
+
+/* They wrap instead of scrolling, so no view is hidden off the edge, and sit straight on the panel
+   they open. */
+.console-views {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.console-views button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 16px;
+  color: var(--paper-ink-soft);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* All four of the account's tabs on one line of a 375px phone. */
+@media (max-width: 479px) {
+  .console-views button {
+    gap: 6px;
+    padding-inline: 9px;
+    font-size: 15px;
+  }
+}
+
+.console-views button:first-child:not([aria-current='page']) {
+  padding-left: 2px;
+}
+
+.console-views button:hover {
   color: var(--accent);
 }
 
-.console-stat[data-tone='warn'] .console-stat-value {
-  color: var(--warn);
-}
-
-.console-stat[data-tone='good'] .console-stat-value {
-  color: var(--good);
-}
-
-.console-stat[data-tone='danger'] .console-stat-value {
-  color: var(--danger-on-paper);
-}
-
-.console-stat-skeleton {
-  @apply block h-[0.8em] w-[2.5ch] animate-pulse rounded-[var(--r-tiny)];
-  background-color: color-mix(in srgb, var(--paper-ink-soft) 15%, transparent);
-}
-
-.console-stat-caption {
-  @apply truncate text-[12px];
-  color: var(--paper-ink-faint);
-}
-
-.figures {
-  /* How much a hovered tile grows, and the gap above it. The strip reserves both below. */
-  --open-h: 14px;
-  --open-gap: 0.375rem;
-  display: grid;
-  gap: calc(var(--console-gap) * 0.75);
-  /* Room for a hovered tile to grow into, so the section under the strip never moves. */
-  padding-bottom: calc(var(--open-h) + var(--open-gap));
-}
-
-/* ---- the promoted figure ---- */
-
-.figures-lede {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: minmax(0, 1fr);
-  padding: 0.875rem 1.125rem 1rem;
-  border-radius: var(--console-radius);
+/* The open tab is the top of the white board under it. */
+.console-views button[aria-current='page'] {
+  border: 1px solid var(--paper-hairline);
+  border-bottom: 0;
   background-color: var(--console-card-bg);
-  box-shadow: var(--console-card-shadow);
+  box-shadow: inset 0 3px 0 var(--accent);
+  color: var(--paper-ink);
+  font-weight: 620;
 }
 
-/* The room only earns its column once there is space for it to be read in.
-   Below the desk width the chart sits under the figure instead. */
-@media (min-width: 900px) {
-  .figures-lede:not([data-room='none']) {
-    grid-template-columns: minmax(13rem, 19rem) minmax(0, 1fr);
+.console-views-count {
+  color: var(--paper-ink-faint);
+  font-size: 14px;
+}
+
+/* ---- Panels: neighbours share one line, so a page of them reads as a single ruled board ---- */
+
+.console-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--paper-hairline);
+  background-color: var(--console-card-bg);
+}
+
+/* It never shrinks, which would cut a two-line note in half. */
+.console-card-head {
+  display: flex;
+  min-height: 48px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--paper-hairline);
+}
+
+.console-card-head h2 {
+  min-width: 0;
+  color: var(--paper-ink);
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.console-card-head p {
+  color: var(--paper-ink-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.console-card-head .console-card-note {
+  width: 100%;
+  padding-bottom: 2px;
+}
+
+/* The head and foot stay put; the body scrolls. Basis is auto so on phones the body isn't squashed
+   to nothing; min-height 0 lets it shrink in a desk-width cell. */
+.console-card-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* A body nothing scrolls in hands the wheel to the page. */
+@media (max-width: 1023px) {
+  .console-card-body {
+    overscroll-behavior: auto;
   }
 }
 
-/* With nothing to draw, the facts take the width rather than the card holding
-   a column of air where a chart would have been. */
-.figures-lede[data-room='none'] .figures-facts {
-  gap: 0.35rem 1.6rem;
+.console-card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px;
 }
 
+/* Charts size to their box, so the box takes what's left in the panel. The floor is for phones,
+   where the panel has no set height. */
+.console-card-fill {
+  display: flex;
+  min-height: var(--fill-floor, 0px);
+  flex: 1 1 0;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .console-card-fill {
+    min-height: 0;
+  }
+}
+
+.console-card-fill > * {
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+}
+
+.console-card-foot {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--paper-hairline);
+  color: var(--paper-ink-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.console-fault {
+  margin-bottom: var(--console-gap);
+  padding: 10px 20px;
+  border: 1px solid var(--warn-edge);
+  border-left: 4px solid var(--warn-fill);
+  background-color: var(--console-card-bg);
+  color: var(--warn);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+@media (max-width: 639px) {
+  :is(.console-card-head, .console-card-form, .console-card-foot, .console-fault) {
+    padding-inline: 16px;
+  }
+}
+
+/* ---- Figures, set like the prices on the home page's board ---- */
+
+.console-stats,
+.figures-support {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 720px) {
+  .console-stats,
+  .figures-support {
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  }
+}
+
+.console-stat,
+.figures-tile,
+.figures-lede {
+  min-width: 0;
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--paper-hairline);
+  background-color: var(--console-card-bg);
+}
+
+.console-stat,
+.figures-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 12px 20px 14px;
+  text-align: left;
+}
+
+@media (max-width: 719px) {
+  .console-stat,
+  .figures-tile {
+    padding-inline: 16px;
+  }
+
+  /* An odd one out takes the line rather than leaving half of it bare. */
+  .figures-support > .figures-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+.console-stat-label,
+.figures-tile-label,
 .figures-lede-label {
-  @apply flex items-center gap-2 text-[13px];
-  color: var(--paper-ink-mute);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+  line-height: 1.35;
 }
 
-.figures-window {
-  @apply ml-auto font-mono text-[11px] tracking-[0.03em];
-  color: var(--paper-ink-ghost);
+.console-stat-value,
+.figures-tile-value {
+  display: block;
+  min-height: 32px;
+  margin-top: 4px;
+  color: var(--paper-ink);
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 32px;
+  word-spacing: 0.06em;
+  overflow-wrap: anywhere;
 }
 
 .figures-lede-value {
-  @apply min-h-[40px] text-[38px] font-semibold tabular-nums leading-none tracking-[-0.03em];
-  margin-top: 0.3rem;
+  min-height: 48px;
+  margin-top: 4px;
   color: var(--paper-ink);
+  font-size: 46px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 48px;
+  word-spacing: 0.06em;
+  overflow-wrap: anywhere;
 }
 
+.console-stat-caption,
+.figures-tile-caption,
 .figures-lede-caption {
-  @apply mt-2 text-[13px];
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
   color: var(--paper-ink-faint);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
-/* The second questions the figure raises, answered in place rather than behind
-   a link into a section. */
-.figures-facts {
-  @apply mt-3 flex flex-wrap gap-x-6 gap-y-1 pt-3;
-  border-top: 1px solid var(--paper-hairline);
-}
-
-.figures-facts li {
-  @apply flex min-w-0 flex-col text-[12px];
-  color: var(--paper-ink-faint);
-}
-
-.figures-facts b {
-  @apply text-[15px] font-semibold tabular-nums;
-  color: var(--paper-ink-soft);
-}
-
-/* ---- the rest, held quiet ---- */
-
-.figures-support {
-  display: grid;
-  gap: calc(var(--console-gap) * 0.75);
-  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-}
-
-@media (max-width: 899px) {
-  .figures-support {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 599px) {
-  .figures-support {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.figures-set {
-  @apply flex items-baseline justify-between gap-4 pt-1 text-[11px] font-semibold uppercase tracking-[0.07em];
-  grid-column: 1 / -1;
-  margin-bottom: -0.35rem;
-  color: var(--paper-ink-faint);
-}
-
-.figures-set .figures-window {
-  @apply font-normal normal-case;
-}
-
-/* A hovered tile grows by a line and takes it back from its own foot, so the row keeps its
-   height. It sits above its neighbours because it now overlaps them. */
-.figures-tile {
-  @apply block w-full min-w-0 cursor-pointer px-3.5 pb-3 pt-3 text-left;
-  border-radius: var(--console-radius);
-  background-color: var(--console-card-bg);
-  box-shadow: var(--console-card-shadow);
-  transition:
-    transform var(--nav-duration) var(--ease-out-soft),
-    box-shadow var(--nav-duration) var(--ease-out-soft),
-    margin-bottom var(--nav-duration) var(--ease-out-soft);
-}
-
-.figures-tile:hover,
-.figures-tile:focus-visible {
-  z-index: 1;
-  margin-bottom: calc(-1 * (var(--open-h) + var(--open-gap)));
-  transform: translateY(-2px);
-  box-shadow: var(--console-card-shadow), var(--console-float-shadow);
-}
-
-.figures-tile-label {
-  @apply flex items-center gap-2 text-[12px];
-  color: var(--paper-ink-mute);
-}
-
-.figures-tile-value {
-  @apply mt-1 block min-h-[26px] text-[22px] font-semibold tabular-nums leading-none tracking-[-0.02em];
-  color: var(--paper-ink);
-}
-
-.figures-tile-caption {
-  @apply mt-1.5 block truncate text-[12px];
-  color: var(--paper-ink-faint);
-}
-
-/* Two lines on phones, where a tile is half the screen wide. Capped at two so tiles match. */
-@media (max-width: 599px) {
-  .figures-tile-caption {
-    @apply line-clamp-2 whitespace-normal;
-    overflow-wrap: anywhere;
-  }
-}
-
-/* A tile is a way in, and it says so only while it is being considered. */
-.figures-tile-open {
-  @apply block h-0 overflow-hidden text-[11px] opacity-0;
-  color: var(--accent);
-  transition:
-    height var(--nav-duration) var(--ease-out-soft),
-    opacity var(--nav-duration) var(--ease-out-soft),
-    margin-top var(--nav-duration) var(--ease-out-soft);
-}
-
-.figures-tile:hover .figures-tile-open,
-.figures-tile:focus-visible .figures-tile-open {
-  @apply opacity-100;
-  height: var(--open-h);
-  margin-top: var(--open-gap);
-}
-
-/* ---- what the two shapes share ---- */
-
-.figures-dot {
-  @apply inline-block h-1.5 w-1.5 flex-shrink-0 rounded-full;
-  background-color: var(--accent);
-}
-
-.figures-lede[data-tone='accent'] .figures-lede-value,
-.figures-tile[data-tone='accent'] .figures-tile-value {
+[data-tone='accent'] > :is(.console-stat-value, .figures-tile-value),
+[data-tone='accent'] > .figures-lede-read > .figures-lede-value {
   color: var(--accent);
 }
 
-.figures-lede[data-tone='warn'] .figures-lede-value,
-.figures-tile[data-tone='warn'] .figures-tile-value {
+[data-tone='warn'] > :is(.console-stat-value, .figures-tile-value),
+[data-tone='warn'] > .figures-lede-read > .figures-lede-value {
   color: var(--warn);
 }
 
-.figures-lede[data-tone='good'] .figures-lede-value,
-.figures-tile[data-tone='good'] .figures-tile-value {
+[data-tone='good'] > :is(.console-stat-value, .figures-tile-value),
+[data-tone='good'] > .figures-lede-read > .figures-lede-value {
   color: var(--good);
 }
 
-.figures-lede[data-tone='danger'] .figures-lede-value,
-.figures-tile[data-tone='danger'] .figures-tile-value {
-  color: var(--danger-on-paper);
+[data-tone='danger'] > :is(.console-stat-value, .figures-tile-value),
+[data-tone='danger'] > .figures-lede-read > .figures-lede-value {
+  color: var(--danger);
 }
 
-.figures-skeleton {
-  @apply block h-[0.8em] w-[2.5ch] animate-pulse rounded-[var(--r-tiny)];
-  background-color: color-mix(in srgb, var(--paper-ink-soft) 15%, transparent);
+.figures-tile {
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out-soft);
 }
 
-/* The definition a caption used to spend a line on, moved to where it is asked
-   for. It is read once and then costs nothing. */
+@media (hover: hover) {
+  .figures-tile:hover {
+    background-color: var(--wash-accent);
+  }
+}
+
+.figures-lede {
+  display: grid;
+  gap: 16px 40px;
+  padding: 16px 20px 18px;
+}
+
+@media (max-width: 719px) {
+  .figures-lede {
+    padding-inline: 16px;
+  }
+}
+
+@media (min-width: 900px) {
+  .figures-lede:not([data-room='none']) {
+    grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+  }
+}
+
+.figures-window {
+  color: var(--paper-ink-faint);
+  font-size: 14px;
+}
+
+/* The second questions the figure raises, answered in place. */
+.figures-facts,
+.figures-parts-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+
+.figures-facts {
+  margin-top: 10px;
+}
+
+:is(.figures-facts, .figures-parts-key) li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  color: var(--paper-ink-soft);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+:is(.figures-facts, .figures-parts-key) b {
+  color: var(--paper-ink);
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+/* The key to the bar above it. */
+.figures-parts-key li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.figures-parts-key li::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  background-color: var(--wash-accent-strong);
+}
+
+.figures-parts-key li[data-tone='accent']::before {
+  background-color: var(--accent);
+}
+
+.figures-parts-key li[data-tone='good']::before {
+  background-color: var(--good-fill);
+}
+
+.figures-parts-key li[data-tone='warn']::before {
+  background-color: var(--warn-fill);
+}
+
+.figures-set {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 12px 6px;
+  font-size: 15px;
+  font-weight: 620;
+}
+
+/* Square like the site's other markers. */
+.figures-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background-color: var(--accent);
+}
+
+.figures-skeleton,
+.console-stat-skeleton {
+  display: inline-block;
+  width: 3ch;
+  height: 0.7em;
+  background-color: var(--wash-accent);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* The definition is read once, so it waits behind the label it explains. */
 .figures-gloss {
-  @apply relative cursor-help underline decoration-dotted underline-offset-[3px];
+  position: relative;
+  cursor: help;
+  text-decoration: underline dotted;
   text-decoration-color: var(--paper-ink-ghost);
+  text-underline-offset: 4px;
+}
+
+.figures-tile .figures-gloss {
+  cursor: pointer;
 }
 
 .figures-gloss::after {
-  @apply pointer-events-none absolute bottom-[calc(100%+7px)] left-[-0.5rem] z-30 w-max max-w-[15rem] px-2 py-1.5 text-[12px] leading-tight no-underline opacity-0;
   content: attr(data-gloss);
-  border-radius: var(--console-radius-sm);
-  background-color: var(--console-card-bg);
-  box-shadow: var(--console-card-shadow), var(--console-float-shadow);
-  color: var(--paper-ink-soft);
-  transform: translateY(3px);
-  transition:
-    opacity var(--nav-duration) var(--ease-out-soft),
-    transform var(--nav-duration) var(--ease-out-soft);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: -8px;
+  z-index: 30;
+  width: max-content;
+  max-width: 17rem;
+  padding: 8px 10px;
+  background-color: var(--paper-ink);
+  color: var(--console-card-bg);
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  text-align: left;
+  transition: opacity 150ms var(--ease-out-soft);
 }
 
 .figures-gloss:hover::after,
 .figures-gloss:focus-visible::after {
-  @apply opacity-100;
-  transform: none;
+  opacity: 1;
 }
 
-/* Below desk width the tooltip would run off screen, so it sits inside the figure's width. */
+/* The first row sits under the bar, where a note above it would be cut off. */
+.figures-lede .figures-gloss::after {
+  top: calc(100% + 8px);
+  bottom: auto;
+}
+
+/* Below desk width the note would run off screen, so it takes the figure's own width. */
 @media (max-width: 1023px) {
   .figures-lede-label,
   .figures-tile-label {
@@ -1099,48 +1798,51 @@
   }
 
   .figures-gloss::after {
-    left: 0;
     right: 0;
+    left: 0;
     width: auto;
     max-width: none;
   }
 }
 
-/* ---- the room: a history ---- */
+/* ---- The room beside the promoted figure ---- */
 
 .figures-chart {
-  @apply relative flex min-w-0 flex-col justify-end;
+  display: flex;
+  position: relative;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-end;
   color: var(--accent);
 }
 
 .figures-lede[data-tone='warn'] .figures-chart {
-  color: var(--warn);
+  color: var(--warn-fill);
 }
 
 .figures-lede[data-tone='danger'] .figures-chart {
-  color: var(--danger-on-paper);
+  color: var(--danger-fill);
 }
 
 .figures-chart svg {
-  @apply block h-[108px] w-full;
+  display: block;
+  width: 100%;
+  height: 96px;
 }
 
 .figures-chart-area {
-  stroke: none;
+  fill: currentColor;
+  fill-opacity: 0.12;
 }
 
 .figures-chart-line {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-width: 2;
 }
 
-.figures-chart-base {
-  stroke: var(--paper-hairline);
-}
-
+.figures-chart-base,
 .figures-chart-guide {
   stroke: var(--paper-hairline-strong);
 }
@@ -1148,38 +1850,46 @@
 .figures-chart-knot {
   fill: var(--console-card-bg);
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: 2;
 }
 
 .figures-chart-ticks {
-  @apply mt-1 flex justify-between font-mono text-[10px] tracking-[0.03em];
-  color: var(--paper-ink-ghost);
+  position: relative;
+  height: 1.3em;
+  margin-top: 4px;
+  color: var(--paper-ink-faint);
+  font-size: 14px;
+  line-height: 1.3;
 }
 
-.figures-chart-ticks span[data-on='yes'] {
-  color: var(--paper-ink-soft);
+/* Under its own point, sliding from left-aligned to right-aligned so the end ones stay inside. */
+.figures-chart-ticks span {
+  position: absolute;
+  left: var(--x);
+  transform: translateX(calc(-1 * var(--x)));
+  white-space: nowrap;
 }
 
 .figures-chart-readout {
-  @apply pointer-events-none absolute right-0 top-0 flex items-baseline gap-1.5 px-2 py-1 text-[12px] opacity-0;
-  border-radius: var(--r-tiny);
-  background-color: var(--paper);
-  box-shadow: var(--console-card-shadow);
-  color: var(--paper-ink-soft);
-  transition: opacity var(--nav-duration) var(--ease-out-soft);
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 8px;
+  background-color: var(--paper-ink);
+  color: var(--console-card-bg);
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .figures-chart-readout[data-shown='yes'] {
-  @apply opacity-100;
+  opacity: 1;
 }
 
-.figures-chart-readout b {
-  @apply font-semibold tabular-nums;
-  color: var(--paper-ink);
-}
-
-/* Animates only when the promoted figure changes, never on the timed re-read, matching
-   `chartKit`'s ANIMATE. */
+/* Animates only when the promoted figure changes, never on the timed re-read. */
 .figures-chart[data-motion='on'] .figures-chart-area {
   animation: figures-wipe 420ms var(--ease-out-soft) both;
 }
@@ -1194,7 +1904,7 @@
     clip-path: inset(0 100% 0 0);
   }
   to {
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(0);
   }
 }
 
@@ -1207,204 +1917,215 @@
   }
 }
 
-/* ---- the room: what a figure is made of ---- */
-
-.figures-parts {
-  @apply flex min-w-0 flex-col justify-end gap-3;
+.figures-parts,
+.figures-progress {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
 }
 
 .figures-parts-bar {
-  @apply flex h-2 gap-[3px] overflow-hidden;
+  display: flex;
+  height: 14px;
+  gap: 2px;
 }
 
 .figures-parts-bar span {
   width: var(--share);
-  border-radius: 2px;
-  background-color: color-mix(in srgb, var(--paper-ink-soft) 18%, transparent);
+  background-color: var(--wash-accent-strong);
   transition: width var(--nav-duration) var(--ease-out-soft);
 }
 
-.figures-parts-bar span[data-tone='accent'] {
-  background-color: color-mix(in srgb, var(--accent) 45%, transparent);
-}
-
-.figures-parts-bar span[data-tone='good'] {
-  background-color: color-mix(in srgb, var(--good) 45%, transparent);
-}
-
-.figures-parts-bar span[data-tone='warn'] {
-  background-color: color-mix(in srgb, var(--warn) 45%, transparent);
-}
-
+.figures-parts-bar span[data-tone='accent'],
 .figures-parts-bar span[data-lit='yes'] {
   background-color: var(--accent);
 }
 
-.figures-parts-key {
-  @apply flex flex-wrap gap-x-5 gap-y-1;
+.figures-parts-bar span[data-tone='good'] {
+  background-color: var(--good-fill);
 }
 
-.figures-parts-key li {
-  @apply flex min-w-0 flex-col text-[12px];
-  color: var(--paper-ink-faint);
-}
-
-.figures-parts-key b {
-  @apply text-[14px] font-semibold tabular-nums;
-  color: var(--paper-ink-soft);
-}
-
-/* ---- the room: the thing it is measured out of ---- */
-
-.figures-progress {
-  @apply flex min-w-0 flex-col justify-end gap-3;
+.figures-parts-bar span[data-tone='warn'] {
+  background-color: var(--warn-fill);
 }
 
 .figures-progress-bar {
-  @apply relative h-2;
-  border-radius: 4px;
-  background-color: color-mix(in srgb, var(--paper-ink-soft) 12%, transparent);
+  position: relative;
+  height: 14px;
+  background-color: var(--wash-accent);
 }
 
 .figures-progress-fill {
-  @apply absolute bottom-0 left-0 top-0;
+  position: absolute;
+  inset-block: 0;
+  left: 0;
   width: var(--to);
-  border-radius: 4px;
   background-color: var(--accent);
   transition: width var(--nav-duration) var(--ease-out-soft);
 }
 
 .figures-lede[data-tone='good'] .figures-progress-fill {
-  background-color: var(--good);
+  background-color: var(--good-fill);
 }
 
 .figures-lede[data-tone='warn'] .figures-progress-fill {
-  background-color: var(--warn);
+  background-color: var(--warn-fill);
 }
 
 .figures-lede[data-tone='danger'] .figures-progress-fill {
-  background-color: var(--danger-on-paper);
+  background-color: var(--danger-fill);
 }
 
-/* The bar the figure is meant to clear, standing on the track rather than
-   named beside it. */
+/* The bar the figure is meant to clear, standing on the track. */
 .figures-progress-mark {
-  @apply absolute -bottom-1 -top-1 w-0.5;
+  position: absolute;
+  inset-block: -4px;
   left: var(--at);
+  width: 2px;
   margin-left: -1px;
-  border-radius: 1px;
-  background-color: var(--paper-ink-soft);
+  background-color: var(--paper-ink);
 }
 
 .figures-progress-note {
-  @apply text-[12px];
-  color: var(--paper-ink-faint);
+  color: var(--paper-ink-soft);
+  font-size: 14px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .figures-tile,
-  .figures-tile-open,
-  .figures-gloss::after,
-  .figures-parts-bar span,
-  .figures-progress-fill {
-    transition-duration: var(--motion-off);
-  }
+/* ---- Words with a state ---- */
 
-  .figures-chart[data-motion='on'] .figures-chart-area,
-  .figures-chart[data-motion='on'] .figures-chart-line {
-    animation: none;
-  }
-}
-
-.console-card {
-  @apply flex min-w-0 flex-col overflow-hidden;
-  border-radius: var(--console-radius);
-  background-color: var(--console-card-bg);
-  box-shadow: var(--console-card-shadow);
-}
-
-/* 44px, the bar's control height, so a card head and chips beside it line up. It never shrinks,
-   which would cut a two-line note in half. */
-.console-card-head {
-  @apply flex min-h-[44px] flex-shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-[18px] py-2;
-  border-bottom: 1px solid var(--paper-hairline);
-}
-
-/* One line where it fits; on phones it wraps so long names aren't clipped. */
-.console-card-head h2 {
-  @apply text-[13.5px] font-semibold tracking-[-0.01em] sm:whitespace-nowrap;
-  color: var(--paper-ink);
-}
-
-/* Sentence case at reading size. Mono is kept for figures, where fixed widths help. */
-.console-card-head p {
-  @apply text-[12px];
-  color: var(--paper-ink-mute);
-}
-
-/* How to use the card, inside the head under the title, so the head keeps its single rule. */
-.console-card-note {
-  @apply w-full pb-1 text-[12.5px] leading-snug;
-  color: var(--paper-ink-mute);
-}
-
-/* Mixed from the card's ink: the field token is the card colour on light, so the foot vanished. */
-.console-card-foot {
-  @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3 text-[13px];
-  border-top: 1px solid var(--paper-hairline);
-  background-color: color-mix(in srgb, var(--paper-ink) 3%, var(--console-card-bg));
-  color: var(--paper-ink-mute);
-}
-
-/* Tint and word together, so it reads for someone who can't tell the colours apart. */
+/* A marker and the word together, so it reads for someone who can't tell the colours apart. */
 .console-badge {
-  @apply inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full py-[3px] pl-2 pr-2 text-[11px] font-semibold;
-  background-color: var(--wash-paper-strong);
-  color: var(--paper-ink-mute);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
-/* A full-strength dot is found faster than a tinted word when scanning for the one not green. */
 .console-badge-dot {
-  @apply h-1.5 w-1.5 flex-shrink-0 rounded-full;
-  background-color: currentColor;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background-color: var(--paper-ink-ghost);
 }
 
 .console-badge[data-tone='good'] {
-  background-color: var(--good-wash);
   color: var(--good);
 }
 
+.console-badge[data-tone='good'] .console-badge-dot {
+  background-color: var(--good-fill);
+}
+
 .console-badge[data-tone='warn'] {
-  background-color: var(--warn-wash);
   color: var(--warn);
 }
 
+.console-badge[data-tone='warn'] .console-badge-dot {
+  background-color: var(--warn-fill);
+}
+
 .console-badge[data-tone='bad'] {
-  background-color: var(--danger-wash);
-  color: var(--danger-on-paper);
+  color: var(--danger);
+}
+
+.console-badge[data-tone='bad'] .console-badge-dot {
+  background-color: var(--danger-fill);
 }
 
 .console-badge[data-tone='accent'] {
-  background-color: var(--wash-accent);
   color: var(--accent);
 }
 
-/* A row's fault, as a sentence under the row instead of a column that would widen every row.
-   Indented off a warning-coloured rule so it reads as part of the row above. */
+.console-badge[data-tone='accent'] .console-badge-dot {
+  background-color: var(--accent);
+}
+
+/* A badge that opens a choice carries an edge, as every other control here does. */
+.console-badge-button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 8px 6px;
+  border: 1px solid var(--paper-hairline-strong);
+}
+
+.console-badge-button:hover {
+  border-color: var(--accent);
+}
+
+/* A row's fault, as a sentence under the row instead of a column that would widen every row. */
 .console-trouble {
-  @apply flex items-start gap-2 pl-1 text-[12px] leading-relaxed;
-  color: var(--paper-ink-mute);
+  display: block;
+  padding-left: 10px;
+  border-left: 3px solid var(--warn-fill);
+  color: var(--paper-ink);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-.console-trouble-mark {
-  @apply mt-[0.45em] h-[2px] w-3 flex-shrink-0 rounded-full;
-  background-color: var(--warn);
+/* A person or site held in a row, with the way to take it out. */
+.console-chip {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 32px;
+  align-items: center;
+  border: 1px solid var(--paper-hairline-strong);
+  font-size: 14px;
+  line-height: 1.3;
 }
 
-/* A label against its value. The rule sits between the pairs rather than around
-   them, because a box drawn around two words is a table of one cell. */
+.console-chip > span {
+  overflow: hidden;
+  padding-left: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.console-chip button {
+  display: flex;
+  width: 30px;
+  min-height: 30px;
+  flex-shrink: 0;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper-ink-faint);
+}
+
+.console-chip button:hover:not(:disabled) {
+  background-color: var(--danger-wash);
+  color: var(--danger);
+}
+
+@media (pointer: coarse) {
+  :is(.console-chip, .console-badge-button) {
+    min-height: 44px;
+  }
+
+  .console-chip button {
+    width: 44px;
+    min-height: 44px;
+    margin-block: -1px;
+  }
+}
+
+/* A label against its value, ruled between pairs. */
 .console-metric {
-  @apply flex items-baseline justify-between gap-4 px-5 py-2.5;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .console-metric + .console-metric {
@@ -1412,427 +2133,389 @@
 }
 
 .console-metric dt {
-  @apply text-[13px];
-  color: var(--paper-ink-mute);
+  color: var(--paper-ink-soft);
 }
 
 /* Reported values (kernel strings, domains) may have no spaces, so they may break mid-word. */
 .console-metric dd {
-  @apply flex min-w-0 items-baseline gap-2 text-right text-[13px] font-medium;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 0 8px;
   color: var(--paper-ink);
+  font-weight: 620;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 
-.console-metric dd span {
-  @apply text-[12px] font-normal;
+.console-metric dd > span:not(.console-badge) {
   color: var(--paper-ink-faint);
+  font-size: 14px;
+  font-weight: 400;
 }
 
-.console-scrim {
-  @apply fixed inset-0 hidden cursor-pointer;
-  background-color: var(--scrim);
-  -webkit-backdrop-filter: blur(var(--scrim-blur));
-  backdrop-filter: blur(var(--scrim-blur));
-  z-index: var(--z-scrim);
+.console-gauge {
+  display: block;
+  height: 8px;
+  margin-top: 8px;
+  background-color: var(--wash-accent);
 }
 
-@media (max-width: 1023px) {
-  .console-frame {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* ---- Lists ---- */
 
-  .console-rail {
-    position: fixed;
-    inset-block: 0;
-    left: 0;
-    z-index: var(--z-drawer);
-    width: var(--console-rail-w);
-    transform: translateX(-100%);
-    transition: transform 200ms var(--ease-out-soft);
-  }
-
-  .console-frame[data-drawer='true'] .console-rail {
-    transform: translateX(0);
-  }
-
-  .console-frame[data-drawer='true'] .console-scrim {
-    display: block;
-  }
-
-  /* The column is never narrow on a phone: it is a drawer that is either
-     there or not, and a 4rem drawer is a worse version of both. */
-  .console-frame[data-narrow='true'] {
-    --console-rail-w: 16rem;
-  }
+.console-ranked {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
 }
 
-/* On phones the sections also sit in a sideways-scrolling row under the bar, since switching is
-   the most common action. The drawer keeps the account and sites. */
-.console-strip {
-  @apply flex flex-shrink-0 gap-1 overflow-x-auto px-3 py-2 lg:hidden;
-  border-bottom: 1px solid var(--paper-hairline);
-  background-color: var(--console-bar-bg);
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
+.console-ranked li {
+  display: flex;
+  position: relative;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 10px;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
-.console-strip::-webkit-scrollbar {
-  display: none;
+.console-ranked li > * {
+  position: relative;
+  min-width: 0;
 }
 
-.console-strip a {
-  @apply flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-colors duration-150 ease-out-soft;
-  color: var(--paper-ink-mute);
-  scroll-margin-inline: 0.75rem;
+/* Fills to the row's share of the top value. */
+.console-ranked li > .console-ranked-fill {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  background-color: var(--wash-accent);
+  transition: width 300ms var(--ease-out-soft);
 }
 
-.console-strip a[aria-current='page'] {
-  background-color: var(--console-rail-active);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.console-strip a[data-locked='true'] {
-  color: var(--paper-ink-faint);
-}
-
-.console-strip a svg {
-  @apply h-3 w-3 flex-shrink-0;
-}
-
-/* A hairline between groups: a heading in a scrolling row is just passed by. */
-.console-strip-rule {
-  @apply mx-1 w-px flex-shrink-0 self-stretch;
-  background-color: var(--paper-hairline-strong);
-}
-
-/* The head pins to the card's top edge, since the work region is what scrolls. */
-.console-card tbody tr {
-  scroll-margin-top: var(--console-bar-h);
-}
-
-.console-card thead th {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  background-color: var(--console-card-bg);
-  border-bottom: 1px solid var(--paper-hairline);
-}
-
-/* Same hover as the ranked lists. Placeholder rows get none. */
 @media (hover: hover) {
-  .console-card tbody tr:not([aria-hidden='true']):hover {
+  .console-ranked li:hover .console-ranked-fill {
+    background-color: var(--wash-accent-strong);
+  }
+}
+
+.console-ranked-value {
+  flex-shrink: 0;
+  font-weight: 620;
+}
+
+.console-rows > li {
+  padding: 12px 20px;
+}
+
+.console-rows > li + li {
+  border-top: 1px solid var(--paper-hairline);
+}
+
+@media (max-width: 639px) {
+  .console-rows > li {
+    padding-inline: 16px;
+  }
+}
+
+.console-enquiry {
+  display: grid;
+  width: 100%;
+  gap: 2px;
+  padding: 11px 20px;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .console-enquiry:hover {
     background-color: var(--console-row-hover);
   }
 }
 
-/* Fixed layout with set column widths, so long values are trimmed in their cell and the table
-   never scrolls sideways. The card's padding stays only at the outside edges. */
+.console-enquiry[aria-current='true'] {
+  background-color: var(--wash-paper-strong);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+/* ---- Tables ---- */
+
+/* Fixed layout with set column widths, so long values are trimmed in their cell and the table never
+   scrolls sideways. */
 .console-table {
   width: 100%;
-  table-layout: fixed;
   border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.4;
+  table-layout: fixed;
 }
 
-.console-table th:first-child,
-.console-table td:first-child {
-  padding-left: 1.25rem;
+.console-table th {
+  padding: 9px 12px;
+  color: var(--paper-ink-faint);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
 }
 
-.console-table th:last-child,
-.console-table td:last-child {
-  padding-right: 1.25rem;
+.console-table td {
+  padding: 9px 12px;
 }
 
-/* In a table wide enough to scroll, the first column stays put so the row's name stays in view.
-   It carries the card's ground so cells don't show through, and sits under the pinned head. */
-.console-table-stick th:first-child,
-.console-table-stick td:first-child {
+/* This face widens its spaces with its figures, so only figure columns get the even ones. */
+.console-table :is(th, td:not(.is-end)) {
+  font-variant-numeric: normal;
+}
+
+.console-table :is(th, td).is-end {
+  text-align: right;
+}
+
+.console-table :is(th, td):first-child {
+  padding-left: 20px;
+}
+
+.console-table :is(th, td):last-child {
+  padding-right: 20px;
+}
+
+@media (max-width: 639px) {
+  .console-table :is(th, td) {
+    padding-inline: 8px;
+  }
+
+  .console-table :is(th, td):first-child {
+    padding-left: 16px;
+  }
+
+  .console-table :is(th, td):last-child {
+    padding-right: 16px;
+  }
+}
+
+.console-table thead th {
   position: sticky;
-  left: 0;
+  top: 0;
   z-index: var(--z-sticky);
   background-color: var(--console-card-bg);
+  box-shadow: inset 0 -1px 0 var(--paper-hairline-strong);
 }
 
-/* A lifted cell leaves its collapsed border behind, so the row lines are redrawn as an inset
-   shadow. */
-.console-table-stick thead th:first-child {
-  z-index: calc(var(--z-sticky) + 1);
-  box-shadow: inset 0 -1px 0 var(--paper-hairline);
-}
-
-.console-table-stick tbody td:first-child {
-  box-shadow: inset 0 1px 0 var(--paper-hairline);
-}
-
-/* The edge that says the column is held rather than simply first. */
-.console-table-stick th:first-child::after,
-.console-table-stick td:first-child::after {
-  content: '';
-  @apply pointer-events-none absolute inset-y-0 right-0 w-px;
-  background-color: var(--paper-hairline);
-}
-
-/* The account panel takes the card ground, so nothing shows through it. */
-
-.console-account-holder {
-  position: relative;
-  flex-shrink: 0;
-}
-
-/* A small card, not a row: alone at the foot, a row looks like the end of a list. */
-.console-account-button {
-  @apply flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 px-2.5 py-1.5 text-left transition-[border-color,background-color] duration-150 ease-out-soft;
-  border-radius: var(--console-radius-sm);
-  border: 1px solid var(--paper-hairline);
-  background-color: var(--console-card-bg);
-  color: var(--paper-ink);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
-
-.console-account-button:hover {
-  border-color: var(--paper-ink-ghost);
-}
-
-.console-account-button[aria-expanded='true'] {
-  border-color: var(--accent);
-}
-
-.console-account-button:active {
-  transform: scale(0.98);
-}
-
-.console-account-tile {
-  @apply flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-[var(--console-radius-sm)] text-[12px] font-semibold;
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
-}
-
-.console-account-tile-lg {
-  @apply h-10 w-10 text-[15px];
-}
-
-.console-account-who {
-  @apply flex min-w-0 flex-1 flex-col;
-}
-
-.console-account-name {
-  @apply truncate text-[13px] font-semibold leading-tight;
-}
-
-.console-account-role {
-  @apply truncate text-[12px] leading-tight;
-  color: var(--paper-ink-faint);
-}
-
-.console-account-chevron {
-  @apply h-3.5 w-3.5 flex-shrink-0;
-  color: var(--paper-ink-faint);
-}
-
-/* Opens upward from the foot of the rail. Capped at the window height; the site list scrolls so
-   the account and sign-out always stay on screen. */
-.console-account-panel {
-  @apply absolute inset-x-2 z-[var(--z-float)] mb-1.5 flex flex-col overflow-hidden;
-  bottom: 100%;
-  max-height: calc(100dvh - 6rem);
-  border-radius: var(--console-radius);
-  background-color: var(--console-card-bg);
-  border: 1px solid var(--paper-hairline-strong);
-  box-shadow: var(--console-float-shadow);
-}
-
-/* Narrowed, the rail is the width of one mark, so the panel leaves it rather
-   than trying to fit inside it. */
-.console-account-holder[data-collapsed] .console-account-panel {
-  left: 100%;
-  right: auto;
-  margin-left: 0.5rem;
-  margin-bottom: 0;
-  bottom: 0;
-  width: 16rem;
-  max-height: calc(100dvh - 3rem);
-}
-
-/* A left-aligned row, not a centred portrait: it is one line above a menu. */
-.console-account-card {
-  @apply flex flex-shrink-0 items-center gap-3 px-4 py-3.5;
-  border-bottom: 1px solid var(--paper-hairline);
-}
-
-.console-account-card-name {
-  @apply truncate text-[13px] font-semibold leading-tight;
-  color: var(--paper-ink);
-}
-
-.console-account-card-role {
-  @apply truncate text-[12px] leading-tight;
-  color: var(--paper-ink-faint);
-}
-
-/* Which of the two roles this account holds, stated once at the top rather than
-   inferred from which sections happen to be in the column. */
-.console-account-badge {
-  @apply flex-shrink-0 rounded-[var(--r-tiny)] px-1.5 py-0.5 text-[11px] font-semibold;
-  background-color: var(--wash-accent);
-  color: var(--accent);
-}
-
-.console-account-rows {
-  @apply flex flex-shrink-0 flex-col py-1;
-}
-
-/* The one block with no length. It gives up whatever the fixed blocks above and
-   below it need and keeps the rest. */
-.console-account-switch {
-  @apply flex min-h-0 flex-1 flex-shrink;
-}
-
-.console-account-list,
-.console-scope-list {
-  @apply flex min-h-0 flex-col overflow-y-auto;
-  overscroll-behavior: contain;
-}
-
-.console-account-rows + .console-account-rows {
+.console-table tbody tr + tr:not(.console-table-more) {
   border-top: 1px solid var(--paper-hairline);
 }
 
-.console-account-row,
-.console-scope-row {
-  @apply flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 px-4 text-left text-[14px] transition-colors duration-150 ease-out-soft;
-  color: var(--paper-ink);
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+.console-table .console-table-more td {
+  padding-top: 0;
+  padding-bottom: 12px;
 }
 
-.console-account-row:hover,
-.console-scope-row:hover {
-  background-color: var(--console-row-hover);
+.console-table .console-none {
+  padding-block: 2.5rem;
 }
 
-.console-account-row:focus-visible,
-.console-scope-row:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+/* Where one kind of reading ends and the next begins in the same table. */
+.console-table tbody .console-table-part {
+  border-top-color: var(--paper-ink);
 }
 
-.console-account-row:active,
-.console-scope-row:active {
-  transform: scale(0.98);
-}
-
-.console-account-leave {
-  color: var(--danger-on-paper);
-}
-
-.console-account-leave .console-account-glyph {
-  color: inherit;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .console-account-button,
-  .console-account-row {
-    transition-duration: var(--motion-off);
-  }
-
-  .console-account-button:active,
-  .console-account-row:active,
-  .console-scope-button:active,
-  .console-scope-row:active {
-    transform: none;
+@media (hover: hover) {
+  .console-table tbody tr:not([aria-hidden='true'], .console-table-more):hover {
+    background-color: var(--console-row-hover);
   }
 }
 
-/* Breaks long domains, tokens and figures instead of overflowing the card. */
-.console-stat-value,
-.figures-lede-value,
-.figures-tile-value,
-.console-card-head h2,
-.console-title h1 {
-  overflow-wrap: anywhere;
+/* Below desk width a wide table scrolls, and the first column stays put so the row's name stays in
+   view. It carries the panel's ground so cells don't show through, and sits under the pinned head. */
+@media (max-width: 1023px) {
+  .console-table-stick :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: var(--z-raised);
+    background-color: var(--console-card-bg);
+  }
+
+  .console-table-stick thead th:first-child {
+    z-index: calc(var(--z-sticky) + 1);
+  }
+
+  .console-table-stick :is(th, td):first-child::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 1px;
+    background-color: var(--paper-hairline-strong);
+  }
 }
 
-/* The switcher's own rows. A section head names the set, each site carries its
-   own icon, and the check marks the one in scope. */
-.console-account-head {
-  @apply flex-shrink-0 px-4 pb-1 pt-2 text-[11px] font-semibold;
-  color: var(--paper-ink-faint);
+/* A table of controls has no room for columns on a phone, so each row stacks: the name and its one
+   choice on a line, and what it holds under them. */
+@media (max-width: 639px) {
+  .console-table-stack thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .console-table-stack tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    gap: 8px 12px;
+    padding: 12px 16px;
+  }
+
+  .console-table.console-table-stack tbody td {
+    padding: 0;
+  }
+
+  .console-table-stack td:nth-child(2) {
+    min-width: 7rem;
+    max-width: 10rem;
+    text-align: right;
+  }
+
+  .console-table-stack td:nth-child(3),
+  .console-table-stack td[colspan] {
+    grid-column: 1 / -1;
+  }
 }
 
-/* Every site gets a tile, so names line up even without an icon. Icons are normalised at capture;
-   one that measured light then gets a dark tile so it stays visible. */
-.console-site-icon {
-  @apply flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center overflow-hidden p-[3px];
-  border-radius: var(--console-radius-sm);
-  object-fit: contain;
-  background-color: var(--paper-field);
-  box-shadow: inset 0 0 0 1px var(--paper-hairline);
+/* ---- Status ---- */
+
+.console-uptime {
+  display: flex;
+  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+  height: 18px;
+  justify-content: flex-end;
+  gap: 2px;
 }
 
-.console-site-icon[data-ground='dark'] {
-  background-color: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--hairline);
+.console-uptime span {
+  width: 5px;
+  flex: none;
+  background-color: var(--good-fill);
 }
 
-.console-site-icon-letter {
-  @apply text-[10px] font-semibold;
-  color: var(--paper-ink-mute);
+.console-uptime span[data-tone='warn'] {
+  background-color: var(--warn-fill);
 }
 
-/* Every site at once is the whole set rather than one of it, so it takes the
-   accent the scope reads in rather than a mark it does not have. */
-.console-site-icon-all {
-  background-color: var(--wash-accent);
-  box-shadow: inset 0 0 0 1px var(--wash-accent-strong);
+.console-uptime span[data-tone='bad'] {
+  background-color: var(--danger-fill);
 }
 
-/* A filter over a list is furniture, not a form: no border of its own, one rule
-   under it, and the glyph carrying what it is for. */
-.console-account-filter,
-.console-scope-filter {
-  @apply flex flex-shrink-0 items-center gap-2 px-4 py-1.5;
-  color: var(--paper-ink-faint);
-}
+/* ---- Chart notes ---- */
 
-.console-account-filter input,
-.console-scope-filter input {
-  @apply w-full min-w-0 bg-transparent py-1 text-[13px] outline-none;
+.console-tooltip {
+  padding: 8px 12px;
+  border: 1px solid var(--paper-ink);
+  background-color: var(--console-card-bg);
   color: var(--paper-ink);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-.console-account-filter input::placeholder,
-.console-scope-filter input::placeholder {
-  color: var(--paper-ink-faint);
+.console-tooltip li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
 }
 
-.console-account-filter input::-webkit-search-cancel-button,
-.console-scope-filter input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
+.console-tooltip li > i {
+  width: 12px;
+  height: 3px;
+  background-color: var(--series);
 }
 
-.console-account-none,
-.console-scope-none {
-  @apply px-4 py-3 text-[13px];
-  color: var(--paper-ink-faint);
+.console-tooltip b {
+  margin-left: auto;
+  padding-left: 12px;
+  font-weight: 620;
 }
 
-.console-account-glyph {
-  @apply h-4 w-4 flex-shrink-0;
-  color: var(--paper-ink-mute);
+/* Always white: a dark code on a dark ground can't be scanned by a phone camera. */
+.console-qr {
+  background-color: #ffffff;
 }
 
-.console-account-check {
-  @apply ml-auto h-4 w-4 flex-shrink-0;
+/* ---- The client preview ---- */
+
+/* Off, the wrapper adds no box. On, the strip and the console share the window height, so the
+   frame's last row stays on screen. */
+.console-previewing {
+  display: contents;
+}
+
+.console-previewing[data-on='true'] {
+  display: grid;
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.console-previewing[data-on='true'] > .console-frame {
+  height: auto;
+  min-height: 0;
+}
+
+.console-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 18px;
+  background-color: var(--accent-fill);
+  color: var(--on-accent);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.console-preview-line {
+  min-width: 0;
+  flex: 1;
+}
+
+.console-preview-leave {
+  min-height: 38px;
+  flex-shrink: 0;
+  padding-inline: 14px;
+  background-color: var(--on-accent);
   color: var(--accent);
+  font-weight: 620;
 }
 
-/* Fades in content that replaces a placeholder. The figure is keyed on loading state, so this
-   runs once; table rows match by not having the placeholder's aria-hidden. */
+.console-ground .console-preview-leave:focus-visible {
+  outline-color: var(--on-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .console-preview {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding-inline: 16px;
+  }
+
+  .console-preview-leave {
+    min-height: 44px;
+  }
+}
+
+/* ---- Arrival ---- */
+
+/* Content that replaces a placeholder fades in once. The figure is keyed on loading state; table
+   rows match by not having the placeholder's aria-hidden. */
 .console-stat-value,
 .figures-lede-value,
 .figures-tile-value,
@@ -1844,165 +2527,22 @@
 @keyframes console-arrive {
   from {
     opacity: 0;
-    transform: translateY(3px);
   }
 }
 
+/* The bar's one animation stands for something it also says in words. Held still, a line is left. */
 @media (prefers-reduced-motion: reduce) {
+  .console-topbar[data-reading='true']::after {
+    background: var(--accent);
+    animation: none;
+  }
+
   .console-stat-value,
   .figures-lede-value,
   .figures-tile-value,
   .console-card tbody tr:not([aria-hidden='true']),
-  .console-card ul li {
+  .console-card ul li,
+  .figures-chart[data-motion='on'] :is(.figures-chart-area, .figures-chart-line) {
     animation: none;
-  }
-}
-
-/* The only filled control in the bar: signing in is all a signed-out reader can do here. */
-.console-signin {
-  @apply inline-flex flex-shrink-0 items-center gap-2 px-3 text-[13px] font-semibold transition-[background-color,transform] duration-150 ease-out-soft;
-  height: 2.25rem;
-  border-radius: var(--console-radius-sm);
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
-  box-shadow: var(--console-raise-shadow);
-}
-
-.console-signin:hover {
-  background-color: var(--accent-fill-hi);
-  color: var(--on-accent);
-}
-
-.console-signin:active {
-  transform: scale(0.98);
-}
-
-@media (min-width: 768px) {
-  .console-signin {
-    height: 2rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .console-signin {
-    transition-duration: var(--motion-off);
-  }
-
-  .console-signin:active {
-    transform: none;
-  }
-}
-
-/* Ticking adds a site to the scope; pressing the row replaces the scope. So the box is drawn as a
-   real checkbox. */
-.console-scope-box {
-  @apply relative flex h-[18px] w-[18px] flex-shrink-0 cursor-pointer items-center justify-center rounded-[var(--r-tiny)] border transition-colors duration-150 ease-out-soft;
-  border-color: var(--paper-hairline-strong);
-  background-color: var(--paper-field);
-  color: transparent;
-}
-
-/* Missing the box would replace the whole scope, so its tap area is the row's full height. */
-.console-scope-box::before {
-  content: '';
-  @apply absolute -inset-x-2 -inset-y-3;
-}
-
-.console-scope-box svg {
-  @apply h-3 w-3;
-}
-
-.console-scope-box:hover {
-  border-color: var(--accent);
-}
-
-.console-scope-box[data-on='true'] {
-  border-color: var(--accent-fill);
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .console-scope-box {
-    transition-duration: var(--motion-off);
-  }
-}
-
-/* Colour and underline both: the text around it is already muted. */
-.console-link {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  text-decoration-thickness: 1px;
-}
-
-.console-link:hover {
-  color: var(--accent-hi);
-}
-
-/* Always white: a dark code on a dark ground can't be scanned by a phone camera. */
-.console-qr {
-  background-color: #ffffff;
-}
-
-/* The client preview.
-   ------------------------------------------------------------------------- */
-
-/* Off, the wrapper adds no box. On, the strip and the console share the window height, so the
-   frame's last row (width control or sign-out) stays on screen. */
-.console-previewing {
-  display: contents;
-}
-
-.console-previewing[data-on='true'] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100dvh;
-}
-
-.console-previewing[data-on='true'] > .console-frame {
-  height: auto;
-  min-height: 0;
-}
-
-.console-preview {
-  @apply flex items-center gap-3 px-4 py-2 text-[13px];
-  background-color: var(--warn-wash);
-  color: var(--warn-on-paper);
-  border-bottom: 1px solid var(--warn-edge);
-}
-
-.console-preview-mark {
-  @apply h-2 w-2 flex-shrink-0 rounded-full;
-  background-color: var(--warn-fill);
-}
-
-.console-preview-line {
-  @apply min-w-0 flex-1;
-}
-
-.console-preview-leave {
-  @apply min-h-[36px] flex-shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-semibold;
-  border: 1px solid var(--warn-edge);
-  color: var(--warn-on-paper);
-  transition:
-    border-color 150ms var(--ease-out-soft),
-    background-color 150ms var(--ease-out-soft);
-}
-
-.console-preview-leave:hover {
-  background-color: var(--warn-wash);
-  border-color: var(--warn-fill);
-}
-
-.console-preview-leave:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--warn-fill);
-}
-
-/* On phones the sentence goes first; the mark and the exit button must stay. */
-@media (max-width: 640px) {
-  .console-preview-line {
-    @apply text-[12px];
   }
 }

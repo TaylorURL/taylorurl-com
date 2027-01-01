@@ -25,9 +25,11 @@ Pages and forms run locally with no setup. Functions in `api/` need server-side 
 
 ## Design
 
-- Shared styles are in `src/styles/site.css`; taylor.website's colors are in `src/styles/taylorwebsite.css`.
-- Content sits within 1240px. Body text is 17px, page headings stop at 60px, closing headings at 48px, and rules are 1px.
-- Yellow is a small marker on taylorurl.com only. taylor.website is blue on white.
+- taylorurl.com's look, console included, is in `src/styles/taylorurl.css` with a `tu-` prefix; parts are in `src/components/site/`. taylor.website keeps `src/styles/site.css` and `taylorwebsite.css`, and a studio change must leave its pages pixel for pixel the same.
+- It is written for owners with no time: lead with what brings in money, first person, plain words, no published studio prices.
+- White, pale and navy bands of left-aligned content within 1240px. Square corners, 1px rules, ruled rows instead of card grids. Page headings 56px (38 on a phone), sections 36 (28), closing 44 (32), body 17, nothing under 16 outside the console.
+- Yellow is a small marker on taylorurl.com only: the chosen price, the Paid key. taylor.website is blue on white.
+- The cash register is a three.js model in `src/models/register/`, drawn live over a still. After changing the model, a view or a price board row, run `npm run capture:register` to redraw the stills.
 - Show another company's logo wherever its name is the source or the destination, with `BrandLogo` from `src/components/marks/`.
 
 ## Chat assistant

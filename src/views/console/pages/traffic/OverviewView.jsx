@@ -19,19 +19,13 @@ import { SectionNotice } from '../../../../components/console/SectionNotice'
 import { SkeletonBox } from '../../../../components/console/SkeletonBox'
 import { SkeletonList } from '../../../../components/console/SkeletonList'
 import { SkeletonRows } from '../../../../components/console/SkeletonRows'
-import {
-  CELL_END,
-  CELL_TIGHT,
-  CHART_HEIGHT,
-  TH_END,
-  TH_TIGHT,
-} from '../../../../constants/console/ConsoleTokenConstants'
+import { CHART_HEIGHT } from '../../../../constants/console/ConsoleTokenConstants'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
 
 // The totals strip is drawn by the frame above every traffic section, so this page leaves it out.
 
-// Must match the table head's columns so placeholder rows line up.
-const SITE_CELLS = [CELL_TIGHT, CELL_END, CELL_END]
+// The table head's column count, so placeholder rows line up.
+const SITE_CELLS = 3
 
 // The record keeps a month of minutes, so the longer windows show the last 30 days of it.
 const LIVE_SPAN = {
@@ -105,38 +99,33 @@ function OnNow({ area }) {
         {liveLoading ? (
           <SkeletonList rows={5} />
         ) : rows.length ? (
-          <ul className="flex flex-col gap-px p-2" aria-label="Visitors on now">
+          <ul className="console-ranked" aria-label="Visitors on now">
             {rows.map(row => {
               // Two sites can share a path like "/", so with several sites the row adds the site name.
               const page = bulk ? `${row.site}${row.path}` : row.path
               const from = row.campaign ? `${row.source} · ${row.campaign}` : row.source
               return (
-                <li
-                  key={row.key}
-                  className="relative flex items-center justify-between gap-3 overflow-hidden rounded-[var(--console-radius-sm)] px-3 py-1.5 text-[13px] transition-colors duration-150 ease-out-soft hover:bg-[color:var(--console-row-hover)]"
-                >
+                <li key={row.key}>
                   <span
                     aria-hidden="true"
-                    className="absolute inset-y-0 left-0 rounded-[var(--console-radius-sm)] bg-[color:var(--wash-accent)] transition-[width] duration-300 ease-out-soft"
+                    className="console-ranked-fill"
                     style={{ width: `${Math.max(1.5, (row.n / peak) * 100)}%` }}
                   />
-                  <span className="relative min-w-0 truncate" title={page}>
+                  <span className="truncate" title={page}>
                     {page}
                   </span>
-                  <span className="relative flex min-w-0 max-w-[60%] flex-shrink-0 items-center gap-3">
+                  <span className="flex max-w-[45%] flex-shrink-0 items-center gap-3">
                     <span className="min-w-0 truncate text-paper-soft" title={`Came from ${from}`}>
                       {from}
                     </span>
-                    <span className="flex-shrink-0 font-mono tabular-nums text-paper-soft">
-                      {fullCount(row.n)}
-                    </span>
+                    <span className="console-ranked-value">{fullCount(row.n)}</span>
                   </span>
                 </li>
               )
             })}
           </ul>
         ) : (
-          <p className="px-5 py-10 text-center text-[13px] text-paper-soft">{empty}</p>
+          <p className="console-none">{empty}</p>
         )}
       </PanelBody>
     </Panel>
@@ -155,13 +144,13 @@ function YourSites({ area }) {
         <table className="console-table" aria-busy={loading}>
           <thead>
             <tr>
-              <th scope="col" className={`${TH_TIGHT} w-[56%]`}>
+              <th scope="col" className="w-[56%]">
                 Site
               </th>
-              <th scope="col" className={`${TH_END} w-[26%]`}>
+              <th scope="col" className="is-end w-[26%]">
                 Visitors
               </th>
-              <th scope="col" className={`${TH_END} w-[18%]`}>
+              <th scope="col" className="is-end w-[18%]">
                 Now
               </th>
             </tr>
@@ -171,8 +160,8 @@ function YourSites({ area }) {
               <SkeletonRows cols={SITE_CELLS} rows={4} />
             ) : rows.length ? (
               rows.map(row => (
-                <tr key={row.site_id} className="border-hair-paper border-t">
-                  <td className={CELL_TIGHT}>
+                <tr key={row.site_id}>
+                  <td>
                     <span className="flex min-w-0 items-center gap-2">
                       <SiteIcon host={row.name} name={row.name} />
                       <span className="truncate" title={row.name}>
@@ -180,12 +169,8 @@ function YourSites({ area }) {
                       </span>
                     </span>
                   </td>
-                  <td className={`${CELL_END} font-mono tabular-nums`}>
-                    {fullCount(row.visitors)}
-                  </td>
-                  <td
-                    className={`${CELL_END} font-mono tabular-nums ${row.live ? 'text-accent' : 'text-paper-soft'}`}
-                  >
+                  <td className="is-end">{fullCount(row.visitors)}</td>
+                  <td className={`is-end ${row.live ? 'text-accent' : 'text-paper-soft'}`}>
                     {fullCount(row.live)}
                   </td>
                 </tr>
@@ -209,11 +194,7 @@ export default function OverviewView() {
   // The live feed works on its own, so the "now" card stays beside the notice.
   if (unreachable) {
     return (
-      <ConsolePage
-        areas={['notice now', '. now']}
-        cols="minmax(0,2fr) minmax(0,1fr)"
-        rows="auto minmax(0,1fr)"
-      >
+      <ConsolePage areas={['notice now']} cols="minmax(0,2fr) minmax(0,1fr)" rows="auto">
         <SectionNotice area="notice">
           The traffic figures are not answering. Trying again every few seconds.
         </SectionNotice>
@@ -236,7 +217,8 @@ export default function OverviewView() {
           : ['chart chart now', 'history history now', 'pages pages sources']
       }
       cols="minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)"
-      rows="minmax(0,1.1fr) minmax(0,0.8fr) minmax(0,1fr)"
+      rows="minmax(0,17fr) minmax(0,15fr) minmax(0,22fr)"
+      min="54rem"
     >
       <Panel
         area="chart"

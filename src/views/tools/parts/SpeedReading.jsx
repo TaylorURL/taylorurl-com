@@ -33,7 +33,7 @@ function frameAlt(frame, mark) {
   return `At ${frame.time}, ${shows || SHOWS.painted}`
 }
 
-/** The score as large as the screen takes it, and what it means. */
+/** The score, and what it means. */
 export function SpeedScore({ reading, onAgain }) {
   const band = BANDS[reading.band] ?? BANDS.plain
   const said = useRef(null)
@@ -59,7 +59,7 @@ export function SpeedScore({ reading, onAgain }) {
           <p className="tu-speed-host">{reading.host}</p>
           <Answer>{band.means}</Answer>
           <button type="button" className="tu-act is-line" onClick={onAgain}>
-            Check another address
+            Check Another Address
           </button>
         </div>
       </div>
@@ -78,7 +78,7 @@ function Filmstrip({ strip, host }) {
 
   return (
     <Band ground="navy" className="tu-film">
-      <Answer as="h2">What Google&rsquo;s test showed, frame by frame</Answer>
+      <h2 className="tu-h2">What Google&rsquo;s test showed, frame by frame</h2>
       <ol
         aria-label={`The test load of ${host}, frame by frame`}
         aria-describedby="speed-check-filmstrip-note"
@@ -107,9 +107,7 @@ function Fixes({ opportunities, short, goodFloor }) {
   const most = Math.max(...opportunities.map(entry => entry.savings), 0.1)
   return (
     <Band ground="white" className="tu-fixes">
-      <Answer as="h2" size="large">
-        What to fix, in order
-      </Answer>
+      <h2 className="tu-h2">What to fix, in order</h2>
       {opportunities.length > 0 && (
         <ol>
           {opportunities.map(entry => (
@@ -149,7 +147,7 @@ export function SpeedReport({ reading }) {
       )}
       {reading.filmstrip && <Filmstrip strip={reading.filmstrip} host={reading.host} />}
       <Band ground="pale" className="tu-report">
-        <Answer as="h2">The same report, in full</Answer>
+        <h2 className="tu-h2">The same report, in full</h2>
         <dl className="tu-report-scores">
           {categories.map(category => (
             <div key={category.label}>

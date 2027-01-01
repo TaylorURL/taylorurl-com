@@ -322,8 +322,9 @@ export const HEADER_LINKS = IS_SECOND_SITE
       { to: '/contact', label: 'Contact' },
     ])
   : [
-      { to: '/services', label: 'Services' },
       { to: '/portfolio', label: 'Work' },
+      { to: '/services', label: 'Services' },
+      { to: '/process', label: 'How It Works' },
       { to: '/about', label: 'About' },
     ]
 

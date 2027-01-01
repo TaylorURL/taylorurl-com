@@ -7,15 +7,20 @@ import {
   percent,
 } from './AnalyticsFormatUtility.js'
 
-/** The traffic strip's cards, in order. `totals` may be missing while the reads are out. */
+/**
+ * The traffic strip's cards, in order. `totals` may be missing while the reads are out. With
+ * `unreachable` or `liveFailed` the counts are dashes, since a failed read is not zero visitors.
+ */
 export function trafficFiguresOf({
   grain,
+  liveFailed = false,
   liveLoading,
   liveNow,
   liveWindow,
   loading,
   series,
   totals,
+  unreachable = false,
   windowLabel,
 }) {
   const drawn = key =>
@@ -43,7 +48,7 @@ export function trafficFiguresOf({
     ? series.reduce((top, point) => (point.pageviews > top.pageviews ? point : top))
     : null
 
-  return [
+  const figures = [
     {
       key: 'live',
       label: 'Online Now',
@@ -154,4 +159,9 @@ export function trafficFiguresOf({
         : null,
     },
   ]
+  return figures.map(figure =>
+    (figure.key === 'live' ? liveFailed : unreachable)
+      ? { ...figure, value: '—', caption: 'not answering', facts: [], room: null }
+      : figure
+  )
 }

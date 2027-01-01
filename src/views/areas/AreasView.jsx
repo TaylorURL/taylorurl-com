@@ -3,13 +3,15 @@ import { Link } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
 import { ActionLink } from '@components/site/ActionLink'
 import { Band } from '@components/site/Band'
-import { CallLink } from '@components/site/CallLink'
 import { ClientShot } from '@components/site/ClientShot'
+import { MoreLink } from '@components/site/MoreLink'
 import { Closing } from '@components/site/Closing'
+import { Opening } from '@components/site/Opening'
+import { PhoneLink } from '@components/site/PhoneLink'
 import { studyHref } from '@utils/portfolio/WorkUtility'
 import { AREAS } from '@constants/towns-and-trades/AreaConstants'
 import { clientsIn } from '@utils/areas/AreaUtility'
-import { COMPANY_PHONE } from '@constants/navigation/NavigationConstants'
+import { START_LINK } from '@constants/navigation/NavigationConstants'
 import { TRADES } from '@constants/towns-and-trades/TradeConstants'
 import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
 import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
@@ -19,6 +21,34 @@ const DESCRIPTION =
 
 // More trades than this and the row stops reading as a summary.
 const TRADES_ON_ROW = 3
+
+function Town({ town }) {
+  const [first] = town.clients
+  return (
+    <li>
+      {first && (
+        <Link to={studyHref(first)} className="tu-town-shot" tabIndex={-1} aria-hidden="true">
+          <ClientShot project={first} sizes="240px" />
+        </Link>
+      )}
+      <h3 className="tu-h3">
+        <Link to={`/areas/${town.slug}`}>{town.name}</Link>
+      </h3>
+      <div>
+        {first && (
+          <p className="tu-town-live">
+            {town.clients.map(project => (
+              <Link key={project.slug} to={studyHref(project)}>
+                {project.name}
+              </Link>
+            ))}
+          </p>
+        )}
+        <p>{town.trades.map(trade => trade.name).join(', ')}</p>
+      </div>
+    </li>
+  )
+}
 
 export default function AreasView() {
   const towns = AREAS.map(area => ({
@@ -61,46 +91,40 @@ export default function AreasView() {
         ]}
       />
 
-      <Band ground="navy" className="tu-towns">
-        <h1>The towns I build websites in.</h1>
-        <div className="tu-towns-say">
-          <p>
-            Work runs from Baytown outward, up SH 146 into Liberty County, along the ship channel,
-            out to Lake Houston, and down the bay to Galveston.
-          </p>
-          <div className="tu-acts">
-            <CallLink place="intro" kind="fill">
-              Call {COMPANY_PHONE}
-            </CallLink>
-            <ActionLink to="/portfolio" kind="text">
-              See All Work
-            </ActionLink>
-          </div>
-        </div>
-        <ul id="areas-towns">
-          {towns.map(town => (
-            <li key={town.slug} className={town.clients.length ? 'has-client' : ''}>
-              <h2>
-                <Link to={`/areas/${town.slug}`}>{town.name}</Link>
-              </h2>
-              <p>{town.trades.map(trade => trade.name).join(', ')}</p>
-              {town.clients.length > 0 && (
-                <>
-                  <p className="tu-towns-live">
-                    Live here:
-                    {town.clients.map(project => (
-                      <Link key={project.slug} to={studyHref(project)}>
-                        {project.name}
-                      </Link>
-                    ))}
-                  </p>
-                  <ClientShot project={town.clients[0]} sizes="(min-width: 900px) 43vw, 100vw" />
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Band>
+      <Opening
+        title="The towns I build websites in."
+        lead="Work runs from Baytown outward, up SH 146 into Liberty County, along the ship channel, out to Lake Houston, and down the bay to Galveston."
+        actions={
+          <>
+            <ActionLink to={START_LINK.to}>{START_LINK.label}</ActionLink>
+            <PhoneLink place="intro" />
+          </>
+        }
+      />
+
+      <div id="areas-towns">
+        <Band>
+          <h2 className="tu-h2 tu-town-heading">Towns with a site live</h2>
+          <ul className="tu-towns">
+            {towns
+              .filter(town => town.clients.length > 0)
+              .map(town => (
+                <Town key={town.slug} town={town} />
+              ))}
+          </ul>
+          <MoreLink to="/portfolio">See All Work</MoreLink>
+        </Band>
+        <Band ground="pale">
+          <h2 className="tu-h2 tu-town-heading">More towns I build in</h2>
+          <ul className="tu-towns">
+            {towns
+              .filter(town => town.clients.length === 0)
+              .map(town => (
+                <Town key={town.slug} town={town} />
+              ))}
+          </ul>
+        </Band>
+      </div>
 
       <Closing text="Hi Trenton. I run a business near Baytown and I need a website." />
     </>

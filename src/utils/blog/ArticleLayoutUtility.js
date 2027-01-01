@@ -45,7 +45,7 @@ function articleParts(post) {
   return starts
     .map((start, index) => {
       const blocks = post.content.slice(start.block + 1, starts[index + 1]?.block)
-      return { id: start.id, text: start.text, blocks, words: wordsIn(blocks) }
+      return { id: start.id, text: start.text, blocks }
     })
     .filter(part => part.blocks.length > 0)
 }
@@ -55,7 +55,7 @@ const WORDS_A_MINUTE = 200
 /**
  * The article's parts (with anchor ids and blocks), its word count and the minutes it takes to read.
  * @param {object} post - The article.
- * @returns {{ parts: Array<{ id?: string, text?: string, blocks: object[], words: number }>, words: number, minutes: number }}
+ * @returns {{ parts: Array<{ id?: string, text?: string, blocks: object[] }>, words: number, minutes: number }}
  */
 export function articleFrame(post) {
   const words = wordsIn(post.content)

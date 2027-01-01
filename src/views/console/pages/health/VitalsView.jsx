@@ -14,13 +14,7 @@ import { PanelBody } from '../../../../components/console/PanelBody'
 import { PanelFoot } from '../../../../components/console/PanelFoot'
 import { SectionNotice } from '../../../../components/console/SectionNotice'
 import { SkeletonRows } from '../../../../components/console/SkeletonRows'
-import {
-  CELL_TIGHT,
-  MONO_LABEL,
-  QUIET,
-  ROW_HEIGHT,
-  TH_TIGHT,
-} from '../../../../constants/console/ConsoleTokenConstants'
+import { ROW_HEIGHT } from '../../../../constants/console/ConsoleTokenConstants'
 import { recalledRows, rememberRows } from '../../../../services/console/RowMemoryService'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
 
@@ -41,10 +35,10 @@ const STRATEGIES = [
 
 // Every column but the site name has a width, so the name takes the leftover room.
 const CATEGORIES = [
-  { key: 'performance', label: 'Performance', width: 'w-[6.5rem]' },
-  { key: 'accessibility', label: 'Accessibility', width: 'w-[6.75rem]' },
-  { key: 'best_practices', label: 'Best Practices', width: 'w-[7rem]' },
-  { key: 'seo', label: 'SEO', width: 'w-[4rem]' },
+  { key: 'performance', label: 'Performance', width: 'w-[7.5rem]' },
+  { key: 'accessibility', label: 'Accessibility', width: 'w-[7.5rem]' },
+  { key: 'best_practices', label: 'Best Practices', width: 'w-[8rem]' },
+  { key: 'seo', label: 'SEO', width: 'w-[5rem]' },
 ]
 
 const METRICS = [
@@ -65,9 +59,9 @@ const BANDS = [
 const ROWS_KEY = 'taylorurl_console_vitals_rows'
 const READING_KEY = 'taylorurl_console_vitals_reading_rows'
 
-// Must match each table head's column order so placeholder rows line up.
-const ESTATE_CELLS = [CELL_TIGHT, CELL_TIGHT, CELL_TIGHT, CELL_TIGHT, CELL_TIGHT, 'px-3', 'px-3']
-const READING_CELLS = [CELL_TIGHT, CELL_TIGHT, CELL_TIGHT]
+// Each table head's column count, so placeholder rows line up.
+const ESTATE_CELLS = 7
+const READING_CELLS = 3
 
 function band(value) {
   if (value === null || value === undefined) return 'plain'
@@ -106,16 +100,10 @@ function latestOf(readings) {
   return stamps.reduce((held, stamp) => (new Date(stamp) > new Date(held) ? stamp : held))
 }
 
-// Finger height on a phone; shorter at the desk so more rows fit.
 function MeasureButton({ onClick, busy, label }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={busy}
-      className={`${QUIET} h-11 lg:h-8 lg:min-h-0`}
-    >
-      <Gauge className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+    <button type="button" onClick={onClick} disabled={busy} className="console-quiet is-small">
+      <Gauge className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
       {busy ? 'Measuring' : label}
     </button>
   )
@@ -130,9 +118,8 @@ function DeviceSwitch({ device, onPick }) {
           type="button"
           onClick={() => onPick(strategy.key)}
           aria-pressed={device === strategy.key}
-          className="inline-flex items-center gap-1.5"
         >
-          <strategy.Icon className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
+          <strategy.Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           {strategy.label}
         </button>
       ))}
@@ -146,7 +133,7 @@ function BandKey() {
       {BANDS.map(entry => (
         <li key={entry.range} className="flex items-center gap-1.5">
           <Badge tone={entry.tone}>{entry.label}</Badge>
-          <span className="text-paper-faint font-mono text-[11px] tabular-nums">{entry.range}</span>
+          <span className="text-paper-faint text-[14px]">{entry.range}</span>
         </li>
       ))}
     </ul>
@@ -167,24 +154,19 @@ function EstateTable({ title, sites, loading, measuring, measure, device, onDevi
       <PanelBody className="overflow-x-auto">
         {/* Too wide for a phone, so the table scrolls inside its card and the site column
             stays pinned: without it, a scrolled row is numbers with no name. */}
-        <table
-          className="console-table console-table-stick min-w-[47rem] text-[13px]"
-          aria-busy={loading}
-        >
+        <table className="console-table console-table-stick min-w-[54rem]" aria-busy={loading}>
           <thead>
             <tr>
-              <th scope="col" className={TH_TIGHT}>
-                Site
-              </th>
+              <th scope="col">Site</th>
               {CATEGORIES.map(category => (
-                <th key={category.key} scope="col" className={`${TH_TIGHT} ${category.width}`}>
+                <th key={category.key} scope="col" className={`${category.width}`}>
                   {category.label}
                 </th>
               ))}
-              <th scope="col" className={`${TH_TIGHT} w-[5.5rem]`}>
+              <th scope="col" className="w-[6.5rem]">
                 Measured
               </th>
-              <th scope="col" className={`${TH_TIGHT} w-[7rem] text-right`}>
+              <th scope="col" className="is-end w-[9.5rem]">
                 <span className="sr-only">Measure</span>
               </th>
             </tr>
@@ -201,8 +183,8 @@ function EstateTable({ title, sites, loading, measuring, measure, device, onDevi
             {sites.map(site => {
               const reading = site.readings?.[device]
               return (
-                <tr key={site.site_id} className="border-hair-paper border-t">
-                  <td className={CELL_TIGHT}>
+                <tr key={site.site_id}>
+                  <td>
                     <span className="flex items-center gap-2.5">
                       <SiteIcon host={site.name} name={site.name} />
                       <span
@@ -214,14 +196,14 @@ function EstateTable({ title, sites, loading, measuring, measure, device, onDevi
                     </span>
                   </td>
                   {CATEGORIES.map(category => (
-                    <td key={category.key} className={CELL_TIGHT}>
+                    <td key={category.key}>
                       <Score value={reading?.[category.key]} />
                     </td>
                   ))}
-                  <td className={`${MONO_LABEL} text-paper-faint whitespace-nowrap px-3 py-3`}>
+                  <td className="text-paper-faint whitespace-nowrap">
                     {reading?.fetched_at ? since(reading.fetched_at) : '—'}
                   </td>
-                  <td className="px-3 py-1.5 text-right">
+                  <td className="is-end">
                     <MeasureButton
                       onClick={() => measure(site.site_id)}
                       busy={measuring === site.site_id}
@@ -270,19 +252,19 @@ function SiteReading({ name, site, siteId, loading, measuring, measure }) {
       area="reading"
     >
       <PanelBody className="overflow-x-auto">
-        <table className="console-table text-[13px] sm:min-w-[30rem]" aria-busy={loading}>
+        <table className="console-table sm:min-w-[30rem]" aria-busy={loading}>
           <thead>
             <tr>
-              <th scope="col" className={`${TH_TIGHT} w-[34%]`}>
+              <th scope="col" className="w-[34%]">
                 <span className="sr-only">Reading</span>
               </th>
               {STRATEGIES.map(strategy => (
-                <th key={strategy.key} scope="col" className={`${TH_TIGHT} w-[33%] align-top`}>
+                <th key={strategy.key} scope="col" className="w-[33%] align-top">
                   <span className="flex items-center gap-1.5">
-                    <strategy.Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    <strategy.Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                     {strategy.label}
                   </span>
-                  <span className="mt-0.5 block whitespace-normal text-[11px] font-normal leading-snug">
+                  <span className="mt-0.5 block whitespace-normal text-[14px] font-normal leading-snug">
                     {strategy.conditions}
                   </span>
                 </th>
@@ -300,10 +282,10 @@ function SiteReading({ name, site, siteId, loading, measuring, measure }) {
             )}
             {!loading &&
               CATEGORIES.map(category => (
-                <tr key={category.key} className="border-hair-paper border-t">
-                  <td className={CELL_TIGHT}>{category.label}</td>
+                <tr key={category.key}>
+                  <td>{category.label}</td>
                   {STRATEGIES.map(strategy => (
-                    <td key={strategy.key} className={CELL_TIGHT}>
+                    <td key={strategy.key}>
                       <Score value={readings?.[strategy.key]?.[category.key]} />
                     </td>
                   ))}
@@ -311,15 +293,10 @@ function SiteReading({ name, site, siteId, loading, measuring, measure }) {
               ))}
             {!loading &&
               METRICS.map((row, index) => (
-                <tr
-                  key={row.key}
-                  className={
-                    index ? 'border-hair-paper border-t' : 'border-hair-paper-strong border-t-2'
-                  }
-                >
-                  <td className={CELL_TIGHT}>{row.label}</td>
+                <tr key={row.key} className={index ? undefined : 'console-table-part'}>
+                  <td>{row.label}</td>
                   {STRATEGIES.map(strategy => (
-                    <td key={strategy.key} className={`${CELL_TIGHT} font-mono tabular-nums`}>
+                    <td key={strategy.key}>
                       {metric(readings?.[strategy.key]?.[row.key], row.unit)}
                     </td>
                   ))}
@@ -330,7 +307,7 @@ function SiteReading({ name, site, siteId, loading, measuring, measure }) {
       </PanelBody>
       <PanelFoot>
         <BandKey />
-        <span className="min-w-0 flex-1 truncate text-right font-mono text-[12px]">
+        <span className="min-w-0 flex-1 truncate text-right text-[14px]">
           {loading ? '' : readings?.mobile?.url || readings?.desktop?.url || 'not measured yet'}
         </span>
         <MeasureButton onClick={() => measure(siteId)} busy={busy || loading} label="Measure" />

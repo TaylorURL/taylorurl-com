@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { LengthBar } from '@components/articles/LengthBar'
 import SEO from '@components/seo/SEO'
-import { ActionLink } from '@components/site/ActionLink'
 import { Band } from '@components/site/Band'
 import { Closing } from '@components/site/Closing'
+import { MoreLink } from '@components/site/MoreLink'
+import { Opening } from '@components/site/Opening'
 import { BLOG_POSTS, BLOG_SERIES_INDEX } from '@constants/blog/BlogPostConstants'
 import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
 import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
@@ -18,7 +18,7 @@ const SERIES = BLOG_SERIES_INDEX.map(series => ({
   ...series,
   posts: series.posts
     .filter(post => post !== LEAD)
-    .map(post => ({ ...post, frame: articleFrame(post) })),
+    .map(post => ({ ...post, minutes: articleFrame(post).minutes })),
 }))
 
 export default function BlogView() {
@@ -45,21 +45,29 @@ export default function BlogView() {
         ]}
       />
 
-      <Band className="tu-blog-mast">
-        <h1>Straight answers about websites and Google.</h1>
-        <p>
-          Why customers can’t find you on Google, and what to fix first on the site they do land on.
-        </p>
-      </Band>
+      <Opening
+        title="Straight answers about websites and Google."
+        lead="Why customers can’t find you on Google, and what to fix first on the site they do land on."
+      >
+        <nav aria-label="Series">
+          <ul className="tu-blog-jump">
+            {SERIES.map(series => (
+              <li key={series.slug}>
+                <a href={`#${series.slug}`}>{series.name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </Opening>
 
-      <Band ground="blue" className="tu-blog-lead">
+      <Band className="tu-blog-lead">
         <div>
-          <h2>
+          <h2 className="tu-h2">
             <Link to={`/blog/${LEAD.slug}`}>{LEAD.title}</Link>
           </h2>
           <p>{LEAD.excerpt}</p>
-          <LengthBar frame={articleFrame(LEAD)} />
-          <ActionLink to={`/blog/${LEAD.slug}`}>Read it</ActionLink>
+          <p>{articleFrame(LEAD).minutes} min</p>
+          <MoreLink to={`/blog/${LEAD.slug}`}>Read It</MoreLink>
         </div>
         <figure>
           <img
@@ -78,21 +86,20 @@ export default function BlogView() {
         </figure>
       </Band>
 
-      <Band className="tu-blog-index" label="All articles">
+      <Band ground="pale" className="tu-blog-index" label="All articles">
         {SERIES.map(series => (
-          <section key={series.slug}>
-            <div className="tu-blog-series">
-              <h2>
-                <Link to={`/blog/series/${series.slug}`}>{series.name}</Link>
-              </h2>
-              <p>{series.tagline}</p>
-            </div>
-            <ul>
+          <section key={series.slug} id={series.slug}>
+            <h2 className="tu-h2">{series.name}</h2>
+            <p>
+              {series.tagline}
+              <MoreLink to={`/blog/series/${series.slug}`}>See the Series</MoreLink>
+            </p>
+            <ul className="tu-blog-rows">
               {series.posts.map(post => (
                 <li key={post.slug}>
                   <Link to={`/blog/${post.slug}`}>
                     <b>{post.title}</b>
-                    <LengthBar frame={post.frame} />
+                    <span>{post.minutes} min</span>
                   </Link>
                 </li>
               ))}

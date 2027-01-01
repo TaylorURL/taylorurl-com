@@ -3,16 +3,20 @@ import { compactCount } from '../../utils/analytics/AnalyticsFormatUtility'
 
 /** Shared chart settings, kept out of the tooltip file so this one exports no component. */
 
-// The mono class keeps ticks on the same face as the figures beside the chart.
 export const AXIS = {
-  fontSize: 10,
-  className: 'font-mono',
+  fontSize: 14,
   fill: 'var(--paper-ink-soft)',
-  // Recharts measures ticks from `style` alone; without this, labels wrap for no reason.
-  style: { fontSize: '10px' },
+  // Recharts measures ticks from `style` alone, on the body, so the face is named here too.
+  style: {
+    fontFamily: "'Radio Canada Big', 'Radio Canada Fallback', sans-serif",
+    fontSize: '14px',
+  },
 }
 
 export const GRID = 'var(--paper-hairline)'
+
+/** The base line and the cursor, which have to stand out from the grid. */
+export const EDGE = 'var(--paper-ink-ghost)'
 
 /**
  * The side axis of a chart that counts: whole figures only, shortened past a

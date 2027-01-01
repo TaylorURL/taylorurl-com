@@ -5,7 +5,8 @@ import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { relatedServices, servicePage } from '@utils/services/ServicePageUtility'
 import AppExample from './parts/examples/AppExample'
 import ServiceActions from './parts/ServiceActions'
-import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
+import { ItemAnswer } from './parts/ItemAnswer'
+import StudioServiceLanding from './parts/StudioServiceLanding'
 
 // Optional chaining: the second site's prerender loads this module, where the service record is null.
 const SLUG = 'mobile-apps'
@@ -145,10 +146,8 @@ export default function MobileAppsView() {
         actions={<ServiceActions />}
         uses={USES}
       />
-      <ServiceLanding
+      <StudioServiceLanding
         covers={COVERS}
-        look="lead"
-        ground="pale"
         cost={QUESTIONS[2]}
         facts={FACTS}
         questions={QUESTIONS.slice(0, 2)}

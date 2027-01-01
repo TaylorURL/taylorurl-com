@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Opening } from '@components/site/Opening'
+import { ExampleFrame } from './ExampleFrame'
 
 const TODAY = [
   { job: 'Brake pads, front', who: 'Bay 1', state: 'In the bay' },
@@ -22,17 +23,15 @@ export default function CounterExample({ title, lead, actions }) {
   const add = () => setAdded([...added, { job: NEXT[added.length], sent: online }])
 
   return (
-    <Opening ground="pale" title={title} lead={lead} actions={actions}>
-      <div className="tu-sv-window">
-        <p className="tu-sv-window-top">
-          <b>Your Repair Shop</b> Front desk, an example
-        </p>
-        <p className={online ? 'tu-sv-net' : 'tu-sv-net is-off'} aria-live="polite">
+    <Opening title={title} lead={lead} actions={actions}>
+      <ExampleFrame caption="Your Repair Shop front desk, an example">
+        <p className={`tu-ex-net ${online ? '' : 'is-off'}`.trim()} aria-live="polite">
+          <i aria-hidden="true" />
           {online
             ? 'Online. The website has the same list.'
             : `No internet. Still working, with ${waiting} saved here to send.`}
         </p>
-        <table>
+        <table className="tu-ex-jobs">
           <thead>
             <tr>
               <th scope="col">Job</th>
@@ -49,23 +48,29 @@ export default function CounterExample({ title, lead, actions }) {
               </tr>
             ))}
             {added.map(entry => (
-              <tr key={entry.job} className={entry.sent ? undefined : 'is-mark'}>
+              <tr key={entry.job}>
                 <td>{entry.job}</td>
                 <td>Counter</td>
-                <td>{entry.sent ? 'Checked in' : 'Saved on this computer'}</td>
+                <td className={entry.sent ? undefined : 'tu-ex-mark'}>
+                  {entry.sent ? 'Checked in' : 'Saved on this computer'}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <div className="tu-sv-window-acts">
-          <button type="button" onClick={plug}>
-            {online ? 'Unplug the internet' : 'Plug it back in'}
+        <div className="tu-ex-acts">
+          <button
+            type="button"
+            className="tu-act is-fill"
+            onClick={full ? () => setAdded(added.slice(0, 1)) : add}
+          >
+            {full ? 'Clear the Counter' : 'Check In a Job'}
           </button>
-          <button type="button" onClick={full ? () => setAdded(added.slice(0, 1)) : add}>
-            {full ? 'Clear the counter' : 'Check in a job'}
+          <button type="button" className="tu-act is-line" onClick={plug}>
+            {online ? 'Unplug the Internet' : 'Plug It Back In'}
           </button>
         </div>
-      </div>
+      </ExampleFrame>
     </Opening>
   )
 }

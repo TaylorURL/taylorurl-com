@@ -1,18 +1,19 @@
 import './industries.css'
+import '@components/portfolio/client-work.css'
 import { Link, useParams } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
 import NotFoundView from '@views/errors/NotFoundView'
 import { ActionLink } from '@components/site/ActionLink'
-import { Answer } from '@components/site/Answer'
 import { Band } from '@components/site/Band'
-import { CallLink } from '@components/site/CallLink'
 import { Closing } from '@components/site/Closing'
-import { Question } from '@components/site/Question'
+import { Opening } from '@components/site/Opening'
+import { PhoneLink } from '@components/site/PhoneLink'
 import { RuledList } from '@components/site/RuledList'
-import { ClientExample, ClientRows } from '@components/portfolio/ClientExample'
+import { ClientExample } from '@components/portfolio/ClientExample'
+import { ClientRows } from '@components/portfolio/ClientRows'
 import { LAUNCH_FACTS } from '@constants/portfolio/LaunchFactConstants'
-import { asHeading, sentenceCase } from '@utils/portfolio/WorkUtility'
-import { COMPANY_PHONE, START_LINK } from '@constants/navigation/NavigationConstants'
+import { asHeading, sentenceCase, studyHref } from '@utils/portfolio/WorkUtility'
+import { START_LINK } from '@constants/navigation/NavigationConstants'
 import { TOOL_NOTE } from '@constants/towns-and-trades/TradeConstants'
 import { toolsForTrade, tradeById } from '@utils/trades/TradeUtility'
 import { INDUSTRY_SLUGS } from '@constants/towns-and-trades/IndustryConstants'
@@ -23,8 +24,6 @@ import { portfolioProofFor } from '@utils/portfolio/PortfolioUtility'
 import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
 import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { alsoLive, nearestWork } from '@utils/trades/NearestWorkUtility'
-import { exampleFor } from '@utils/trades/TradeExampleUtility'
-import TradeExample from './parts/TradeExample'
 
 /** A trade's name inside a sentence: "barber shop", but "HVAC" as it is. */
 function inSentence(name) {
@@ -58,6 +57,8 @@ export default function IndustryView() {
   const named = inSentence(trade.name)
   const leading = named.charAt(0).toUpperCase() + named.slice(1)
   const [lead, ...more] = workFor(trade)
+  const tools = toolsForTrade(trade)
+  const also = projectsOf(alsoLive(trade.id))
 
   return (
     <>
@@ -99,86 +100,106 @@ export default function IndustryView() {
         ]}
       />
 
-      <Band ground="blue" className="tu-trade-top">
-        <h1>{copy.heroTitle}</h1>
-        <div className="tu-trade-say">
-          <p>{copy.heroDescription}</p>
-          <div className="tu-acts">
-            <CallLink place="intro" kind="fill">
-              Call {COMPANY_PHONE}
-            </CallLink>
-            <ActionLink to={START_LINK.to} kind="text">
-              {START_LINK.label}
-            </ActionLink>
-          </div>
+      <Opening
+        title={copy.heroTitle}
+        lead={copy.heroDescription}
+        actions={
+          <>
+            <ActionLink to={START_LINK.to}>{START_LINK.label}</ActionLink>
+            <PhoneLink place="intro" />
+          </>
+        }
+      />
+
+      <Band className="tu-wk-split">
+        <div>
+          <h2 className="tu-h2">{asHeading(copy.needsTitle)}</h2>
+          <p>{copy.needsDescription}</p>
         </div>
-        <TradeExample key={trade.id} trade={trade} />
+        <div className="tu-trade-needs">
+          <h3 className="tu-h3">What {trade.who}’s site has to do</h3>
+          <ul>
+            {trade.needs.map(need => (
+              <li key={need}>{need}</li>
+            ))}
+          </ul>
+        </div>
       </Band>
 
-      <Band className="tu-trade-pages">
+      <Band ground="pale">
+        <ClientExample
+          project={lead}
+          named={!lead.trades.includes(trade.id)}
+          title={asHeading(copy.workTitle)}
+          body={copy.workDescription}
+        />
+        {more.length > 0 && (
+          <div className="tu-wk-more">
+            <h2 className="tu-h2">Also live</h2>
+            <ClientRows projects={more} />
+          </div>
+        )}
+        {also.length > 0 && (
+          <ul className="tu-wk-names">
+            {also.map(project => (
+              <li key={project.slug}>
+                <Link to={studyHref(project)}>{project.name}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Band>
+
+      <Band className="tu-wk-split">
         <div>
-          <Answer as="h2" size="large">
-            {asHeading(copy.needsTitle)}
-          </Answer>
-          <p>{copy.needsDescription}</p>
-          <h3>{asHeading(copy.buildTitle)}</h3>
+          <h2 className="tu-h2">{asHeading(copy.buildTitle)}</h2>
           <p>{copy.buildDescription}</p>
         </div>
-        <ul>
+        <ul className="tu-wk-list">
           {copy.build.map(item => (
             <li key={item.title}>
-              <b>{sentenceCase(item.title)}</b>
+              <h3 className="tu-h3">{sentenceCase(item.title)}</h3>
               <p>{item.body}</p>
             </li>
           ))}
         </ul>
       </Band>
 
-      <ClientExample
-        project={lead}
-        named={!lead.trades.includes(trade.id)}
-        title={asHeading(copy.workTitle)}
-        body={copy.workDescription}
-      />
-      {more.length > 0 && (
-        <ClientRows title="Also live" projects={more} named={projectsOf(alsoLive(trade.id))} />
-      )}
-
-      <Band ground="pale" className="tu-trade-tools">
-        <Question>Does it work with {toolsForTrade(trade)[0].name}?</Question>
-        <div className="tu-trade-answer">
-          <Answer>{copy.toolsTitle}</Answer>
-          <div>
-            <p>{copy.toolsDescription}</p>
-            <ul>
-              {toolsForTrade(trade).map(({ id, name, mark: Mark, wordmark }) => (
-                <li key={id} className={wordmark ? 'is-wordmark' : undefined}>
-                  {Mark && <Mark aria-hidden="true" />}
-                  <span className={wordmark ? 'sr-only' : undefined}>{name}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="tu-trade-small">{TOOL_NOTE}</p>
-          </div>
+      <Band ground="pale" className="tu-wk-split">
+        <div>
+          <h2 className="tu-h2">Does it work with {tools[0].name}?</h2>
+          <h3 className="tu-h3">{copy.toolsTitle}</h3>
+          <p>{copy.toolsDescription}</p>
+        </div>
+        <div>
+          <ul className="tu-trade-tools">
+            {tools.map(({ id, name, mark: Mark, wordmark }) => (
+              <li key={id} className={wordmark ? 'is-wordmark' : undefined}>
+                {Mark && <Mark aria-hidden="true" />}
+                <span className={wordmark ? 'sr-only' : undefined}>{name}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="tu-trade-note">{TOOL_NOTE}</p>
         </div>
       </Band>
 
-      <Band className="tu-trade-start">
-        <Question>
-          <span>I run {exampleFor(trade.id).who}.</span> <span>How do I get a website?</span>
-        </Question>
-        <div className="tu-trade-answer">
-          <Answer>{copy.ctaDescription}</Answer>
-          <RuledList
-            items={LAUNCH_FACTS.map(({ label, value }) => ({ title: label, detail: value }))}
-          />
+      <Band className="tu-wk-split">
+        <div>
+          <h2 className="tu-h2">I run {trade.who}. How do I get a website?</h2>
+          <p>{copy.ctaDescription}</p>
         </div>
+        <RuledList
+          items={LAUNCH_FACTS.map(({ label, value }) => ({ title: label, detail: value }))}
+        />
       </Band>
 
-      <Band ground="navy" className="tu-trade-towns">
-        <h2>{leading} sites, town by town</h2>
-        <p>{copy.townsDescription}</p>
-        <ul>
+      <Band ground="pale" className="tu-wk-split">
+        <div>
+          <h2 className="tu-h2">{leading} sites, town by town</h2>
+          <p>{copy.townsDescription}</p>
+        </div>
+        <ul className="tu-wk-names">
           {townsFor(trade).map(area => (
             <li key={area.slug}>
               <Link to={`/areas/${area.slug}`}>{area.name}</Link>
@@ -187,7 +208,7 @@ export default function IndustryView() {
         </ul>
       </Band>
 
-      <Closing text={`Hi Trenton. I run ${exampleFor(trade.id).who} and I need a website.`} />
+      <Closing text={`Hi Trenton. I run ${trade.who} and I need a website.`} />
     </>
   )
 }

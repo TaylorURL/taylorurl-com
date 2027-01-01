@@ -10,7 +10,8 @@ import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { relatedServices, servicePage } from '@utils/services/ServicePageUtility'
 import BookingExample from './parts/examples/BookingExample'
 import ServiceActions from './parts/ServiceActions'
-import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
+import { ItemAnswer } from './parts/ItemAnswer'
+import StudioServiceLanding from './parts/StudioServiceLanding'
 
 // Has its own view because it must name the payment and booking accounts.
 // ServiceDetailConstants still holds its name, summary and path, so cards, menus and the sitemap need not know.
@@ -68,11 +69,11 @@ const PLATFORM_NOTE =
 function Platforms() {
   return (
     <>
-      <p className="tu-sv-platforms-lead">
+      <p className="tu-sd-platforms-lead">
         Each one is opened in your business’s name and set up inside your own account. Nothing holds
         the site hostage to an account somebody else owns.
       </p>
-      <ul className="tu-sv-platforms">
+      <ul className="tu-sd-platforms">
         {PLATFORMS.map(({ name, mark: Mark }) => (
           <li key={name}>
             {Mark && <Mark aria-hidden="true" />}
@@ -80,7 +81,7 @@ function Platforms() {
           </li>
         ))}
       </ul>
-      <p className="tu-sv-tag">{PLATFORM_NOTE}</p>
+      <p className="tu-sd-note">{PLATFORM_NOTE}</p>
     </>
   )
 }
@@ -179,9 +180,8 @@ export default function OnlineToolsView() {
         lead="A slot booked from a phone at night, an order placed ahead, and the money landing in your account. Built into the site and wired to the software you already run."
         actions={<ServiceActions />}
       />
-      <ServiceLanding
+      <StudioServiceLanding
         covers={COVERS}
-        look="lead"
         sections={SECTIONS}
         example={EXAMPLE}
         cost={QUESTIONS[2]}

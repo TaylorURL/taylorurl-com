@@ -2,7 +2,6 @@
 // result shows.
 export const WEBSITE_DETAIL = {
   'new-website': {
-    look: 'rows',
     closing: 'Hi Trenton. I need a website for my business.',
     title: 'Designed around your business, not a template.',
     description:
@@ -52,8 +51,6 @@ export const WEBSITE_DETAIL = {
   },
 
   redesign: {
-    look: 'pairs',
-    ground: 'navy',
     closing: 'Hi Trenton. My site looks old and I want it rebuilt.',
     title: 'Rebuilt from the frame up.',
     description:
@@ -95,14 +92,12 @@ export const WEBSITE_DETAIL = {
       'One fee to rebuild it, paid once before the work begins, then a monthly to run it. I price it the way I price a new build.',
     example: {
       host: 'faded-barbershop.com',
-      shape: 'phone',
       line: 'Fades, beard shaping, and straight razor shaves on Main Street in Liberty. Friday is the walk-in day, which is the one thing most callers are ringing to find out.',
     },
     related: ['new-website', 'seo', 'care'],
   },
 
   care: {
-    look: 'lead',
     closing: 'Hi Trenton. I need someone to keep my site running.',
     title: 'What the monthly pays for.',
     description:
@@ -149,7 +144,6 @@ export const WEBSITE_DETAIL = {
   },
 
   'ad-tracking': {
-    look: 'pairs',
     closing: 'Hi Trenton. I want to know which ad made the phone ring.',
     title: 'The tracking installed before the first ad runs.',
     description:

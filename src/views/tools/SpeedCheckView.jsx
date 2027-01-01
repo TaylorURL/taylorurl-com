@@ -2,7 +2,6 @@ import { useState } from 'react'
 import CheckProgress from '@components/conversion/CheckProgress'
 import CheckScope from '@components/conversion/CheckScope'
 import SEO from '@components/seo/SEO'
-import { Answer } from '@components/site/Answer'
 import { BrandLogo } from '@components/marks/BrandLogo'
 import { Band } from '@components/site/Band'
 import { ClientShot } from '@components/site/ClientShot'
@@ -24,6 +23,7 @@ import { useHandedOver } from '../../hooks/tools/useHandedOver'
 import { ScoreScale } from './parts/ScoreScale'
 import { SpeedReport, SpeedScore } from './parts/SpeedReading'
 import './tools.css'
+import './speed.css'
 
 const STAGE_LABELS = STAGES.map(stage => stage.label)
 
@@ -230,10 +230,10 @@ export default function SpeedCheckView() {
         <SpeedReport reading={reading} />
       ) : (
         <>
-          <Band ground="navy" className="tu-speed-bands">
-            <Answer as="h2">
+          <Band className="tu-speed-bands">
+            <h2 className="tu-h2">
               Google calls 90 and up good. Every client site I built scores {LOWEST} or better.
-            </Answer>
+            </h2>
             <ScoreScale score={LOWEST} />
             <ul>
               {SHOWN.map(project => (

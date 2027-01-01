@@ -5,12 +5,6 @@ import { PanelBody } from '../../../components/console/PanelBody'
 import { PanelFoot } from '../../../components/console/PanelFoot'
 import { SiteIcon } from '../../../components/console/SiteIcon'
 import { SkeletonRows } from '../../../components/console/SkeletonRows'
-import {
-  CELL_TIGHT,
-  MONO_LABEL,
-  SELECT,
-  TH_TIGHT,
-} from '../../../constants/console/ConsoleTokenConstants'
 import { DOMAIN_NOTE, SEARCHED } from '../../../constants/console/AdminRosterConstants'
 import { nothing } from '../../../utils/console/AdminRosterUtility'
 import { AdminMemberChip } from './AdminMemberChip'
@@ -56,38 +50,36 @@ export function SitesTable({ people, acting, act, ...roll }) {
   return (
     <SitesCard {...roll}>
       <PanelBody>
-        <table className="console-table text-[13px]" aria-busy={loading}>
+        <table className="console-table console-table-stack" aria-busy={loading}>
           <thead>
             <tr>
-              <th scope="col" className={`${TH_TIGHT} w-[34%]`}>
+              <th scope="col" className="w-[34%]">
                 Site
               </th>
-              <th scope="col" className={`${TH_TIGHT} w-[24%]`}>
+              <th scope="col" className="w-[24%]">
                 Owner
               </th>
-              <th scope="col" className={TH_TIGHT}>
-                Readers
-              </th>
+              <th scope="col">Readers</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <SkeletonRows cols={[CELL_TIGHT, CELL_TIGHT, CELL_TIGHT]} rows={5} />
+              <SkeletonRows cols={3} rows={5} />
             ) : shown.length ? (
               shown.map(site => {
                 const key = `site:${site.site_id}`
                 return (
-                  <tr key={site.site_id} className="border-hair-paper border-t align-top">
-                    <td className={CELL_TIGHT}>
+                  <tr key={site.site_id} className="align-top">
+                    <td>
                       <SiteName site={site} />
-                      <span className={`${MONO_LABEL} text-paper-faint block`}>
+                      <span className="text-paper-faint mt-1 block text-[14px]">
                         {(site.origins || []).length} origins
                       </span>
-                      <span className="block break-all font-mono text-[12px] text-paper-soft">
+                      <span className="console-code block break-all text-paper-soft">
                         {site.site_key}
                       </span>
                     </td>
-                    <td className={CELL_TIGHT}>
+                    <td>
                       <select
                         aria-label={`Owner of ${displayDomain(site.name)}`}
                         value={site.owner?.profile_id || ''}
@@ -102,7 +94,7 @@ export function SitesTable({ people, acting, act, ...roll }) {
                             key
                           )
                         }
-                        className={`${SELECT} w-full`}
+                        className="console-select w-full"
                       >
                         <option value="">Nobody</option>
                         {people.map(person => (
@@ -112,7 +104,7 @@ export function SitesTable({ people, acting, act, ...roll }) {
                         ))}
                       </select>
                     </td>
-                    <td className={CELL_TIGHT}>
+                    <td>
                       {site.members.length ? (
                         <div className="flex flex-wrap items-center gap-1.5">
                           {site.members.map(member => (
@@ -135,7 +127,7 @@ export function SitesTable({ people, acting, act, ...roll }) {
                           ))}
                         </div>
                       ) : (
-                        <span className={`${MONO_LABEL} text-paper-faint`}>Nobody yet</span>
+                        <span className="console-label text-paper-faint">Nobody yet</span>
                       )}
                     </td>
                   </tr>
@@ -148,7 +140,7 @@ export function SitesTable({ people, acting, act, ...roll }) {
         </table>
       </PanelBody>
       <PanelFoot>
-        <p className="leading-relaxed">{DOMAIN_NOTE}</p>
+        <p>{DOMAIN_NOTE}</p>
       </PanelFoot>
     </SitesCard>
   )
@@ -159,30 +151,30 @@ export function SitesRoll(roll) {
   return (
     <SitesCard {...roll}>
       <PanelBody>
-        <table className="console-table text-[13px]" aria-busy={loading}>
+        <table className="console-table" aria-busy={loading}>
           <thead>
             <tr>
-              <th scope="col" className={`${TH_TIGHT} w-[48%]`}>
+              <th scope="col" className="w-[44%]">
                 Site
               </th>
-              <th scope="col" className={`${TH_TIGHT} w-[32%]`}>
+              <th scope="col" className="w-[32%]">
                 Owner
               </th>
-              <th scope="col" className={`${TH_TIGHT} w-[20%] text-right`}>
+              <th scope="col" className="is-end w-[24%]">
                 Readers
               </th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <SkeletonRows cols={[CELL_TIGHT, CELL_TIGHT, CELL_TIGHT]} rows={5} />
+              <SkeletonRows cols={3} rows={5} />
             ) : shown.length ? (
               shown.map(site => (
-                <tr key={site.site_id} className="border-hair-paper border-t">
-                  <td className={CELL_TIGHT}>
+                <tr key={site.site_id}>
+                  <td>
                     <SiteName site={site} />
                   </td>
-                  <td className={CELL_TIGHT}>
+                  <td>
                     {site.owner ? (
                       <span className="block truncate" title={site.owner.email}>
                         {site.owner.full_name || site.owner.email}
@@ -192,7 +184,7 @@ export function SitesRoll(roll) {
                     )}
                   </td>
                   <td
-                    className={`${CELL_TIGHT} text-right font-mono tabular-nums ${site.members.length ? 'text-ink-paper' : 'text-paper-faint'}`}
+                    className={`is-end ${site.members.length ? 'text-ink-paper' : 'text-paper-faint'}`}
                   >
                     {site.members.length}
                   </td>

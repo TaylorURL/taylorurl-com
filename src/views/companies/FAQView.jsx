@@ -5,14 +5,10 @@ import { Band } from '@components/site/Band'
 import { ClientShot } from '@components/site/ClientShot'
 import { Closing } from '@components/site/Closing'
 import { Fields } from '@components/site/Fields'
-import { Message } from '@components/site/Message'
 import { Opening } from '@components/site/Opening'
-import { Question } from '@components/site/Question'
 import SEO from '@components/seo/SEO'
-import { ABOUT } from '@constants/pages/AboutConstants'
 import { PORTFOLIO_AVERAGES, PORTFOLIO_PROJECTS } from '@constants/portfolio/PortfolioConstants'
 import { breadcrumbSchema, faqSchema } from '@utils/seo/SchemaUtility'
-import { retryable } from '@services/loading/RetryImageService'
 import './FAQ.css'
 
 const FAQ_CATEGORIES = [
@@ -92,7 +88,7 @@ const FAQ_CATEGORIES = [
 const ALL = FAQ_CATEGORIES.flatMap(category => category.questions)
 
 /** Words offered under the box. Each is in at least one answer. */
-const TRIES = ['cost', 'how long', 'photos', 'domain', 'WordPress', 'monthly']
+const TRIES = ['Cost', 'How Long', 'Photos', 'Domain', 'WordPress', 'Monthly']
 
 const wordsOf = typed => typed.toLowerCase().replaceAll("'", '’').split(/\s+/).filter(Boolean)
 
@@ -101,51 +97,30 @@ const holds = ({ q, a }, words) => {
   return words.every(word => text.includes(word))
 }
 
-// The sites named in the answer on who they are for.
+const WHO_FOR = 'Who do you build websites for?'
+
+// The sites named in the answer to it.
 const NAMED = [
-  ['faded-barber-shop', 'phone'],
-  ['impressiva-printing'],
-  ['dylan-jordan-real-estate'],
-  ['dickinson-bayou-fleeting'],
-  ['setx-football'],
-].map(([slug, shape]) => ({ shape, project: PORTFOLIO_PROJECTS.find(site => site.slug === slug) }))
+  'faded-barber-shop',
+  'impressiva-printing',
+  'dylan-jordan-real-estate',
+  'dickinson-bayou-fleeting',
+  'setx-football',
+].map(slug => PORTFOLIO_PROJECTS.find(site => site.slug === slug))
 
 function NamedSites() {
   return (
     <ul className="tu-faq-sites">
-      {NAMED.map(({ project, shape }) => (
+      {NAMED.map(project => (
         <li key={project.slug}>
           <Link to={`/portfolio/${project.slug}`}>
-            <ClientShot project={project} shape={shape} sizes="(min-width: 900px) 36vw, 100vw" />
+            <ClientShot project={project} sizes="(min-width: 900px) 240px, 50vw" />
             <span>{project.name}</span>
           </Link>
         </li>
       ))}
     </ul>
   )
-}
-
-function Me() {
-  return (
-    <img
-      className="tu-faq-me"
-      src="/images/trenton-taylor-photo-720.webp"
-      srcSet="/images/trenton-taylor-photo-720.webp 720w, /images/trenton-taylor-photo-1440.webp 1440w"
-      sizes="(min-width: 900px) 60vw, 180vw"
-      alt={ABOUT.photo.alt}
-      width="1440"
-      height="786"
-      loading="lazy"
-      decoding="async"
-      {...retryable()}
-    />
-  )
-}
-
-/** The picture that belongs to an answer, by its question. */
-const PICTURES = {
-  'Who do you build websites for?': NamedSites,
-  'How is this different from working with an agency?': Me,
 }
 
 /** The text with every looked-for word marked. */
@@ -233,38 +208,29 @@ export default function FAQView() {
             ground={title === FAQ_CATEGORIES[1].title ? 'pale' : 'white'}
             className="tu-faq-group"
           >
-            <h2>{title}</h2>
+            <h2 className="tu-h2">{title}</h2>
             <ul>
-              {questions.map(({ q, a }) => {
-                const Picture = PICTURES[q]
-                return (
-                  <li key={q} className={q === ALL[0].q ? 'tu-faq-first' : undefined}>
-                    {q === ALL[0].q ? (
-                      <Question as="h3">
-                        <Marked words={words}>{q}</Marked>
-                      </Question>
-                    ) : (
-                      <Message as="h3" size="large">
-                        <Marked words={words}>{q}</Marked>
-                      </Message>
-                    )}
-                    <p>
-                      <Marked words={words}>{a}</Marked>
-                    </p>
-                    {Picture && <Picture />}
-                  </li>
-                )
-              })}
+              {questions.map(({ q, a }) => (
+                <li key={q}>
+                  <h3 className="tu-h3">
+                    <Marked words={words}>{q}</Marked>
+                  </h3>
+                  <p>
+                    <Marked words={words}>{a}</Marked>
+                  </p>
+                  {q === WHO_FOR && <NamedSites />}
+                </li>
+              ))}
             </ul>
           </Band>
         ))}
         {!found && (
           <Band className="tu-faq-group">
-            <h2>Nothing here says that.</h2>
+            <h2 className="tu-h2">Nothing here says that.</h2>
             <div className="tu-acts mt-8">
-              <ActionLink href="#text-me">Ask me instead</ActionLink>
+              <ActionLink href="#text-me">Ask Me Instead</ActionLink>
               <button type="button" className="tu-act is-text" onClick={() => setTyped('')}>
-                Show every question
+                Show Every Question
               </button>
             </div>
           </Band>

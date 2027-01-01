@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import SEO from '@components/seo/SEO'
 import SendButton from '@components/conversion/SendButton'
-import { CallLink } from '@components/site/CallLink'
 import { Fields } from '@components/site/Fields'
 import { Message } from '@components/site/Message'
 import { Opening } from '@components/site/Opening'
+import { PhoneLink } from '@components/site/PhoneLink'
 import { useToast } from '@hooks/chrome/useToast'
 import { useFormFields } from '@hooks/forms/useFormFields'
-import {
-  COMPANY_PHONE,
-  CONTACT_METHODS,
-  DEFAULT_CONTACT_METHOD,
-} from '@constants/navigation/NavigationConstants'
+import { CONTACT_METHODS, DEFAULT_CONTACT_METHOD } from '@constants/navigation/NavigationConstants'
 import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
 import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { START_ADD_ONS, START_SERVICES } from '@constants/pages/ServiceConstants'
@@ -65,7 +61,6 @@ export default function StartView() {
   const { fields, setFields, errors, setErrors, change } = useFormFields(EMPTY)
   const [status, setStatus] = useState('idle')
   const [addOns, setAddOns] = useState([])
-  const [newest, setNewest] = useState('')
   const form = useRef(null)
 
   // Whatever was picked or typed before the scripts arrived is still in the boxes, so it is read back.
@@ -82,7 +77,6 @@ export default function StartView() {
   const toggleAddOn = name => {
     const on = !addOns.includes(name)
     setAddOns(held => (on ? [...held, name] : held.filter(picked => picked !== name)))
-    setNewest(on ? name : '')
   }
 
   const faultIn = held => {
@@ -168,7 +162,7 @@ export default function StartView() {
         className="tu-start"
         title="Tell me what you need."
         lead="I reply with a written plan and price, usually within the hour."
-        actions={<CallLink place="start">Rather talk? Call or text {COMPANY_PHONE}</CallLink>}
+        actions={<PhoneLink place="start" />}
       >
         {status === 'sent' ? (
           <div role="status" ref={node => node?.scrollIntoView({ block: 'center' })}>
@@ -191,10 +185,7 @@ export default function StartView() {
                         id={index === 0 ? 'service' : undefined}
                         name="service"
                         checked={fields.service === service.name}
-                        onChange={event => {
-                          change(event)
-                          setNewest(service.name)
-                        }}
+                        onChange={change}
                       />
                     ))}
                   </div>
@@ -222,10 +213,7 @@ export default function StartView() {
                   </fieldset>
                 )}
               </div>
-              <StartPicked
-                picks={fields.service ? [fields.service, ...addOns] : addOns}
-                newest={newest}
-              />
+              <StartPicked picks={fields.service ? [fields.service, ...addOns] : addOns} />
             </div>
 
             <div className="tu-start-you" id="your-details">

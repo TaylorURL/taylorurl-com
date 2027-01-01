@@ -1,14 +1,13 @@
 /* A bill: one column, black on white, the amount due the largest thing on it. */
 .tu-pay {
-  min-height: calc(100dvh - 72px);
-  padding-top: clamp(28px, 3.17vw, 46px);
+  min-height: min(620px, calc(100dvh - var(--nav-height)));
 }
 .tu-pay > * {
   max-width: 760px;
   margin-inline: auto;
 }
 .tu-pay h1 {
-  font-size: clamp(32px, 3.24vw, 44px);
+  font-size: clamp(34px, 3.35vw, 48px);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.025em;
@@ -21,9 +20,9 @@
   margin-top: 33px;
 }
 .tu-pay :is(h2, legend) {
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 .tu-pay-lines {
@@ -92,7 +91,7 @@ label > .tu-pay-line {
   letter-spacing: -0.02em;
 }
 .tu-pay-today b {
-  font-size: clamp(43px, 4.87vw, 56px);
+  font-size: clamp(38px, 3.9vw, 52px);
   line-height: 1.08;
   letter-spacing: -0.025em;
 }
@@ -128,18 +127,17 @@ label > .tu-pay-line {
 }
 .tu-pay-due .tu-act {
   width: 100%;
-  min-height: 55px;
+  min-height: 52px;
   margin-top: 25px;
-  font-size: 23px;
+  font-size: 18px;
 }
 .tu-pay-refused {
   margin-top: 14px;
   color: #b3151f;
   font-weight: 600;
 }
-.tu-pay.is-notice h1 {
-  padding-top: 26px;
-  border-top: 2px solid var(--tu-ink);
+.tu-pay.is-notice > * {
+  margin-inline: 0;
 }
 .tu-pay.is-notice .tu-pay-lead {
   max-width: 760px;

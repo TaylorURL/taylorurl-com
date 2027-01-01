@@ -15,12 +15,6 @@ import { SkeletonRows } from '../../../../components/console/SkeletonRows'
 import { ViewNav } from '../../../../components/console/ViewNav'
 import { Figures } from '../../parts/Figures'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
-import {
-  CELL_TIGHT,
-  MONO_LABEL,
-  QUIET,
-  TH_TIGHT,
-} from '../../../../constants/console/ConsoleTokenConstants'
 
 // Read-only on purpose: the endpoint has no verb that can void, refund, cancel or charge.
 
@@ -29,9 +23,12 @@ const VIEWS = [
   { key: 'payments', label: 'Payments' },
 ]
 
-// Email hides first (the client is already named), then the paid total; fee and standing always stay.
+// On a phone a client is one cell holding the fee and the standing; the rest arrive as there is room.
 const HIDE_SM = 'hidden sm:table-cell'
 const HIDE_LG = 'hidden lg:table-cell'
+const HIDE_XL = 'hidden xl:table-cell'
+// Gives its room to the two columns that arrive at 1024px, and returns at 1280px.
+const ADDRESS = 'hidden sm:table-cell lg:hidden xl:table-cell'
 
 function money(cents, { cents: showCents = true } = {}) {
   if (cents === null || cents === undefined || !Number.isFinite(cents)) return '—'
@@ -78,39 +75,65 @@ const KIND_LABEL = {
   other: 'Other',
 }
 
+// The face's even figures come with wide commas and stops, so those are set at their own width.
+function Sum({ text }) {
+  return text.split(/([,.])/).map((piece, at) =>
+    at % 2 ? (
+      <span key={at} className="normal-nums">
+        {piece}
+      </span>
+    ) : (
+      piece
+    )
+  )
+}
+
 function ClientRow({ client }) {
   const state = standing(client.arrangement)
   return (
     <>
-      <tr className="border-hair-paper border-t align-top">
-        <td className={CELL_TIGHT}>
-          <span className="block truncate font-medium">
-            {client.business || client.name || client.email}
+      <tr className="align-top">
+        <td>
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate font-semibold">
+              {client.business || client.name || client.email}
+            </span>
+            <span className="sm:hidden">
+              <Badge tone={state.tone}>{state.label}</Badge>
+            </span>
           </span>
           {client.name && client.business && client.name !== client.business && (
-            <span className="text-paper-faint block truncate text-[12px]">{client.name}</span>
+            <span className="text-paper-faint block truncate text-[14px]">{client.name}</span>
           )}
+          {client.email && (
+            <span className="hidden truncate text-[14px] text-paper-soft lg:block xl:hidden">
+              {client.email}
+            </span>
+          )}
+          <span className="mt-0.5 block sm:hidden">
+            {fee(client.arrangement)}
+            {client.setup ? `, ${money(client.setup.cents)} up front` : ''}
+          </span>
         </td>
-        <td className={`${CELL_TIGHT} ${HIDE_SM}`}>
-          <span className="block truncate text-[13px] text-paper-soft">{client.email}</span>
+        <td className={ADDRESS}>
+          <span className="block truncate text-[15px] text-paper-soft">{client.email}</span>
         </td>
-        <td className={`${CELL_TIGHT} tabular-nums`}>{fee(client.arrangement)}</td>
-        <td className={CELL_TIGHT}>
+        <td className={HIDE_SM}>{fee(client.arrangement)}</td>
+        <td className={HIDE_SM}>
           <Badge tone={state.tone}>{state.label}</Badge>
         </td>
-        <td className={`${CELL_TIGHT} tabular-nums`}>{money(client.setup?.cents ?? null)}</td>
-        <td className={`${CELL_TIGHT} ${HIDE_LG} tabular-nums`}>
-          {day(client.arrangement?.nextAt)}
+        <td className={`${HIDE_SM} is-end`}>
+          <Sum text={money(client.setup?.cents ?? null)} />
         </td>
-        <td className={`${CELL_TIGHT} ${HIDE_LG} tabular-nums`}>{money(client.paidCents)}</td>
+        <td className={`${HIDE_LG}`}>{day(client.arrangement?.nextAt)}</td>
+        <td className={`${HIDE_LG} is-end font-semibold`}>
+          <Sum text={money(client.paidCents)} />
+        </td>
       </tr>
       {client.troubles.map(trouble => (
-        <tr key={trouble.code} className="align-top">
-          <td className="px-3 pb-3" colSpan={7}>
-            <p className="console-trouble">
-              <span aria-hidden="true" className="console-trouble-mark" />
-              {trouble.note}
-            </p>
+        <tr key={trouble.code} className="console-table-more">
+          <td colSpan={7}>
+            <p className="console-trouble">{trouble.note}</p>
           </td>
         </tr>
       ))}
@@ -123,37 +146,27 @@ function Subscribers({ clients, loading, area }) {
     <Panel
       title="Subscribers"
       area={area}
-      aside={
-        <span className={`${MONO_LABEL} text-paper-faint`}>
-          {loading ? '' : `${clients.length} in the record`}
-        </span>
-      }
+      aside={<span>{loading ? '' : `${clients.length} in the record`}</span>}
     >
       <PanelBody>
-        <table className="console-table">
+        <table className="console-table tabular-nums">
           <thead>
             <tr>
-              <th className={TH_TIGHT}>Client</th>
-              <th className={`${TH_TIGHT} ${HIDE_SM}`}>Address</th>
-              <th className={TH_TIGHT}>Pays</th>
-              <th className={TH_TIGHT}>Standing</th>
-              <th className={TH_TIGHT}>Up Front</th>
-              <th className={`${TH_TIGHT} ${HIDE_LG}`}>Next Charge</th>
-              <th className={`${TH_TIGHT} ${HIDE_LG}`}>Paid To Date</th>
+              {/* The widths fill the row at each size: a trouble line spans all seven columns, so any
+                  width left over would go to the hidden ones. */}
+              <th className="w-full sm:w-[27%] lg:w-[25%] xl:w-[21%]">Client</th>
+              <th className={`${ADDRESS} w-[24%] xl:w-[18%]`}>Address</th>
+              <th className={`${HIDE_SM} w-[18%] xl:w-[14%]`}>Pays</th>
+              <th className={`${HIDE_SM} w-[16%] lg:w-[15%] xl:w-[12%]`}>Standing</th>
+              <th className={`${HIDE_SM} is-end w-[15%] lg:w-[13%] xl:w-[11%]`}>Up Front</th>
+              <th className={`${HIDE_LG} w-[14%] xl:w-[12%]`}>Next Charge</th>
+              <th className={`${HIDE_LG} is-end w-[15%] xl:w-[12%]`}>Paid To Date</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <SkeletonRows
-                cols={[
-                  'px-3',
-                  `px-3 ${HIDE_SM}`,
-                  'px-3',
-                  'px-3',
-                  'px-3',
-                  `px-3 ${HIDE_LG}`,
-                  `px-3 ${HIDE_LG}`,
-                ]}
+                cols={['', ADDRESS, HIDE_SM, HIDE_SM, HIDE_SM, HIDE_LG, HIDE_LG]}
                 rows={6}
               />
             ) : clients.length ? (
@@ -177,53 +190,52 @@ function Payments({ payments, loading, area }) {
     <Panel
       title="Payments"
       area={area}
-      aside={
-        <span className={`${MONO_LABEL} text-paper-faint`}>
-          {loading ? '' : `${payments.length} in the record`}
-        </span>
-      }
+      aside={<span>{loading ? '' : `${payments.length} in the record`}</span>}
     >
       <PanelBody>
-        <table className="console-table">
+        <table className="console-table tabular-nums">
           <thead>
             <tr>
-              <th className={TH_TIGHT}>Date</th>
-              <th className={TH_TIGHT}>Client</th>
-              <th className={TH_TIGHT}>For</th>
-              <th className={`${TH_TIGHT} ${HIDE_LG}`}>Lines</th>
-              <th className={TH_TIGHT}>Amount</th>
-              <th className={`${TH_TIGHT} ${HIDE_SM}`}>State</th>
+              <th className="w-[7.25rem]">Date</th>
+              <th className="sm:w-[24%]">Client</th>
+              <th className={HIDE_SM}>For</th>
+              <th className={`${HIDE_XL} w-[30%]`}>Lines</th>
+              <th className="is-end w-[6.5rem]">Amount</th>
+              <th className={`${HIDE_SM} w-[8.5rem]`}>State</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <SkeletonRows
-                cols={['px-3', 'px-3', 'px-3', `px-3 ${HIDE_LG}`, 'px-3', `px-3 ${HIDE_SM}`]}
-                rows={10}
-              />
+              <SkeletonRows cols={['', '', HIDE_SM, HIDE_XL, '', HIDE_SM]} rows={10} />
             ) : payments.length ? (
               payments.map(payment => (
-                <tr key={payment.id} className="border-hair-paper border-t">
-                  <td className={`${CELL_TIGHT} whitespace-nowrap tabular-nums`}>
-                    {day(payment.at)}
-                  </td>
-                  <td className={CELL_TIGHT}>
+                <tr key={payment.id} className="align-top">
+                  <td className="whitespace-nowrap">{day(payment.at)}</td>
+                  <td>
                     <span className="block truncate">
                       {payment.business || payment.name || payment.key}
                     </span>
+                    <span className="text-paper-faint block text-[14px] sm:hidden">
+                      {KIND_LABEL[payment.kind] || payment.kind}
+                      {payment.status !== 'paid' && (
+                        <b className="block font-semibold text-[color:var(--warn)]">Outstanding</b>
+                      )}
+                    </span>
                   </td>
-                  <td className={CELL_TIGHT}>
+                  <td className={HIDE_SM}>
                     <Badge tone={payment.kind === 'setup' ? 'accent' : 'plain'}>
                       {KIND_LABEL[payment.kind] || payment.kind}
                     </Badge>
                   </td>
-                  <td className={`${CELL_TIGHT} ${HIDE_LG}`}>
-                    <span className="block truncate text-[13px] text-paper-soft">
+                  <td className={HIDE_XL}>
+                    <span className="block truncate text-[15px] text-paper-soft">
                       {payment.description}
                     </span>
                   </td>
-                  <td className={`${CELL_TIGHT} tabular-nums`}>{money(payment.cents)}</td>
-                  <td className={`${CELL_TIGHT} ${HIDE_SM}`}>
+                  <td className="is-end font-semibold">
+                    <Sum text={money(payment.cents)} />
+                  </td>
+                  <td className={HIDE_SM}>
                     <Badge tone={payment.status === 'paid' ? 'good' : 'warn'}>
                       {payment.status === 'paid' ? 'Paid' : 'Outstanding'}
                     </Badge>
@@ -422,11 +434,11 @@ export default function PaymentsView() {
 
   return (
     <ConsolePage areas={['stats', 'views', 'work']} rows="auto auto minmax(0,1fr)">
-      <Area area="stats">
+      <Area area="stats" spaced>
         <ConsoleError>{error}</ConsoleError>
 
         {data && !data.complete && (
-          <SectionNotice>
+          <SectionNotice title="Part of the Account">
             Stripe holds more than was read in one pass, so these figures cover part of the account
             rather than all of it.
           </SectionNotice>
@@ -436,7 +448,7 @@ export default function PaymentsView() {
       </Area>
 
       <Area area="views">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <ViewNav
             views={[
               { key: 'subscribers', label: 'Subscribers', count: clients.length, loading },
@@ -449,7 +461,7 @@ export default function PaymentsView() {
           {view === 'subscribers' && (
             <button
               type="button"
-              className={QUIET}
+              className="console-quiet is-small order-first sm:order-none"
               aria-pressed={troubledOnly}
               onClick={() => setTroubledOnly(one => !one)}
             >

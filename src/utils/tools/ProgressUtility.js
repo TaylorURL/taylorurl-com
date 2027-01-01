@@ -12,7 +12,7 @@ export const STAGES = [
 export const TICK_MS = 250
 
 /** A run is drawn on a minute, which most of them finish inside. */
-export const MINUTE_MS = 60_000
+const MINUTE_MS = 60_000
 
 /** How far along the scale the hand may get before the scale grows. */
 const FURTHEST = 0.8

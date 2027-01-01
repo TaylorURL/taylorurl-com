@@ -32,3 +32,25 @@
   --tu-act-hi: var(--tu-blue);
   --tu-act-hi-ink: #fff;
 }
+
+/* ---- taylorurl.com: on the pale ground every page opens on ---- */
+
+.is-studio .tu-lost {
+  min-height: min(620px, calc(100dvh - var(--nav-height)));
+  align-content: center;
+}
+.is-studio .tu-lost-bar {
+  max-width: 560px;
+  border: 1px solid var(--tu-line);
+  color: var(--tu-navy);
+  font-size: clamp(20px, 2vw, 26px);
+}
+.is-studio .tu-lost-bar i {
+  max-width: 3px;
+  background: var(--tu-blue);
+}
+.is-studio .tu-lost .tu-act.is-fill {
+  --tu-act: var(--tu-blue);
+  --tu-act-ink: #fff;
+  --tu-act-hi: var(--tu-navy);
+}

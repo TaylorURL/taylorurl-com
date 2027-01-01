@@ -1,0 +1,245 @@
+/* Client sites and the ruled sections around them, on the work, town and trade pages. */
+
+/* ---- A heading on the left, its rows or words on the right ---- */
+
+.tu-wk-split {
+  display: grid;
+  gap: 24px;
+}
+.tu-wk-split > * {
+  min-width: 0;
+}
+.tu-wk-split > :first-child > p {
+  max-width: 34em;
+  margin-top: 12px;
+  color: var(--tu-soft);
+}
+.tu-wk-split > :first-child > .tu-h3 {
+  margin-top: 28px;
+}
+.tu-wk-split > :first-child > .tu-h3 + p {
+  margin-top: 6px;
+}
+.tu-wk-words {
+  display: grid;
+  max-width: 42em;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .tu-wk-split {
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+    gap: 64px;
+  }
+}
+
+/* ---- Rows of a title and the words under it ---- */
+
+.tu-wk-list > li {
+  padding: 18px 0;
+  border-top: 1px solid var(--tu-line);
+}
+.tu-wk-list > li:last-child {
+  border-bottom: 1px solid var(--tu-line);
+}
+.tu-wk-list p {
+  max-width: 42em;
+  margin-top: 6px;
+  color: var(--tu-soft);
+}
+
+/* ---- A client's site ---- */
+
+.tu-wk-shot {
+  display: block;
+  min-width: 0;
+}
+.tu-wk-shot .tu-shot {
+  border: 1px solid var(--tu-line);
+}
+.tu-wk-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 28px;
+}
+.tu-wk-live {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 4px;
+  color: var(--tu-soft);
+  overflow-wrap: anywhere;
+}
+.tu-wk-live svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.tu-wk-live:hover,
+.tu-wk-who a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+/* On a phone the two links share a line, which a long address would break. */
+.tu-wk-address {
+  display: none;
+}
+@media (min-width: 900px) {
+  .tu-wk-address {
+    display: inline;
+  }
+  .tu-wk-visit {
+    display: none;
+  }
+}
+
+/* ---- One to a row ---- */
+
+.tu-wk-first {
+  padding-top: 0;
+}
+.tu-wk-first .tu-wk-rows > li:first-child {
+  border-top: 0;
+}
+
+.tu-wk-rows > li {
+  display: grid;
+  grid-template:
+    'shot shot'
+    'who offer'
+    'does does' / minmax(0, 1fr) auto;
+  gap: 0 20px;
+  padding: 24px 0 14px;
+  border-top: 1px solid var(--tu-line);
+}
+.tu-wk-rows > li:last-child {
+  border-bottom: 1px solid var(--tu-line);
+}
+.tu-wk-rows .tu-wk-shot {
+  grid-area: shot;
+  margin-bottom: 16px;
+}
+.tu-wk-who {
+  grid-area: who;
+}
+.tu-wk-who p,
+.tu-wk-offer {
+  color: var(--tu-soft);
+}
+.tu-wk-who a {
+  display: inline-block;
+  padding-block: 2px;
+}
+.tu-wk-offer {
+  grid-area: offer;
+  max-width: 9em;
+  line-height: 1.3;
+  text-align: right;
+}
+.tu-wk-offer b {
+  display: block;
+  color: var(--tu-ink);
+  font-size: 25px;
+  font-weight: 620;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+}
+.tu-wk-does {
+  grid-area: does;
+  padding-top: 10px;
+}
+.tu-wk-does p {
+  max-width: 34em;
+}
+.tu-wk-does .tu-wk-links {
+  margin-top: 6px;
+}
+@media (min-width: 900px) {
+  .tu-wk-rows > li {
+    grid-template:
+      'shot who offer' auto
+      'shot does offer' 1fr / 360px minmax(0, 1fr) auto;
+    gap: 0 40px;
+    padding-block: 28px;
+  }
+  .tu-wk-rows .tu-wk-shot {
+    margin: 0;
+  }
+  .tu-wk-who .tu-h3 {
+    font-size: 22px;
+  }
+  .tu-wk-does {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tu-wk-does .tu-wk-links {
+    margin-bottom: -10px;
+  }
+  .tu-wk-offer b {
+    font-size: 28px;
+  }
+}
+
+/* ---- One, large ---- */
+
+.tu-wk-example {
+  display: grid;
+  gap: 24px;
+}
+.tu-wk-example > div > p {
+  max-width: 34em;
+  margin-top: 12px;
+  color: var(--tu-soft);
+}
+.tu-wk-example .tu-h3 {
+  margin-top: 24px;
+}
+.tu-wk-example .tu-h3 + p {
+  margin-top: 0;
+}
+.tu-wk-example .tu-wk-links {
+  margin-top: 14px;
+}
+@media (min-width: 900px) {
+  .tu-wk-example {
+    grid-template-columns: 7fr 5fr;
+    align-items: center;
+    gap: 56px;
+  }
+}
+.tu-wk-more {
+  margin-top: clamp(36px, 4vw, 56px);
+}
+.tu-wk-more .tu-h2 {
+  margin-bottom: 20px;
+}
+
+/* ---- Names in a line, each a link ---- */
+
+.tu-wk-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+.tu-wk-names a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--tu-blue);
+  font-weight: 620;
+}
+.tu-wk-names a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.tu-wk-words a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
