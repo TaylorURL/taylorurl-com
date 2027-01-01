@@ -17,7 +17,9 @@ import SystemsExample from './parts/examples/SystemsExample'
 import TradesExample from './parts/examples/TradesExample'
 import TrailExample from './parts/examples/TrailExample'
 import ServiceActions from './parts/ServiceActions'
-import ServiceLanding, { ItemAnswer } from './parts/ServiceLanding'
+import { ItemAnswer } from './parts/ItemAnswer'
+import ServiceLanding from './parts/ServiceLanding'
+import StudioServiceLanding from './parts/StudioServiceLanding'
 import { IS_SECOND_SITE, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 const STUDIO = {
@@ -46,6 +48,7 @@ const SECOND_SITE = {
 }
 
 const DOC = IS_SECOND_SITE ? SECOND_SITE : STUDIO
+const Landing = IS_SECOND_SITE ? ServiceLanding : StudioServiceLanding
 
 // Checked against the route table so a hand-typed link must be a real page.
 const PROCESS = DOC.process && serves(DOC.process.to) ? DOC.process : null
@@ -115,11 +118,9 @@ export default function ServiceDetailView() {
         actions={<ServiceActions />}
         uses={page.uses}
       />
-      <ServiceLanding
+      <Landing
         covers={page.covers}
         coversTitle={page.coversTitle}
-        look={page.look}
-        ground={page.ground}
         sections={(page.sections ?? []).filter(section => section.as !== 'question')}
         example={page.example}
         cost={{ q: ask.running, a: page.running }}

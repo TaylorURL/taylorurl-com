@@ -61,10 +61,6 @@ export default function Layout() {
   const isAuth = ACCOUNT_VIEWS.some(key => views.includes(key))
   const bare = isConsole || isAuth
 
-  useEffect(() => {
-    document.querySelector('meta[name="theme-color"]').content = isConsole ? '#141413' : '#ffffff'
-  }, [isConsole])
-
   const mainRef = useRef(null)
   // Holds the deferred pieces until hydration. The prerender resolves lazy imports once per process,
   // so ungated they would appear on some prerendered pages and break hydration.
@@ -113,7 +109,9 @@ export default function Layout() {
   }, [])
 
   return (
-    <div className={`min-h-dvh text-ink-paper ${isConsole ? '' : 'tu-shell'}`.trim()}>
+    <div
+      className={`min-h-dvh text-ink-paper ${isConsole ? '' : IS_SECOND_SITE ? 'tu-shell' : 'tu-shell is-studio'}`.trim()}
+    >
       {IS_SECOND_SITE && (
         <style href="taylorwebsite" precedence="site">
           {secondLook}

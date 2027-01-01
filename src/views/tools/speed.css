@@ -1,0 +1,291 @@
+/* The speed check: the form, the score and the report. */
+
+.tu-opening.tu-speed-top.is-working.is-span h1 {
+  color: var(--tu-soft);
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+.tu-opening.tu-speed-top.is-working .tu-opening-with {
+  margin-top: 16px;
+}
+.tu-speed-run .tu-act {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .tu-speed-form {
+    grid-template-columns: 1fr 1fr auto;
+    gap: 20px;
+  }
+  /* The button lines up with the fields, under where their labels are. */
+  .tu-speed-run {
+    max-width: 220px;
+    padding-top: 32px;
+  }
+}
+
+/* ---- The score ---- */
+
+.tu-speed-score {
+  display: grid;
+  gap: 16px;
+}
+.tu-speed-figure {
+  font-size: clamp(72px, 7vw, 104px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.tu-speed-figure.is-none {
+  font-size: clamp(34px, 3.35vw, 48px);
+  letter-spacing: -0.025em;
+}
+.tu-speed-figure:focus {
+  outline: none;
+}
+.tu-speed-host {
+  margin-bottom: 4px;
+  color: var(--tu-soft);
+  overflow-wrap: anywhere;
+}
+.tu-speed-score .tu-answer {
+  font-size: 20px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.tu-speed-score .tu-act {
+  margin-top: 18px;
+}
+@media (min-width: 900px) {
+  .tu-speed-score {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+  }
+}
+
+/* ---- Google's scale: three stretches of one bar, each with its name under it ---- */
+
+.tu-scale {
+  margin-top: 36px;
+}
+.tu-scale > div {
+  position: relative;
+  display: flex;
+  gap: 2px;
+}
+.tu-scale div div {
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 10px solid #b9c6dc;
+  font-weight: 620;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.tu-scale div div:nth-child(2) {
+  border-top-color: #7f9bd0;
+}
+.tu-scale div div:nth-child(3) {
+  display: grid;
+  justify-content: end;
+  border-top-color: var(--tu-blue);
+}
+.tu-scale small {
+  display: block;
+  color: var(--tu-soft);
+  font-size: 16px;
+  font-weight: 400;
+}
+.tu-scale b {
+  position: absolute;
+  top: -7px;
+  width: 6px;
+  height: 24px;
+  margin-left: -3px;
+  background: var(--tu-mark);
+  box-shadow: 0 0 0 1px var(--tu-navy);
+}
+
+/* ---- Before a check: clients and their scores ---- */
+
+.tu-speed-bands ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 260px));
+  gap: 16px clamp(16px, 6vw, 88px);
+  margin-top: 36px;
+}
+.tu-speed-bands .tu-shot {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--tu-line);
+}
+.tu-speed-bands li p {
+  margin-top: 10px;
+  line-height: 1.3;
+}
+.tu-speed-bands li b {
+  display: block;
+  font-size: 20px;
+}
+
+/* ---- What to fix ---- */
+
+.tu-fixes ol {
+  margin-top: 24px;
+}
+.tu-fixes li {
+  padding: 14px 0;
+  border-top: 1px solid var(--tu-line);
+}
+.tu-fixes h3 {
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 1.25;
+}
+.tu-fixes li p {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding-right: 4em;
+}
+.tu-fixes li i {
+  height: 8px;
+  flex: none;
+  background: var(--tu-blue);
+}
+.tu-fixes-short {
+  max-width: 40em;
+  margin-top: 16px;
+}
+@media (min-width: 900px) {
+  .tu-fixes li {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    gap: 28px;
+  }
+  .tu-fixes li p {
+    margin: 0;
+  }
+}
+
+/* ---- The frames ---- */
+
+.tu-film ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+.tu-film img {
+  width: 100%;
+  height: auto;
+  background: #fff;
+}
+.tu-film li > span {
+  display: block;
+  margin-top: 8px;
+  font-size: 16px;
+}
+.tu-film .is-marked img {
+  outline: 3px solid var(--tu-mark);
+}
+.tu-film .is-marked > span {
+  color: var(--tu-mark);
+  font-weight: 620;
+}
+.tu-film > p {
+  max-width: 44em;
+  margin-top: 24px;
+  color: var(--tu-soft);
+}
+@media (min-width: 900px) {
+  .tu-film ol {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+  }
+}
+
+/* ---- The whole report ---- */
+
+.tu-report > :is(dl, div, figure) {
+  margin-top: 28px;
+}
+.tu-report-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.tu-report-scores div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid var(--tu-line);
+}
+.tu-report-scores dt {
+  color: var(--tu-soft);
+  line-height: 1.3;
+}
+.tu-report-scores dd {
+  font-size: 36px;
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.tu-report-scores .is-none {
+  font-size: 20px;
+  letter-spacing: 0;
+}
+.tu-report h3 {
+  font-size: 20px;
+  font-weight: 620;
+}
+.tu-report-times {
+  margin-top: 8px;
+}
+.tu-report-times div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tu-line);
+}
+.tu-report-times dd {
+  font-weight: 620;
+}
+.tu-report p {
+  margin-top: 20px;
+}
+.tu-report a {
+  color: var(--tu-blue);
+  font-weight: 620;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.tu-report img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--tu-line);
+}
+.tu-report figcaption {
+  margin-top: 8px;
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+@media (min-width: 900px) {
+  .tu-report {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 56px;
+  }
+  .tu-report > :is(h2, dl) {
+    grid-column: 1 / 3;
+  }
+  .tu-report .tu-report-scores {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

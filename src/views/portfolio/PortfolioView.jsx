@@ -1,27 +1,33 @@
+import './Portfolio.css'
+import { Link } from 'react-router-dom'
+import { ActionLink } from '@components/site/ActionLink'
 import { Band } from '@components/site/Band'
 import { BrandLogo } from '@components/marks/BrandLogo'
+import { ClientRows } from '@components/portfolio/ClientRows'
 import { Closing } from '@components/site/Closing'
+import { Opening } from '@components/site/Opening'
+import { PhoneLink } from '@components/site/PhoneLink'
 import SEO from '@components/seo/SEO'
+import { START_LINK } from '@constants/navigation/NavigationConstants'
 import { PORTFOLIO_PROJECTS } from '@constants/portfolio/PortfolioConstants'
-import { formatMeasuredDate } from '@utils/portfolio/PortfolioUtility'
 import { SITE_URL } from '@constants/seo/SEOConstants'
-import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
+import { LISTED_PROJECTS } from '@utils/portfolio/ClientOfferUtility'
+import { formatMeasuredDate } from '@utils/portfolio/PortfolioUtility'
 import { studyHref } from '@utils/portfolio/WorkUtility'
-import { Link } from 'react-router-dom'
-import { Stop, WallRow } from './parts/Stop'
-import { WALK_LEADS, WALK_REST, WALK_WALL } from '@constants/portfolio/WalkConstants'
-import './Portfolio.css'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 
 // Score, run count and date come from the saved entry, so a row can never disagree with its case study.
 function Scores() {
   return (
-    <Band ground="white" className="tu-scores">
-      <h2>How fast they load</h2>
-      <p className="tu-brand">
-        <BrandLogo name="google" />
-        Google PageSpeed scores, out of 100.
-      </p>
-      <table>
+    <Band ground="pale">
+      <div className="tu-headed">
+        <h2 className="tu-h2">How fast they load</h2>
+        <p className="tu-brand">
+          <BrandLogo name="google" />
+          Google PageSpeed scores, out of 100.
+        </p>
+      </div>
+      <table className="tu-scores">
         <thead>
           <tr>
             <th scope="col">Site</th>
@@ -30,7 +36,7 @@ function Scores() {
           </tr>
         </thead>
         <tbody>
-          {PORTFOLIO_PROJECTS.map(project => (
+          {LISTED_PROJECTS.map(project => (
             <tr key={project.slug}>
               <th scope="row">
                 <Link to={studyHref(project)}>{project.name}</Link>
@@ -76,27 +82,20 @@ export default function PortfolioView() {
         ]}
       />
 
-      {WALK_LEADS.map((stop, index) => (
-        <Stop key={stop.project.slug} {...stop} eager={index === 0}>
-          {index === 0 && (
-            <div className="tu-stop-top">
-              <h1>Every site here is live.</h1>
-              <p>
-                Businesses around Baytown and Houston, each site built from scratch, hosted, and
-                looked after by me.
-              </p>
-            </div>
-          )}
-        </Stop>
-      ))}
+      <Opening
+        title="Every site here is live."
+        lead="Businesses around Baytown and Houston, each site built from scratch, hosted, and looked after by me."
+        actions={
+          <>
+            <ActionLink to={START_LINK.to}>{START_LINK.label}</ActionLink>
+            <PhoneLink place="intro" />
+          </>
+        }
+      />
 
-      {WALK_WALL.map(row => (
-        <WallRow key={row[0].project.slug} stops={row} />
-      ))}
-
-      {WALK_REST.map(stop => (
-        <Stop key={stop.project.slug} {...stop} />
-      ))}
+      <Band label="The sites" className="tu-wk-first">
+        <ClientRows projects={LISTED_PROJECTS} as="h2" eager />
+      </Band>
 
       <Scores />
       <Closing text="Hi Trenton. I want my business in this list." />

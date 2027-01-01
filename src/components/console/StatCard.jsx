@@ -1,4 +1,4 @@
-/** One figure card, for a flat row of equal figures (`Figures.jsx` promotes one instead). */
+/** One figure, for a flat row of equal figures (`Figures.jsx` promotes one instead). */
 export function StatCard({ label, value, caption, tone = 'plain', loading }) {
   return (
     <div className="console-stat" data-tone={tone}>
@@ -7,7 +7,7 @@ export function StatCard({ label, value, caption, tone = 'plain', loading }) {
       <p className="console-stat-value" key={loading ? 'waiting' : 'landed'}>
         {loading ? <span aria-hidden="true" className="console-stat-skeleton" /> : value}
       </p>
-      <p className="console-stat-caption">{caption}</p>
+      {caption && <p className="console-stat-caption">{caption}</p>}
     </div>
   )
 }

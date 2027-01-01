@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { listenForLive, liveTopic } from '../LiveSignalService.js'
+import { liveWindowLabel } from '../../../utils/analytics/LiveWindowUtility.js'
 import { check, finish, ok, same } from '../../../../scripts/harness/CheckRunnerService.js'
 
 function standIn() {
@@ -216,7 +217,11 @@ check('the frame listens on every site it knows and re-reads the live view on a 
     /^[^]*?live\.refresh\(\)/.test(handler.slice(0, 200)),
     'a signal does not re-read the live view'
   )
-  ok(/LIVE_WINDOW_SECONDS = 90/.test(frame), 'the first frame captions a different window')
+  ok(/= liveWindowLabel\(live\.data\)/.test(frame), 'the caption is not read from the live view')
+  ok(
+    liveWindowLabel(undefined) === 'last 90 seconds',
+    'the first frame captions a different window'
+  )
 })
 
 await finish()

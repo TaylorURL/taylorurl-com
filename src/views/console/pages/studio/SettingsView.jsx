@@ -21,8 +21,6 @@ import { PanelBody } from '../../../../components/console/PanelBody'
 import { PanelFoot } from '../../../../components/console/PanelFoot'
 import { ViewNav } from '../../../../components/console/ViewNav'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
-import { BUTTON, MONO_LABEL } from '../../../../constants/console/ConsoleTokenConstants'
-import { BODY, DANGER, HINT } from '../../../../constants/console/SettingsTokenConstants'
 import { SettingsConfirm } from '../../parts/SettingsConfirm'
 import { SettingsTextField } from '../../parts/SettingsTextField'
 import { SettingsTwoFactor } from '../../parts/SettingsTwoFactor'
@@ -198,7 +196,7 @@ export default function SettingsView() {
       {view === 'profile' ? (
         <Board area="board" areas={['profile account']} cols={HALVES} rows={ROW}>
           <Panel title="Profile" aside="The name shown on this account" area="profile">
-            <PanelBody className={BODY}>
+            <PanelBody className="console-card-form">
               <SettingsTextField
                 id="settings-name"
                 label="Display Name"
@@ -208,7 +206,7 @@ export default function SettingsView() {
               />
             </PanelBody>
             <PanelFoot>
-              <button type="button" className={BUTTON} onClick={saveName} disabled={busy}>
+              <button type="button" className="console-button" onClick={saveName} disabled={busy}>
                 Save Name
               </button>
             </PanelFoot>
@@ -236,8 +234,8 @@ export default function SettingsView() {
       {view === 'signin' ? (
         <Board area="board" areas={['email password twofactor']} cols={SIGNIN_COLS} rows={ROW}>
           <Panel title="Email Address" aside="The address this account signs in with" area="email">
-            <PanelBody className={BODY}>
-              <p className={HINT}>
+            <PanelBody className="console-card-form">
+              <p className="console-hint">
                 A change is confirmed from both addresses before it takes effect. Sign-in keeps
                 working on the old one until then.
               </p>
@@ -251,14 +249,14 @@ export default function SettingsView() {
               />
             </PanelBody>
             <PanelFoot>
-              <button type="button" className={BUTTON} onClick={saveEmail} disabled={busy}>
+              <button type="button" className="console-button" onClick={saveEmail} disabled={busy}>
                 Change Email
               </button>
             </PanelFoot>
           </Panel>
 
           <Panel title="Password" aside="What this account signs in with" area="password">
-            <PanelBody className={BODY}>
+            <PanelBody className="console-card-form">
               <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-4">
                 <SettingsTextField
                   id="settings-password"
@@ -279,7 +277,12 @@ export default function SettingsView() {
               </div>
             </PanelBody>
             <PanelFoot>
-              <button type="button" className={BUTTON} onClick={savePassword} disabled={busy}>
+              <button
+                type="button"
+                className="console-button"
+                onClick={savePassword}
+                disabled={busy}
+              >
                 Change Password
               </button>
             </PanelFoot>
@@ -307,8 +310,8 @@ export default function SettingsView() {
                 <Metric label="Expires" value={moment(session?.expires_at)} />
               </dl>
               <div className="border-hair-paper border-t px-5 py-4">
-                <p className={`${MONO_LABEL} text-paper-faint`}>This Device</p>
-                <p className="mt-1.5 break-words text-[13px] text-paper-soft">{thisDevice()}</p>
+                <p className="console-label text-paper-faint">This Device</p>
+                <p className="mt-1.5 break-words text-[15px] text-paper-soft">{thisDevice()}</p>
               </div>
             </PanelBody>
           </Panel>
@@ -318,8 +321,8 @@ export default function SettingsView() {
             aside="Every device signed in as this account"
             area="everywhere"
           >
-            <PanelBody className={BODY}>
-              <p className={HINT}>
+            <PanelBody className="console-card-form">
+              <p className="console-hint">
                 Signing out everywhere ends every session this account holds, on every device,
                 including this one.
               </p>
@@ -336,7 +339,7 @@ export default function SettingsView() {
               <PanelFoot>
                 <button
                   type="button"
-                  className={DANGER}
+                  className="console-danger"
                   onClick={() => setAsking('sessions')}
                   disabled={busy}
                 >
@@ -351,16 +354,16 @@ export default function SettingsView() {
       {view === 'close' ? (
         <Board area="board" areas={['close']} rows={ROW}>
           <Panel title="Delete Account" aside="Permanent" area="close">
-            <PanelBody className={BODY}>
-              <p className={HINT}>
+            <PanelBody className="console-card-form">
+              <p className="console-hint">
                 Deleting the account removes the sign-in, the name on it, its two-factor factor, and
                 its access to every site. The sites themselves and their figures stay. Nothing here
                 can be undone.
               </p>
               {asking === 'delete' && (
                 <>
-                  <p className={HINT}>
-                    Type <span className="font-mono text-ink-paper">{email}</span> below to confirm.
+                  <p className="console-hint">
+                    Type <b className="text-ink-paper">{email}</b> below to confirm.
                   </p>
                   <SettingsTextField
                     id="settings-delete-confirm"
@@ -388,7 +391,7 @@ export default function SettingsView() {
               <PanelFoot>
                 <button
                   type="button"
-                  className={DANGER}
+                  className="console-danger"
                   onClick={() => setAsking('delete')}
                   disabled={busy}
                 >

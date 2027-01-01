@@ -1,5 +1,3 @@
-import { FIELD, MONO_LABEL } from '../../../constants/console/ConsoleTokenConstants'
-
 export function SettingsTextField({
   id,
   label,
@@ -12,7 +10,7 @@ export function SettingsTextField({
 }) {
   return (
     <div className={measure}>
-      <label htmlFor={id} className={`${MONO_LABEL} text-paper-faint`}>
+      <label htmlFor={id} className="console-label text-paper-faint">
         {label}
       </label>
       <input
@@ -22,7 +20,7 @@ export function SettingsTextField({
         autoComplete={autoComplete}
         placeholder={placeholder}
         onChange={event => onChange(event.target.value)}
-        className={`${FIELD} mt-1.5`}
+        className="console-field mt-1.5"
       />
     </div>
   )

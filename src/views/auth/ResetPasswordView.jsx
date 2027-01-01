@@ -5,12 +5,12 @@ import { changePassword } from '@services/sessions/AccountService'
 import { adoptRecovery } from '@services/sessions/PasswordRecoveryService'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import AuthShell, { Field, Note } from './parts/AuthShell'
-import Envelope from './parts/Envelope'
-import Lock from './parts/Lock'
+import RegisterScene from './parts/RegisterScene'
 
 const STATUS_ID = 'reset-status'
 // Supabase's minimum, checked here so the visitor learns it before submitting.
 const MIN_PASSWORD = 6
+const RULE = `Use at least ${MIN_PASSWORD} characters, and type the same ones twice.`
 const HANDOVER_MS = 1400
 
 export default function ResetPasswordView() {
@@ -90,8 +90,7 @@ export default function ResetPasswordView() {
           submitLabel="Set Password"
           busyLabel="Checking"
           onSubmit={() => {}}
-          ground="pale"
-          scene={<Lock need={MIN_PASSWORD} typed={0} />}
+          scene={<RegisterScene>{RULE}</RegisterScene>}
         >
           <Note>Reading the link from your email.</Note>
         </AuthShell>
@@ -111,8 +110,7 @@ export default function ResetPasswordView() {
           busyLabel="Checking"
           onSubmit={read}
           alternative={{ to: '/login', lead: 'Know your password?', label: 'Sign In' }}
-          ground="pale"
-          scene={<Lock need={MIN_PASSWORD} typed={0} />}
+          scene={<RegisterScene>{RULE}</RegisterScene>}
         >
           <Note>The account service did not answer. Check your connection, then try again.</Note>
         </AuthShell>
@@ -132,8 +130,7 @@ export default function ResetPasswordView() {
           busyLabel="Opening"
           onSubmit={() => navigate('/forgot-password')}
           alternative={{ to: '/login', lead: 'Know your password?', label: 'Sign In' }}
-          ground="navy"
-          scene={<Envelope state="spent" />}
+          scene={<RegisterScene>A new link takes a minute.</RegisterScene>}
         >
           <Note>
             A reset link works once and expires an hour after it is sent. Ask for another and use
@@ -158,14 +155,7 @@ export default function ResetPasswordView() {
         busyLabel={stage === 'done' ? 'Opening the Console' : 'Saving'}
         onSubmit={submit}
         alternative={{ to: '/login', lead: 'Know your password?', label: 'Sign In' }}
-        ground="pale"
-        scene={
-          <Lock
-            need={MIN_PASSWORD}
-            typed={password.length}
-            shut={password.length >= MIN_PASSWORD && password === confirm}
-          />
-        }
+        scene={<RegisterScene>{RULE}</RegisterScene>}
       >
         {stage === 'done' && <Note>Your password is set. The console opens next.</Note>}
         <Field

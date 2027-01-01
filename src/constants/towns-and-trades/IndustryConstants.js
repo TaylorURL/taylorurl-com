@@ -1,4 +1,5 @@
 /**
+ * `picture` is a client's portfolio slug, for a group where no trade has a client of its own.
  * Each `trades` id is a TradeConstants id and its page slug. Imports no trade data: the route table
  * reads this under plain Node, where aliases and icon components don't resolve.
  */
@@ -6,6 +7,7 @@ export const INDUSTRY_GROUPS = [
   {
     id: 'home-trades',
     name: 'Home and Property',
+    picture: 'southeast-arbor-care',
     summary:
       'Work that arrives at an address. Everything turns on whether the site says where you go and takes a request with enough in it to price.',
     trades: [

@@ -1,111 +1,74 @@
-/* Picking is the page: white tiles on blue, and a list of what is picked that stays in view. */
-.tu-start.is-span h1 {
-  font-size: clamp(36px, 3.93vw, 62px);
-}
-.tu-start .tu-opening-side {
-  gap: 8px;
-}
+/* Picking is the page: plain rows to tick, and a list of what is picked that stays in view. */
 .tu-start form,
 .tu-start-choices {
   display: grid;
-  gap: 31px;
+  gap: 32px;
 }
 .tu-start-choices legend {
   margin-bottom: 12px;
-  font-size: clamp(23px, 1.79vw, 26px);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: 20px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
 }
 .tu-start-services,
 .tu-start-extras {
   display: grid;
   gap: 8px;
 }
+.tu-start .tu-fields,
+.tu-start.tu-opening .tu-fields {
+  --tu-edge: #8fa1bf;
+}
 .tu-fields .tu-start-tile {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
-  align-content: start;
   gap: 0 12px;
-  padding: 14px 16px 16px;
+  padding: 14px 16px 15px;
   font-weight: 400;
 }
 .tu-start-tile input {
-  margin-top: 2px;
+  margin-top: 1px;
 }
 .tu-start-tile b,
 .tu-start-tile span span {
   display: block;
 }
 .tu-start-tile b {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  font-size: 18px;
+  font-weight: 620;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 .tu-start-tile span span {
-  margin-top: 4px;
-  font-size: 17px;
-  line-height: 1.35;
+  margin-top: 2px;
+  font-size: 16px;
+  line-height: 1.4;
 }
 .tu-start-tile:hover b {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
-.tu-start-tile svg {
-  width: calc(100% + 32px);
-  max-width: none;
-  height: auto;
-  grid-column: 1 / -1;
-  margin: -14px -16px 14px;
-  background: #cfdef5;
-}
-.tu-start-tile .is-navy {
-  fill: var(--tu-navy);
-}
-.tu-start-tile .is-blue {
-  fill: var(--tu-blue);
-}
-.tu-start-tile .is-white {
-  fill: #fff;
-}
-.tu-start-tile .is-pale {
-  fill: #cfdef5;
-}
-.tu-start-tile .is-soft {
-  fill: #7f95bd;
-}
-.tu-start-tile .is-mark {
-  fill: var(--tu-mark);
-}
 .tu-start-picked {
   z-index: 1;
-  background: var(--tu-navy);
-  color: #fff;
+  border: 1px solid #b9c6dc;
+  background: #fff;
 }
 .tu-start-picked h2 {
-  font-size: 18px;
-  font-weight: 600;
-}
-.tu-start-picked li {
-  width: fit-content;
-  font-weight: 600;
-}
-.tu-start-picked .is-new {
-  background: var(--tu-mark);
-  color: var(--tu-navy);
+  font-size: 20px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
 }
 .tu-start-you {
   display: grid;
-  gap: 22px;
+  gap: 20px;
   scroll-margin-top: 90px;
 }
 .tu-start-you h2 {
-  font-size: clamp(28px, 2.67vw, 40px);
-  font-weight: 600;
-  line-height: 1.08;
+  font-size: clamp(28px, 2.5vw, 36px);
+  font-weight: 620;
+  line-height: 1.1;
   letter-spacing: -0.025em;
 }
 .tu-start-you summary {
@@ -120,12 +83,14 @@
 }
 .tu-start-more {
   display: grid;
-  gap: 22px;
+  gap: 20px;
   padding-top: 12px;
 }
 .tu-start-you .tu-act {
-  min-height: 52px;
-  font-size: 20px;
+  justify-self: start;
+}
+.tu-start-sent {
+  max-width: 34em;
 }
 .tu-start-sent b {
   display: block;
@@ -134,34 +99,13 @@
   letter-spacing: -0.02em;
 }
 .tu-start-addons summary {
-  min-height: 49px;
-  padding: 15px 16px;
-  box-shadow: inset 0 0 0 1px #fff;
-  font-weight: 600;
+  min-height: 48px;
+  padding: 13px 16px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #8fa1bf;
+  font-weight: 620;
 }
 @media (max-width: 999px) {
-  /* A narrow tile puts its drawing beside the words. */
-  .tu-fields .tu-start-tile:has(svg) {
-    grid-template-columns: 104px auto minmax(0, 1fr);
-    gap: 0 10px;
-    min-height: 62px;
-    align-content: stretch;
-    padding: 10px 10px 12px 0;
-  }
-  .tu-start-tile b {
-    font-size: 19px;
-  }
-  .tu-start-tile span span {
-    margin-top: 2px;
-    font-size: 16px;
-    line-height: 1.3;
-  }
-  .tu-start-tile svg {
-    width: 104px;
-    height: calc(100% + 22px);
-    grid-column: 1;
-    margin: -10px 0 -12px;
-  }
   /* The bar plus one whole row, so a row reached by keyboard stops clear of it. */
   .tu-start-choices :is(input, summary) {
     scroll-margin: 100px 0 200px;
@@ -183,58 +127,21 @@
     position: sticky;
     bottom: 0;
     display: flex;
-    height: 72px;
+    height: 68px;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 0 53px 0 var(--tu-gut);
+    padding: 0 60px 0 var(--tu-gut);
+    border-width: 1px 0;
     white-space: nowrap;
   }
   .tu-start-picked.is-done {
     visibility: hidden;
   }
-  .tu-start-count b {
-    padding: 2px 9px;
-    margin-right: 2px;
-    font-size: 20px;
-  }
-  .tu-start-count b:not(.is-new) {
-    padding-left: 0;
-  }
-  .tu-start-picked .tu-act {
-    padding: 0 18px;
-  }
 }
 @media (max-width: 639px) {
-  .tu-start .tu-opening-with {
-    margin-top: 20px;
-  }
   .tu-start-choices {
     gap: 8px;
-  }
-  .tu-start-services {
-    gap: 6px;
-  }
-  .tu-fields .tu-start-services .tu-start-tile {
-    grid-template-columns: 72px auto minmax(0, 1fr);
-    min-height: 49px;
-    align-items: center;
-    align-content: center;
-    padding: 4px 10px 4px 0;
-  }
-  .tu-start-services svg {
-    width: 72px;
-    height: calc(100% + 8px);
-    margin: -4px 0;
-  }
-  .tu-start-services input {
-    margin: 0;
-  }
-  .tu-start-services .tu-start-tile b {
-    font-size: 18px;
-  }
-  .tu-start-services span span {
-    display: none;
   }
   /* Kept for screen readers, which name the group by it. */
   .tu-start-addons > legend {
@@ -246,7 +153,10 @@
     white-space: nowrap;
   }
   .tu-start-extras {
-    margin-top: 6px;
+    margin-top: 8px;
+  }
+  .tu-start-you .tu-act {
+    width: 100%;
   }
 }
 @media (min-width: 640px) {
@@ -259,6 +169,7 @@
       content-visibility: visible;
     }
   }
+  .tu-start-services,
   .tu-start-extras {
     grid-template-columns: 1fr 1fr;
   }
@@ -271,8 +182,8 @@
 }
 @media (min-width: 1000px) {
   .tu-start form {
-    grid-template-columns: minmax(0, 1fr) clamp(270px, 25vw, 380px);
-    gap: 42px clamp(26px, 2.17vw, 35px);
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 44px 48px;
   }
   .tu-start-picks {
     display: contents;
@@ -280,41 +191,29 @@
   .tu-start-count {
     display: none;
   }
-  .tu-start-services {
-    grid-template-columns: repeat(6, 1fr);
-  }
-  .tu-start-services > * {
-    grid-column: span 2;
-  }
-  .tu-start-services > :nth-child(-n + 2) {
-    grid-column: span 3;
-  }
-  .tu-start-services > :nth-child(-n + 2) b {
-    font-size: 23px;
-  }
   .tu-start-picked {
     position: sticky;
-    top: 96px;
+    top: 92px;
     grid-area: 1 / 2 / 3 / 3;
     align-self: start;
     margin-top: 39px;
-    padding: 24px 25px 18px;
-  }
-  .tu-start-picked h2 {
-    font-size: 23px;
-    letter-spacing: -0.02em;
+    padding: 20px;
   }
   .tu-start-picked p {
+    margin-top: 6px;
+    color: var(--tu-soft);
+  }
+  .tu-start-picked ul {
     margin-top: 8px;
   }
   .tu-start-picked li {
-    padding: 6px 10px;
-    margin: 6px 0 0 -10px;
-    font-size: 20px;
-    line-height: 1.2;
+    padding: 8px 0;
+    border-top: 1px solid #cfd8e6;
+    line-height: 1.3;
   }
   .tu-start-picked .tu-act {
-    margin: 16px 0 8px;
+    width: 100%;
+    margin-top: 16px;
   }
   .tu-start-you {
     grid-column: 1;

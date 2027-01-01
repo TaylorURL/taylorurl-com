@@ -4,7 +4,7 @@ export function SkeletonBox({ height, className = '' }) {
     <div className={`px-5 py-4 ${className}`}>
       <span
         aria-hidden="true"
-        className="block w-full animate-pulse rounded-[var(--r-tiny)] bg-paper-soft/15"
+        className="block w-full animate-pulse bg-[color:var(--wash-accent)]"
         style={{ height }}
       />
     </div>

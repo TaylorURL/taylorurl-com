@@ -24,6 +24,7 @@ import { faultMessage } from '@utils/errors/FaultUtility'
 import { retryable } from '@services/loading/RetryImageService'
 import { CONTACT } from '@constants/pages/ContactConstants'
 import { submitEnquiry } from '@services/leads/EnquiryService'
+import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 import './ContactView.css'
 
 const REQUIRED_FIELDS = ['name', 'email', 'phone', 'message']
@@ -50,6 +51,11 @@ const FIELD_IDS = { phone: 'contact-phone' }
 
 // An error in one of these opens the fold first, or focus would land on a hidden field.
 const FOLDED = ['phone']
+
+// taylor.website sets the form on a blue message; the studio sets it on a white sheet.
+const SLAB = IS_SECOND_SITE
+  ? 'tu-on-blue tu-msg is-you tu-contact-slab'
+  : 'tu-on-white tu-contact-slab'
 
 const SMS = COMPANY_PHONE_HREF.replace('tel:', 'sms:')
 
@@ -228,7 +234,7 @@ export default function ContactView() {
             </Message>
           </div>
         ) : (
-          <div className="tu-on-blue tu-msg is-you tu-contact-slab">
+          <div className={SLAB}>
             <Fields as="form" onSubmit={handleSubmit} noValidate>
               <div className="tu-contact-line">
                 <label htmlFor="name">{ASKED.name}</label>

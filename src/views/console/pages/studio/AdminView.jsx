@@ -57,7 +57,7 @@ export default function AdminView() {
   return (
     <ConsolePage
       areas={view === 'people' ? ['nav nav', 'people sites'] : ['nav nav', 'sites people']}
-      cols="minmax(0,1.6fr) minmax(0,1fr)"
+      cols="minmax(0,1.45fr) minmax(0,1fr)"
       rows="auto minmax(0,1fr)"
     >
       <Area area="nav">

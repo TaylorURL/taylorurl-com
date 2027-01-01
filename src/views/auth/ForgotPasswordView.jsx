@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
 import { sendRecoveryLink } from '@services/sessions/PasswordRecoveryService'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { isValidEmail } from '@utils/forms/ValidationUtility'
 import AuthShell, { Field, Note } from './parts/AuthShell'
-import Envelope from './parts/Envelope'
+import RegisterScene from './parts/RegisterScene'
 
 const STATUS_ID = 'forgot-status'
 
@@ -22,9 +22,6 @@ export default function ForgotPasswordView() {
   const [fault, setFault] = useState(null)
   // The address the last link went to, which the field can move on from.
   const [sentTo, setSentTo] = useState(null)
-  // The prerendered page has no address on its envelope, and the first render must match it.
-  const [adopted, setAdopted] = useState(false)
-  useEffect(() => setAdopted(true), [])
 
   const submit = async () => {
     const address = email.trim()
@@ -64,16 +61,12 @@ export default function ForgotPasswordView() {
         busyLabel="Sending"
         onSubmit={submit}
         alternative={{ to: '/login', label: 'Back to Sign In' }}
-        ground="navy"
         scene={
-          <Envelope
-            address={sentTo || (adopted && email.trim()) || 'you@yourbusiness.com'}
-            state={sentTo ? 'sent' : 'ready'}
-          >
+          <RegisterScene>
             {sentTo
               ? 'Check your inbox, then your spam folder.'
               : 'The link works once and expires in an hour.'}
-          </Envelope>
+          </RegisterScene>
         }
       >
         {sentTo && <Note>{SENT_NOTE}</Note>}

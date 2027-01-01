@@ -1,14 +1,14 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import ArticleBar from '@components/articles/ArticleBar'
 import ArticleBody from '@components/articles/ArticleBody'
-import { LengthBar } from '@components/articles/LengthBar'
+import ArticleContents from '@components/articles/ArticleContents'
 import ShareBar from '@components/articles/ShareBar'
 import SEO from '@components/seo/SEO'
-import { ActionLink } from '@components/site/ActionLink'
 import { Band } from '@components/site/Band'
 import { Closing } from '@components/site/Closing'
+import { MoreLink } from '@components/site/MoreLink'
 import { Opening } from '@components/site/Opening'
+import { RuledList } from '@components/site/RuledList'
 import NotFoundView from '@views/errors/NotFoundView'
 import { BLOG_POSTS } from '@constants/blog/BlogPostConstants'
 import { findSeries, relatedPosts } from '@utils/blog/BlogPostUtility'
@@ -37,7 +37,7 @@ function readNext(post, series) {
 function Article({ post }) {
   const frame = useMemo(() => articleFrame(post), [post])
   const series = findSeries(post.series)
-  const [next, ...others] = readNext(post, series)
+  const nextUp = readNext(post, series)
   const publishedTime = new Date(post.date).toISOString()
 
   return (
@@ -98,61 +98,38 @@ function Article({ post }) {
       />
 
       <article>
-        <Opening ground="pale" title={post.title} className="tu-article-top" />
-        <ArticleBar parts={frame.parts} />
+        <Opening title={post.title} className="tu-article-top">
+          <p className="tu-article-facts">
+            <span>{frame.minutes} min</span>
+            <span>{post.date}</span>
+            {series && <Link to={`/blog/series/${series.slug}`}>{series.name}</Link>}
+          </p>
+        </Opening>
         <Band className="tu-article" label="Article">
-          <ArticleBody parts={frame.parts}>
-            <div className="tu-article-facts">
-              <p>{frame.minutes} minutes to read</p>
-              <p>{post.date}</p>
-              {series && (
-                <p>
-                  <Link to={`/blog/series/${series.slug}`}>{series.name}</Link>
-                </p>
-              )}
-              <nav aria-label="Headings">
-                <ol className="tu-article-map">
-                  {frame.parts
-                    .filter(part => part.id)
-                    .map(part => (
-                      <li key={part.id} style={{ '--words': part.words }}>
-                        <a href={`#${part.id}`}>{part.text}</a>
-                      </li>
-                    ))}
-                </ol>
-              </nav>
-            </div>
-          </ArticleBody>
-          <ShareBar title={post.title} path={`/blog/${post.slug}`} />
+          <ArticleContents parts={frame.parts} />
+          <div>
+            <ArticleBody parts={frame.parts} />
+            <ShareBar title={post.title} path={`/blog/${post.slug}`} />
+          </div>
         </Band>
       </article>
 
-      {next && (
-        <Band ground="navy" className="tu-next">
-          <h2>{series ? `Next in ${series.name}` : 'Read next'}</h2>
-          <Link to={`/blog/${next.slug}`} className="tu-next-lead">
-            <b>{next.title}</b>
-            <LengthBar frame={articleFrame(next)} />
-          </Link>
-          <ul>
-            {others.map(other => (
-              <li key={other.slug}>
-                <Link to={`/blog/${other.slug}`}>
-                  <b>{other.title}</b>
-                  <LengthBar frame={articleFrame(other)} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <ActionLink to="/blog" kind="text">
-            See All Articles
-          </ActionLink>
+      {nextUp.length > 0 && (
+        <Band ground="pale" className="tu-blog-more">
+          <h2 className="tu-h2">{series ? `Next in ${series.name}` : 'Read next'}</h2>
+          <RuledList
+            items={nextUp.map(other => ({
+              title: other.title,
+              detail: other.excerpt,
+              meta: `${articleFrame(other).minutes} min`,
+              to: `/blog/${other.slug}`,
+            }))}
+          />
+          <MoreLink to="/blog">See All Articles</MoreLink>
         </Band>
       )}
 
-      <div className="tu-article-end">
-        <Closing text={`Hi Trenton. I read “${post.title}” and I have a question about my site.`} />
-      </div>
+      <Closing text={`Hi Trenton. I read “${post.title}” and I have a question about my site.`} />
     </>
   )
 }

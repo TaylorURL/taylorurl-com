@@ -15,8 +15,6 @@
     <link rel="alternate" type="application/rss+xml" title="%SITE_FEED_TITLE%" href="/feed.xml" />
     <!--/site:blog-->
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <!-- The public header's white. HeadOrderPluginService.js writes the console's dark ground on the
-         signed-in pages and Layout.jsx keeps it right between pages. -->
     <meta name="theme-color" content="#ffffff" />
     <!-- Reloads open at the top, since the router already scrolls up on every navigation. Anchor
          links still work. Inline because restoration happens before module scripts run. -->
@@ -59,27 +57,12 @@
     <!-- Analytics calls this origin on every page. The error collector's host is not preconnected,
          because a page with no errors never calls it. -->
     <link rel="preconnect" href="https://gujgtjqqurildqurpffh.supabase.co" crossorigin="" />
-    <!-- Preloaded so the fonts load with the stylesheet instead of after it. Each prerendered page
-         keeps only the ones its first screen uses: see HeadOrderPluginService.js. -->
+    <!-- Preloaded so the font loads with the stylesheet instead of after it. -->
     <link
       rel="preload"
       as="font"
       type="font/woff2"
       href="/fonts/radio-canada-big-variable.woff2"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      href="/fonts/geist-variable.woff2"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      href="/fonts/geist-mono-variable.woff2"
       crossorigin="anonymous"
     />
     <!-- Per-route SEO tags come from the SEO component at prerender, so none are repeated here. -->

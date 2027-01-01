@@ -9,7 +9,7 @@
 export default function CheckScope({ title, items, note }) {
   return (
     <div className="tu-scope">
-      <h2>{title}</h2>
+      <h2 className="tu-h2">{title}</h2>
       <ul>
         {items.map(item => (
           <li key={item}>{item}</li>

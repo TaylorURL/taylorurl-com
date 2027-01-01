@@ -23,7 +23,7 @@ function Paragraphs({ blocks, client }) {
     <p key={index} dangerouslySetInnerHTML={{ __html: sanitizeBlogHtml(block.text) }} />,
     index === at && (
       <figure key="client">
-        <ClientShot project={client} sizes="(min-width: 1000px) 56vw, 100vw" />
+        <ClientShot project={client} sizes="(min-width: 1000px) 720px, 100vw" />
         <figcaption>
           <Link to={`/portfolio/${client.slug}`}>{client.name}</Link>
         </figcaption>
@@ -33,16 +33,14 @@ function Paragraphs({ blocks, client }) {
 }
 
 /**
- * The article text, each heading beside what is under it. The heading's id sits on its part, since
- * a heading held on screen has no fixed place for a link to land on.
- * @param {{ parts: Array<{ id?: string, text?: string, blocks: object[] }>, children: React.ReactNode }} props
- *   `children` is what stands beside the opening paragraphs.
+ * The article text, cut at its headings.
+ * @param {{ parts: Array<{ id?: string, text?: string, blocks: object[] }> }} props
  */
-export default function ArticleBody({ parts, children }) {
+export default function ArticleBody({ parts }) {
   const clients = clientsShown(parts)
   return parts.map((part, index) => (
     <section key={part.id ?? 'opening'} id={part.id} className="tu-article-part">
-      {part.id ? <h2>{part.text}</h2> : children}
+      {part.id && <h2>{part.text}</h2>}
       <Reading>
         <Paragraphs blocks={part.blocks} client={clients[index]} />
       </Reading>

@@ -15,6 +15,7 @@ const FLIGHT_MS = 420
 
 const CHART_W = 320
 const CHART_H = 116
+const TICKS = 6
 
 /**
  * The column count that splits N tiles evenly, so the last row is never stretched leftovers.
@@ -68,13 +69,14 @@ function linePath(points, width, height, pad) {
 function Chart({ figure, drawKey, reduced }) {
   const points = figure.room.points
   const [at, setAt] = useState(null)
-  const fillId = useRef(`figure-fill-${Math.random().toString(36).slice(2, 9)}`).current
   const geometry = useMemo(() => linePath(points, CHART_W, CHART_H, 6), [points])
 
   useEffect(() => setAt(null), [drawKey])
 
   const held = at === null ? null : points[at]
   const marker = at === null ? null : geometry.placed[at]
+  // Ninety days of dates would run into each other, so only some are written, counted back from today.
+  const every = Math.ceil(points.length / TICKS)
 
   return (
     <figure className="figures-chart" data-motion={reduced ? 'off' : 'on'} key={drawKey}>
@@ -84,13 +86,7 @@ function Chart({ figure, drawKey, reduced }) {
         aria-hidden="true"
         onMouseLeave={() => setAt(null)}
       >
-        <defs>
-          <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.24" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path className="figures-chart-area" d={geometry.area} fill={`url(#${fillId})`} />
+        <path className="figures-chart-area" d={geometry.area} />
         <line
           className="figures-chart-base"
           x1="0"
@@ -137,11 +133,14 @@ function Chart({ figure, drawKey, reduced }) {
         })}
       </svg>
       <figcaption className="figures-chart-ticks">
-        {points.map((point, index) => (
-          <span key={point.at} data-on={index === (at ?? points.length - 1) ? 'yes' : 'no'}>
-            {point.at}
-          </span>
-        ))}
+        {points.map((point, index) => {
+          if ((points.length - 1 - index) % every) return null
+          return (
+            <span key={point.at} style={{ '--x': `${(index / (points.length - 1)) * 100}%` }}>
+              {point.at}
+            </span>
+          )
+        })}
       </figcaption>
       <p className="figures-chart-readout" data-shown={held ? 'yes' : 'no'} aria-hidden="true">
         <span>{held?.at}</span>
@@ -246,7 +245,9 @@ function Lede({ figure, promoted, hold, reduced }) {
         <p className="figures-lede-value" key={figure.loading ? 'waiting' : 'landed'}>
           {figure.loading ? <span aria-hidden="true" className="figures-skeleton" /> : figure.value}
         </p>
-        {figure.caption && <p className="figures-lede-caption">{figure.caption}</p>}
+        {figure.caption && !figure.loading && (
+          <p className="figures-lede-caption">{figure.caption}</p>
+        )}
         {facts.length > 0 && !figure.loading && (
           <ul className="figures-facts">
             {facts.map(([value, of]) => (
@@ -281,10 +282,7 @@ function Tile({ figure, onPromote, hold }) {
       <span className="figures-tile-value" key={figure.loading ? 'waiting' : 'landed'}>
         {figure.loading ? <span aria-hidden="true" className="figures-skeleton" /> : figure.value}
       </span>
-      <span className="figures-tile-caption">{figure.caption}</span>
-      <span className="figures-tile-open" aria-hidden="true">
-        Open
-      </span>
+      <span className="figures-tile-caption">{figure.loading ? null : figure.caption}</span>
     </button>
   )
 }

@@ -1,0 +1,344 @@
+/* The studio's examples: made-up screens in the first band of each service page. */
+
+.tu-ex {
+  --tu-ground: #fff;
+  background: #fff;
+  border: 1px solid var(--tu-line);
+}
+.tu-ex > figcaption {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--tu-line);
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-ex button {
+  cursor: pointer;
+}
+.tu .tu-ex [aria-pressed]:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-color: var(--tu-blue);
+  outline-offset: -4px;
+}
+.tu .tu-ex [aria-pressed='true']:focus-visible {
+  outline-color: #fff;
+}
+/* A small square before the one line that needs an owner. */
+.tu-ex-mark::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  background: var(--tu-mark);
+  box-shadow: 0 0 0 1px var(--tu-navy);
+}
+.tu-ex-cols > * + * {
+  border-top: 1px solid var(--tu-line);
+}
+@media (min-width: 900px) {
+  .tu-ex > figcaption {
+    padding-inline: 24px;
+  }
+  .tu-ex-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .tu-ex-cols > * + * {
+    border-top: 0;
+    border-left: 1px solid var(--tu-line);
+  }
+}
+
+/* ---- Choices ---- */
+
+.tu-ex-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--tu-line);
+  border-bottom: 1px solid var(--tu-line);
+}
+.tu-ex-tabs button {
+  min-height: 48px;
+  padding: 10px 12px;
+  background: #fff;
+  font-weight: 620;
+  line-height: 1.2;
+}
+.tu-ex-options {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.tu-ex-options button {
+  display: grid;
+  min-height: 72px;
+  align-content: center;
+  gap: 4px;
+  padding: 14px 16px;
+  text-align: left;
+}
+.tu-ex-options button + button {
+  border-top: 1px solid var(--tu-line);
+}
+.tu-ex-options b {
+  font-weight: 620;
+  line-height: 1.3;
+}
+.tu-ex-options span {
+  color: var(--tu-soft);
+  font-size: 16px;
+  line-height: 1.4;
+}
+:is(.tu-ex-tabs, .tu-ex-options, .tu-ex-times) button:hover:not(:disabled) {
+  background: #f5f8fc;
+}
+:is(.tu-ex-tabs, .tu-ex-options, .tu-ex-times) button[aria-pressed='true'],
+:is(.tu-ex-tabs, .tu-ex-options, .tu-ex-times) button[aria-pressed='true']:hover {
+  background: var(--tu-navy);
+  color: #fff;
+}
+.tu-ex-options [aria-pressed='true'] span {
+  color: #c6d3ea;
+}
+@media (min-width: 900px) {
+  .tu-ex-tabs.is-four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .tu-ex-tabs.is-towns {
+    grid-template-columns: repeat(8, auto);
+  }
+  .tu-ex-options button {
+    padding: 18px 24px;
+  }
+}
+
+/* ---- A client's site ---- */
+
+.tu-ex-client > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--tu-line);
+}
+.tu-ex-client b {
+  font-weight: 620;
+}
+.tu-ex-client:hover .tu-more {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+@media (min-width: 900px) {
+  .tu-ex-client .tu-shot {
+    aspect-ratio: 1240 / 620;
+  }
+  .tu-ex-client > span {
+    padding-inline: 24px;
+  }
+}
+
+/* ---- One page, before and after ---- */
+
+.tu-ex-page {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.tu-ex-address {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--tu-line);
+  overflow-wrap: anywhere;
+}
+.tu-ex-address b {
+  margin-right: 10px;
+  font-weight: 620;
+}
+.tu-ex-old {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 20px 16px 28px;
+  background: #efebdd;
+  color: #000;
+  font:
+    17px / 1.35 'Times New Roman',
+    Times,
+    serif;
+  text-align: center;
+}
+.tu-ex-old u {
+  color: #0000c8;
+}
+.tu-ex-old-name {
+  padding: 8px 12px;
+  border: 3px ridge #b9b08e;
+  background: #1f6d6d;
+  color: #fffbd0;
+  font-size: 24px;
+  font-style: italic;
+}
+.tu-ex-old-welcome {
+  color: #b00000;
+  font-size: 22px;
+  font-weight: 600;
+}
+.tu-ex-new {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  padding: 16px 16px 24px;
+}
+.tu-ex-new > p:first-child {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
+}
+.tu-ex-new-line {
+  margin: 28px 0 16px;
+  font-size: clamp(32px, 3.2vw, 46px);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.tu-ex-new-act {
+  padding: 10px 20px;
+  background: #b3321b;
+  color: #fff;
+  font-weight: 620;
+}
+.tu-ex-new ul {
+  width: 100%;
+  margin-top: 24px;
+}
+.tu-ex-new li {
+  padding: 9px 0;
+  border-top: 1px solid var(--tu-line);
+}
+@media (min-width: 900px) {
+  .tu-ex-address,
+  .tu-ex-old,
+  .tu-ex-new {
+    padding-inline: 24px;
+  }
+}
+
+/* ---- Lists: a month of requests, one name in four places, an inbox, addresses ---- */
+
+.tu-ex :is(.tu-ex-month, .tu-ex-entry, .tu-ex-pile, .tu-ex-mail ul) li {
+  display: grid;
+  gap: 2px 24px;
+  padding: 12px 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.tu-ex :is(.tu-ex-month, .tu-ex-entry, .tu-ex-pile, .tu-ex-mail ul) li + li {
+  border-top: 1px solid var(--tu-line);
+}
+.tu-ex li :is(b, small) {
+  font-weight: 620;
+}
+.tu-ex li small {
+  color: var(--tu-soft);
+  font-size: 16px;
+  font-weight: 400;
+}
+.tu-ex-month span {
+  color: var(--tu-soft);
+}
+.tu-ex-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 16px;
+  border-bottom: 1px solid var(--tu-line);
+}
+.tu-ex-field label {
+  font-weight: 620;
+}
+.tu .tu-ex-field input[type='text'] {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid var(--tu-navy);
+  color: var(--tu-navy);
+  font-size: 18px;
+}
+.tu-ex-field input::placeholder {
+  color: #5a6a8a;
+  opacity: 1;
+}
+.tu-ex-entry li > p {
+  padding-top: 6px;
+}
+.tu-ex-entry div p {
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-ex-entry li b {
+  color: var(--tu-blue);
+}
+.tu-ex-pile + .tu-ex-pile {
+  border-top: 1px solid var(--tu-line);
+}
+.tu-ex-pile > p {
+  padding: 10px 16px;
+  background: #f5f8fc;
+  border-bottom: 1px solid var(--tu-line);
+  font-weight: 620;
+}
+.tu-ex-mail .tu-ex-field p {
+  margin-top: 6px;
+  font-size: min(calc(140vw / var(--long)), 32px);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tu-ex-mail .is-old {
+  background: #f5f8fc;
+  color: var(--tu-soft);
+}
+.tu-ex-mail .is-old span:nth-child(2) {
+  text-decoration: line-through;
+}
+@media (min-width: 900px) {
+  .tu-ex :is(.tu-ex-month, .tu-ex-entry, .tu-ex-pile, .tu-ex-mail ul) li {
+    align-items: baseline;
+    padding: 14px 24px;
+  }
+  .tu-ex .tu-ex-month li {
+    grid-template-columns: 5em 1fr 1fr;
+  }
+  .tu-ex .tu-ex-entry li {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  .tu-ex .tu-ex-pile li {
+    grid-template-columns: 3fr 5fr 4fr;
+  }
+  .tu-ex.tu-ex-mail ul li {
+    grid-template-columns: 3fr 5fr 5fr 4fr;
+  }
+  .tu-ex-pile > p {
+    padding-inline: 24px;
+  }
+  .tu-ex-field {
+    grid-template-columns: auto minmax(0, 360px) minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 18px 24px;
+  }
+  .tu-ex-mail .tu-ex-field p {
+    margin: 0;
+    font-size: min(calc(56vw / var(--long)), 28px);
+    text-align: right;
+  }
+}

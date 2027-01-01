@@ -1,6 +1,5 @@
 import { ActionLink } from '@components/site/ActionLink'
 import { Band } from '@components/site/Band'
-import { Message } from '@components/site/Message'
 
 /**
  * Where the unsubscribe page reports what happened, as an answer.
@@ -14,10 +13,8 @@ import { Message } from '@components/site/Message'
 export default function SubscriptionShell({ heading, body, children }) {
   return (
     <Band ground="pale" className="tu-list">
-      <Message as="h1" from="me">
-        {heading}
-      </Message>
-      {body && <p>{body}</p>}
+      <h1 className="tu-h1">{heading}</h1>
+      {body && <p className="tu-lead">{body}</p>}
       {children}
       <div className="tu-acts">
         <ActionLink to="/" kind={children ? 'text' : 'fill'}>

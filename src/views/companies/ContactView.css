@@ -147,3 +147,59 @@
     min-height: 220px;
   }
 }
+
+/* ---- taylorurl.com: the form on a white sheet ---- */
+
+.is-studio .tu-contact h1 {
+  max-width: 15em;
+  font-size: clamp(34px, 3.35vw, 48px);
+  font-weight: 650;
+}
+.is-studio .tu-contact-slab {
+  width: 100%;
+  min-width: 0;
+  padding: 24px 20px;
+  border: 1px solid var(--tu-line);
+  background: #fff;
+}
+.is-studio .tu-contact-slab .tu-fields {
+  --tu-edge: #8fa1bf;
+  gap: 18px;
+}
+.is-studio .tu-contact-me {
+  align-items: center;
+  gap: 16px;
+}
+.is-studio .tu-contact-me .tu-msg {
+  max-width: 28em;
+  color: var(--tu-soft);
+  font-weight: 400;
+}
+.is-studio .tu-contact-face {
+  --face: 84px;
+}
+.is-studio .tu-contact-direct {
+  padding-top: 20px;
+  border-top: 1px solid var(--tu-line);
+}
+.is-studio .tu-contact-sent {
+  padding: 24px 20px;
+  border: 1px solid var(--tu-line);
+  background: #fff;
+}
+.is-studio .tu-contact-sent > p:nth-child(2) {
+  text-align: left;
+}
+.is-studio .tu-contact-written {
+  order: 2;
+  color: var(--tu-soft);
+}
+@media (min-width: 1000px) {
+  .is-studio .tu-contact {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 28px 64px;
+  }
+  .is-studio :is(.tu-contact-slab, .tu-contact-sent) {
+    padding: 32px;
+  }
+}

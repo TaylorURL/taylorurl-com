@@ -23,6 +23,7 @@ import { menuSections, sectionHref } from '../../../utils/console/ConsoleSection
 import PreviewStrip from './shell/PreviewStrip'
 import { UnassignedNotice } from './shell/UnassignedNotice'
 import { Figures } from './Figures'
+import { liveWindowLabel } from '../../../utils/analytics/LiveWindowUtility'
 import { trafficFiguresOf } from '../../../utils/analytics/TrafficFigureUtility'
 import { withCountedPages } from '../../../utils/analytics/CountedUtility'
 import {
@@ -32,9 +33,6 @@ import {
   storedScope,
 } from '../../../services/console/ConsoleStorageService'
 
-// Only the caption on the first frame uses this; the payload's real window replaces it.
-const LIVE_WINDOW_SECONDS = 90
-
 // Live data re-reads on every collector signal; the poll catches visitors who leave silently and dropped sockets.
 const LIVE_POLL_MS = 5_000
 const SITE_POLL_MS = 30_000
@@ -43,11 +41,6 @@ const OVERVIEW_POLL_MS = 60_000
 // Windowed reads cost the database far more, so a burst of signals triggers one re-read, not many.
 const SITE_AFTER_SIGNAL_MS = 10_000
 const OVERVIEW_AFTER_SIGNAL_MS = 30_000
-
-function liveWindowLabel(seconds) {
-  const whole = Math.max(1, Math.round(seconds))
-  return whole < 120 ? `last ${whole} seconds` : `last ${Math.round(whole / 60)} minutes`
-}
 
 // Without this toast, being signed out looks like being thrown out for no reason.
 const SESSION_GONE = 'Your session ended. Sign in to pick up where you were.'
@@ -214,10 +207,7 @@ export default function ConsoleFrame() {
   const detail = useMemo(() => withCountedPages(site.data, scopeName), [site.data, scopeName])
   const totals = detail?.totals || overview.data?.totals
   // Read from the payload so the caption always matches the window the count was taken over.
-  const liveWindow = liveWindowLabel(
-    live.data?.window_seconds ??
-      (live.data?.window_minutes ? live.data.window_minutes * 60 : LIVE_WINDOW_SECONDS)
-  )
+  const liveWindow = liveWindowLabel(live.data)
   const liveNow = siteIds.length
     ? liveSites
         .filter(entry => siteIds.includes(entry.site_id))
@@ -226,6 +216,7 @@ export default function ConsoleFrame() {
   // Loading until both reads answer; waiting on only the first would show zeros before the real figures.
   const loading = site.loading || overview.loading
   const liveLoading = live.loading
+  const liveFailed = Boolean(live.error) && !live.data
   const feedError = site.error || overview.error
   const unreachable = Boolean(feedError) && !loading && !detail && !overview.data
   const unassigned = role === 'client' && !overview.loading && !sites.length
@@ -307,15 +298,28 @@ export default function ConsoleFrame() {
     () =>
       trafficFiguresOf({
         grain,
+        liveFailed,
         liveLoading: live.loading,
         liveNow,
         liveWindow,
         loading,
         series,
         totals,
+        unreachable,
         windowLabel,
       }),
-    [grain, live.loading, liveNow, liveWindow, loading, series, totals, windowLabel]
+    [
+      grain,
+      liveFailed,
+      live.loading,
+      liveNow,
+      liveWindow,
+      loading,
+      series,
+      totals,
+      unreachable,
+      windowLabel,
+    ]
   )
 
   // Status needs no session, so crawlers and first paint get the board instead of the wait.
@@ -359,7 +363,7 @@ export default function ConsoleFrame() {
       : null
   const scopeLabel = shownName
     ? shownName
-    : shownScope.length
+    : shownScope.length && shownSites.length
       ? `${shownScope.length} of ${shownSites.length} Sites`
       : 'All Sites'
 

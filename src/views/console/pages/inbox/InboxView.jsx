@@ -15,13 +15,6 @@ import { PanelFoot } from '../../../../components/console/PanelFoot'
 import { SectionNotice } from '../../../../components/console/SectionNotice'
 import { SkeletonList } from '../../../../components/console/SkeletonList'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
-import {
-  BUTTON,
-  FIELD,
-  MONO_LABEL,
-  QUIET,
-  SELECT,
-} from '../../../../constants/console/ConsoleTokenConstants'
 
 // Every source the database can hold is listed, spelled as the database spells it, so old rows still get a name.
 const DOORS = new Map([
@@ -103,25 +96,23 @@ function InboxRow({ lead, open, onOpen }) {
         type="button"
         aria-current={open ? 'true' : undefined}
         onClick={onOpen}
-        className="grid w-full cursor-pointer gap-1 px-5 py-3 text-left hover:bg-[color:var(--console-row-hover)] aria-[current=true]:bg-[color:var(--console-row-hover)]"
+        className="console-enquiry"
       >
         <span className="flex min-w-0 items-baseline justify-between gap-3">
           <span
-            className={`truncate text-[13px] font-medium ${state ? 'text-paper-soft' : 'text-ink-paper'}`}
+            className={`truncate text-[16px] font-semibold ${state ? 'text-paper-soft' : 'text-ink-paper'}`}
           >
             {who(lead)}
           </span>
-          <span className="text-paper-faint shrink-0 text-[12px] tabular-nums">
-            {rowWhen(heardAt(lead))}
-          </span>
+          <span className="shrink-0 text-[14px] text-paper-soft">{rowWhen(heardAt(lead))}</span>
         </span>
         {said && (
-          <span className="line-clamp-2 whitespace-pre-line text-[13px] leading-snug text-paper-soft [overflow-wrap:anywhere]">
+          <span className="line-clamp-2 whitespace-pre-line text-[15px] leading-snug text-paper-soft [overflow-wrap:anywhere]">
             {said}
           </span>
         )}
         {tags.length > 0 && (
-          <span className="text-paper-faint truncate text-[12px]">{tags.join(' · ')}</span>
+          <span className="text-paper-faint truncate text-[14px]">{tags.join(' · ')}</span>
         )}
       </button>
     </li>
@@ -133,20 +124,16 @@ function Message({ entry, lead }) {
   const from = theirs ? who(lead) : entry.by || 'TaylorURL'
   const door = entry.kind === 'note' ? doorName(lead.source) : null
   return (
-    <article
-      className={`grid gap-1 rounded-[var(--console-radius-sm)] px-4 py-3 ${
-        theirs ? 'bg-[color:var(--console-row-hover)]' : ''
-      }`}
-    >
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3 text-[12px]">
-        <span className="font-medium text-ink-paper">
+    <article className="grid gap-0.5 px-5 py-3.5">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 text-[14px]">
+        <span className={`text-[15px] font-semibold ${theirs ? 'text-ink-paper' : 'text-accent'}`}>
           {from}
           {door && <span className="text-paper-faint font-normal"> · {door}</span>}
         </span>
-        <span className="text-paper-faint tabular-nums">{when(entry.at)}</span>
+        <span className="text-paper-faint">{when(entry.at)}</span>
       </header>
-      {entry.subject && <p className="text-paper-faint text-[12px]">{entry.subject}</p>}
-      <p className="mt-1 whitespace-pre-line text-[13px] leading-relaxed text-ink-paper [overflow-wrap:anywhere]">
+      {entry.subject && <p className="text-paper-faint text-[14px]">{entry.subject}</p>}
+      <p className="mt-1 max-w-[44rem] whitespace-pre-line text-[16px] leading-[1.55] text-ink-paper [overflow-wrap:anywhere]">
         {entry.body}
       </p>
     </article>
@@ -163,7 +150,7 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
 
   if (!lead.email) {
     return (
-      <p className="px-4 text-[13px] text-paper-soft">
+      <p className="px-5 text-[15px] text-paper-soft">
         There is no address to write to.
         {lead.phone && (
           <>
@@ -179,7 +166,7 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
   }
   if (lead.unsubscribed_at) {
     return (
-      <p className="px-4 text-[13px] text-paper-soft">
+      <p className="px-5 text-[15px] text-paper-soft">
         They unsubscribed, so nothing goes to them from here.
       </p>
     )
@@ -213,12 +200,12 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 px-4">
+    <form onSubmit={submit} className="grid gap-3 px-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className={`${MONO_LABEL} text-paper-faint min-w-0 truncate`}>Reply to {lead.email}</p>
+        <p className="min-w-0 truncate text-[15px] font-semibold">Reply to {lead.email}</p>
         {templates.length > 0 && (
           <select
-            className={SELECT}
+            className="console-select"
             value={templateId}
             onChange={event => startFrom(event.target.value)}
             aria-label="Use a Saved Reply"
@@ -240,7 +227,7 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
         onChange={event => setSubject(event.target.value)}
         placeholder="Subject"
         aria-label="Subject"
-        className={FIELD}
+        className="console-field"
       />
       <textarea
         required
@@ -250,18 +237,18 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
         onChange={event => setBody(event.target.value)}
         placeholder="Write your reply"
         aria-label="Message"
-        className={`${FIELD} resize-y leading-relaxed`}
+        className="console-field resize-y leading-relaxed"
       />
-      {standingBlanks.length > 0 && (
-        <p className={`${MONO_LABEL} text-[color:var(--warn)]`}>
-          Still blank: {standingBlanks.join(', ')}. Fill each one in before it goes.
-        </p>
-      )}
-      {fault && <p className={`${MONO_LABEL} text-[color:var(--warn)]`}>{fault}</p>}
-      <div>
-        <button type="submit" disabled={!ready} className={BUTTON}>
+      {fault && <p className="console-label text-[color:var(--warn)]">{fault}</p>}
+      <div className="flex items-center gap-4">
+        <button type="submit" disabled={!ready} className="console-button">
           {sending ? 'Sending' : 'Send Reply'}
         </button>
+        {standingBlanks.length > 0 && (
+          <p className="console-label text-[color:var(--warn)]">
+            Still blank: {standingBlanks.join(', ')}. Fill each one in before it goes.
+          </p>
+        )}
       </div>
     </form>
   )
@@ -270,8 +257,8 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
 function Fact({ label, children }) {
   return (
     <div className="min-w-0">
-      <dt className={`${MONO_LABEL} text-paper-faint`}>{label}</dt>
-      <dd className="mt-0.5 truncate text-[13px] text-ink-paper">{children}</dd>
+      <dt className="console-label text-paper-faint">{label}</dt>
+      <dd className="mt-0.5 truncate text-[15px] text-ink-paper">{children}</dd>
     </div>
   )
 }
@@ -301,12 +288,12 @@ function Reading({
   }, [conversation, lead.id])
 
   return (
-    <Panel title={who(lead)} aside={state} className="lg:row-span-full">
-      <div className="grid gap-4 px-5 py-4">
+    <Panel title={who(lead)} aside={state}>
+      <div className="border-hair-paper grid gap-3 border-b px-5 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className={QUIET}
+            className="console-quiet"
             disabled={busy}
             aria-pressed={done}
             onClick={() => onMark(lead.id, { mark: 'contacted', on: !done })}
@@ -315,7 +302,7 @@ function Reading({
           </button>
           <button
             type="button"
-            className={QUIET}
+            className="console-quiet"
             disabled={busy}
             aria-pressed={Boolean(lead.dismissed_at)}
             onClick={() => onMark(lead.id, { mark: 'dismissed', on: !lead.dismissed_at })}
@@ -323,7 +310,7 @@ function Reading({
             {lead.dismissed_at ? 'Put Back' : 'Not Interested'}
           </button>
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {lead.name && lead.business && <Fact label="Contact">{lead.name}</Fact>}
           {lead.phone && (
             <Fact label="Phone">
@@ -348,17 +335,21 @@ function Reading({
         </dl>
       </div>
       <PanelBody>
-        <div ref={bodyRef} className="grid gap-3 px-1 pb-5">
+        <div ref={bodyRef} className="grid pb-5">
           {conversationError ? (
-            <p className={`${MONO_LABEL} px-4 text-[color:var(--warn)]`}>{conversationError}</p>
+            <p className="console-label px-5 py-4 text-[color:var(--warn)]">{conversationError}</p>
           ) : !conversation ? (
             <SkeletonList rows={3} />
           ) : conversation.length ? (
-            conversation.map(entry => <Message key={entry.id} entry={entry} lead={lead} />)
+            <div className="divide-y divide-[color:var(--paper-hairline)]">
+              {conversation.map(entry => (
+                <Message key={entry.id} entry={entry} lead={lead} />
+              ))}
+            </div>
           ) : (
-            <p className="px-4 text-[13px] text-paper-soft">Nothing they wrote is on the record.</p>
+            <p className="px-5 text-[15px] text-paper-soft">Nothing they wrote is on the record.</p>
           )}
-          <div className="pt-2">
+          <div className="border-hair-paper border-t pt-4">
             <ReplyBox
               key={lead.id}
               lead={lead}
@@ -408,32 +399,40 @@ export default function InboxView() {
   if (error && !data) return <SectionNotice>{error}</SectionNotice>
 
   return (
-    <ConsolePage areas={['views', 'work']} rows="auto minmax(0,1fr)">
-      <Area area="views">
-        <ConsoleError>{error}</ConsoleError>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {hidden && (
-            <button
-              type="button"
-              className={QUIET}
-              aria-pressed={showDismissed}
-              onClick={() => setShowDismissed(on => !on)}
-            >
-              {showDismissed ? 'Hide Not Interested' : 'Show Not Interested'}
-            </button>
-          )}
-        </div>
-      </Area>
+    <ConsolePage
+      areas={error ? ['views', 'work'] : ['work']}
+      rows={error ? 'auto minmax(0,1fr)' : 'minmax(0,1fr)'}
+    >
+      {error && (
+        <Area area="views">
+          <ConsoleError>{error}</ConsoleError>
+        </Area>
+      )}
 
       <ConsoleSplit
         area="work"
         list={
-          <Panel title="Enquiries" loading={loading}>
+          <Panel
+            title="Enquiries"
+            loading={loading}
+            aside={
+              hidden && (
+                <button
+                  type="button"
+                  className="console-link"
+                  aria-pressed={showDismissed}
+                  onClick={() => setShowDismissed(on => !on)}
+                >
+                  {showDismissed ? 'Hide Not Interested' : 'Show Not Interested'}
+                </button>
+              )
+            }
+          >
             <PanelBody>
               {loading ? (
                 <SkeletonList rows={6} />
               ) : shown.length ? (
-                <ul>
+                <ul className="divide-y divide-[color:var(--paper-hairline)]">
                   {shown.map(lead => (
                     <InboxRow
                       key={lead.id}
@@ -444,14 +443,18 @@ export default function InboxView() {
                   ))}
                 </ul>
               ) : (
-                <div className="grid justify-items-center gap-3 px-5 py-10 text-center text-[13px] text-paper-soft">
+                <div className="console-none grid justify-items-center gap-3">
                   <p>
                     {hidden
                       ? 'Everybody here is marked Not Interested.'
                       : 'Nobody has sent an enquiry yet.'}
                   </p>
                   {hidden && (
-                    <button type="button" className={QUIET} onClick={() => setShowDismissed(true)}>
+                    <button
+                      type="button"
+                      className="console-quiet"
+                      onClick={() => setShowDismissed(true)}
+                    >
                       Show Not Interested
                     </button>
                   )}
@@ -479,7 +482,7 @@ export default function InboxView() {
           />
         ) : (
           <Panel title="Conversation" loading={loading}>
-            <p className="px-5 py-10 text-center text-[13px] text-paper-soft">
+            <p className="console-none">
               {loading ? '' : 'Open somebody to read what they said and answer them.'}
             </p>
           </Panel>

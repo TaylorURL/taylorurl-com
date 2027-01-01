@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   COMPANY_LOCATION,
   COMPANY_PHONE,
@@ -19,11 +19,17 @@ import {
 import { bbbAccredited } from '@utils/reputation/BBBUtility'
 import { GOOGLE_PROFILE_URL } from '@constants/reputation/GoogleConstants'
 import { TRUSTPILOT_PROFILE_URL } from '@constants/reputation/TrustpilotConstants'
+import { OPEN_SEARCH } from '@constants/navigation/SearchEventConstants'
 import { Logo } from '@components/kit/Logo'
 import { BrandLogo } from '@components/marks/BrandLogo'
+import { NavSearchEntry } from '@components/navigation/NavSearchEntry'
 import { BUILT_YEAR } from '@lib/constants/time/BuiltConstants.js'
 import { dayIn } from '@lib/utils/time/ZoneUtility.js'
-import { PUBLISHES_REVIEWS, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
+import {
+  IS_SECOND_SITE,
+  PUBLISHES_REVIEWS,
+  SITE,
+} from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 const PROFILES = [
   ...SOCIAL_LINKS,
@@ -70,7 +76,9 @@ export default function Footer() {
   const [year, setYear] = useState(BUILT_YEAR)
   useEffect(() => setYear(Number(dayIn().slice(0, 4))), [])
 
-  const showsBbb = PUBLISHES_REVIEWS && bbbAccredited()
+  // The home page shows the seal beside its reviews.
+  const { pathname } = useLocation()
+  const showsBbb = PUBLISHES_REVIEWS && bbbAccredited() && pathname !== '/'
 
   return (
     <footer className="tu tu-foot">
@@ -81,7 +89,8 @@ export default function Footer() {
           </Link>
           <p>{SITE.footerBlurb}</p>
           <p className="tu-foot-direct">
-            <a href={COMPANY_PHONE_HREF}>{COMPANY_PHONE}</a>
+            {/* On taylorurl.com the bar and the end of every page already carry the number. */}
+            {IS_SECOND_SITE && <a href={COMPANY_PHONE_HREF}>{COMPANY_PHONE}</a>}
             <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
             <span>{COMPANY_LOCATION}</span>
           </p>
@@ -126,6 +135,16 @@ export default function Footer() {
         {HAS_ACCOUNTS && (
           <li>
             <Link to="/login">Client Sign In</Link>
+          </li>
+        )}
+        {!IS_SECOND_SITE && (
+          <li>
+            <NavSearchEntry
+              className="tu-foot-search"
+              labelClass=""
+              markClass="h-4 w-4"
+              onOpen={() => window.dispatchEvent(new Event(OPEN_SEARCH))}
+            />
           </li>
         )}
       </ul>

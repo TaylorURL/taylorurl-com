@@ -76,7 +76,7 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
         <div className="console-scope-panel" role="menu" aria-label="Scope">
           {filtering && (
             <div className="console-scope-filter">
-              <Search className="h-3.5 w-3.5 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
+              <Search className="h-4 w-4 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
               <input
                 type="search"
                 value={filter}

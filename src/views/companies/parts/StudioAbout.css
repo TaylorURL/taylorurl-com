@@ -1,0 +1,57 @@
+.tu-me-top {
+  display: grid;
+  gap: 32px 64px;
+}
+.tu-me-top .tu-lead {
+  margin-top: 16px;
+}
+.tu-me-top .tu-acts {
+  margin-top: 20px;
+}
+.tu-me-top img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tu-me-top figcaption {
+  margin-top: 12px;
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-me {
+  padding-block: 0;
+}
+.tu-me section {
+  display: grid;
+  gap: 16px 64px;
+  padding-block: 40px;
+}
+.tu-me section + section {
+  border-top: 1px solid var(--tu-line);
+}
+.tu-me section > div {
+  display: grid;
+  gap: 1em;
+  max-width: 38em;
+}
+.tu-me-story {
+  max-width: 30em;
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 500;
+  line-height: 1.4;
+}
+@media (min-width: 900px) {
+  .tu-me-top {
+    grid-template-columns: 5fr 640px;
+    align-items: center;
+  }
+  .tu-me section {
+    grid-template-columns: 5fr 7fr;
+    padding-block: 56px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1239px) {
+  .tu-me-top {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -295,7 +295,7 @@ for (const file of [
   'src/constants/pages/AboutConstants.js',
   'src/views/areas/AreasView.jsx',
   'src/views/home/HomeView.jsx',
-  'src/views/home/parts/Work.jsx',
+  'src/views/home/parts/PriceBoard.jsx',
   'src/constants/home/BoardConstants.js',
 ]) {
   check(`${file} prints no count of clients`, !CLIENT_COUNT.test(read(file)))

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
+import { OPEN_SEARCH } from '@constants/navigation/SearchEventConstants'
 import { isTyping } from '@utils/keyboard/KeyboardUtility'
 
 /**
- * Opens search on the modifier shortcut or a bare slash. The slash is ignored inside fields so it
+ * Opens search on the modifier shortcut, a bare slash, or `OPEN_SEARCH` from elsewhere on the page. The slash is ignored inside fields so it
  * can't eat a typed character; the modifier pair works everywhere.
  */
 export function useSearchShortcut(onOpen) {
@@ -27,7 +28,13 @@ export function useSearchShortcut(onOpen) {
       latest.current()
     }
 
+    const handleAsk = () => latest.current()
+
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener(OPEN_SEARCH, handleAsk)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener(OPEN_SEARCH, handleAsk)
+    }
   }, [])
 }

@@ -322,40 +322,96 @@
 }
 
 @layer components {
-  /* Console scope: the console, status board and auth screens. Three grounds one step apart, and
-     the paper roles restated so bg-paper and text-paper-soft follow the setting without a swap. */
+  /* Console scope: the signed-in screens and the status board, in the public site's colours. White
+     work on the pale ground, a navy rail, and the paper roles restated so bg-paper and
+     text-paper-soft follow without a swap. */
   [data-theme='console'] {
-    --paper: #1b1b1a;
-    /* Faint is cut against the field (#262624), the lightest dark ground: 0.52 reads 4.62 there. */
-    --paper-ink-faint: rgba(240, 238, 230, 0.52);
-    --paper-ink-ghost: rgba(240, 238, 230, 0.32);
-    --paper-hairline: rgba(240, 238, 230, 0.07);
-    --paper-field: #262624;
-    --console-radius: 14px;
-    --console-radius-sm: 10px;
-    --console-card-shadow: none;
-    --console-row-hover: rgba(240, 238, 230, 0.06);
-    /* The open rail row's ground; the console layer draws the rest. */
-    --console-rail-active: var(--wash-accent);
-    --console-raise-shadow: 0 1px 2px rgb(0 0 0 / 40%);
-    --bg: #141413;
+    --paper: #ffffff;
+    --paper-ink: #071a3d;
+    --paper-ink-soft: #435474;
+    --paper-ink-mute: #435474;
+    --paper-ink-faint: #54647f;
+    /* Edges and marks only: under AA as text. */
+    --paper-ink-ghost: #7b8aa6;
+    --paper-hairline: #cfd8e6;
+    --paper-hairline-strong: #b9c6dc;
+    --paper-field: #ffffff;
+    --bg: #eaf0f9;
+    --ink: var(--paper-ink);
+    --ink-soft: var(--paper-ink-soft);
+    --ink-mute: var(--paper-ink-mute);
     --ink-faint: var(--paper-ink-faint);
     --hairline: var(--paper-hairline);
-    --surface-1: #222220;
-    --surface-2: #262624;
-    /* The whole frame retunes from these four values. One inset for both the bar and the cards, so
-       headings line up with the cards under them. */
+    --hairline-strong: var(--paper-hairline-strong);
+    --surface-1: #ffffff;
+    --surface-2: #f4f7fc;
+    --r-card: 0px;
+    --r-control: 0px;
+    --r-tiny: 0px;
+    --accent: #0052c9;
+    --accent-hi: #003b94;
+    --accent-fill: #0052c9;
+    --accent-fill-hi: #003b94;
+    --wash-paper: #f4f7fc;
+    --wash-paper-strong: #eaf0f9;
+    --wash-accent: #dfe9f9;
+    --wash-accent-strong: #c3d6f3;
+    /* Every status is cut to read as words on white and on the pale ground. */
+    --danger: #b42318;
+    --danger-fill: #d92d20;
+    --danger-edge: #e3a49e;
+    --danger-wash: #fdf0ee;
+    --danger-on-paper: var(--danger);
+    --danger-ink-on-wash: var(--danger);
+    --danger-hairline: var(--danger-edge);
+    --warn: #8a5200;
+    --warn-fill: #c27700;
+    --warn-edge: #dcb87e;
+    --warn-wash: #fdf5e6;
+    --warn-on-paper: var(--warn);
+    --good: #0b6b3a;
+    --good-fill: #16864c;
+    --good-wash: #eaf6ef;
+    --scrim: rgba(7, 26, 61, 0.5);
+    --console-face: 'Radio Canada Big', 'Radio Canada Fallback', system-ui, sans-serif;
+    --console-field-edge: var(--paper-ink-ghost);
+    --console-row-hover: #f4f7fc;
+    --console-card-bg: #ffffff;
+    --console-bar-bg: #ffffff;
+    --console-float-shadow: 0 10px 28px -10px rgb(7 26 61 / 28%);
+    /* The rail is navy, so it holds its own inks rather than the paper ones. */
+    --console-rail-bg: #071a3d;
+    --console-rail-ink: #ffffff;
+    --console-rail-soft: #c6d3ea;
+    --console-rail-line: #33456b;
+    --console-rail-active: #1b3361;
+    /* Yellow is only ever this marker on navy. */
+    --console-mark: #ffd52e;
+    /* The whole frame retunes from these four values. One inset for both the bar and the work, so
+       headings line up with the panels under them. */
     --console-rail-w: 14rem;
-    --console-bar-h: 3.25rem;
+    --console-bar-h: 3.5rem;
     --console-gap: 1rem;
     --console-pad: 1rem;
-    --console-rail-bg: #181817;
-    --console-bar-bg: var(--bg);
-    --console-card-bg: #1b1b1a;
-    --console-float-shadow: 0 12px 32px -12px rgb(0 0 0 / 62%);
-    color-scheme: dark;
+    color-scheme: light;
     background-color: var(--bg);
     color: var(--ink);
+  }
+}
+
+@layer components {
+  /* What shows round the console: the page behind it, and the notices drawn beside it. */
+  html:has([data-theme='console']) {
+    background-color: #eaf0f9;
+  }
+
+  html:has([data-theme='console']) [data-ground='dark'] {
+    --bg: #071a3d;
+    --ink: #ffffff;
+    --ink-faint: #c6d3ea;
+    --hairline-strong: #33456b;
+    --r-card: 0px;
+    --r-tiny: 0px;
   }
 }
 

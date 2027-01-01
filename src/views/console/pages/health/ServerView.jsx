@@ -17,11 +17,7 @@ import { SectionNotice } from '../../../../components/console/SectionNotice'
 import { SkeletonBar } from '../../../../components/console/SkeletonBar'
 import { SkeletonRows } from '../../../../components/console/SkeletonRows'
 import { StatCard } from '../../../../components/console/StatCard'
-import {
-  CELL_TIGHT,
-  ROW_HEIGHT,
-  TH_TIGHT,
-} from '../../../../constants/console/ConsoleTokenConstants'
+import { ROW_HEIGHT } from '../../../../constants/console/ConsoleTokenConstants'
 import { recalledRows, rememberRows } from '../../../../services/console/RowMemoryService'
 
 // A badge calls the worst state `bad` and a tile calls it `danger`, so each state carries both.
@@ -53,7 +49,11 @@ const FROM_SM = 'hidden sm:table-cell'
 // Cadence gets its own column only past 1360px; narrower, it sits under the state.
 const FROM_WIDE = 'hidden min-[1360px]:table-cell'
 
-const CELL = `${CELL_TIGHT} align-top`
+// Between the two-column board's start and 1280px the next run has no room of its own, so it sits
+// under the last one.
+const NOT_TIGHT = 'hidden sm:table-cell lg:hidden xl:table-cell'
+
+const CELL = 'align-top'
 
 // Must match the order of the table head's columns.
 const ROUTINE_CELLS = [
@@ -61,7 +61,7 @@ const ROUTINE_CELLS = [
   `${CELL} ${FROM_SM}`,
   `${CELL} ${FROM_WIDE}`,
   `${CELL} ${FROM_SM}`,
-  `${CELL} ${FROM_SM}`,
+  `${CELL} ${NOT_TIGHT}`,
 ]
 
 function until(value, now) {
@@ -138,10 +138,8 @@ function timingLine(routine, now) {
 function Moment({ line, at }) {
   return (
     <>
-      <span className="block text-[13px] tabular-nums">{line}</span>
-      {at && (
-        <span className="text-paper-faint mt-0.5 block text-[11px] tabular-nums">{when(at)}</span>
-      )}
+      <span className="block text-[15px]">{line}</span>
+      {at && <span className="text-paper-faint mt-0.5 block text-[14px]">{when(at)}</span>}
     </>
   )
 }
@@ -162,25 +160,20 @@ function RoutineTable({ routines, loading, now, placeholder }) {
       note="Everything scheduled to run on the server, whether it is running, and when it last did."
     >
       <PanelBody className="overflow-x-auto">
-        <table className="console-table text-[13px]" aria-busy={loading}>
+        <table className="console-table" aria-busy={loading}>
           <thead className="hidden sm:table-header-group">
             <tr>
-              <th scope="col" className={TH_TIGHT}>
-                Routine
-              </th>
-              <th
-                scope="col"
-                className={`${TH_TIGHT} ${FROM_SM} sm:w-[8.5rem] min-[1360px]:w-[7rem]`}
-              >
+              <th scope="col">Routine</th>
+              <th scope="col" className={`${FROM_SM} sm:w-[8.5rem] min-[1360px]:w-[7rem]`}>
                 State
               </th>
-              <th scope="col" className={`${TH_TIGHT} ${FROM_WIDE} min-[1360px]:w-[8.5rem]`}>
+              <th scope="col" className={`${FROM_WIDE} min-[1360px]:w-[8.5rem]`}>
                 Cadence
               </th>
-              <th scope="col" className={`${TH_TIGHT} ${FROM_SM} sm:w-[8rem]`}>
+              <th scope="col" className={`${FROM_SM} sm:w-[8rem]`}>
                 Last Run
               </th>
-              <th scope="col" className={`${TH_TIGHT} ${FROM_SM} sm:w-[8rem]`}>
+              <th scope="col" className={`${NOT_TIGHT} sm:w-[8rem]`}>
                 Next Run
               </th>
             </tr>
@@ -198,7 +191,7 @@ function RoutineTable({ routines, loading, now, placeholder }) {
               const state = STATE[routine.state] || STATE.degraded
               const trouble = routine.state !== 'operational' && routine.detail
               return (
-                <tr key={routine.id} className="border-hair-paper border-t">
+                <tr key={routine.id}>
                   <td className={CELL}>
                     <span className="flex items-center justify-between gap-3">
                       <span className="min-w-0 font-medium text-ink-paper">{routine.label}</span>
@@ -209,18 +202,13 @@ function RoutineTable({ routines, loading, now, placeholder }) {
                       </span>
                     </span>
                     <span
-                      className="mt-0.5 block text-[12px] leading-snug text-paper-soft sm:truncate"
+                      className="mt-0.5 block text-[14px] leading-snug text-paper-soft sm:truncate"
                       title={routine.does}
                     >
                       {routine.does}
                     </span>
-                    {trouble && (
-                      <span className="console-trouble mt-1.5">
-                        <span className="console-trouble-mark" aria-hidden="true" />
-                        {routine.detail}
-                      </span>
-                    )}
-                    <span className="text-paper-faint mt-1.5 block text-[11px] tabular-nums sm:hidden">
+                    {trouble && <span className="console-trouble mt-1.5">{routine.detail}</span>}
+                    <span className="text-paper-faint mt-1.5 block text-[14px] sm:hidden">
                       {timingLine(routine, now)}
                     </span>
                   </td>
@@ -228,15 +216,20 @@ function RoutineTable({ routines, loading, now, placeholder }) {
                     <Badge tone={state.tone} title={routine.detail}>
                       {state.label}
                     </Badge>
-                    <span className="text-paper-faint mt-1 block text-[11px] leading-snug min-[1360px]:hidden">
+                    <span className="text-paper-faint mt-1 block text-[14px] leading-snug min-[1360px]:hidden">
                       {routine.cadence}
                     </span>
                   </td>
                   <td className={`${CELL} ${FROM_WIDE} text-paper-mute`}>{routine.cadence}</td>
                   <td className={`${CELL} ${FROM_SM}`}>
                     <Moment line={lastLine(routine, now)} at={routine.last_run} />
+                    {routine.next_run && (
+                      <span className="text-paper-faint hidden text-[14px] leading-snug lg:block xl:hidden">
+                        Next {nextLine(routine, now)}
+                      </span>
+                    )}
                   </td>
-                  <td className={`${CELL} ${FROM_SM}`}>
+                  <td className={`${CELL} ${NOT_TIGHT}`}>
                     <Moment line={nextLine(routine, now)} at={routine.next_run} />
                   </td>
                 </tr>
@@ -251,25 +244,22 @@ function RoutineTable({ routines, loading, now, placeholder }) {
 
 function Gauge({ label, percent, caption, tone, loading }) {
   const known = typeof percent === 'number'
-  const fill = { plain: 'var(--accent)', warn: 'var(--warn)', danger: 'var(--danger-on-paper)' }
+  const fill = { plain: 'var(--accent)', warn: 'var(--warn-fill)', danger: 'var(--danger-fill)' }
   return (
-    <div className="px-5 py-3">
+    <div className="px-5 py-2.5">
       <div className="flex items-baseline gap-2">
-        <dt className="text-paper-mute flex-1 text-[13px]">{label}</dt>
-        <dd className="flex items-baseline gap-2 text-[13px] font-medium tabular-nums text-ink-paper">
+        <dt className="flex-1 text-[15px] text-paper-soft">{label}</dt>
+        <dd className="flex items-baseline gap-2 text-[15px] font-semibold text-ink-paper">
           {loading ? <SkeletonBar className="my-0.5 w-14" /> : known ? `${percent}%` : '—'}
           {!loading && caption && (
-            <span className="text-paper-faint text-[12px] font-normal">{caption}</span>
+            <span className="text-paper-faint text-[14px] font-normal">{caption}</span>
           )}
         </dd>
       </div>
-      <span
-        aria-hidden="true"
-        className="mt-2 block h-1 overflow-hidden rounded-[var(--r-tiny)] bg-[color:var(--paper-hairline-strong)]"
-      >
+      <span aria-hidden="true" className="console-gauge">
         {!loading && known && (
           <span
-            className="block h-full rounded-[var(--r-tiny)] transition-[width] duration-150 ease-out-soft"
+            className="block h-full transition-[width] duration-150 ease-out-soft"
             style={{
               width: `${Math.min(100, Math.max(2, percent))}%`,
               backgroundColor: fill[tone] || fill.plain,
@@ -323,13 +313,13 @@ function CapacityCard({ server, loading }) {
         />
         <div className="px-5 py-2.5">
           <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-paper-mute text-[13px]">Power</dt>
-            <dd className="text-right text-[13px] font-medium text-ink-paper">
+            <dt className="text-[15px] text-paper-soft">Power</dt>
+            <dd className="text-right text-[15px] font-semibold text-ink-paper">
               {loading ? <SkeletonBar className="my-0.5 w-16" /> : power}
             </dd>
           </div>
           {!loading && since && (
-            <dd className="text-paper-faint mt-1 text-[12px] leading-snug">
+            <dd className="text-paper-faint mt-1 text-[14px] leading-snug">
               {since.charAt(0).toUpperCase() + since.slice(1)}.
             </dd>
           )}
@@ -420,8 +410,8 @@ export default function ServerView() {
         </Area>
       )}
 
-      <Area area="figures">
-        <m.div {...fadeInUp} className="console-stats" aria-busy={loading}>
+      <Area area="figures" spaced>
+        <m.div {...fadeInUp} className="console-stats" style={{ '--cols': 4 }} aria-busy={loading}>
           <StatCard
             label="Sunday Server"
             value={loading ? '—' : overall.label}
@@ -463,7 +453,7 @@ export default function ServerView() {
 
       <RoutineTable routines={routines} loading={loading} now={now} placeholder={remembered} />
 
-      <Area area="side" className="overflow-y-auto [&>*]:flex-shrink-0">
+      <Area area="side" scrolls>
         <CapacityCard server={server} loading={loading} />
         <MachineCard server={server} loading={loading} />
       </Area>

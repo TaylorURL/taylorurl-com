@@ -4,7 +4,7 @@ import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { relatedServices, servicePage } from '@utils/services/ServicePageUtility'
 import AddressExample from './parts/examples/AddressExample'
 import ServiceActions from './parts/ServiceActions'
-import ServiceLanding from './parts/ServiceLanding'
+import StudioServiceLanding from './parts/StudioServiceLanding'
 
 // Optional chaining: the second site's prerender loads this module, where the service record is null.
 const SLUG = 'business-email'
@@ -112,9 +112,8 @@ export default function BusinessEmailView() {
         lead="An address at your own domain instead of yourbusiness@gmail.com, with mailboxes, forwarding, aliases, and the move off whatever runs it today."
         actions={<ServiceActions />}
       />
-      <ServiceLanding
+      <StudioServiceLanding
         covers={COVERS}
-        look="rows"
         sections={SECTIONS}
         cost={QUESTIONS[1]}
         facts={FACTS}

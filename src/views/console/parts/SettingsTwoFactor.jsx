@@ -3,8 +3,6 @@ import { Panel } from '../../../components/console/Panel'
 import { PanelBody } from '../../../components/console/PanelBody'
 import { PanelFoot } from '../../../components/console/PanelFoot'
 import { SkeletonBar } from '../../../components/console/SkeletonBar'
-import { BUTTON, MONO_LABEL, QUIET } from '../../../constants/console/ConsoleTokenConstants'
-import { BODY, DANGER, HINT } from '../../../constants/console/SettingsTokenConstants'
 import { SettingsConfirm } from './SettingsConfirm'
 import { SettingsTextField } from './SettingsTextField'
 
@@ -27,23 +25,23 @@ export function SettingsTwoFactor({
       loading={mfa.loading}
       area="twofactor"
     >
-      <PanelBody className={BODY}>
+      <PanelBody className="console-card-form">
         {mfa.error && (
-          <p className="text-[13px] text-[color:var(--danger-on-paper)]" role="status">
+          <p className="text-[15px] text-[color:var(--danger)]" role="status">
             {mfa.error}
           </p>
         )}
 
         {mfa.codes && (
-          <div className="border-hair-paper-strong max-w-[34rem] rounded-[var(--console-radius-sm)] border px-4 py-4">
-            <p className={`${MONO_LABEL} text-paper-faint`}>Recovery Codes</p>
-            <p className={`${HINT} mt-2`}>
+          <div className="border-hair-paper-strong max-w-[34rem] border px-4 py-4">
+            <p className="console-label text-paper-faint">Recovery Codes</p>
+            <p className="console-hint mt-2">
               Each of these signs in once if the authenticator is out of reach. Keep them somewhere
               other than the phone the codes protect. They are shown here and nowhere else.
             </p>
-            <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 font-mono text-[13px] text-ink-paper">
+            <ul className="console-code mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5">
               {mfa.codes.map(code => (
-                <li key={code} className="tabular-nums tracking-[0.08em]">
+                <li key={code} className="tracking-[0.06em]">
                   {code}
                 </li>
               ))}
@@ -53,7 +51,7 @@ export function SettingsTwoFactor({
 
         {mfa.enrolment ? (
           <>
-            <p className={HINT}>
+            <p className="console-hint">
               Scan this with an authenticator app, then type the six-digit code it shows to finish
               turning two-factor authentication on.
             </p>
@@ -63,14 +61,14 @@ export function SettingsTwoFactor({
                 alt="QR code carrying the two-factor secret"
                 width="180"
                 height="180"
-                className="console-qr border-hair-paper-strong rounded-[var(--console-radius-sm)] border p-2"
+                className="console-qr border-hair-paper-strong border p-2"
               />
               <div className="min-w-[9rem] flex-1">
-                <p className={`${MONO_LABEL} text-paper-faint`}>Secret</p>
-                <p className="mt-1.5 break-all font-mono text-[13px] tracking-[0.08em] text-ink-paper">
+                <p className="console-label text-paper-faint">Secret</p>
+                <p className="console-code mt-1.5 break-all tracking-[0.06em]">
                   {mfa.enrolment.secret}
                 </p>
-                <p className={`${HINT} mt-2`}>
+                <p className="console-hint mt-2">
                   Type this into the app by hand where a camera is not an option.
                 </p>
                 <div className="mt-3">
@@ -88,11 +86,11 @@ export function SettingsTwoFactor({
             </div>
           </>
         ) : mfa.loading ? (
-          <p className={HINT}>
+          <p className="console-hint">
             <SkeletonBar className="w-full max-w-[34rem]" />
           </p>
         ) : enrolled ? (
-          <p className={`${HINT} flex items-start gap-2`}>
+          <p className="console-hint flex items-start gap-2">
             <ShieldCheck
               className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent"
               strokeWidth={1.75}
@@ -101,7 +99,7 @@ export function SettingsTwoFactor({
             <span>Signing in asks for a code from the authenticator app after the password.</span>
           </p>
         ) : (
-          <p className={HINT}>
+          <p className="console-hint">
             A code from an authenticator app, asked for after the password, so a stolen password is
             not enough on its own. Ten single-use recovery codes come with it.
           </p>
@@ -111,11 +109,11 @@ export function SettingsTwoFactor({
       {mfa.loading ? null : mfa.codes ? (
         <PanelFoot>
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={QUIET} onClick={copyCodes}>
+            <button type="button" className="console-quiet" onClick={copyCodes}>
               <Copy className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               Copy Codes
             </button>
-            <button type="button" className={BUTTON} onClick={mfa.dismissCodes}>
+            <button type="button" className="console-button" onClick={mfa.dismissCodes}>
               I Saved These
             </button>
           </div>
@@ -125,7 +123,7 @@ export function SettingsTwoFactor({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              className={BUTTON}
+              className="console-button"
               disabled={mfa.busy || !enrolCode.trim()}
               onClick={() =>
                 mfa.confirm(enrolCode).then(ok => {
@@ -139,7 +137,7 @@ export function SettingsTwoFactor({
             </button>
             <button
               type="button"
-              className={QUIET}
+              className="console-quiet"
               disabled={mfa.busy}
               onClick={() => {
                 setEnrolCode('')
@@ -169,7 +167,7 @@ export function SettingsTwoFactor({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                className={QUIET}
+                className="console-quiet"
                 disabled={mfa.busy}
                 onClick={() =>
                   mfa.regenerate().then(ok => {
@@ -181,7 +179,7 @@ export function SettingsTwoFactor({
               </button>
               <button
                 type="button"
-                className={DANGER}
+                className="console-danger"
                 disabled={mfa.busy}
                 onClick={() => setAsking('mfa')}
               >
@@ -192,7 +190,7 @@ export function SettingsTwoFactor({
         )
       ) : (
         <PanelFoot>
-          <button type="button" className={BUTTON} onClick={mfa.begin} disabled={mfa.busy}>
+          <button type="button" className="console-button" onClick={mfa.begin} disabled={mfa.busy}>
             Turn On
           </button>
         </PanelFoot>

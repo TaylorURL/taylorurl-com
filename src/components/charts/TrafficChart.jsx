@@ -16,6 +16,7 @@ import {
   CHART_HEIGHT,
   CHART_INSET,
   COUNT_AXIS,
+  EDGE,
   GRID,
 } from '../../constants/charts/ChartKitConstants'
 import { frame } from '../../utils/charts/ChartFrameUtility'
@@ -32,24 +33,18 @@ export function TrafficChart({ series, grain, fill }) {
           data={series}
           margin={{ top: 8, right: CHART_INSET, bottom: 0, left: CHART_INSET }}
         >
-          <defs>
-            <linearGradient id="analytics-views" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.28} />
-              <stop offset="100%" stopColor="var(--accent)" stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis
             dataKey="bucket"
             tickFormatter={value => bucketLabel(value, grain)}
             tick={AXIS}
             tickLine={false}
-            axisLine={{ stroke: GRID }}
-            minTickGap={18}
+            axisLine={{ stroke: EDGE }}
+            minTickGap={24}
           />
           <YAxis {...COUNT_AXIS} />
           <Tooltip
-            cursor={{ stroke: GRID }}
+            cursor={{ stroke: EDGE }}
             content={({ active, payload, label }) =>
               active && payload?.length ? (
                 <ChartTooltip
@@ -68,21 +63,22 @@ export function TrafficChart({ series, grain, fill }) {
             dataKey="pageviews"
             name="Pageviews"
             stroke="var(--accent)"
-            strokeWidth={1.75}
-            fill="url(#analytics-views)"
+            strokeWidth={2}
+            fill="var(--accent)"
+            fillOpacity={0.1}
             dot={false}
-            activeDot={{ r: 3 }}
+            activeDot={{ r: 4 }}
             isAnimationActive={ANIMATE}
           />
           <Line
             type="monotone"
             dataKey="sessions"
             name="Sessions"
-            stroke="var(--paper-ink-soft)"
-            strokeWidth={1.25}
-            strokeDasharray="3 3"
+            stroke="var(--paper-ink)"
+            strokeWidth={1.75}
+            strokeDasharray="4 4"
             dot={false}
-            activeDot={{ r: 3 }}
+            activeDot={{ r: 4 }}
             isAnimationActive={ANIMATE}
           />
         </ComposedChart>

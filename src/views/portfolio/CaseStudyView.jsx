@@ -1,31 +1,29 @@
+import './CaseStudy.css'
 import { useParams } from 'react-router-dom'
 import { ActionLink } from '@components/site/ActionLink'
 import { BrandLogo } from '@components/marks/BrandLogo'
 import { Band } from '@components/site/Band'
-import { ClientBand } from '@components/site/ClientBand'
+import { ClientRows } from '@components/portfolio/ClientRows'
+import { ClientShot } from '@components/site/ClientShot'
 import { Closing } from '@components/site/Closing'
+import { Opening } from '@components/site/Opening'
 import SEO from '@components/seo/SEO'
 import ClientTestimonialCard from '@components/reviews/ClientTestimonialCard'
 import NotFoundView from '@views/errors/NotFoundView'
+import { SITE_URL } from '@constants/seo/SEOConstants'
+import { nextListed } from '@utils/portfolio/ClientOfferUtility'
 import { formatMeasuredDate, portfolioPreviewSrc } from '@utils/portfolio/PortfolioUtility'
 import { portfolioStudyBySlug } from '@utils/portfolio/PortfolioStudyUtility'
+import { placeOf } from '@utils/portfolio/WorkUtility'
 import { reviewFor } from '@utils/reputation/ReviewUtility'
-import { SITE_URL } from '@constants/seo/SEOConstants'
 import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
-import { placeOf, studyHref } from '@utils/portfolio/WorkUtility'
-import { SitePicture } from './parts/SitePicture'
-import { cropOf, loudOf, nextOnWalk, whatAndWhere, worldOf } from '@utils/portfolio/WalkUtility'
-import './CaseStudy.css'
-
-// Past this many characters a name is set smaller, so it stays within two lines.
-const LONG_NAME = 26
 
 function Entries({ items }) {
   return (
-    <ul className="tu-study-rows">
+    <ul className="tu-wk-list">
       {items.map(item => (
         <li key={item.title}>
-          <h3>{item.title}</h3>
+          <h3 className="tu-h3">{item.title}</h3>
           <p>{item.body}</p>
         </li>
       ))}
@@ -41,7 +39,7 @@ function Study({ project }) {
   const measured = formatMeasuredDate(pagespeed.measured)
   const review = reviewFor(project.displayUrl)
   const place = placeOf(project)
-  const next = nextOnWalk(slug)
+  const next = nextListed(slug)
 
   return (
     <>
@@ -81,65 +79,55 @@ function Study({ project }) {
         ]}
       />
 
-      <section className="tu-band tu-study-top" style={loudOf(project)}>
-        <div className="tu-study-name">
-          <h1 className={project.name.length > LONG_NAME ? 'is-long' : undefined}>
-            {project.name}
-          </h1>
-          <div>
-            <p className="tu-study-lead">{study.summary}</p>
-            <div className="tu-study-visit-it">
-              <ActionLink href={project.url} target="_blank" rel="noopener noreferrer">
-                Visit {project.displayUrl}
-              </ActionLink>
-              <p>{[...new Set([study.sector, place])].filter(Boolean).join(', ')}</p>
-            </div>
-          </div>
+      <Opening
+        title={project.name}
+        lead={study.summary}
+        actions={
+          <>
+            <ActionLink href={project.url} target="_blank" rel="noopener noreferrer">
+              Visit {project.displayUrl}
+            </ActionLink>
+            <p>{[...new Set([study.sector, place])].filter(Boolean).join(', ')}</p>
+          </>
+        }
+      >
+        <div className="tu-wk-shot">
+          <ClientShot project={project} eager sizes="(min-width: 1336px) 1240px, 100vw" />
         </div>
-        {project.widest ? (
-          <div className="tu-study-pair" style={{ '--widest': `${project.widest}px` }}>
-            <SitePicture project={project} eager sizes={`min(${project.widest}px, 52vw)`} />
-            <SitePicture project={project} wide="phone" />
-          </div>
-        ) : (
-          <SitePicture project={project} eager />
-        )}
-      </section>
+      </Opening>
 
-      <Band ground="white" className="tu-study-does">
-        <h2>What the business does</h2>
-        <div>
+      <Band className="tu-wk-split">
+        <h2 className="tu-h2">What the business does</h2>
+        <div className="tu-wk-words">
           {study.business.map(paragraph => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
       </Band>
 
-      <Band ground="pale" className="tu-study-visit">
-        <SitePicture project={project} wide="phone" />
+      <Band ground="pale" className="tu-wk-split">
         <div>
-          <h2>What a visitor can do here</h2>
-          <Entries items={study.site} />
+          <h2 className="tu-h2">What a visitor can do here</h2>
+          <div className="tu-wk-shot tu-study-phone">
+            <ClientShot project={project} shape="phone" />
+          </div>
         </div>
+        <Entries items={study.site} />
       </Band>
 
-      <Band ground="white" className="tu-study-build">
-        <h2>How it is put together</h2>
-        <Entries items={study.build} />
-        <p>Built with {study.stack.join(', ')}.</p>
-      </Band>
-
-      <section className="tu-band tu-study-speed" style={worldOf(project)}>
-        <h2>How fast it loads</h2>
-        <p className="tu-brand">
-          <BrandLogo name="google" tile />
-          <span>
-            Google PageSpeed Insights scores for {project.displayUrl}, out of 100, measured on{' '}
-            {measured}. A single Lighthouse run moves by several points between calls, so each
-            figure is the median of {pagespeed.runs} runs.
-          </span>
-        </p>
-        <dl>
+      <Band className="tu-wk-split">
+        <div>
+          <h2 className="tu-h2">How fast it loads</h2>
+          <p className="tu-brand">
+            <BrandLogo name="google" />
+            <span>
+              Google PageSpeed Insights scores for {project.displayUrl}, out of 100, measured on{' '}
+              {measured}. A single Lighthouse run moves by several points between calls, so each
+              figure is the median of {pagespeed.runs} runs.
+            </span>
+          </p>
+        </div>
+        <dl className="tu-study-speed">
           <div>
             <dt>Mobile</dt>
             <dd>{pagespeed.mobile}</dd>
@@ -149,22 +137,29 @@ function Study({ project }) {
             <dd>{pagespeed.desktop}</dd>
           </div>
         </dl>
-      </section>
+      </Band>
+
+      <Band ground="pale" className="tu-wk-split">
+        <div>
+          <h2 className="tu-h2">For your IT person</h2>
+          <p>Built with {study.stack.join(', ')}.</p>
+        </div>
+        <Entries items={study.build} />
+      </Band>
 
       {review && (
-        <Band ground="pale" className="tu-study-said">
-          <h2>What the client said</h2>
+        <Band className="tu-wk-split">
+          <h2 className="tu-h2">
+            {project.kind === 'product' ? 'A review of my work' : 'What the client said'}
+          </h2>
           <ClientTestimonialCard review={review} />
         </Band>
       )}
 
-      <ClientBand project={next} className={`tu-study-next ${cropOf(next)}`.trim()}>
-        <h2>Next: {next.name}</h2>
-        <p>{whatAndWhere(next)}</p>
-        <ActionLink to={studyHref(next)}>
-          How it was built<span className="sr-only">: {next.name}</span>
-        </ActionLink>
-      </ClientBand>
+      <Band ground={review ? 'pale' : 'white'}>
+        <h2 className="tu-h2 tu-study-next">Next</h2>
+        <ClientRows projects={[next]} />
+      </Band>
 
       <Closing text="Hi Trenton. I want my business built like this." />
     </>

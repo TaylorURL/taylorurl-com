@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import { displayDomain } from '@utils/domains/DomainUtility'
 import { Badge } from '../../../components/console/Badge'
 import { EmptyRow } from '../../../components/console/EmptyRow'
@@ -7,13 +7,6 @@ import { Panel } from '../../../components/console/Panel'
 import { PanelBody } from '../../../components/console/PanelBody'
 import { PanelFoot } from '../../../components/console/PanelFoot'
 import { SkeletonRows } from '../../../components/console/SkeletonRows'
-import {
-  CELL_TIGHT,
-  MONO_LABEL,
-  QUIET,
-  SELECT,
-  TH_TIGHT,
-} from '../../../constants/console/ConsoleTokenConstants'
 import { DOMAIN_NOTE, SEARCHED } from '../../../constants/console/AdminRosterConstants'
 import { nothing } from '../../../utils/console/AdminRosterUtility'
 import { AdminMemberChip } from './AdminMemberChip'
@@ -50,9 +43,10 @@ function RoleControl({ role, name, locked, busy, onPick }) {
         type="button"
         disabled={busy}
         onClick={() => setOpen(true)}
-        className="cursor-pointer rounded-sm transition-opacity duration-150 hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--accent)] disabled:cursor-not-allowed disabled:opacity-50"
+        className="console-badge-button"
       >
         <Badge tone={tone}>{roleLabel(role)}</Badge>
+        <ChevronDown className="h-3.5 w-3.5 text-paper-soft" strokeWidth={2} aria-hidden="true" />
         <span className="sr-only">Change the role on {name}</span>
       </button>
     )
@@ -69,7 +63,7 @@ function RoleControl({ role, name, locked, busy, onPick }) {
         if (event.target.value !== role) onPick(event.target.value)
         setOpen(false)
       }}
-      className={`${SELECT} w-full`}
+      className="console-select w-full"
     >
       {ACCOUNT_ROLES.map(option => (
         <option key={option.value} value={option.value}>
@@ -86,8 +80,8 @@ function GrantControl({ options, onGrant, busy }) {
   if (!options.length) return null
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className={QUIET}>
-        <Plus className="h-3 w-3" aria-hidden="true" />
+      <button type="button" onClick={() => setOpen(true)} className="console-quiet is-small">
+        <Plus className="h-4 w-4" aria-hidden="true" />
         Add Site
       </button>
     )
@@ -102,7 +96,7 @@ function GrantControl({ options, onGrant, busy }) {
         if (event.target.value) onGrant(event.target.value)
         setOpen(false)
       }}
-      className={SELECT}
+      className="console-select"
     >
       <option value="">Pick a Site</option>
       {options.map(site => (
@@ -122,7 +116,7 @@ function PersonName({ person }) {
         {name}
       </span>
       {person.full_name && (
-        <span className={`${MONO_LABEL} text-paper-faint block truncate`} title={person.email}>
+        <span className="console-label text-paper-faint block truncate" title={person.email}>
           {person.email}
         </span>
       )}
@@ -160,33 +154,31 @@ export function PeopleTable({ sites, me, acting, act, ...roll }) {
   return (
     <PeopleCard {...roll}>
       <PanelBody>
-        <table className="console-table text-[13px]" aria-busy={loading}>
+        <table className="console-table console-table-stack" aria-busy={loading}>
           <thead>
             <tr>
-              <th scope="col" className={`${TH_TIGHT} w-[27%]`}>
+              <th scope="col" className="w-[27%]">
                 Account
               </th>
-              <th scope="col" className={`${TH_TIGHT} w-[6rem]`}>
+              <th scope="col" className="w-[7.5rem]">
                 Role
               </th>
-              <th scope="col" className={TH_TIGHT}>
-                Can Open
-              </th>
+              <th scope="col">Can Open</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <SkeletonRows cols={[CELL_TIGHT, CELL_TIGHT, CELL_TIGHT]} rows={4} />
+              <SkeletonRows cols={3} rows={4} />
             ) : shown.length ? (
               shown.map(person => {
                 const held = new Set(person.memberships.map(row => row.site_id))
                 const key = `person:${person.profile_id}`
                 return (
-                  <tr key={person.profile_id} className="border-hair-paper border-t align-top">
-                    <td className={CELL_TIGHT}>
+                  <tr key={person.profile_id} className="align-top">
+                    <td>
                       <PersonName person={person} />
                     </td>
-                    <td className={CELL_TIGHT}>
+                    <td>
                       <RoleControl
                         role={person.role}
                         name={person.full_name || person.email}
@@ -197,7 +189,7 @@ export function PeopleTable({ sites, me, acting, act, ...roll }) {
                         }
                       />
                     </td>
-                    <td className={CELL_TIGHT}>
+                    <td>
                       {person.role === 'client' ? (
                         <div className="flex flex-wrap items-center gap-1.5">
                           {person.memberships.map(row => (
@@ -248,7 +240,7 @@ export function PeopleTable({ sites, me, acting, act, ...roll }) {
         </table>
       </PanelBody>
       <PanelFoot>
-        <p className="leading-relaxed">{DOMAIN_NOTE}</p>
+        <p>{DOMAIN_NOTE}</p>
       </PanelFoot>
     </PeopleCard>
   )
@@ -259,36 +251,36 @@ export function PeopleRoll(roll) {
   return (
     <PeopleCard {...roll}>
       <PanelBody>
-        <table className="console-table text-[13px]" aria-busy={loading}>
+        <table className="console-table" aria-busy={loading}>
           <thead>
             <tr>
-              <th scope="col" className={`${TH_TIGHT} w-[50%]`}>
+              <th scope="col" className="w-[36%]">
                 Account
               </th>
-              <th scope="col" className={`${TH_TIGHT} w-[22%]`}>
+              <th scope="col" className="w-[27%]">
                 Role
               </th>
-              <th scope="col" className={`${TH_TIGHT} w-[28%] text-right`}>
+              <th scope="col" className="is-end w-[37%]">
                 Sites
               </th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <SkeletonRows cols={[CELL_TIGHT, CELL_TIGHT, CELL_TIGHT]} rows={5} />
+              <SkeletonRows cols={3} rows={5} />
             ) : shown.length ? (
               shown.map(person => (
-                <tr key={person.profile_id} className="border-hair-paper border-t">
-                  <td className={CELL_TIGHT}>
+                <tr key={person.profile_id}>
+                  <td>
                     <PersonName person={person} />
                   </td>
-                  <td className={CELL_TIGHT}>
+                  <td>
                     <Badge tone={ROLE_TONE[person.role] || 'plain'}>{roleLabel(person.role)}</Badge>
                   </td>
-                  <td className={`${CELL_TIGHT} text-right`}>
+                  <td className="is-end">
                     {person.role === 'client' ? (
                       <span
-                        className={`font-mono tabular-nums ${person.memberships.length ? 'text-ink-paper' : 'text-paper-faint'}`}
+                        className={`${person.memberships.length ? 'text-ink-paper' : 'text-paper-faint'}`}
                       >
                         {person.memberships.length}
                       </span>

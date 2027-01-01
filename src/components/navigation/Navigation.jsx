@@ -8,7 +8,6 @@ import {
   HEADER_LINKS,
   START_LINK,
 } from '@constants/navigation/NavigationConstants'
-import { serves } from '@utils/navigation/NavigationUtility'
 import { HAS_ACCOUNTS } from '@constants/routes/RouteConstants'
 import { Logo } from '@components/kit/Logo'
 import { ActionLink } from '@components/site/ActionLink'
@@ -17,7 +16,7 @@ import { useSearchShortcut } from '@hooks/chrome/useSearchShortcut'
 import { useToast } from '@hooks/chrome/useToast'
 import { useSessionGlimpse } from '@hooks/sessions/useSessionGlimpse'
 import { useScrollLock } from '@hooks/scroll/useScrollLock'
-import '../../styles/site.css'
+import '@look'
 import QuietBoundary from '../app-shell/QuietBoundary'
 import { claimCaught } from '@utils/errors/CaughtErrorUtility'
 import { lazyWithRetry } from '@services/loading/LazyWithRetryService'
@@ -29,15 +28,17 @@ const loadSiteSearch = () => import('./SiteSearch')
 const SEARCH_RENEWALS = 1
 
 // A link whose name matches a footer column opens that column as its dropdown.
-const MENUS = { Services: 'Services', 'Free Tools': 'Free Tools' }
+const MENUS = IS_SECOND_SITE ? { Services: 'Services' } : {}
+// Listed in the phone menu only; on a wide screen they are in the footer.
 const EXTRA_LINKS = IS_SECOND_SITE
   ? []
   : [
       { to: '/tools', label: 'Free Tools' },
       { to: '/blog', label: 'Blog' },
+      { to: '/faq', label: 'Questions' },
       { to: '/contact', label: 'Contact' },
-    ].filter(link => serves(link.to))
-const NAV_ITEMS = [...HEADER_LINKS, ...EXTRA_LINKS].map(link => ({
+    ]
+const NAV_ITEMS = HEADER_LINKS.map(link => ({
   ...link,
   items: MENUS[link.label]
     ? (FOOTER_COLUMNS.find(column => column.head === MENUS[link.label])?.items ?? null)
@@ -104,7 +105,7 @@ function NavDropdown({ item, open, onOpen, onLeave, onClose, active, isActive })
   )
 }
 
-/** The site bar. Under 1177px wide it folds into a menu button. */
+/** The site bar. On a narrow screen it folds into a menu button. */
 export default function Navigation() {
   const location = useLocation()
   const { signedIn } = useSessionGlimpse()
@@ -286,12 +287,14 @@ export default function Navigation() {
           </ul>
 
           <div className="tu-bar-end">
-            <NavSearchEntry
-              className="tu-icon"
-              labelClass="sr-only"
-              markClass="h-[19px] w-[19px]"
-              onOpen={openSearch}
-            />
+            {IS_SECOND_SITE && (
+              <NavSearchEntry
+                className="tu-icon"
+                labelClass="sr-only"
+                markClass="h-[19px] w-[19px]"
+                onOpen={openSearch}
+              />
+            )}
             <a
               href={COMPANY_PHONE_HREF}
               className="tu-bar-call"
@@ -300,7 +303,7 @@ export default function Navigation() {
               <Phone className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
               <span>{COMPANY_PHONE}</span>
             </a>
-            {account && (
+            {signedIn && account && (
               <ActionLink to={account.to} kind="text">
                 {account.label}
               </ActionLink>
@@ -367,6 +370,17 @@ export default function Navigation() {
                         {item.label}
                       </Link>
                     )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {EXTRA_LINKS.length > 0 && !group && (
+              <ul className="tu-sheet-more">
+                {EXTRA_LINKS.map(link => (
+                  <li key={link.to}>
+                    <Link to={link.to} aria-current={isActive(link.to) ? 'page' : undefined}>
+                      {link.label}
+                    </Link>
                   </li>
                 ))}
               </ul>

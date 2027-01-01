@@ -124,9 +124,9 @@ export function ConsoleBar({
             onClick={onDrawer}
           >
             {drawer ? (
-              <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <Menu className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
             )}
           </button>
 

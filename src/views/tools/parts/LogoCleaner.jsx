@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Band } from '@components/site/Band'
 import { Closing } from '@components/site/Closing'
 import { Fields } from '@components/site/Fields'
@@ -20,6 +19,7 @@ import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { FilePick } from './FilePick'
 import TilePicker from './TilePicker'
+import '../logo.css'
 
 const NOT_BUILT =
   'The logo files could not be built. Try the download again, or a smaller export of the logo.'
@@ -116,7 +116,6 @@ const hex = ([r, g, b]) => `#${[r, g, b].map(c => c.toString(16).padStart(2, '0'
 // The background is read off the art's border, so dropping a file and downloading works with the defaults.
 export default function LogoCleaner({ tool }) {
   const toast = useToast()
-  const { state: handed } = useLocation()
   const [image, setImage] = useState(null)
   const newest = useRef(null)
   const [example, setExample] = useState(null)
@@ -152,7 +151,7 @@ export default function LogoCleaner({ tool }) {
   const kept = preview ? coverage(preview) : 0
 
   // Shown under the picture, not in a toast, so it stays while the visitor finds another file.
-  const take = useCallback(async file => {
+  const take = async file => {
     if (!file) return
     // Two files can be opening at once, and a large first one can finish after the second.
     newest.current = file
@@ -165,7 +164,7 @@ export default function LogoCleaner({ tool }) {
     } catch (cause) {
       if (newest.current === file) setFault(faultMessage(cause, NOT_AN_IMAGE))
     }
-  }, [])
+  }
 
   // Drawn in the browser, which has the canvas and the font it needs.
   useEffect(() => {
@@ -177,11 +176,6 @@ export default function LogoCleaner({ tool }) {
       left = true
     }
   }, [])
-
-  // A logo dropped on the page that lists the tools.
-  useEffect(() => {
-    if (handed?.file instanceof File) take(handed.file)
-  }, [handed, take])
 
   const set = (key, value) => setSettings(held => ({ ...held, [key]: value }))
 
@@ -248,7 +242,7 @@ export default function LogoCleaner({ tool }) {
 
   return (
     <>
-      <Band ground="white" className="tu-opening is-long tu-logo">
+      <Band ground="pale" className="tu-opening is-long tu-logo">
         <h1>Lift a logo off its background.</h1>
         <p className="tu-opening-lead">{tool.lede}</p>
 
@@ -267,7 +261,7 @@ export default function LogoCleaner({ tool }) {
         </div>
 
         <div className="tu-logo-stage">
-          <figure className="tu-on-blue">
+          <figure>
             <figcaption>{image ? 'Your file' : 'Example file'}</figcaption>
             <Pixels
               pixels={source}
@@ -281,7 +275,9 @@ export default function LogoCleaner({ tool }) {
             <Pixels pixels={preview} label="The logo with its background removed" />
           </figure>
         </div>
+      </Band>
 
+      <Band className="tu-logo-more" label="Settings and download">
         <div className="tu-logo-under">
           <div>
             <Fields className="tu-logo-slides">
@@ -413,8 +409,8 @@ export default function LogoCleaner({ tool }) {
         </Fields>
       </Band>
 
-      <Band ground="navy" className="tu-logo-notes">
-        <h2>Getting a clean edge</h2>
+      <Band ground="pale" className="tu-tool-notes">
+        <h2 className="tu-h2">Getting a clean edge</h2>
         <RuledList items={NOTES.map(({ title, body }) => ({ title, detail: body }))} />
       </Band>
 

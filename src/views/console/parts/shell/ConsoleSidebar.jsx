@@ -31,7 +31,7 @@ function Item({ section, collapsed }) {
       </span>
       {!collapsed && <span className="console-nav-label truncate">{section.label}</span>}
       {!collapsed && locked && (
-        <Lock aria-hidden="true" className="ml-auto h-3 w-3 flex-shrink-0" strokeWidth={2} />
+        <Lock aria-hidden="true" className="ml-auto h-3.5 w-3.5 flex-shrink-0" strokeWidth={2} />
       )}
       {locked && <span className="sr-only">needs an account</span>}
     </NavLink>
@@ -77,12 +77,7 @@ export function ConsoleSidebar({
             draggable={false}
             {...retryable()}
           />
-          {!collapsed && (
-            <>
-              <span className="console-brand-rule" aria-hidden="true" />
-              <span className="console-brand-word">Console</span>
-            </>
-          )}
+          {!collapsed && <span className="console-brand-word">Console</span>}
         </Link>
       </div>
 
@@ -126,11 +121,11 @@ export function ConsoleSidebar({
         <button
           type="button"
           onClick={onToggle}
-          className="console-foot-button console-collapse"
+          className="console-foot-button"
           aria-label={collapsed ? 'Widen the Menu' : 'Narrow the Menu'}
           title={collapsed ? 'Widen the Menu' : 'Narrow the Menu'}
         >
-          <ChevronsLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+          <ChevronsLeft strokeWidth={1.75} aria-hidden="true" />
           {!collapsed && <span>Narrow</span>}
         </button>
       </div>

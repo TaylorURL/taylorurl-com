@@ -99,12 +99,14 @@ export const TOOL_NOTE =
 
 /**
  * Every trade with a page, in index order. `id` is the slug the portfolio's `trades` joins on.
+ * `who` names the business inside a sentence.
  * `something-else` stays last: it is the catch-all for every other business.
  */
 export const TRADES = [
   {
     id: 'barber-shop',
     name: 'Barber Shop',
+    who: 'a barber shop',
     mark: Scissors,
     needs: [
       'A chair booked from a phone, day or night',
@@ -117,6 +119,7 @@ export const TRADES = [
   {
     id: 'hair-salon',
     name: 'Hair Salon',
+    who: 'a hair salon',
     mark: Sparkles,
     needs: [
       'Booking by stylist, not just by time slot',
@@ -129,6 +132,7 @@ export const TRADES = [
   {
     id: 'restaurant',
     name: 'Restaurant',
+    who: 'a restaurant',
     mark: UtensilsCrossed,
     needs: [
       'A menu that is current and readable on a phone',
@@ -141,6 +145,7 @@ export const TRADES = [
   {
     id: 'plumbing',
     name: 'Plumbing',
+    who: 'a plumbing company',
     mark: Wrench,
     needs: [
       'The emergency number above everything else on the page',
@@ -153,6 +158,7 @@ export const TRADES = [
   {
     id: 'hvac',
     name: 'HVAC',
+    who: 'an HVAC company',
     mark: Wind,
     needs: [
       'Tune-up and repair requests through one form',
@@ -165,6 +171,7 @@ export const TRADES = [
   {
     id: 'electrical',
     name: 'Electrical',
+    who: 'an electrical company',
     mark: Zap,
     needs: [
       'License and insurance shown where customers look for them',
@@ -177,6 +184,7 @@ export const TRADES = [
   {
     id: 'roofing',
     name: 'Roofing',
+    who: 'a roofing company',
     mark: HardHat,
     needs: [
       'Storm and insurance work explained step by step',
@@ -189,6 +197,7 @@ export const TRADES = [
   {
     id: 'fencing',
     name: 'Fencing',
+    who: 'a fence company',
     mark: Fence,
     needs: [
       'Wood, iron, and chain link priced by the foot',
@@ -201,6 +210,7 @@ export const TRADES = [
   {
     id: 'concrete',
     name: 'Concrete',
+    who: 'a concrete company',
     mark: Layers,
     needs: [
       'Driveways, slabs, and patios shown as finished work',
@@ -213,6 +223,7 @@ export const TRADES = [
   {
     id: 'landscaping',
     name: 'Landscaping',
+    who: 'a lawn company',
     mark: Trees,
     needs: [
       'Weekly, biweekly, and one-off service priced apart',
@@ -225,6 +236,7 @@ export const TRADES = [
   {
     id: 'pest-control',
     name: 'Pest Control',
+    who: 'a pest control company',
     mark: Bug,
     needs: [
       'Recurring plans and one-time treatments priced apart',
@@ -237,6 +249,7 @@ export const TRADES = [
   {
     id: 'auto-repair',
     name: 'Auto Repair',
+    who: 'an auto repair shop',
     mark: Car,
     needs: [
       'Appointments booked around the bay schedule',
@@ -249,6 +262,7 @@ export const TRADES = [
   {
     id: 'towing',
     name: 'Towing',
+    who: 'a towing company',
     mark: Truck,
     needs: [
       'One tap to call from anywhere on the page',
@@ -261,6 +275,7 @@ export const TRADES = [
   {
     id: 'dentist',
     name: 'Dentist',
+    who: 'a dental office',
     mark: Smile,
     needs: [
       'New patient forms filled in before the visit',
@@ -273,6 +288,7 @@ export const TRADES = [
   {
     id: 'chiropractor',
     name: 'Chiropractor',
+    who: 'a chiropractic clinic',
     mark: Activity,
     needs: [
       'New patient intake completed online',
@@ -285,6 +301,7 @@ export const TRADES = [
   {
     id: 'law-firm',
     name: 'Law Firm',
+    who: 'a law firm',
     mark: Scale,
     needs: [
       'Each practice area on its own page',
@@ -297,6 +314,7 @@ export const TRADES = [
   {
     id: 'accounting',
     name: 'Accounting',
+    who: 'an accounting office',
     mark: Calculator,
     needs: [
       'Tax, bookkeeping, and payroll priced apart',
@@ -309,6 +327,7 @@ export const TRADES = [
   {
     id: 'fitness',
     name: 'Fitness',
+    who: 'a gym',
     mark: Dumbbell,
     needs: [
       'A class and session schedule that stays current',
@@ -321,6 +340,7 @@ export const TRADES = [
   {
     id: 'real-estate',
     name: 'Real Estate',
+    who: 'a real estate office',
     mark: Building2,
     needs: [
       'Live listings searched by area and price',
@@ -333,6 +353,7 @@ export const TRADES = [
   {
     id: 'storage',
     name: 'Storage',
+    who: 'a storage business',
     mark: Package,
     needs: [
       'Unit sizes, prices, and what is vacant right now',
@@ -345,6 +366,7 @@ export const TRADES = [
   {
     id: 'printing',
     name: 'Printing',
+    who: 'a print shop',
     mark: Printer,
     needs: [
       'Quote requests that arrive with the artwork attached',
@@ -357,6 +379,7 @@ export const TRADES = [
   {
     id: 'marine-services',
     name: 'Marine Services',
+    who: 'a marine company',
     mark: Anchor,
     needs: [
       'Fleet, dock, and service capability laid out in full',

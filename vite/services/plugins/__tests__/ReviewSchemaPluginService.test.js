@@ -136,11 +136,16 @@ const homeReviews = readFileSync(
   new URL('../../../../src/views/home/parts/Reviews.jsx', import.meta.url),
   'utf8'
 )
+const ownerQuote = readFileSync(
+  new URL('../../../../src/components/reviews/OwnerQuote.jsx', import.meta.url),
+  'utf8'
+)
 if (
   !/import \{[^}]*\breviewFor\b[^}]*\} from '@utils\/reputation\/ReviewUtility'/.test(
     homeReviews
   ) ||
-  !/\{review\.quote\}/.test(homeReviews)
+  !/<OwnerQuote key=\{host\} review=\{reviewFor\(host\)\} \/>/.test(homeReviews) ||
+  !/\{review\.quote\}/.test(ownerQuote)
 ) {
   fail('the home page quotes a review that is not read from the held reviews')
 }
@@ -149,7 +154,7 @@ const verdict = readFileSync(
   'utf8'
 )
 if (
-  !/<ReviewVerdict review=\{review\} \/>/.test(homeReviews) ||
+  !/<ReviewVerdict review=\{review\} \/>/.test(ownerQuote) ||
   !/rated = typeof review\.rating === 'number'/.test(verdict) ||
   !/rated\s*\?\s*`\$\{review\.rating\} out of 5/.test(verdict) ||
   !/\{rated && <ReviewStars rating=\{review\.rating\} source=\{review\.source\}/.test(verdict)

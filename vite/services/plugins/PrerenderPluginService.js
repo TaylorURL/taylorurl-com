@@ -2,7 +2,6 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import Beasties from 'beasties'
 import { createServer } from 'vite'
-import { headFor } from './HeadOrderPluginService.js'
 import { bootSource } from '../../utils/sources/BootSourceUtility.js'
 import { sheetRecovery } from '../../utils/sources/SheetSourceUtility.js'
 import { PRERENDER_ROUTES } from '../../constants/routes/SiteRouteConstants.js'
@@ -138,7 +137,7 @@ export default function prerenderPlugin() {
             file => !headInner.includes(file)
           )
           const head =
-            headFor(headInner, route) +
+            headInner +
             routeCss
               .map(file => `<link rel="stylesheet" crossorigin href="${base}${file}">`)
               .join('')

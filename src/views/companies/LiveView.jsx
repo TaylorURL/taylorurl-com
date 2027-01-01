@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import { Answer } from '@components/site/Answer'
 import { Band } from '@components/site/Band'
-import { Message } from '@components/site/Message'
 import SEO from '@components/seo/SEO'
 import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import {
@@ -104,28 +104,29 @@ export default function LiveView() {
 
       <Band ground="pale" className={`tu-live ${offered ? 'has-chat' : ''}`.trim()}>
         <div className="tu-live-head">
-          <h1>Ask about your site any time.</h1>
-          <p>
+          <h1 className="tu-h1">Ask about your site any time.</h1>
+          <p className="tu-lead">
             {offered && 'The assistant answers first, at any hour. It is a program. '}
             Call, text or send the form, and it comes to me.
           </p>
         </div>
 
         {offered && (
-          <div className="tu-msg is-you tu-live-talk">
-            <div className="tu-on-blue">
-              <h2>Ask the assistant</h2>
+          <div className="tu-live-talk">
+            <div>
+              <h2 className="tu-h2">Ask the assistant</h2>
               <ul>
                 {QUESTIONS.map(question => (
                   <li key={question}>
-                    <Message as="button" type="button" onClick={() => ask(question)}>
+                    <button type="button" onClick={() => ask(question)}>
                       {question}
-                    </Message>
+                      <ArrowRight strokeWidth={2} aria-hidden="true" />
+                    </button>
                   </li>
                 ))}
               </ul>
               <button type="button" className="tu-act is-text" onClick={() => ask()}>
-                Type your own question
+                Type Your Own Question
               </button>
             </div>
           </div>
@@ -134,20 +135,20 @@ export default function LiveView() {
         <div className="tu-live-reach">
           <ul>
             <li>
-              <a className="tu-act is-fill" href={COMPANY_PHONE_HREF} data-call-place="cta">
-                <b>Call me</b>
+              <a href={COMPANY_PHONE_HREF} data-call-place="cta">
+                <b>Call Me</b>
                 <span>{COMPANY_PHONE}</span>
               </a>
             </li>
             <li>
-              <a className="tu-act is-fill" href={COMPANY_PHONE_HREF.replace('tel:', 'sms:')}>
-                <b>Text me</b>
+              <a href={COMPANY_PHONE_HREF.replace('tel:', 'sms:')}>
+                <b>Text Me</b>
                 <span>{COMPANY_PHONE}</span>
               </a>
             </li>
             <li>
-              <Link className="tu-act is-fill" to={START_LINK.to}>
-                <b>Send the form</b>
+              <Link to={START_LINK.to}>
+                <b>Send the Form</b>
                 <span>{START_LINK.label}</span>
               </Link>
             </li>

@@ -1,4 +1,3 @@
-import { Message } from '@components/site/Message'
 import { SITE } from '@lib/constants/site/CurrentSiteConstants.js'
 
 // What a search result shows before it cuts off.
@@ -61,7 +60,7 @@ export function SearchPicture({ listing }) {
       </figure>
       <figure>
         <figcaption>{example ? 'And sent in a text' : 'And your link in a text'}</figcaption>
-        <Message as="div" className="tu-listing-text">
+        <div className="tu-listing-text">
           {example && (
             <img
               src="/images/tools/share-card.webp"
@@ -78,7 +77,7 @@ export function SearchPicture({ listing }) {
             </span>
           )}
           <span>{name}</span>
-        </Message>
+        </div>
       </figure>
     </div>
   )

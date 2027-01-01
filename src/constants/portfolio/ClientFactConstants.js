@@ -1,6 +1,8 @@
 /* What one client's site does, in a sentence, for a page that shows it beside others. Each is a fact
    from that client's entry or case study. */
 export const FACTS = {
+  'speedway-146':
+    'Prices on one page, tickets through a checkout, and a party date locked in by phone.',
   'southeast-arbor-care':
     'Every service and every town the trucks work has its own page, and on a phone the number stays at the bottom of the screen.',
   'compound-scale-services':
@@ -23,5 +25,5 @@ export const FACTS = {
   'smyrna-tools':
     'Every mixer, tractor and trailer a concrete producer owns, and the operators running them, behind one sign-in.',
   tiretracker:
-    'My own product for commercial tire shops. A technician logs the tire, the photos and a signature at the roadside.',
+    'For commercial tire shops. A technician logs the tire, the photos and a signature at the roadside.',
 }

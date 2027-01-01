@@ -1,0 +1,166 @@
+/* The studio's services page: what an owner wants more of, and how each part is paid for. */
+
+.tu-sx-top {
+  display: grid;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.tu-sx-words .tu-lead {
+  margin-top: 16px;
+}
+.tu-sx-words .tu-acts {
+  margin-top: 20px;
+}
+.tu-sx-picture {
+  margin-top: 16px;
+}
+
+.tu-sx {
+  padding-block: 0;
+}
+.tu-sx-group {
+  display: grid;
+  gap: 20px 64px;
+  padding-block: 40px 28px;
+}
+.tu-sx-group + .tu-sx-group {
+  border-top: 1px solid var(--tu-line);
+}
+.tu-sx-side p {
+  margin-top: 8px;
+  color: var(--tu-soft);
+}
+.tu-sx-side figure {
+  margin-top: 22px;
+}
+.tu-sx-side .tu-shot {
+  width: 100%;
+  height: auto;
+}
+.tu-sx-side figcaption {
+  margin-top: 10px;
+  color: var(--tu-soft);
+  font-size: 16px;
+}
+.tu-sx-list li {
+  scroll-margin-top: 100px;
+}
+.tu-sx-list li + li {
+  border-top: 1px solid var(--tu-line);
+}
+.tu-sx-list a {
+  display: grid;
+  gap: 10px 24px;
+  justify-items: start;
+  padding: 18px 0;
+}
+.tu-sx-list b.tu-h3 {
+  display: block;
+}
+.tu-sx-list a:hover .tu-h3 {
+  color: var(--tu-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.tu-sx-does {
+  display: block;
+  margin-top: 4px;
+  color: var(--tu-soft);
+}
+.tu-sx-does b {
+  color: var(--tu-ink);
+  font-weight: 620;
+}
+.tu-sx-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  box-shadow: inset 0 0 0 1px var(--tu-tag-line);
+  background: var(--tu-tag);
+  color: var(--tu-tag-ink);
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.tu-sx-tag.is-build {
+  --tu-tag: #eaf0f9;
+  --tu-tag-ink: var(--tu-navy);
+  --tu-tag-line: transparent;
+}
+.tu-on-pale .tu-sx-tag.is-build {
+  --tu-tag: #fff;
+}
+.tu-sx-tag.is-monthly {
+  --tu-tag: var(--tu-blue);
+  --tu-tag-ink: #fff;
+  --tu-tag-line: transparent;
+}
+.tu-sx-tag.is-own {
+  --tu-tag: transparent;
+  --tu-tag-ink: var(--tu-navy);
+  --tu-tag-line: #7f90ae;
+}
+
+:is(.tu-sx-paid, .tu-sx-always) {
+  display: grid;
+  gap: 24px 64px;
+}
+.tu-sx-paid dl {
+  display: grid;
+  gap: 18px;
+}
+.tu-sx-paid dl > div {
+  display: grid;
+  gap: 6px 24px;
+}
+.tu-sx-paid dt {
+  font-weight: 620;
+}
+.tu-sx-paid dd {
+  color: var(--tu-soft);
+}
+
+@media (min-width: 640px) {
+  .tu-sx-list a {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+  .tu-sx-paid dl > div {
+    grid-template-columns: 180px 1fr;
+  }
+  .tu-sx-always .tu-checks {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 900px) {
+  .tu-sx-group {
+    grid-template-columns: 490fr 686fr;
+    padding-block: 52px 44px;
+  }
+  .tu-sx-list li:first-child a {
+    padding-top: 4px;
+  }
+  :is(.tu-sx-paid, .tu-sx-always) {
+    grid-template-columns: 4fr 7fr;
+  }
+}
+@media (min-width: 1000px) {
+  .tu-sx-top {
+    grid-template-columns: 1fr 640px;
+    align-items: center;
+    padding-top: 0;
+  }
+  .tu-sx-picture {
+    height: 400px;
+    margin: 0;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1239px) {
+  .tu-sx-top {
+    grid-template-columns: 1fr 50vw;
+  }
+  .tu-sx-picture {
+    height: auto;
+  }
+}

@@ -12,6 +12,7 @@
     "build": "vite build",
     "postbuild": "node scripts/site/InternalLinkCheckService.js",
     "capture:portfolio": "node scripts/portfolio/PortfolioCaptureService.js",
+    "capture:register": "node scripts/register/RegisterCaptureService.js",
     "audit:portfolio": "node scripts/portfolio/PortfolioAuditService.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -86,7 +87,8 @@
     "react-dom": "^19.1.1",
     "react-helmet-async": "^3.0.0",
     "react-router-dom": "^7.18.2",
-    "recharts": "^3.10.1"
+    "recharts": "^3.10.1",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",

@@ -16,6 +16,7 @@ import {
   CHART_HEIGHT,
   CHART_INSET,
   COUNT_AXIS,
+  EDGE,
   GRID,
 } from '../../constants/charts/ChartKitConstants'
 import { frame } from '../../utils/charts/ChartFrameUtility'
@@ -40,24 +41,18 @@ export function LiveHistoryChart({ points, step, fill }) {
           data={points}
           margin={{ top: 8, right: CHART_INSET, bottom: 0, left: CHART_INSET }}
         >
-          <defs>
-            <linearGradient id="analytics-live" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.28} />
-              <stop offset="100%" stopColor="var(--accent)" stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis
             dataKey="at"
             tickFormatter={value => tickLabel(value, step)}
             tick={AXIS}
             tickLine={false}
-            axisLine={{ stroke: GRID }}
+            axisLine={{ stroke: EDGE }}
             minTickGap={24}
           />
           <YAxis {...COUNT_AXIS} />
           <Tooltip
-            cursor={{ stroke: GRID }}
+            cursor={{ stroke: EDGE }}
             content={({ active, payload, label }) =>
               active && payload?.length ? (
                 <ChartTooltip
@@ -76,10 +71,11 @@ export function LiveHistoryChart({ points, step, fill }) {
             dataKey="live"
             name="On at once"
             stroke="var(--accent)"
-            strokeWidth={1.75}
-            fill="url(#analytics-live)"
+            strokeWidth={2}
+            fill="var(--accent)"
+            fillOpacity={0.1}
             dot={false}
-            activeDot={{ r: 3 }}
+            activeDot={{ r: 4 }}
             isAnimationActive={ANIMATE}
           />
         </ComposedChart>
