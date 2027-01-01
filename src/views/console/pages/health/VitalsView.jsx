@@ -1,318 +1,84 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Gauge, Smartphone, Monitor } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import { useSession } from '@hooks/sessions/useSession'
 import { useConsole } from '@hooks/console/useConsole'
 import { useSpeedFeed } from '@hooks/console/useSpeedFeed'
-import { displayDomain } from '@utils/domains/DomainUtility'
-import { Area } from '../../../../components/console/Area'
-import { Badge } from '../../../../components/console/Badge'
 import { ConsoleError } from '../../../../components/console/ConsoleError'
-import { ConsolePage } from '../../../../components/console/ConsolePage'
-import { EmptyRow } from '../../../../components/console/EmptyRow'
-import { Panel } from '../../../../components/console/Panel'
-import { PanelBody } from '../../../../components/console/PanelBody'
-import { PanelFoot } from '../../../../components/console/PanelFoot'
+import { PageHead } from '../../../../components/console/PageHead'
 import { SectionNotice } from '../../../../components/console/SectionNotice'
-import { SkeletonRows } from '../../../../components/console/SkeletonRows'
-import { ROW_HEIGHT } from '../../../../constants/console/ConsoleTokenConstants'
-import { recalledRows, rememberRows } from '../../../../services/console/RowMemoryService'
+import { Segmented } from '../../../../components/console/Segmented'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
+import { SkeletonRows } from '../../../../components/console/SkeletonRows'
+import { StatCard } from '../../../../components/console/StatCard'
+import { CATEGORIES, STRATEGIES } from '../../../../constants/console/SpeedConstants'
+import { siteName } from '../../../../utils/console/SiteNameUtility'
+import { band, since } from '../../../../utils/console/SpeedUtility'
+import { SpeedReading } from '../../parts/SpeedReading'
+import { SpeedScore } from '../../parts/SpeedScore'
 
-const STRATEGIES = [
-  {
-    key: 'mobile',
-    label: 'Mobile',
-    Icon: Smartphone,
-    conditions: 'A phone on a slow connection',
-  },
-  {
-    key: 'desktop',
-    label: 'Desktop',
-    Icon: Monitor,
-    conditions: 'A computer on a fast connection',
-  },
-]
-
-// Every column but the site name has a width, so the name takes the leftover room.
-const CATEGORIES = [
-  { key: 'performance', label: 'Performance', width: 'w-[7.5rem]' },
-  { key: 'accessibility', label: 'Accessibility', width: 'w-[7.5rem]' },
-  { key: 'best_practices', label: 'Best Practices', width: 'w-[8rem]' },
-  { key: 'seo', label: 'SEO', width: 'w-[5rem]' },
-]
-
-const METRICS = [
-  { key: 'lcp_ms', label: 'Largest Contentful Paint', unit: 'seconds' },
-  { key: 'fcp_ms', label: 'First Contentful Paint', unit: 'seconds' },
-  { key: 'tbt_ms', label: 'Total Blocking Time', unit: 'ms' },
-  { key: 'si_ms', label: 'Speed Index', unit: 'seconds' },
-  { key: 'cls', label: 'Cumulative Layout Shift', unit: 'raw' },
-]
-
-// Lighthouse's own bands and names, so they match a PageSpeed report.
+// Lighthouse's own names for its bands, each on its colour.
 const BANDS = [
-  { range: '90 to 100', tone: 'good', label: 'Good' },
-  { range: '50 to 89', tone: 'warn', label: 'Needs Improvement' },
-  { range: '0 to 49', tone: 'bad', label: 'Poor' },
+  { tone: 'good', label: 'Fast', range: '90 to 100', color: 'green' },
+  { tone: 'warn', label: 'Could be faster', range: '50 to 89', color: 'yellow' },
+  { tone: 'bad', label: 'Slow', range: 'under 50', color: 'red' },
 ]
 
-const ROWS_KEY = 'taylorurl_console_vitals_rows'
-const READING_KEY = 'taylorurl_console_vitals_reading_rows'
+const ROW = '[--row:50px_minmax(0,1fr)_auto] lg:[--row:50px_minmax(0,1fr)_repeat(4,92px)_112px]'
 
-// Each table head's column count, so placeholder rows line up.
-const ESTATE_CELLS = 7
-const READING_CELLS = 3
-
-function band(value) {
-  if (value === null || value === undefined) return 'plain'
-  if (value >= 90) return 'good'
-  if (value >= 50) return 'warn'
-  return 'bad'
-}
-
-function Score({ value }) {
-  if (value === null || value === undefined) {
-    return <span className="text-paper-faint inline-block w-7 text-center">—</span>
-  }
-  return <Badge tone={band(value)}>{value}</Badge>
-}
-
-function metric(value, unit) {
-  if (value === null || value === undefined) return '—'
-  if (unit === 'seconds') return `${(value / 1000).toFixed(1)}s`
-  if (unit === 'ms') return `${Math.round(value)}ms`
-  return Number(value).toFixed(3)
-}
-
-function since(stamp) {
-  if (!stamp) return 'not measured yet'
-  const minutes = Math.round((Date.now() - new Date(stamp).getTime()) / 60000)
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  const hours = Math.round(minutes / 60)
-  if (hours < 48) return `${hours}h ago`
-  return `${Math.round(hours / 24)}d ago`
-}
-
-function latestOf(readings) {
-  const stamps = STRATEGIES.map(strategy => readings?.[strategy.key]?.fetched_at).filter(Boolean)
-  if (!stamps.length) return null
-  return stamps.reduce((held, stamp) => (new Date(stamp) > new Date(held) ? stamp : held))
-}
-
-function MeasureButton({ onClick, busy, label }) {
+function Bands({ sites, device, loading }) {
+  const scores = sites.map(site => site.readings?.[device]?.performance)
+  const unmeasured = scores.filter(score => score === null || score === undefined).length
   return (
-    <button type="button" onClick={onClick} disabled={busy} className="console-quiet is-small">
-      <Gauge className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-      {busy ? 'Measuring' : label}
-    </button>
+    <div className="console-stats" style={{ '--cols': 3 }} aria-busy={loading}>
+      {BANDS.map(one => {
+        const count = scores.filter(score => band(score) === one.tone).length
+        return (
+          <StatCard
+            key={one.tone}
+            label={one.label}
+            value={count}
+            caption={`${count === 1 ? 'site' : 'sites'} scoring ${one.range}${
+              one.tone === 'good' && unmeasured ? `, ${unmeasured} not measured yet` : ''
+            }`}
+            color={count || one.tone === 'good' ? one.color : undefined}
+            loading={loading}
+          />
+        )
+      })}
+    </div>
   )
 }
 
-function DeviceSwitch({ device, onPick }) {
+function SiteRow({ site, device, measuring, measure }) {
+  const reading = site.readings?.[device]
+  const busy = measuring === site.site_id
   return (
-    <span className="console-segmented" role="group" aria-label="Device">
-      {STRATEGIES.map(strategy => (
-        <button
-          key={strategy.key}
-          type="button"
-          onClick={() => onPick(strategy.key)}
-          aria-pressed={device === strategy.key}
-        >
-          <strategy.Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-          {strategy.label}
-        </button>
-      ))}
-    </span>
-  )
-}
-
-function BandKey() {
-  return (
-    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      {BANDS.map(entry => (
-        <li key={entry.range} className="flex items-center gap-1.5">
-          <Badge tone={entry.tone}>{entry.label}</Badge>
-          <span className="text-paper-faint text-[14px]">{entry.range}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-// One device at a time: eight scores beside a name and a time is wider than the card.
-function EstateTable({ title, sites, loading, measuring, measure, device, onDevice, placeholder }) {
-  const chosen = STRATEGIES.find(strategy => strategy.key === device)
-  const body = useRef(null)
-
-  useEffect(() => {
-    if (!loading) rememberRows(ROWS_KEY, body.current)
-  }, [loading, sites.length])
-
-  return (
-    <Panel title={title} aside={chosen.conditions} busy={loading} area="reading">
-      <PanelBody className="overflow-x-auto">
-        {/* Too wide for a phone, so the table scrolls inside its card and the site column
-            stays pinned: without it, a scrolled row is numbers with no name. */}
-        <table className="console-table console-table-stick min-w-[54rem]" aria-busy={loading}>
-          <thead>
-            <tr>
-              <th scope="col">Site</th>
-              {CATEGORIES.map(category => (
-                <th key={category.key} scope="col" className={`${category.width}`}>
-                  {category.label}
-                </th>
-              ))}
-              <th scope="col" className="w-[6.5rem]">
-                Measured
-              </th>
-              <th scope="col" className="is-end w-[9.5rem]">
-                <span className="sr-only">Measure</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody ref={body}>
-            {loading && (
-              <SkeletonRows
-                cols={ESTATE_CELLS}
-                rows={placeholder.rows}
-                height={placeholder.height}
-                lastHeight={placeholder.lastHeight}
-              />
-            )}
-            {sites.map(site => {
-              const reading = site.readings?.[device]
-              return (
-                <tr key={site.site_id}>
-                  <td>
-                    <span className="flex items-center gap-2.5">
-                      <SiteIcon host={site.name} name={site.name} />
-                      <span
-                        className="min-w-0 truncate font-medium"
-                        title={displayDomain(site.name)}
-                      >
-                        {displayDomain(site.name)}
-                      </span>
-                    </span>
-                  </td>
-                  {CATEGORIES.map(category => (
-                    <td key={category.key}>
-                      <Score value={reading?.[category.key]} />
-                    </td>
-                  ))}
-                  <td className="text-paper-faint whitespace-nowrap">
-                    {reading?.fetched_at ? since(reading.fetched_at) : '—'}
-                  </td>
-                  <td className="is-end">
-                    <MeasureButton
-                      onClick={() => measure(site.site_id)}
-                      busy={measuring === site.site_id}
-                      label="Measure"
-                    />
-                  </td>
-                </tr>
-              )
-            })}
-            {!loading && !sites.length && (
-              <EmptyRow cols={7}>No sites are linked to this account yet.</EmptyRow>
-            )}
-          </tbody>
-        </table>
-      </PanelBody>
-      <PanelFoot>
-        <BandKey />
-        <DeviceSwitch device={device} onPick={onDevice} />
-      </PanelFoot>
-    </Panel>
-  )
-}
-
-function SiteReading({ name, site, siteId, loading, measuring, measure }) {
-  const readings = site?.readings
-  const latest = latestOf(readings)
-  const busy = measuring === siteId
-  const body = useRef(null)
-  // The row count is fixed, so only the row height is remembered.
-  const placeholder = recalledRows(
-    READING_KEY,
-    CATEGORIES.length + METRICS.length,
-    ROW_HEIGHT.plain
-  )
-
-  useEffect(() => {
-    if (!loading) rememberRows(READING_KEY, body.current)
-  }, [loading, siteId])
-
-  return (
-    <Panel
-      title={name}
-      aside={latest ? `measured ${since(latest)}` : 'not measured yet'}
-      loading={loading}
-      busy={busy}
-      area="reading"
-    >
-      <PanelBody className="overflow-x-auto">
-        <table className="console-table sm:min-w-[30rem]" aria-busy={loading}>
-          <thead>
-            <tr>
-              <th scope="col" className="w-[34%]">
-                <span className="sr-only">Reading</span>
-              </th>
-              {STRATEGIES.map(strategy => (
-                <th key={strategy.key} scope="col" className="w-[33%] align-top">
-                  <span className="flex items-center gap-1.5">
-                    <strategy.Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    {strategy.label}
-                  </span>
-                  <span className="mt-0.5 block whitespace-normal text-[14px] font-normal leading-snug">
-                    {strategy.conditions}
-                  </span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody ref={body}>
-            {loading && (
-              <SkeletonRows
-                cols={READING_CELLS}
-                rows={placeholder.rows}
-                height={placeholder.height}
-                lastHeight={placeholder.lastHeight}
-              />
-            )}
-            {!loading &&
-              CATEGORIES.map(category => (
-                <tr key={category.key}>
-                  <td>{category.label}</td>
-                  {STRATEGIES.map(strategy => (
-                    <td key={strategy.key}>
-                      <Score value={readings?.[strategy.key]?.[category.key]} />
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            {!loading &&
-              METRICS.map((row, index) => (
-                <tr key={row.key} className={index ? undefined : 'console-table-part'}>
-                  <td>{row.label}</td>
-                  {STRATEGIES.map(strategy => (
-                    <td key={strategy.key}>
-                      {metric(readings?.[strategy.key]?.[row.key], row.unit)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-          </tbody>
-        </table>
-      </PanelBody>
-      <PanelFoot>
-        <BandKey />
-        <span className="min-w-0 flex-1 truncate text-right text-[14px]">
-          {loading ? '' : readings?.mobile?.url || readings?.desktop?.url || 'not measured yet'}
-        </span>
-        <MeasureButton onClick={() => measure(siteId)} busy={busy || loading} label="Measure" />
-      </PanelFoot>
-    </Panel>
+    <li className={`console-row ${ROW}`}>
+      <SiteIcon host={site.name} name={site.name} className="is-large" />
+      <span>
+        <b title={site.name}>{siteName(site.name)}</b>
+        <small>
+          {reading?.fetched_at ? `Measured ${since(reading.fetched_at)}` : 'Not measured yet'}
+        </small>
+      </span>
+      <span className="col-span-3 grid grid-cols-4 gap-1.5 lg:col-span-4">
+        {CATEGORIES.map(category => (
+          <span key={category.key} className="grid justify-items-center gap-1 lg:block">
+            <SpeedScore value={reading?.[category.key]} name={category.label} />
+            <span className="text-center text-[14px] leading-tight lg:hidden" aria-hidden="true">
+              {category.label}
+            </span>
+          </span>
+        ))}
+      </span>
+      <button
+        type="button"
+        onClick={() => measure(site.site_id)}
+        disabled={busy}
+        className="console-quiet col-start-3 row-start-1 lg:col-start-auto lg:row-start-auto lg:w-full"
+      >
+        {busy ? 'Measuring' : 'Measure'}
+      </button>
+    </li>
   )
 }
 
@@ -320,7 +86,7 @@ export default function VitalsView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const {
-    sites: measured,
+    sites: read,
     error,
     loading,
     measuring,
@@ -329,36 +95,48 @@ export default function VitalsView() {
     token,
     enabled: Boolean(token),
   })
-  const { siteIds, siteId, scopeLabel, scopeName } = useConsole()
+  const { siteIds, siteId, scopePicker } = useConsole()
   // Filtered by the chosen site IDs, not the window's rows: those empty during every
-  // window change and would blank the table.
+  // window change and would blank the list.
   const sites = useMemo(() => {
-    if (!siteIds.length) return measured
+    if (!siteIds.length) return read
     const held = new Set(siteIds)
-    return measured.filter(site => held.has(site.site_id))
-  }, [measured, siteIds])
+    return read.filter(site => held.has(site.site_id))
+  }, [read, siteIds])
   // Branch on the ID, not the found row: rows are empty until readings land, which
-  // would flash the account-wide table first.
+  // would flash the account-wide list first.
   const site = siteId ? sites.find(row => row.site_id === siteId) : null
   const [device, setDevice] = useState('mobile')
-  const remembered = recalledRows(ROWS_KEY, 5, ROW_HEIGHT.plain)
 
-  if (error && !measured.length) return <SectionNotice>{error}</SectionNotice>
+  const head = (
+    <PageHead title="Speed">
+      {!siteId && (
+        <Segmented
+          label="Device"
+          value={device}
+          onPick={setDevice}
+          options={STRATEGIES.map(strategy => ({ value: strategy.key, label: strategy.label }))}
+        />
+      )}
+      {scopePicker}
+    </PageHead>
+  )
+
+  if (error && !read.length) {
+    return (
+      <>
+        {head}
+        <SectionNotice title="The Speed Readings Did Not Load">{error}</SectionNotice>
+      </>
+    )
+  }
 
   return (
-    <ConsolePage
-      areas={error ? ['note', 'reading'] : ['reading']}
-      rows={error ? 'auto minmax(0,1fr)' : 'minmax(0,1fr)'}
-    >
-      {error && (
-        <Area area="note">
-          <ConsoleError>{error}</ConsoleError>
-        </Area>
-      )}
-
+    <>
+      {head}
+      <ConsoleError>{error}</ConsoleError>
       {siteId ? (
-        <SiteReading
-          name={scopeName || (site ? displayDomain(site.name) : '')}
+        <SpeedReading
           site={site}
           siteId={siteId}
           loading={loading}
@@ -366,17 +144,41 @@ export default function VitalsView() {
           measure={measure}
         />
       ) : (
-        <EstateTable
-          title={scopeLabel}
-          sites={sites}
-          loading={loading}
-          measuring={measuring}
-          measure={measure}
-          device={device}
-          onDevice={setDevice}
-          placeholder={remembered}
-        />
+        <>
+          <Bands sites={sites} device={device} loading={loading} />
+          {loading ? (
+            <SkeletonRows rows={8} />
+          ) : sites.length ? (
+            <div>
+              <div
+                className={`hidden px-2 !pr-[18px] pb-2 text-[15px] text-paper-soft lg:grid lg:gap-x-[14px] ${ROW} [grid-template-columns:var(--row)]`}
+                aria-hidden="true"
+              >
+                <span className="col-span-2">
+                  {STRATEGIES.find(one => one.key === device).conditions}
+                </span>
+                {CATEGORIES.map(category => (
+                  <span key={category.key}>{category.label}</span>
+                ))}
+                <span />
+              </div>
+              <ul className="console-rows">
+                {sites.map(one => (
+                  <SiteRow
+                    key={one.site_id}
+                    site={one}
+                    device={device}
+                    measuring={measuring}
+                    measure={measure}
+                  />
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="console-none">No sites are linked to this account yet.</p>
+          )}
+        </>
       )}
-    </ConsolePage>
+    </>
   )
 }

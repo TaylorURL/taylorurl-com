@@ -27,12 +27,10 @@ check('the section is registered everywhere a section is registered', () => {
   report(unregistered({ id: 'server', key: 'ConsoleServer', called: 'Server' }))
 })
 
-check('the section is admin-only, and offers no scope, window or traffic strip', () => {
+check('the section is admin-only, and offers no site to choose', () => {
   const body = sectionEntry('server')
   same(/admin: true/.test(body), true, 'admin only')
   same(/scope: false/.test(body), true, 'no site in scope')
-  same(/account: true/.test(body), true, 'answers for the account, not a site')
-  same(/figures: false/.test(body), true, 'no traffic strip')
 })
 
 check('a reader who is not an admin cannot open the section by typing its address', () => {

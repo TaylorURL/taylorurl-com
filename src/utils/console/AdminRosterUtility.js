@@ -1,20 +1,24 @@
-export function personMatches(person, query) {
-  const needle = query.toLowerCase()
-  return (
-    (person.full_name || '').toLowerCase().includes(needle) ||
-    (person.email || '').toLowerCase().includes(needle)
+import { siteName } from './SiteNameUtility.js'
+
+const holds = (needle, ...words) =>
+  words.some(word =>
+    String(word || '')
+      .toLowerCase()
+      .includes(needle)
   )
+
+export function personMatches(person, query) {
+  return holds(query.trim().toLowerCase(), person.full_name, person.email)
 }
 
 export function siteMatches(site, query) {
-  const needle = query.toLowerCase()
-  return (
-    site.name.toLowerCase().includes(needle) ||
-    (site.owner?.full_name || '').toLowerCase().includes(needle) ||
-    (site.owner?.email || '').toLowerCase().includes(needle)
+  return holds(
+    query.trim().toLowerCase(),
+    site.name,
+    siteName(site.name),
+    site.owner?.full_name,
+    site.owner?.email
   )
 }
 
-export function nothing(whole, kind) {
-  return whole.length ? 'Nothing matches.' : `No ${kind} yet.`
-}
+export const personName = person => person.full_name || person.email

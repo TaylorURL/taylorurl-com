@@ -98,7 +98,7 @@ check('the overview card draws each group’s source and count', () => {
     join(import.meta.dirname, '../../../../src/views/console/pages/traffic/OverviewView.jsx'),
     'utf8'
   )
-  const card = page.slice(page.indexOf('function OnNow('), page.indexOf('function YourSites('))
+  const card = page.slice(page.indexOf('function OnNow('), page.indexOf('function WhoGotThem('))
   ok(/visitorGroups\(liveSites, siteIds\)/.test(card), 'the card does not read the visitors')
   ok(/row\.source/.test(card), 'the card does not draw where they came from')
   ok(/row\.n\b/.test(card), 'the card does not count each row')

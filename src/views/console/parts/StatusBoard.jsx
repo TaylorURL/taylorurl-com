@@ -1,14 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Area } from '../../../components/console/Area'
+import { useMemo, useState } from 'react'
 import { Badge } from '../../../components/console/Badge'
+import { BigFigure } from '../../../components/console/BigFigure'
 import { ConsolePage } from '../../../components/console/ConsolePage'
 import { Panel } from '../../../components/console/Panel'
-import { PanelBody } from '../../../components/console/PanelBody'
-import { PanelFoot } from '../../../components/console/PanelFoot'
 import { SkeletonBar } from '../../../components/console/SkeletonBar'
-import { StatCard } from '../../../components/console/StatCard'
-import { ROW_HEIGHT } from '../../../constants/console/ConsoleTokenConstants'
-import { recalledRows, rememberRows } from '../../../services/console/RowMemoryService'
+import { SkeletonRows } from '../../../components/console/SkeletonRows'
+import { Track } from '../../../components/console/Track'
 import { bareDomain, displayDomain } from '@utils/domains/DomainUtility'
 import { useNow } from '@hooks/console/useNow'
 import { ago } from '@utils/console/ElapsedUtility'
@@ -34,11 +31,6 @@ const INCIDENT_STATE = {
 }
 
 const OPEN_ISSUES_SHOWN = 5
-
-const REMEMBERED = {
-  sites: 'taylorurl_status_sites',
-  open: 'taylorurl_status_open',
-}
 
 // Times show in the studio's Texas zone, not the visitor's.
 function formatClock(date) {
@@ -103,39 +95,53 @@ function UptimeStrip({ days }) {
   )
 }
 
-// Sized from the last visit so the card does not jump when the rows land.
-function PlaceholderRows({ rows, height, lastHeight }) {
-  return Array.from({ length: rows }).map((_, row) => (
-    <li key={row} style={{ height: row === rows - 1 ? lastHeight : height }} aria-hidden="true">
-      <SkeletonBar className="w-full max-w-[11rem]" height="h-4" />
-      <SkeletonBar className="mt-2.5 w-full max-w-[28rem]" height="h-4" />
-    </li>
-  ))
-}
-
-function Quiet({ children }) {
-  return <li className="console-none">{children}</li>
-}
-
 function OpenIssue({ incident, now }) {
   const state = INCIDENT_STATE[incident.status] || INCIDENT_STATE.investigating
   const latest = incident.updates?.length > 1 ? incident.updates[incident.updates.length - 1] : null
   return (
-    <li>
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="min-w-0 truncate font-semibold">{incident.site}</p>
-        <Badge tone={state.tone}>{state.label}</Badge>
-      </div>
-      <p className="mt-1 text-[15px] font-medium">{incident.title}</p>
-      <p className="mt-0.5 text-[15px] text-paper-soft">{incident.summary}</p>
-      <p className="text-paper-faint mt-1.5 text-[14px]">
-        {formatWhen(incident.opened_at)} · {ago(new Date(incident.opened_at), now)}
-      </p>
-      {latest && (
-        <p className="text-paper-faint mt-0.5 text-[14px]">
-          {formatWhen(latest.at)} · {latest.text}
+    <li className="console-row !px-5 !py-4 [--row:minmax(0,1fr)_auto]">
+      <b>{incident.site}</b>
+      <Badge tone={state.tone}>{state.label}</Badge>
+      <div className="col-span-2 text-[17px]">
+        <p className="font-semibold">{incident.title}</p>
+        <p className="text-paper-soft">{incident.summary}</p>
+        {latest && (
+          <p className="mt-2">
+            {latest.text} <span className="text-paper-soft">{formatWhen(latest.at)}</span>
+          </p>
+        )}
+        <p className="mt-2 text-[15px] text-paper-soft">
+          Opened {formatWhen(incident.opened_at)}, {ago(new Date(incident.opened_at), now)}
         </p>
-      )}
+      </div>
+    </li>
+  )
+}
+
+function SiteRow({ site }) {
+  const state = SITE_STATE[site.status] || SITE_STATE.operational
+  const hosts = (site.domains?.length ? site.domains : [site.domain]).map(displayDomain).join(', ')
+  return (
+    <li className="console-row tabular-nums [--row:50px_minmax(0,1fr)_auto] lg:[--row:50px_minmax(0,1fr)_minmax(0,1.5fr)_84px_76px]">
+      <SiteIcon host={apexOf(site)} name={site.name} className="is-large" />
+      <span>
+        <b title={site.name}>{site.name}</b>
+        <small title={hosts}>{hosts}</small>
+      </span>
+      <span className="col-span-3 row-start-2 pl-2.5 lg:col-span-1 lg:row-start-auto lg:pl-0">
+        <UptimeStrip days={site.days} />
+      </span>
+      <span className="is-end hidden font-semibold lg:block">
+        {site.uptime_30d === undefined || site.uptime_30d === null
+          ? '—'
+          : `${site.uptime_30d.toFixed(2)}%`}
+      </span>
+      <span className="grid justify-items-end gap-1">
+        <Badge tone={state.tone}>{state.label}</Badge>
+        {site.uptime_30d !== undefined && site.uptime_30d !== null && (
+          <span className="text-[15px] lg:hidden">{site.uptime_30d.toFixed(2)}%</span>
+        )}
+      </span>
     </li>
   )
 }
@@ -149,11 +155,6 @@ export function StatusBoard({ feed, scope }) {
   const { data, error, loading } = feed
   const now = useNow(10_000)
   const [showAllOpen, setShowAllOpen] = useState(false)
-  const siteBody = useRef(null)
-  const openBody = useRef(null)
-  const siteSkeleton = recalledRows(REMEMBERED.sites, 15, ROW_HEIGHT.statusSite)
-  const openSkeleton = recalledRows(REMEMBERED.open, 1, ROW_HEIGHT.statusIssue)
-
   const watched = useMemo(
     () =>
       scope
@@ -210,78 +211,17 @@ export function StatusBoard({ feed, scope }) {
   const unwatched = Boolean(scope) && !watched && !loading && Boolean(data)
 
   // A history shorter than the window says when it started instead of claiming the full window.
-  const boardFigures = useMemo(() => {
-    const down = Math.max(0, sites.length - upCount)
-    const outages = data?.outages_30d ?? 0
-    const since = measured.startsWith('watched since') ? measured.replace('watched ', '') : null
-    const over = since || `last ${span}`
-
-    const answering = state
-      ? {
-          key: 'up',
-          label: 'Status',
-          value: feedDown ? '—' : state.label,
-          tone: feedDown ? 'plain' : watched.status === 'outage' ? 'danger' : 'good',
-        }
-      : {
-          key: 'up',
-          label: 'Sites up',
-          value: feedDown ? '—' : `${upCount}/${sites.length}`,
-          tone: feedDown || !down ? 'plain' : 'danger',
-        }
-
-    return [
-      answering,
-      {
-        key: 'issues',
-        label: 'Open issues',
-        value: feedDown ? '—' : String(openIncidents.length),
-        tone: !feedDown && openIncidents.length ? 'warn' : 'plain',
-      },
-      {
-        key: 'uptime',
-        label: `Uptime, ${over}`,
-        value: averageUptime === null ? '—' : `${averageUptime.toFixed(2)}%`,
-      },
-      watched
-        ? {
-            key: 'reported',
-            label: `Issues reported, last ${span}`,
-            value: data ? String(incidents.length) : '—',
-            tone: incidents.length ? 'warn' : 'plain',
-          }
-        : {
-            key: 'outages',
-            label: `Outages, ${over}`,
-            value: data ? String(outages) : '—',
-            tone: outages ? 'danger' : 'plain',
-          },
-    ]
-  }, [
-    averageUptime,
-    data,
-    feedDown,
-    incidents.length,
-    measured,
-    openIncidents,
-    sites,
-    span,
-    state,
-    upCount,
-    watched,
-  ])
-
-  useEffect(() => {
-    if (loading) return
-    rememberRows(REMEMBERED.sites, siteBody.current)
-    rememberRows(REMEMBERED.open, openBody.current)
-  }, [loading, data])
+  const since = measured.startsWith('watched since') ? measured.replace('watched ', '') : null
+  const over = since || `last ${span}`
+  const down = Math.max(0, sites.length - upCount)
+  const outages = data?.outages_30d ?? 0
+  const openCount = openIncidents.length
 
   if (unwatched) {
     return (
-      <ConsolePage rows="auto">
-        <Panel title="Not watched">
-          <p className="console-none">
+      <ConsolePage>
+        <Panel title="Not Watched" color="blue">
+          <p className="max-w-[40rem] text-[18px]">
             The uptime monitor does not check this site, so there is nothing to report on it here.
             Its traffic is in every other section.
           </p>
@@ -290,113 +230,114 @@ export function StatusBoard({ feed, scope }) {
     )
   }
 
+  if (feedDown) {
+    return (
+      <ConsolePage>
+        <Panel title="The Status Feed Is Not Answering" color="yellow">
+          <p className="max-w-[40rem] text-[18px]">
+            Nothing is known about the sites until it does. This page keeps retrying on its own.
+          </p>
+        </Panel>
+      </ConsolePage>
+    )
+  }
+
   return (
-    <ConsolePage
-      areas={['figures figures', 'sites issues']}
-      cols="minmax(0,2fr) minmax(22rem,1fr)"
-      rows="auto minmax(0,1fr)"
-      min="34rem"
-    >
-      <Area area="figures" spaced>
-        <div className="console-stats" style={{ '--cols': 4 }} aria-busy={loading || undefined}>
-          {boardFigures.map(({ key, ...figure }) => (
-            <StatCard key={key} {...figure} loading={loading} />
-          ))}
-        </div>
-      </Area>
-
-      <Panel
-        area="sites"
-        title="Sites"
-        aside={loading || feedDown ? '' : `${sites.length} monitored · ${measured}`}
-      >
-        <PanelBody>
-          <ul ref={siteBody} className="console-rows">
+    <>
+      <ConsolePage>
+        <Panel
+          color={down ? 'red' : 'green'}
+          span={4}
+          title={state ? 'Right now' : 'Sites up'}
+          busy={loading}
+        >
+          <div className="mt-4">
+            <BigFigure value={state ? state.label : upCount} size="xl" loading={loading} />
+          </div>
+          <p className="mb-5 mt-5 text-[19px] font-semibold">
             {loading ? (
-              <PlaceholderRows
-                rows={siteSkeleton.rows}
-                height={siteSkeleton.height}
-                lastHeight={siteSkeleton.lastHeight}
-              />
-            ) : sites.length ? (
-              sites.map(site => {
-                const state = SITE_STATE[site.status] || SITE_STATE.operational
-                const hosts = (site.domains?.length ? site.domains : [site.domain]).map(
-                  displayDomain
-                )
-                return (
-                  <li key={site.id}>
-                    <div className="flex items-center gap-3">
-                      {/* The icon set is keyed by domain, not by site name. */}
-                      <SiteIcon host={apexOf(site)} name={site.name} />
-                      <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-baseline sm:gap-2.5">
-                        <span className="truncate font-semibold sm:max-w-[65%] sm:flex-shrink-0">
-                          {site.name}
-                        </span>
-                        <span
-                          className="truncate text-[14px] text-paper-soft"
-                          title={hosts.join(', ')}
-                        >
-                          {hosts.join(' · ')}
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-[15px] text-paper-soft">
-                        {site.uptime_30d?.toFixed(2)}%
-                      </span>
-                      <span className="w-[4.25rem] shrink-0">
-                        <Badge tone={state.tone}>{state.label}</Badge>
-                      </span>
-                    </div>
-                    <div className="mt-2 sm:pl-[34px]">
-                      <UptimeStrip days={site.days} />
-                    </div>
-                  </li>
-                )
-              })
+              <SkeletonBar className="w-40" />
+            ) : state ? (
+              displayDomain(watched.domains?.[0] || watched.domain)
+            ) : down ? (
+              `of ${sites.length}, ${down} ${down === 1 ? 'is' : 'are'} down`
             ) : (
-              <Quiet>The status feed is not answering. This page keeps retrying on its own.</Quiet>
+              `of ${sites.length}, every one is answering`
             )}
-          </ul>
-        </PanelBody>
-      </Panel>
+          </p>
+          <Track share={sites.length ? (upCount / sites.length) * 100 : 0} />
+        </Panel>
 
-      <Panel
-        area="issues"
-        title="Open issues"
-        aside={loading || feedDown ? '' : `${openIncidents.length} open`}
-      >
-        <PanelBody>
-          <ul ref={openBody} className="console-rows">
+        <Panel color="blue" span={5} title={`Uptime, ${over}`} busy={loading}>
+          <div className="mt-4">
+            <BigFigure
+              value={averageUptime === null ? '—' : `${averageUptime.toFixed(2)}%`}
+              loading={loading}
+            />
+          </div>
+          <p className="console-card-foot">
             {loading ? (
-              <PlaceholderRows
-                rows={openSkeleton.rows}
-                height={openSkeleton.height}
-                lastHeight={openSkeleton.lastHeight}
-              />
-            ) : feedDown ? (
-              <Quiet>Waiting on the status feed to come back.</Quiet>
-            ) : openIncidents.length ? (
-              visibleOpenIncidents.map(incident => (
+              <SkeletonBar className="w-56" />
+            ) : watched ? (
+              `${incidents.length} ${incidents.length === 1 ? 'issue' : 'issues'} reported in the last ${span}`
+            ) : (
+              `${outages} ${outages === 1 ? 'outage' : 'outages'} across every site`
+            )}
+          </p>
+        </Panel>
+
+        <Panel color={openCount ? 'yellow' : undefined} span={3} title="Open issues" busy={loading}>
+          <div className="mt-4">
+            <BigFigure value={openCount} loading={loading} />
+          </div>
+          <p className="console-card-foot">
+            {loading ? (
+              <SkeletonBar className="w-32" />
+            ) : openCount ? (
+              'Being worked on'
+            ) : (
+              'New reports show up here as they come in'
+            )}
+          </p>
+        </Panel>
+
+        {openCount > 0 && (
+          <Panel title="What is open" color="yellow">
+            <ul className="console-rows">
+              {visibleOpenIncidents.map(incident => (
                 <OpenIssue key={incident.id} incident={incident} now={now} />
-              ))
-            ) : (
-              <Quiet>Nothing open. New reports show up here as they come in.</Quiet>
+              ))}
+            </ul>
+            {(hiddenOpenCount > 0 || showAllOpen) && openCount > OPEN_ISSUES_SHOWN && (
+              <div className="console-actions">
+                <button
+                  className="console-dark"
+                  type="button"
+                  onClick={() => setShowAllOpen(open => !open)}
+                  aria-expanded={showAllOpen}
+                >
+                  {showAllOpen ? 'Show Fewer' : `Show ${hiddenOpenCount} More`}
+                </button>
+              </div>
             )}
-          </ul>
-        </PanelBody>
-        {(hiddenOpenCount > 0 || showAllOpen) && (
-          <PanelFoot>
-            <button
-              className="console-quiet"
-              type="button"
-              onClick={() => setShowAllOpen(open => !open)}
-              aria-expanded={showAllOpen}
-            >
-              {showAllOpen ? 'Show Fewer' : `Show ${hiddenOpenCount} More`}
-            </button>
-          </PanelFoot>
+          </Panel>
         )}
-      </Panel>
-    </ConsolePage>
+      </ConsolePage>
+
+      {loading ? (
+        <SkeletonRows rows={8} />
+      ) : (
+        <div>
+          <p className="px-2 pb-2 text-[15px] text-paper-soft">
+            Each bar is one day, the newest on the right.
+          </p>
+          <ul className="console-rows">
+            {sites.map(site => (
+              <SiteRow key={site.id} site={site} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   )
 }

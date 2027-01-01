@@ -3,11 +3,11 @@
 export default function PreviewStrip({ business, onLeave }) {
   return (
     <div className="console-preview" role="status">
-      <p className="console-preview-line">
+      <p>
         You are looking at the console the way a client sees it, on a sample build for {business}.
         Nothing you do here is saved, and no real project can be reached from it.
       </p>
-      <button type="button" className="console-preview-leave" onClick={onLeave}>
+      <button type="button" className="console-dark" onClick={onLeave}>
         Leave Preview
       </button>
     </div>

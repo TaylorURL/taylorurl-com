@@ -37,11 +37,10 @@ const API_PROXY = {
 
 export default defineConfig({
   server: { proxy: API_PROXY },
-  // Bundled at startup: discovered late, Vite re-bundles mid-session and the charts load a second
+  // Bundled at startup: discovered late, Vite re-bundles mid-session and the page loads a second
   // copy of React ("ReactSharedInternals.H").
   optimizeDeps: {
     include: [
-      'recharts',
       '@supabase/supabase-js',
       'dompurify',
       'three',
