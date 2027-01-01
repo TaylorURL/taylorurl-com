@@ -12,7 +12,7 @@ var beaconHosts = [
   'analytics.google.com',
 ]
 // Beacon paths on hosts the site also links to, told apart only by path. Without
-// `/measurement/conversion`, forms sent from blocked networks filed false faults.
+// `/measurement/conversion`, forms sent from blocked networks would file false faults.
 var beaconPaths = {
   'google.com': ['/pagead', '/ccm', '/rmkt', '/ads', '/g/collect', '/measurement'],
   'facebook.com': ['/tr'],

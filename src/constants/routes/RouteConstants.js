@@ -1,8 +1,6 @@
-import { matchRoutes } from 'react-router-dom'
-
 // Relative, not `@lib`: bare node check scripts read this file too and can't resolve aliases.
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
-import { VIEW_KEYS as SECOND_SITE_VIEWS } from '../../../lib/constants/site/TaylorwebsiteRouteConstants.js'
+import { mounted } from '../../utils/routes/RouteFilterUtility.js'
 
 /** The second site has no console or sign-in. The router and the nav bar both read this so they agree. */
 export const HAS_ACCOUNTS = !IS_SECOND_SITE
@@ -70,12 +68,6 @@ const ALL_ROUTES = [
   { key: 'NotFound', path: '*' },
 ]
 
-const omitted = route => route.account && !HAS_ACCOUNTS
-
-/** The second site mounts only the pages it lists, so new studio routes never reach it by default. */
-const mounted = route =>
-  !omitted(route) && (!IS_SECOND_SITE || SECOND_SITE_VIEWS.includes(route.key))
-
 /**
  * The `!IS_SECOND_SITE` check is redundant today but stops a future third site
  * with accounts from mounting the studio's full table.
@@ -84,7 +76,7 @@ export const ROUTE_DEFINITIONS =
   HAS_ACCOUNTS && !IS_SECOND_SITE ? ALL_ROUTES : ALL_ROUTES.filter(mounted)
 
 /** Built from ROUTE_DEFINITIONS so the prerender can find a route's stylesheets without drifting from the router. */
-const MATCH_TREE = [
+export const MATCH_TREE = [
   {
     path: '/',
     children: ROUTE_DEFINITIONS.map(({ key, index, path, children }) => ({
@@ -95,11 +87,3 @@ const MATCH_TREE = [
     })),
   },
 ]
-
-/**
- * @param {string} pathname - Route path, e.g. `/console/status`.
- * @returns {string[]} Keys of every view the path mounts, outermost first.
- */
-export function matchViewKeys(pathname) {
-  return (matchRoutes(MATCH_TREE, pathname) || []).map(match => match.route.key).filter(Boolean)
-}

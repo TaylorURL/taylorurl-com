@@ -1,22 +1,11 @@
 name: Portfolio captures
 
-# A portfolio preview is the one asset on this site whose truth lives somewhere
-# else. A client redesigns, swaps a hero image, or lets a page drift, and the
-# committed shot keeps showing whatever was true the day it was taken with
-# nothing in the repository to say so. This recaptures every entry on a schedule
-# and opens a pull request when a shot has moved, so a stale preview is caught by
-# the run rather than by a visitor holding the page against the live site.
-#
-# The shots are taken in the Chrome that GitHub's Ubuntu runner already carries,
-# so nothing is installed for it. Each desktop shot has a double-width file beside
-# it, which the script rewrites only along with the shot itself.
+# A client's live site changes without a commit here, so every preview is captured again each night
+# and a pull request lands the ones that moved.
 
 on:
   schedule:
-    # Every night, so a day of client changes is picked up before anyone is
-    # looking at the site. GitHub reads this field as UTC and has no notion of
-    # a timezone, so the hour is written for 1am Central on daylight time and
-    # lands at midnight Central through the winter.
+    # 1 AM Central in summer and midnight in winter; GitHub reads this in UTC.
     - cron: '0 6 * * *'
   workflow_dispatch:
 
@@ -47,9 +36,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install the WebP encoder
-        # The encoder comes from Ubuntu's own archive, so the runner's
-        # third-party package sources are dropped first: one of them answering
-        # 403 or going unsigned fails the whole update and takes the run with it.
+        # Third-party package sources are dropped first, since one failing breaks the whole update.
         run: |
           sudo grep -l -r -E 'packages\.microsoft\.com|ppa\.launchpadcontent\.net' /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
           sudo apt-get update -qq && sudo apt-get install -y -qq webp
@@ -79,26 +66,11 @@ jobs:
 
           Automated by Systemizer"
           branch="portfolio-captures/$(date -u +%Y-%m-%d)"
-          # Pinned rather than copied off the branch. Reading the last author
-          # makes this run inherit whatever identity landed most recently, so a
-          # single commit under the wrong name turns into every commit this
-          # workflow writes from then on.
+          # Pinned, so a wrong author on the last commit is never inherited.
           git config user.name "Trenton Taylor"
           git config user.email "194311257+bradley-t-t@users.noreply.github.com"
-          # Every preview is taken again from the live sites on each run, so these
-          # shots carry everything an earlier recapture was still waiting to land
-          # and that pull request is redundant. It is closed and its branch
-          # dropped, which also keeps one open at a time instead of a branch per
-          # run piling up. A leftover branch under this run's own name is dropped
-          # with them: the name is the UTC date, GitHub starts a scheduled run
-          # anywhere in the day it likes, and git refuses a push at a ref that
-          # already carries commits.
-          #
-          # All of it runs while the checkout is still standing on main, because
-          # `--delete-branch` takes the local branch of that name as well as the
-          # remote one. Yesterday's name is often today's, so closing after the
-          # branch was cut deletes the branch this run just committed on and the
-          # push that follows has nothing to send.
+          # These shots replace any still waiting in an earlier pull request, so that one is closed.
+          # Done while still on main: --delete-branch also removes a local branch of the same name.
           gh pr list --state open --json number,headRefName \
             --jq '.[] | select(.headRefName | startswith("portfolio-captures/")) | .number' |
             while read -r open_pr; do
@@ -114,8 +86,5 @@ jobs:
             --title "Refresh the portfolio previews that moved" \
             --body "$reason"
           gh pr merge "$branch" --auto --squash --delete-branch
-          # A pull request this token opens gets its CI run parked as
-          # action_required, so `check` never reports and the auto-merge above
-          # waits forever - four nights stranded that way. A dispatch is the one
-          # event this token may still fire, and it runs `check` on the head.
+          # GitHub holds the CI run on a pull request this token opens, so `check` is dispatched here.
           gh workflow run ci.yml --ref "$branch"

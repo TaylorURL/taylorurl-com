@@ -15,8 +15,8 @@ import {
   BBB_SEAL_HEIGHT,
   BBB_SEAL_SRC,
   BBB_SEAL_WIDTH,
-  bbbAccredited,
 } from '@constants/reputation/BBBConstants'
+import { bbbAccredited } from '@utils/reputation/BBBUtility'
 import { GOOGLE_PROFILE_URL } from '@constants/reputation/GoogleConstants'
 import { TRUSTPILOT_PROFILE_URL } from '@constants/reputation/TrustpilotConstants'
 import { Logo } from '@components/kit/Logo'

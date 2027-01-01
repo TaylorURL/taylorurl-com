@@ -1,9 +1,9 @@
-import { PORTFOLIO_PROJECTS } from '../portfolio/PortfolioConstants.js'
-import { BBB_EVALUATE_URL, BBB_PROFILE_URL, bbbAccredited } from './BBBConstants.js'
+import { BBB_EVALUATE_URL, BBB_PROFILE_URL } from './BBBConstants.js'
+import { bbbAccredited } from '../../utils/reputation/BBBUtility.js'
 import { FACEBOOK_PAGE_URL } from './FacebookConstants.js'
 import { GOOGLE_EVALUATE_URL, GOOGLE_PROFILE_URL } from './GoogleConstants.js'
-import { REVIEW_MARKS } from './ReviewMarkConstants.js'
 import { TRUSTPILOT_EVALUATE_URL, TRUSTPILOT_PROFILE_URL } from './TrustpilotConstants.js'
+import { reviewPlace } from '../../utils/reputation/ReviewPlaceUtility.js'
 
 const FACEBOOK_REVIEWS_URL = `${FACEBOOK_PAGE_URL}&sk=reviews`
 
@@ -58,22 +58,6 @@ export const REVIEW_SOURCES = [
   },
 ]
 
-/**
- * @param {string} key A `REVIEW_SOURCES` key.
- * @returns {object | undefined} The network, or undefined for an unknown key.
- */
-export function reviewSource(key) {
-  return REVIEW_SOURCES.find(source => source.key === key)
-}
-
-/**
- * @param {'reads' | 'writes'} link Which address has to be there.
- * @returns {object[]} The networks that have it, in registry order.
- */
-export function reviewSourcesWith(link) {
-  return REVIEW_SOURCES.filter(source => source[link])
-}
-
 // Keyed by the portfolio's displayUrl. Quotes match the published review word for word, and
 // `rating` is left out where the network has none; never fill one in.
 export const CLIENT_REVIEWS = {
@@ -122,16 +106,6 @@ export const CLIENT_REVIEWS = {
   },
 }
 
-/** City from the portfolio entry, or the tagline's sector for a product with no city. */
-function reviewPlace(displayUrl) {
-  const project = PORTFOLIO_PROJECTS.find(entry => entry.displayUrl === displayUrl)
-  const town = project?.town ?? project?.location?.split(',')[0].trim()
-  if (town) return town
-  return String(project?.tagline ?? '')
-    .split('·')[0]
-    .trim()
-}
-
 /** Marked pure so bundlers can drop this file, and the portfolio with it, from pages that don't use it. */
 export const CLIENT_REVIEW_LIST = /*#__PURE__*/ Object.entries(CLIENT_REVIEWS).map(
   ([displayUrl, review]) => ({
@@ -140,20 +114,3 @@ export const CLIENT_REVIEW_LIST = /*#__PURE__*/ Object.entries(CLIENT_REVIEWS).m
     place: reviewPlace(displayUrl),
   })
 )
-
-/**
- * @param {string} displayUrl The site the review would be about.
- * @returns {object | null} The review with `place`, or null when there is none.
- */
-export function reviewFor(displayUrl) {
-  return CLIENT_REVIEW_LIST.find(review => review.displayUrl === displayUrl) ?? null
-}
-
-/**
- * @param {string} displayUrl The site the review is about.
- * @returns {string | null} Path from the site root, or null where no mark was captured.
- */
-export function reviewLogoSrc(displayUrl) {
-  const mark = REVIEW_MARKS[displayUrl]
-  return mark ? `/images/reviews/${mark}` : null
-}

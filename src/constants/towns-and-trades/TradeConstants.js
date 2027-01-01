@@ -36,7 +36,7 @@ import { ToolXero } from '@components/marks/ToolXero'
  * for it. `generic` entries name a capability, not a company, and show as plain text. None of these is
  * a partnership or endorsement.
  */
-const TOOLS = {
+export const TOOLS = {
   stripe: { name: 'Stripe', mark: ToolStripe },
   square: { name: 'Square', mark: ToolSquare },
   paypal: { name: 'PayPal', mark: ToolPaypal },
@@ -92,7 +92,7 @@ const TOOLS = {
 
 // Card money reaches every trade on the list, so the three processors sit
 // apart from any one trade's set and are appended to all of them.
-const PAYMENT_TOOL_IDS = ['stripe', 'square', 'paypal']
+export const PAYMENT_TOOL_IDS = ['stripe', 'square', 'paypal']
 
 export const TOOL_NOTE =
   'Your site works alongside the software you already pay for. Product names and marks belong to their owners, and none of it is a partnership or an official integration.'
@@ -379,21 +379,3 @@ export const TRADES = [
     tools: [],
   },
 ]
-
-/**
- * @param {string | null} id Trade slug from `TRADES`.
- * @returns {object | null} The trade, or null when nothing is selected.
- */
-export function tradeById(id) {
-  return TRADES.find(trade => trade.id === id) || null
-}
-
-/**
- * The software shown for a trade: its own tools, then the payment processors, each listed once.
- * @param {object | null} trade Entry from `TRADES`.
- * @returns {Array<{ id: string, name: string, mark: Function }>} The tools, in drawing order.
- */
-export function toolsForTrade(trade) {
-  const ids = [...(trade?.tools || []), ...PAYMENT_TOOL_IDS]
-  return [...new Set(ids)].map(id => ({ id, ...TOOLS[id] }))
-}

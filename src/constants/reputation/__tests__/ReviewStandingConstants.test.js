@@ -3,17 +3,18 @@
  * the network never made. Offline. Run: npm run check:review-standings
  */
 import { existsSync } from 'node:fs'
-import { BBB_SEAL_SRC, bbbAccredited } from '../BBBConstants.js'
+import { BBB_SEAL_SRC } from '../BBBConstants.js'
+import { bbbAccredited } from '../../../utils/reputation/BBBUtility.js'
 import { GOOGLE_PLACE_ID, GOOGLE_PROFILE_URL } from '../GoogleConstants.js'
-import { REVIEW_SOURCES, reviewSource } from '../ReviewConstants.js'
+import { REVIEW_SOURCES } from '../ReviewConstants.js'
+import { reviewSource } from '../../../utils/reputation/ReviewUtility.js'
+import { REVIEW_STANDINGS, REVIEW_STANDING_MAX_AGE_DAYS } from '../ReviewStandingConstants.js'
 import {
-  REVIEW_STANDINGS,
-  REVIEW_STANDING_MAX_AGE_DAYS,
   committedStanding,
   standingShows,
-} from '../ReviewStandingConstants.js'
+} from '../../../utils/reputation/ReviewStandingUtility.js'
 import { dayIn } from '../../../../lib/utils/time/ZoneUtility.js'
-import { fail, finish } from '../../../../scripts/harness/checks.js'
+import { fail, finish } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 

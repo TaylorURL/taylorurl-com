@@ -5,9 +5,10 @@ import { ActionLink } from '@components/site/ActionLink'
 import { Band } from '@components/site/Band'
 import { Closing } from '@components/site/Closing'
 import { BLOG_POSTS, BLOG_SERIES_INDEX } from '@constants/blog/BlogPostConstants'
-import { breadcrumbSchema, BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
+import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { articleFrame } from '@utils/blog/ArticleLayoutUtility'
-import { retryable } from '@utils/loading/RetryImageUtility'
+import { retryable } from '@services/loading/RetryImageService'
 import './blog.css'
 
 // Its picture is the form it is about, so a new lead needs its own.

@@ -1,13 +1,9 @@
 import { Link } from 'react-router-dom'
-import { reviewFor, reviewSource } from '@constants/reputation/ReviewConstants'
+import { reviewFor, reviewSource } from '@utils/reputation/ReviewUtility'
 import { REVIEW_STANDINGS } from '@constants/reputation/ReviewStandingConstants'
-import {
-  BBB_SEAL_HEIGHT,
-  BBB_SEAL_SRC,
-  BBB_SEAL_WIDTH,
-  bbbAccredited,
-} from '@constants/reputation/BBBConstants'
-import { clientSite } from '@constants/home/BoardConstants'
+import { BBB_SEAL_HEIGHT, BBB_SEAL_SRC, BBB_SEAL_WIDTH } from '@constants/reputation/BBBConstants'
+import { bbbAccredited } from '@utils/reputation/BBBUtility'
+import { clientSite } from '@utils/portfolio/ClientSiteUtility'
 import { studyHref } from '@utils/portfolio/WorkUtility'
 import { PUBLISHES_REVIEWS } from '../../../../lib/constants/site/CurrentSiteConstants.js'
 import { Band } from '@components/site/Band'

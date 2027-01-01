@@ -5,7 +5,6 @@
 export const NO_ANSWER = { pending: false, factorId: null, forUser: undefined }
 
 /**
-/**
  * @param {{reading: boolean, userId: string|null, unreachable?: boolean,
  *   mfa: {pending: boolean, factorId: string|null, forUser: string|null|undefined}}} state
  * @returns {{checking: boolean, mfaPending: boolean, mfaFactorId: string|null,

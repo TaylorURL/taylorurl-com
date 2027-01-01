@@ -5,14 +5,10 @@ import { Closing } from '@components/site/Closing'
 import { Opening } from '@components/site/Opening'
 import SEO from '@components/seo/SEO'
 import { SERVICE_LINES } from '@constants/pages/ServiceConstants'
-import { SERVICE_PAGES, servicePage } from '@constants/pages/ServiceDetailConstants'
-import {
-  AREA_SERVED,
-  BUSINESS_ID,
-  SERVICE_AREAS,
-  SITE_URL,
-  breadcrumbSchema,
-} from '@constants/seo/SEOConstants'
+import { SERVICE_PAGES } from '@constants/pages/ServiceDetailConstants'
+import { servicePage } from '@utils/services/ServicePageUtility'
+import { AREA_SERVED, BUSINESS_ID, SERVICE_AREAS, SITE_URL } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import ServiceActions from './parts/ServiceActions'
 import ServiceStill from './parts/ServiceStill'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'

@@ -1,4 +1,4 @@
-import { clientSite } from '@constants/home/BoardConstants'
+import { clientSite } from '@utils/portfolio/ClientSiteUtility'
 import { BrandLogo } from '@components/marks/BrandLogo'
 import { ClientShot } from '@components/site/ClientShot'
 import Stair from '@components/taylorwebsite/Stair'

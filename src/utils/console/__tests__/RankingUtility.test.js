@@ -3,7 +3,7 @@
 import { deepStrictEqual } from 'node:assert/strict'
 
 import { LISTED, bySource, pageVisitors, topPages } from '../RankingUtility.js'
-import { check, finish, ok, same } from '../../../../scripts/harness/checks.js'
+import { check, finish, ok, same } from '../../../../scripts/harness/CheckRunnerService.js'
 
 // `same` compares by identity; these lists are compared by contents.
 const alike = (got, want) => deepStrictEqual(got, want)

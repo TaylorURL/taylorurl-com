@@ -1,12 +1,7 @@
 import SEO from '@components/seo/SEO'
-import {
-  AREA_SERVED,
-  BUSINESS_ID,
-  SERVICE_AREAS,
-  SITE_URL,
-  breadcrumbSchema,
-} from '@constants/seo/SEOConstants'
-import { relatedServices, servicePage } from '@constants/pages/ServiceDetailConstants'
+import { AREA_SERVED, BUSINESS_ID, SERVICE_AREAS, SITE_URL } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
+import { relatedServices, servicePage } from '@utils/services/ServicePageUtility'
 import SearchExample from './parts/examples/SearchExample'
 import ServiceActions from './parts/ServiceActions'
 import ServiceLanding from './parts/ServiceLanding'

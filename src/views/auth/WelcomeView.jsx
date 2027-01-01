@@ -4,7 +4,7 @@ import SEO from '@components/seo/SEO'
 import { ActionLink } from '@components/site/ActionLink'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
 import { useSession } from '@hooks/sessions/useSession'
-import { supabase } from '@services/supabase/SupabaseService'
+import { signInWithToken } from '@services/sessions/LinkSignInService'
 import { claimCheckout } from '@services/checkout/CheckoutClaimService'
 import AuthShell, { AuthWait } from './parts/AuthShell'
 import AuthNext from './parts/AuthNext'
@@ -40,11 +40,7 @@ export default function WelcomeView() {
         })
       }
       if (found?.token) {
-        const { error } = await supabase.auth.verifyOtp({
-          token_hash: found.token,
-          type: found.type || 'magiclink',
-        })
-        if (!error) setSignedIn(true)
+        if (await signInWithToken(found)) setSignedIn(true)
       }
       setSettled(true)
     })

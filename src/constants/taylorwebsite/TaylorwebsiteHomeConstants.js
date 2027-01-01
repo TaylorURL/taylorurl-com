@@ -1,13 +1,12 @@
-/** Must not borrow the studio's client work or ratings. */
+/** Shows no client work or ratings: those belong to the studio's own site, not this one. */
 import { SERVICE_PAGES } from './TaylorwebsiteServiceDetailConstants.js'
+import { factOf } from '../../utils/taylorwebsite/TaylorwebsiteFactUtility.js'
 
 const HEADLINE = {
   'software-engineering': 'Software built.',
   'tracking-repair': 'Tracking fixed.',
   outbound: 'Outbound run.',
 }
-
-const factOf = (page, ...labels) => page.facts.find(fact => labels.includes(fact.label)).value
 
 /** One headline line per service, with the price and time its own page gives. */
 export const PRICE_LIST = /* @__PURE__ */ SERVICE_PAGES.map(page => ({

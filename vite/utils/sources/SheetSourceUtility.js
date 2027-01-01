@@ -39,7 +39,10 @@ return last!==last||Date.now()-last<GUARD_MS
 }
 function renew(){
 if(spent())return false
-try{sessionStorage.setItem(GUARD,String(Date.now()))}catch(ignored){return false}
+try{
+sessionStorage.setItem(GUARD,String(Date.now()))
+if(!spent())return false
+}catch(ignored){return false}
 location.reload()
 return true
 }

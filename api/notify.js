@@ -143,6 +143,10 @@ async function fanOut(project, notification, recipients) {
         ...envelope,
         to: [recipient.email],
         timeoutMs: SEND_TIMEOUT_MS,
+        // A send that timed out may have gone, and the caller tries the same key again.
+        idempotency: createHash('sha256')
+          .update(JSON.stringify([project.id, notification.key, recipient.email]))
+          .digest('hex'),
       })
     )
   )

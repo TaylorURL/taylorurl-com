@@ -6,7 +6,13 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { answerFor, NOTHING_HELD } from '../FeedStateUtility.js'
-import { cases, check, finish, report, same } from '../../../../scripts/harness/checks.js'
+import {
+  cases,
+  check,
+  finish,
+  report,
+  same,
+} from '../../../../scripts/harness/CheckRunnerService.js'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const SCANNED = [

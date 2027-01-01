@@ -1,4 +1,4 @@
-import { clientLook } from '@constants/portfolio/ClientLookConstants'
+import { clientLook } from '@utils/portfolio/ClientLookUtility'
 import { ClientShot } from './ClientShot'
 
 /** A full-width band in a client's own colours: their site, large, beside `children`. */

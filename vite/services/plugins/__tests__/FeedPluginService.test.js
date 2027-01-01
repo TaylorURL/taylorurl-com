@@ -3,16 +3,17 @@
  *   npm run check:feed
  */
 import { readFile } from 'node:fs/promises'
-import { expect as check, fail, finish } from '../../../../scripts/harness/checks.js'
-import { allowExtensionlessImports } from '../../../../scripts/harness/extensionless-imports.js'
+import { expect as check, fail, finish } from '../../../../scripts/harness/CheckRunnerService.js'
+import { allowExtensionlessImports } from '../../../../scripts/harness/ExtensionlessImportUtility.js'
 
 allowExtensionlessImports()
 
-const { BLOG_ROUTES, publishedAt, SITE_URL, SITEMAP_ROUTES } =
+const { BLOG_ROUTES, SITE_URL, SITEMAP_ROUTES } =
   await import('../../../constants/routes/SiteRouteConstants.js')
+const { publishedAt } = await import('../../../utils/routes/SiteRouteUtility.js')
 const { FEED_PATH, renderFeed } = await import('../FeedPluginService.js')
 const { BLOG_POSTS } = await import('../../../../src/constants/blog/BlogPostConstants.js')
-const { matchViewKeys } = await import('../../../../src/constants/routes/RouteConstants.js')
+const { matchViewKeys } = await import('../../../../src/utils/routes/RouteMatchUtility.js')
 
 const document = renderFeed()
 

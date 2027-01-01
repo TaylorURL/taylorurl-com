@@ -1,10 +1,12 @@
 // Takes the enquiry forms and sends them through Resend, with the sender on Reply-To. Fields are checked
 // again here because browser checks can be skipped. enquiry_attribution stores the campaign, never the sender.
 
+import { createHash } from 'node:crypto'
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { readBody } from '../lib/utils/http/BodyUtility.js'
+import { uuid } from '../lib/utils/db/FieldUtility.js'
 import { createClient } from '@supabase/supabase-js'
-import { questionsFor } from '../lib/constants/enquiries/QuestionConstants.js'
+import { questionsFor } from '../lib/utils/enquiries/QuestionUtility.js'
 import { markLead } from '../lib/services/leads/LeadRecordService.js'
 import {
   SOURCES,
@@ -46,6 +48,19 @@ const LIMITS = {
   tag: 200,
   referrer: 300,
 }
+
+// What the sender filled in, apart from what the page adds.
+const TYPED_FIELDS = [
+  'form',
+  'name',
+  'email',
+  'company',
+  'projectType',
+  'addOns',
+  'contactMethod',
+  'phone',
+  'message',
+]
 
 // A fixed set, so form counts stay clean.
 const FORMS = new Set(['contact', 'start', 'tools'])
@@ -175,9 +190,21 @@ export function htmlBody(enquiry) {
   })
 }
 
+/**
+ * The mail key for one enquiry, or null when the page sent no id. The page keeps its id until it
+ * hears the enquiry went, so another try after a lost answer carries the same key. The typed fields
+ * are in it too, so a changed enquiry is never taken for a repeat.
+ */
+function mailKey(sendId, enquiry) {
+  if (!sendId) return null
+  return createHash('sha256')
+    .update(JSON.stringify(['enquiry', sendId, ...TYPED_FIELDS.map(field => enquiry[field])]))
+    .digest('hex')
+}
+
 // Upstream errors are logged, not returned: they name account details. Reply-To is the relay address
 // when the lead row exists, so replies get filed; otherwise the sender's own address.
-function deliver(enquiry, key, lead) {
+function deliver(enquiry, key, lead, sendId) {
   return sendNotice(
     {
       subject: `Website enquiry from ${enquiry.name} (${METHOD_LABELS[enquiry.contactMethod]})`,
@@ -186,7 +213,7 @@ function deliver(enquiry, key, lead) {
       replyTo: replyAddressFor({ id: lead?.id, name: enquiry.name }, enquiry.email),
     },
     key,
-    { urgent: false }
+    { urgent: false, idempotency: mailKey(sendId, enquiry) }
   )
 }
 
@@ -285,7 +312,7 @@ export default async function handler(request, response) {
   })
 
   try {
-    await deliver(enquiry, key, lead)
+    await deliver(enquiry, key, lead, uuid(body.send_id))
   } catch (error) {
     console.error('contact: %s', describe(error))
     response.status(502).json({ error: 'The message could not be sent. Please try again.' })

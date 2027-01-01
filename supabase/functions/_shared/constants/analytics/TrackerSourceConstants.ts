@@ -1,20 +1,6 @@
 /**
- * The browser tracker, served as JavaScript by analytics-tracker.
- *
- * It lives here rather than in each site's source so that every tracked site
- * runs the same version: a change ships by deploying this function, not by
- * editing and redeploying a dozen repositories. A site carries one script tag.
- *
- * __INGEST_URL__ is substituted when the script is served.
- *
- * A site may name paths it does not want counted, and the exceptions to them,
- * on the tag itself:
- *
- *   <script ... data-site="sa_..." data-ignore="/console,/login,!/console/status">
- *
- * The declaration belongs to the site rather than to this file, because the
- * tracker is shared: a private workspace on one site is an ordinary page on
- * the next, and a rule written here would apply to both.
+ * The browser tracker, one version for every tracked site; `__INGEST_URL__` is filled when served.
+ * A site lists paths not to count on its own tag: `data-ignore="/console,/login,!/console/status"`.
  */
 export const TRACKER_SOURCE = String.raw`
 (function () {

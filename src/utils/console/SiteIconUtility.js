@@ -1,4 +1,4 @@
-// Written by `scripts/console/capture-site-icons.py` along with the icon files; rerun it when a site
+// Written by `scripts/console/SiteIconCaptureService.py` along with the icon files; rerun it when a site
 // changes its mark. Hosts not listed fall back to their favicon, then a lettered tile.
 
 // Pale artwork that disappears on a light tile.

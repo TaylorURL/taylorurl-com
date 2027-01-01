@@ -30,11 +30,6 @@ export const COUNT_AXIS = {
 /** Off: charts re-read their data on a timer, and animating every read would never let them sit still. */
 export const ANIMATE = false
 
-/** With `fill` the chart fills its card; without it, the token's fixed height (phones). */
-export function frame(fill, height) {
-  return fill ? { className: 'h-full min-h-0 w-full' } : { style: { height } }
-}
-
 /** The chart's own inset: the box has no padding, so without it ticks touch or cross the card edge. */
 export const CHART_INSET = 12
 

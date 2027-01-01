@@ -2,7 +2,7 @@
  * Each `trades` id is a TradeConstants id and its page slug. Imports no trade data: the route table
  * reads this under plain Node, where aliases and icon components don't resolve.
  */
-const INDUSTRY_GROUPS = [
+export const INDUSTRY_GROUPS = [
   {
     id: 'home-trades',
     name: 'Home and Property',
@@ -52,17 +52,3 @@ const INDUSTRY_GROUPS = [
 
 /** Every industry slug, in the order the index lays the groups out. */
 export const INDUSTRY_SLUGS = INDUSTRY_GROUPS.flatMap(group => group.trades)
-
-/**
- * The groups with their trade ids resolved against the trade data.
- *
- * @param {Array<{ id: string }>} trades The `TRADES` list from `@constants/towns-and-trades/TradeConstants`.
- * @returns {Array<object>} Each group with `trades` as the trade objects
- *   themselves. An id the trade data no longer carries drops out.
- */
-export function groupsWith(trades) {
-  return INDUSTRY_GROUPS.map(group => ({
-    ...group,
-    trades: group.trades.map(id => trades.find(trade => trade.id === id)).filter(Boolean),
-  }))
-}

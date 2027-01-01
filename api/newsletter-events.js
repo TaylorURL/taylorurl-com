@@ -1,8 +1,8 @@
-// Resend webhook for newsletter events. Bounces and spam reports block the address on every list,
-// and a repeated webhook never changes a count.
+// Resend webhook for newsletter events. Bounces and spam reports block the address on every list.
 
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { rawBody } from '../lib/utils/http/BodyUtility.js'
+import { stillHolding } from '../lib/services/db/RowService.js'
 import { same, signedByResend } from '../lib/utils/mail/WebhookUtility.js'
 import { createClient } from '@supabase/supabase-js'
 
@@ -18,6 +18,15 @@ export const config = { api: { bodyParser: false } }
 export function signed(headers, body, secret = SIGNING_SECRET) {
   return signedByResend(headers, body, secret)
 }
+
+// Two events for one row can overlap, so a write that lost the race throws: the 500 brings the
+// event back, and it is counted from the row as it now stands.
+function landed({ data, error }) {
+  if (error) throw new Error(error.message)
+  if (data?.length === 0) throw new Error('another event changed the row first')
+}
+
+const COUNTED = { 'email.opened': 'open_count', 'email.clicked': 'click_count' }
 
 // Signup confirmations have no send row but still carry an address, which is enough to
 // suppress a bounce or complaint.
@@ -86,8 +95,9 @@ export async function apply(db, event) {
   }
 
   if (!message) return 'unmatched'
-  const { error } = await db.from('newsletter_sends').update(patch).eq('id', message.id)
-  if (error) throw new Error(error.message)
+  const write = db.from('newsletter_sends').update(patch).eq('id', message.id)
+  const count = COUNTED[type]
+  landed(await (count ? stillHolding(write, count, message[count]) : write).select('id'))
   return 'recorded'
 }
 
@@ -107,8 +117,9 @@ async function markSubscriber(db, email, { status, last_bounce_at, complained_at
   if (complained_at) patch.complained_at = complained_at
   if (bump === 'bounce_count') patch.bounce_count = (person.bounce_count ?? 0) + 1
 
-  const written = await db.from('subscribers').update(patch).eq('id', person.id)
-  if (written.error) console.error('newsletter-events subscriber: %s', written.error.message)
+  const write = db.from('subscribers').update(patch).eq('id', person.id)
+  const unmoved = stillHolding(write, 'status', person.status)
+  landed(await stillHolding(unmoved, 'bounce_count', person.bounce_count).select('id'))
 }
 
 export default async function handler(request, response) {

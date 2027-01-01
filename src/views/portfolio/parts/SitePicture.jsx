@@ -1,7 +1,7 @@
 import { ClientShot } from '@components/site/ClientShot'
-import { portfolioPreviewSrc } from '@constants/portfolio/PortfolioConstants'
-import { retryImage } from '@utils/loading/RetryImageUtility'
-import { cropOf } from '@constants/portfolio/WalkConstants'
+import { portfolioPreviewSrc } from '@utils/portfolio/PortfolioUtility'
+import { retryImage } from '@services/loading/RetryImageService'
+import { cropOf } from '@utils/portfolio/WalkUtility'
 import './SitePicture.css'
 
 const SIZES = { phone: { width: 375, height: 812 }, desktop: { width: 1200, height: 750 } }

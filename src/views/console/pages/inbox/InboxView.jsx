@@ -206,9 +206,10 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
       return
     }
     toast(`Sent to ${lead.email}.`, 'success')
-    setTemplateId('')
-    setSubject(null)
-    setBody('')
+    // Only what was sent is cleared: the fields stay open while a reply is on its way.
+    setTemplateId(held => (held === templateId ? '' : held))
+    setSubject(held => (held === subject ? null : held))
+    setBody(held => (held === body ? '' : held))
   }
 
   return (

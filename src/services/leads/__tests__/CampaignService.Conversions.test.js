@@ -1,8 +1,8 @@
 // What a lead, a call and a page view report to Google and Meta.
 // CampaignService.test.js runs these and reports them.
 import { SITE } from '../../../../lib/constants/site/CurrentSiteConstants.js'
-import { check, same } from '../../../../scripts/harness/checks.js'
-import { TAGGED_SEARCH, TOKEN } from '../../../../scripts/leads/arrival-fixture.js'
+import { check, same } from '../../../../scripts/harness/CheckRunnerService.js'
+import { TAGGED_SEARCH, TOKEN } from '../../../../scripts/leads/ArrivalFixtureConstants.js'
 import { campaignIn } from '../CampaignService.js'
 import {
   ADS_EVENT,

@@ -21,7 +21,7 @@ import {
   ROW_HEIGHT,
   TH_TIGHT,
 } from '../../../../constants/console/ConsoleTokenConstants'
-import { recalledRows, rememberRows } from '../../../../utils/console/RowMemoryUtility'
+import { recalledRows, rememberRows } from '../../../../services/console/RowMemoryService'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
 
 const STRATEGIES = [

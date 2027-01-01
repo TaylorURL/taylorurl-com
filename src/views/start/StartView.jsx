@@ -12,7 +12,8 @@ import {
   CONTACT_METHODS,
   DEFAULT_CONTACT_METHOD,
 } from '@constants/navigation/NavigationConstants'
-import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { START_ADD_ONS, START_SERVICES } from '@constants/pages/ServiceConstants'
 import { QUESTIONS } from '@lib/constants/enquiries/QuestionConstants.js'
 import { hasMinLength, isValidEmail } from '@utils/forms/ValidationUtility'
@@ -58,10 +59,7 @@ function Hint({ id, error }) {
   )
 }
 
-/**
- * Every pick is optional and five boxes show; the rest stays folded because the long form was
- * opened 532 times in ninety days and sent four times.
- */
+/** Every pick is optional and five boxes show; the rest stays folded, since a long form is rarely sent. */
 export default function StartView() {
   const toast = useToast()
   const { fields, setFields, errors, setErrors, change } = useFormFields(EMPTY)

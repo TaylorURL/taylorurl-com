@@ -1,28 +1,24 @@
 import { IS_SECOND_SITE, SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
-import { STATIC_ROUTES as SECOND_SITE_ROUTES } from '../../../lib/constants/site/TaylorwebsiteRouteConstants.js'
 import { PORTFOLIO_PROJECTS } from '@constants/portfolio/PortfolioConstants'
 import {
   INCLUDED_SERVICES,
   SERVICE_LINES,
   SOFTWARE_SERVICES,
 } from '@constants/pages/ServiceConstants'
-import { SERVICE_MARKS } from '@constants/pages/ServiceMarkConstants'
 import { MarkFacebook } from '@components/marks/MarkFacebook'
 import { MarkInstagram } from '@components/marks/MarkInstagram'
 import { REVIEW_SOURCE_MARKS } from '@constants/reputation/ReviewSourceMarkConstants'
 import { SERIES_MARKS } from '@constants/marks/SeriesMarkConstants'
 import { FACEBOOK_PAGE_URL } from '@constants/reputation/FacebookConstants'
-import { reviewSource, reviewSourcesWith } from '@constants/reputation/ReviewConstants'
+import { reviewSource } from '@utils/reputation/ReviewUtility'
 import { TOOLS_INDEX } from '@constants/pages/ToolConstants'
 import { BLOG_SERIES } from '@constants/blog/BlogSeriesConstants'
 import { MarkArea } from '@components/marks/MarkArea'
 import { MarkCanvass } from '@components/marks/MarkCanvass'
 import { MarkCurve } from '@components/marks/MarkCurve'
-import { MarkFrame } from '@components/marks/MarkFrame'
 import { MarkIndex } from '@components/marks/MarkIndex'
 import { MarkNow } from '@components/marks/MarkNow'
 import { MarkPage } from '@components/marks/MarkPage'
-import { MarkPanel } from '@components/marks/MarkPanel'
 import { MarkPulse } from '@components/marks/MarkPulse'
 import { MarkQuery } from '@components/marks/MarkQuery'
 import { MarkGauge } from '@components/marks/MarkGauge'
@@ -32,6 +28,14 @@ import { MarkStack } from '@components/marks/MarkStack'
 import { MarkSteps } from '@components/marks/MarkSteps'
 import { MarkTalk } from '@components/marks/MarkTalk'
 import { MarkTrade } from '@components/marks/MarkTrade'
+import {
+  serviceEntry,
+  studySlug,
+  reviewLinks,
+  served,
+  asLink,
+  serves,
+} from '../../utils/navigation/NavigationUtility.js'
 
 // Keyed by slug so a renamed tool keeps its mark.
 const TOOL_MARKS = {
@@ -58,13 +62,6 @@ const TOOL_ENTRIES = [
   SPEED_CHECK_ENTRY,
 ]
 
-const serviceEntry = service => ({
-  to: service.path,
-  label: service.name,
-  summary: service.summary,
-  mark: SERVICE_MARKS[service.slug],
-})
-
 const WEBSITE_ENTRIES = SERVICE_LINES.map(serviceEntry)
 const INCLUDED_ENTRIES = INCLUDED_SERVICES.map(serviceEntry)
 const SOFTWARE_ENTRIES = SOFTWARE_SERVICES.map(serviceEntry)
@@ -84,14 +81,6 @@ const FEATURED_STUDIES = [
     summary: 'Tickets and party packages for a Baytown go-kart track.',
   },
 ]
-
-// Fallback slug for an entry without one; matches the spelling existing entries use.
-const studySlug = project =>
-  project.slug ||
-  project.name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
 
 // No marks: one drawing repeated beside client names adds nothing. Written against the build-time
 // key, with PortfolioConstants marked pure, so client data stays out of the other site's chunk.
@@ -123,17 +112,6 @@ const FACEBOOK_URL = FACEBOOK_PAGE_URL
 
 // Kept here, not in `@data`: Instagram holds no reviews, so nothing else has to match it.
 const INSTAGRAM_URL = 'https://www.instagram.com/taylorwebdev/'
-
-// Built from the review registry; a network with no address is dropped. Uses the build-time key so the other site drops it.
-const reviewLinks = (link, summarised) =>
-  IS_SECOND_SITE
-    ? []
-    : reviewSourcesWith(link).map(source => ({
-        href: source[link],
-        label: source.label,
-        summary: summarised ? source.holds : undefined,
-        mark: REVIEW_SOURCE_MARKS[source.key],
-      }))
 
 // The accreditation leads when a profile exists, else the platform with the most review text, so the card is never empty.
 // Written against the build-time key so the bundler drops this data from the other site's chunk.
@@ -328,22 +306,9 @@ export const SOCIAL_LINKS = [
   },
 ]
 
-/** Filtered against the route table so a link to a page this site does not serve cannot ship as a 404. */
-const SERVED = new Set(SECOND_SITE_ROUTES.map(route => route.path))
-
-/** Read from the string so a row cannot claim to be off-site while carrying a path. */
-const isOffSite = target => typeof target === 'string' && target.includes('://')
-
-/** Off-site `href` rows are kept: filtering on `to` alone silently dropped them on the subsidiary. */
-const served = links =>
-  IS_SECOND_SITE ? links.filter(link => isOffSite(link.href) || SERVED.has(link.to)) : links
-
 export const NAV_GROUPS = IS_SECOND_SITE ? [] : STUDIO_NAV_GROUPS
 export const PRIMARY_LINKS = served(STUDIO_PRIMARY_LINKS)
 export const LEGAL_LINKS = served(STUDIO_LEGAL_LINKS)
-
-/** For links written into components by hand, so they follow the route table too. */
-export const serves = target => isOffSite(target) || !IS_SECOND_SITE || SERVED.has(target)
 
 /** One record for all three buttons, since the second site has no /start. */
 export const START_LINK = IS_SECOND_SITE
@@ -361,8 +326,6 @@ export const HEADER_LINKS = IS_SECOND_SITE
       { to: '/portfolio', label: 'Work' },
       { to: '/about', label: 'About' },
     ]
-
-const asLink = service => ({ to: service.path, label: service.name })
 
 const STUDIO_FOOTER_COLUMNS = [
   {

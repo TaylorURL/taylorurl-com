@@ -10,6 +10,7 @@ import { createClient } from '@supabase/supabase-js'
 import { callerAddress, callerHash, callerWindow } from '../lib/utils/http/RateUtility.js'
 import {
   abuseNotice,
+  leadKey,
   leadNotice,
   mailUnrecorded,
   outageNotice,
@@ -19,6 +20,7 @@ import {
   countSince,
   hold,
   record,
+  markNotified,
   turnsOn,
 } from '../lib/services/live-chat/LiveChatRecordService.js'
 import { overCeiling, retryAfter } from '../lib/utils/live-chat/LiveChatLimitUtility.js'
@@ -337,7 +339,7 @@ export default async function handler(request, response) {
   if (fault) {
     if (Date.now() - outageToldAt > OUTAGE_QUIET_MS) {
       outageToldAt = Date.now()
-      await tell(outageNotice(fault, AGENT_URL))
+      if (!(await tell(outageNotice(fault, AGENT_URL)))) outageToldAt = 0
     }
     // The held turn waits unanswered in the table; the address also goes by mail.
     await mailUnrecorded(message, {
@@ -389,15 +391,20 @@ export default async function handler(request, response) {
     )
   }
 
-  if (stored?.lead) await tell(leadNotice(stored.lead))
+  if (stored?.lead) {
+    const sent = await tell(leadNotice(stored.lead), leadKey(answer.session, stored.lead))
+    if (sent) await markNotified(db, answer.session)
+  }
 
   // The write failed, so the lead goes by mail from what this turn holds.
   if (!stored) {
-    await mailUnrecorded(message, {
+    const sent = await mailUnrecorded(message, {
       entryPath,
       transcript: `Visitor: ${message}\n\nAssistant: ${reply}\n\nThe exchange itself was not recorded.`,
       session: answer.session,
+      keyed: true,
     })
+    if (sent) await markNotified(db, answer.session)
   }
 
   response.setHeader('Cache-Control', 'private, no-store')

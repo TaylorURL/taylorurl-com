@@ -2,9 +2,9 @@
 // CampaignService.test.js runs these and reports them.
 import { referrerHost } from '../../../../lib/services/leads/LeadRecordService.js'
 import { arrivalFrom, keepLead } from '../../../../lib/services/leads/LeadSpineService.js'
-import { check, same } from '../../../../scripts/harness/checks.js'
-import { read } from '../../../../scripts/harness/files.js'
-import { REFERRER } from '../../../../scripts/leads/arrival-fixture.js'
+import { check, same } from '../../../../scripts/harness/CheckRunnerService.js'
+import { read } from '../../../../scripts/harness/FileReadService.js'
+import { REFERRER } from '../../../../scripts/leads/ArrivalFixtureConstants.js'
 
 const POST = { utm_source: 'fb', utm_medium: 'social', utm_campaign: 'speed-check-week-42' }
 

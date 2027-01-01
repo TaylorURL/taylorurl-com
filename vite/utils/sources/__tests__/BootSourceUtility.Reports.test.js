@@ -2,8 +2,8 @@
 // Run by BootSourceUtility.test.js, which counts and reports every check.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { expect as check } from '../../../../scripts/harness/checks.js'
-import { APP } from '../../../../scripts/harness/app-sources.js'
+import { expect as check } from '../../../../scripts/harness/CheckRunnerService.js'
+import { APP } from '../../../../scripts/harness/AppSourceService.js'
 import { pageSource } from '../../../services/plugins/PageScriptPluginService.js'
 
 // Retry markers change on every attempt, so the reporter strips them before filing, or one missing file becomes many separate faults.
@@ -35,7 +35,7 @@ if (settling) {
     href: 'https://www.taylorurl.com/contact',
   })
 
-  // Every one of these is a real filed message, copied off the ticket it made.
+  // Worded as browsers and the reporter word them.
   for (const [said, want] of [
     [
       'TypeError: Failed to fetch dynamically imported module: https://www.taylorurl.com/assets/Pricing-CCU2B7e4.js?retry=4',
@@ -106,7 +106,7 @@ check(
 )
 
 // A `srcset` image needs the ladder to rewrite srcset too, because the browser ignores `src` when srcset has width descriptors.
-const LADDER = readFileSync(path.join(APP, 'utils/loading/RetryImageUtility.js'), 'utf8')
+const LADDER = readFileSync(path.join(APP, 'services/loading/RetryImageService.js'), 'utf8')
 check(
   /getAttribute\('srcset'\)/.test(LADDER) && /removeAttribute\('srcset'\)/.test(LADDER),
   'the ladder moves src alone; an element choosing between cuts ignores src, so every rung would be a request the browser never makes'

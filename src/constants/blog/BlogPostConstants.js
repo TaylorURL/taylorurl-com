@@ -1,7 +1,11 @@
-import { BLOG_ARTICLES_1 } from './BlogArticles1Constants.js'
-import { BLOG_ARTICLES_2 } from './BlogArticles2Constants.js'
-import { BLOG_ARTICLES_3 } from './BlogArticles3Constants.js'
-import { BLOG_ARTICLES_4 } from './BlogArticles4Constants.js'
+// Posts live in one file for each category; a new one goes in the file its `category` names.
+// Order there does not matter, since BLOG_POSTS sorts by date.
+
+import { BLOG_SEO_ARTICLES } from './BlogSEOArticleConstants.js'
+import { BLOG_BUSINESS_ARTICLES } from './BlogBusinessArticleConstants.js'
+import { BLOG_OWNER_TIP_ARTICLES } from './BlogOwnerTipArticleConstants.js'
+import { BLOG_DESIGN_ARTICLES } from './BlogDesignArticleConstants.js'
+import { BLOG_SITE_SPEED_ARTICLES } from './BlogSiteSpeedArticleConstants.js'
 import { BLOG_SERIES, POST_SERIES } from './BlogSeriesConstants.js'
 
 const ORIGINAL_POSTS = [
@@ -268,10 +272,11 @@ const ORIGINAL_POSTS = [
 
 const ALL_POSTS = [
   ...ORIGINAL_POSTS,
-  ...BLOG_ARTICLES_1,
-  ...BLOG_ARTICLES_2,
-  ...BLOG_ARTICLES_3,
-  ...BLOG_ARTICLES_4,
+  ...BLOG_SEO_ARTICLES,
+  ...BLOG_BUSINESS_ARTICLES,
+  ...BLOG_OWNER_TIP_ARTICLES,
+  ...BLOG_DESIGN_ARTICLES,
+  ...BLOG_SITE_SPEED_ARTICLES,
 ]
 
 /** Every article, newest first, with its series. */
@@ -285,22 +290,3 @@ export const BLOG_SERIES_INDEX = BLOG_SERIES.map(series => ({
   ...series,
   posts: BLOG_POSTS.filter(post => post.series === series.slug),
 })).filter(series => series.posts.length > 0)
-
-export function findSeries(slug) {
-  return BLOG_SERIES_INDEX.find(series => series.slug === slug) || null
-}
-
-/** What to read next: the rest of the series first, then the same category. */
-export function relatedPosts(post, limit = 3) {
-  if (!post) return []
-  const sameSeries = BLOG_POSTS.filter(
-    other => other.slug !== post.slug && other.series && other.series === post.series
-  )
-  const sameCategory = BLOG_POSTS.filter(
-    other =>
-      other.slug !== post.slug &&
-      other.category === post.category &&
-      !sameSeries.some(seriesPost => seriesPost.slug === other.slug)
-  )
-  return [...sameSeries, ...sameCategory].slice(0, limit)
-}

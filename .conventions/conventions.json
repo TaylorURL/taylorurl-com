@@ -1,10 +1,18 @@
 {
   "src": ["src", "lib", "vite", "api", "supabase/functions"],
   "entry": ["src/main.jsx", "src/EntryServer.jsx", "src/App.jsx"],
-  "acronyms": ["SEO", "QR", "FAQ", "CTA", "BBB", "LLMS"],
+  "acronyms": ["SEO", "QR", "FAQ", "CTA", "BBB", "LLMS", "OG", "DB"],
   "names": ["Trenton", "Trent", "Taylor"],
-  "keep": ["api"],
+  "keep": [
+    "api",
+    "supabase/functions/analytics-tracker",
+    "supabase/functions/ml-bridge-relay",
+    "supabase/functions/site-speed-refresh"
+  ],
   "keepWhy": {
-    "api": "Vercel serves each file under api/ at the URL its path spells. Those URLs are called by the crons in vercel.json's own schedule on Vercel, by Stripe's webhook, by unsubscribe links in mail already sent, and by client deployments that post to /api/notify. None of those callers live in this repo, so the paths cannot move in one commit."
+    "api": "Vercel serves each file under api/ at the URL its path spells. Those URLs are called by the crons in vercel.json's own schedule on Vercel, by Stripe's webhook, by unsubscribe links in mail already sent, and by client deployments that post to /api/notify. None of those callers live in this repo, so the paths cannot move in one commit.",
+    "supabase/functions/analytics-tracker": "The folder name is the live address. The script tag in the HTML of about fifteen client sites, each its own repository, loads /functions/v1/analytics-tracker, and vercel.json rewrites /site/measure.js to it. Cached pages keep asking for the old address after any change here.",
+    "supabase/functions/ml-bridge-relay": "The folder name is the live address. The sync that posts to it runs outside this repository, so the address cannot change in one commit.",
+    "supabase/functions/site-speed-refresh": "The folder name is the live address. A cron job inside the database posts to it with x-refresh-key, and no file here holds that schedule."
   }
 }

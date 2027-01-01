@@ -1,10 +1,5 @@
-import {
-  BBB_SEAL_HEIGHT,
-  BBB_SEAL_RADIUS,
-  BBB_SEAL_SRC,
-  BBB_SEAL_WIDTH,
-  bbbAccredited,
-} from './BBBConstants.js'
+import { BBB_SEAL_HEIGHT, BBB_SEAL_RADIUS, BBB_SEAL_SRC, BBB_SEAL_WIDTH } from './BBBConstants.js'
+import { bbbAccredited } from '../../utils/reputation/BBBUtility.js'
 
 // Copied by hand from each profile, since these networks have no usable API. A check fails on a
 // reading older than REVIEW_STANDING_MAX_AGE_DAYS; a zero is kept so it still has a date.
@@ -30,25 +25,3 @@ export const REVIEW_STANDINGS = {
 
 /** How old a hand-read standing may be before the check refuses it. */
 export const REVIEW_STANDING_MAX_AGE_DAYS = 180
-
-/**
- * Shared by the badge and the check so both agree on what can be shown.
- *
- * @param {object | undefined} standing An entry from `REVIEW_STANDINGS`, or the
- *   live Trustpilot reading in the same shape.
- * @returns {boolean} True when there is a seal or at least one review.
- */
-export function standingShows(standing) {
-  if (!standing) return false
-  if (standing.seal) return true
-  return standing.reviewCount > 0
-}
-
-/**
- * @param {string} key A `REVIEW_SOURCES` key.
- * @returns {object | null} The standing with its key, or null when there is nothing to show.
- */
-export function committedStanding(key) {
-  const standing = REVIEW_STANDINGS[key]
-  return standingShows(standing) ? { key, ...standing } : null
-}

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import { supabase } from '@services/supabase/SupabaseService'
+import { changePassword } from '@services/sessions/AccountService'
+import { adoptRecovery } from '@services/sessions/PasswordRecoveryService'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import AuthShell, { Field, Note } from './parts/AuthShell'
 import Envelope from './parts/Envelope'
@@ -12,34 +13,6 @@ const STATUS_ID = 'reset-status'
 const MIN_PASSWORD = 6
 const HANDOVER_MS = 1400
 
-/**
- * Turn the recovery link's credentials into a session. The client has detectSessionInUrl
- * off, so this reads the query code or fragment tokens itself.
- * @returns {Promise<boolean>} whether a session now stands
- */
-async function adoptRecovery() {
-  const fragment = new URLSearchParams(window.location.hash.replace(/^#/, ''))
-  const accessToken = fragment.get('access_token')
-  const refreshToken = fragment.get('refresh_token')
-  if (accessToken && refreshToken) {
-    const { error } = await supabase.auth.setSession({
-      access_token: accessToken,
-      refresh_token: refreshToken,
-    })
-    return !error
-  }
-
-  const code = new URLSearchParams(window.location.search).get('code')
-  if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    return !error
-  }
-
-  // On reload the link is spent but the session is already held.
-  const { data } = await supabase.auth.getSession()
-  return Boolean(data.session)
-}
-
 export default function ResetPasswordView() {
   const [stage, setStage] = useState('reading')
   const [password, setPassword] = useState('')
@@ -49,18 +22,25 @@ export default function ResetPasswordView() {
   const [fault, setFault] = useState(null)
   const navigate = useNavigate()
 
-  useEffect(() => {
-    let cancelled = false
-    adoptRecovery().then(ok => {
-      if (cancelled) return
-      setStage(ok ? 'ready' : 'expired')
+  const reading = useRef(0)
+  const read = useCallback(() => {
+    reading.current += 1
+    const mine = reading.current
+    setStage('reading')
+    adoptRecovery().then(found => {
+      if (reading.current !== mine) return
+      setStage(found)
       // Strip credentials from the address bar so a copied link or shared screen doesn't leak them.
-      if (ok) window.history.replaceState({}, '', '/reset-password')
+      if (found === 'ready') window.history.replaceState({}, '', '/reset-password')
     })
-    return () => {
-      cancelled = true
-    }
   }, [])
+
+  useEffect(() => {
+    read()
+    return () => {
+      reading.current += 1
+    }
+  }, [read])
 
   useEffect(() => {
     if (stage !== 'done') return undefined
@@ -80,7 +60,7 @@ export default function ResetPasswordView() {
     setBusy(true)
     setError(null)
     setFault(null)
-    const { error: cause } = await supabase.auth.updateUser({ password })
+    const cause = await changePassword(password)
     setBusy(false)
     // This error is about the link or account, not a field.
     if (cause) {
@@ -114,6 +94,27 @@ export default function ResetPasswordView() {
           scene={<Lock need={MIN_PASSWORD} typed={0} />}
         >
           <Note>Reading the link from your email.</Note>
+        </AuthShell>
+      </>
+    )
+  }
+
+  if (stage === 'unreachable') {
+    return (
+      <>
+        {head}
+        <AuthShell
+          title="Set a new password."
+          blurb="The link could not be checked."
+          busy={false}
+          submitLabel="Try Again"
+          busyLabel="Checking"
+          onSubmit={read}
+          alternative={{ to: '/login', lead: 'Know your password?', label: 'Sign In' }}
+          ground="pale"
+          scene={<Lock need={MIN_PASSWORD} typed={0} />}
+        >
+          <Note>The account service did not answer. Check your connection, then try again.</Note>
         </AuthShell>
       </>
     )

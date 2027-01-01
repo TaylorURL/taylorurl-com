@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef } from 'react'
 import { Lock } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { GROUPS, sectionHref } from '../../../../constants/console/ConsoleSectionConstants'
+import { GROUPS } from '../../../../constants/console/ConsoleSectionConstants'
+import { sectionHref } from '../../../../utils/console/ConsoleSectionUtility'
 
 // Section row for widths where the sidebar is a drawer. Lists every section the sidebar does,
 // locked ones included, so a phone can reach the same sections both ways.

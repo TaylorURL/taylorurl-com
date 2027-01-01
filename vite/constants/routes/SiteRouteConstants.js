@@ -7,37 +7,10 @@ import { TOOLS_INDEX } from '../../../src/constants/pages/ToolConstants.js'
 import { PORTFOLIO_STUDIES } from '../../../src/constants/portfolio/PortfolioStudyConstants.js'
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 import * as taylorwebsite from '../../../lib/constants/site/TaylorwebsiteRouteConstants.js'
+import { publishedAt, tradeName } from '../../utils/routes/SiteRouteUtility.js'
 
 // The one origin every generated file uses, so the second site never publishes the first site's canonical.
 export const SITE_URL = SITE.origin
-
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
-
-/**
- * An article's date as midnight UTC, so builds in different time zones agree. Throws on a date it cannot read.
- *
- * @param {string} date - An article's `date`, e.g. `August 29, 2026`.
- * @returns {Date} Midnight UTC on that day.
- */
-export function publishedAt(date) {
-  const parts = /^([A-Za-z]+) (\d{1,2}), (\d{4})$/.exec(date)
-  const month = parts ? MONTHS.indexOf(parts[1]) : -1
-  if (month < 0) throw new Error(`site-routes: "${date}" is not a date an article can carry`)
-  return new Date(Date.UTC(Number(parts[3]), month, Number(parts[2])))
-}
 
 const SERIES_BY_SLUG = new Map(BLOG_SERIES_INDEX.map(series => [series.slug, series]))
 
@@ -232,20 +205,6 @@ export const BLOG_SERIES_ROUTES = BLOG_SERIES_INDEX.map(series => ({
   priority: '0.7',
 }))
 
-// Trade names live beside React icons, which plain Node cannot import, so slugs are title-cased here.
-// Initialisms are spelled out below; `npm run check:llms` fails if a label no longer matches its slug.
-const TRADE_SPELLINGS = { hvac: 'HVAC', seo: 'SEO' }
-
-function tradeName(slug) {
-  return (
-    TRADE_SPELLINGS[slug] ||
-    slug
-      .split('-')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ')
-  )
-}
-
 // From the register of groups, so a trade with no group gets no route.
 export const INDUSTRY_ROUTES = INDUSTRY_SLUGS.map(slug => ({
   path: `/industries/${slug}`,
@@ -316,7 +275,6 @@ const STUDIO_PRERENDER_ROUTES = [
 ]
 
 // The second site uses a written list, not a filter, so a new studio route family never leaks onto it.
-// Export names are imported by five Vite plugins and six check scripts.
 const SECOND_SITE = SITE.key === 'taylorwebsite'
 
 export const STATIC_ROUTES = SECOND_SITE ? taylorwebsite.STATIC_ROUTES : STUDIO_STATIC_ROUTES

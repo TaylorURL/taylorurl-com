@@ -132,6 +132,15 @@ export default function PayView() {
       })
   }, [key])
 
+  // Back from checkout can restore this page from memory with the button still held.
+  useEffect(() => {
+    const restored = event => {
+      if (event.persisted) setPaying(false)
+    }
+    window.addEventListener('pageshow', restored)
+    return () => window.removeEventListener('pageshow', restored)
+  }, [])
+
   const chosen = useMemo(
     () => (sheet ? sheet.addons.filter(addon => ticked.has(addon.name)) : []),
     [sheet, ticked]

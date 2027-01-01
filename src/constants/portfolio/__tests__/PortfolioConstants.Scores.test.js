@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Checks the site against itself only; whether stored figures match the live sites is
 // `npm run audit:portfolio`, which needs a PageSpeed API key.
-import { cases, check, finish } from '../../../../scripts/harness/checks.js'
-import { read } from '../../../../scripts/harness/files.js'
+import { cases, check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
+import { read } from '../../../../scripts/harness/FileReadService.js'
 
-const { PORTFOLIO_PROJECTS, CLIENT_PROJECTS, PORTFOLIO_AVERAGES, formatMeasuredDate } =
+const { PORTFOLIO_PROJECTS, CLIENT_PROJECTS, PORTFOLIO_AVERAGES } =
   await import('../PortfolioConstants.js')
+const { formatMeasuredDate } = await import('../../../utils/portfolio/PortfolioUtility.js')
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 const whole = value => Number.isInteger(value)
@@ -287,7 +288,7 @@ for (const surface of SURFACES) {
   }
 }
 
-// The owner wants the client count shown nowhere; printing a list's length prints it.
+// The client count is never published, and printing a list's length prints it.
 const CLIENT_COUNT = /\b(?:CLIENT_PROJECTS|LOCAL_PORTFOLIO|PORTFOLIO_PROJECTS)\.length\b/
 for (const file of [
   'src/views/portfolio/PortfolioView.jsx',
@@ -314,12 +315,12 @@ await finish({ hint: 'the figures live in src/constants/portfolio/PortfolioConst
 
 if (stale.length) {
   console.warn(
-    `check-portfolio-scores: measured over ${STALE_DAYS} days ago, re-run PageSpeed for ${stale.join(', ')}`
+    `portfolio-scores: measured over ${STALE_DAYS} days ago, re-run PageSpeed for ${stale.join(', ')}`
   )
 }
 
 console.log(
-  `check-portfolio-scores: ${cases.length} checks hold across ${PORTFOLIO_PROJECTS.length} entries — ` +
+  `portfolio-scores: ${cases.length} checks hold across ${PORTFOLIO_PROJECTS.length} entries — ` +
     `every stored figure is a score measured against that entry's own url, the client sites ` +
     `average ${PORTFOLIO_AVERAGES.mobile} mobile and ${PORTFOLIO_AVERAGES.desktop} desktop, and ` +
     `all ${SURFACES.length} surfaces that quote a score read it from the data`

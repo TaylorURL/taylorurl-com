@@ -30,11 +30,15 @@ Pages and forms run locally with no setup. Functions in `api/` need server-side 
 - Yellow is a small marker on taylorurl.com only. taylor.website is blue on white.
 - Show another company's logo wherever its name is the source or the destination, with `BrandLogo` from `src/components/marks/`.
 
+## Chat assistant
+
+Keep the assistant off this platform: a serverless function can't hold a thread open. `api/live-chat.js` only meters turns and forwards them. When the assistant is down, don't draw the widget, and let an open thread still take an email address and mail it on.
+
 ## Public repo
 
-The repo is public. Put no Stripe id, customer mailbox or suppressed domain in source, and use only RFC 2606 reserved domains in fixtures. `scripts/repo/check-public-repo.js` fails the tests otherwise.
+The repo is public. Put no Stripe id, customer mailbox or suppressed domain in source, and use only RFC 2606 reserved domains in fixtures. `scripts/repo/PublicRepoCheckService.js` fails the tests otherwise.
 
 ## Other files
 
-- `Payments.md`: read before touching checkout, proposals, Stripe, site status, client files, console identity or visitor counting.
-- `Chat.md`: read before touching the chat assistant.
+- `Payments.md`: read before touching checkout, proposals, Stripe, site status or client files.
+- `Console.md`: read before touching console sign-in, admin checks or visitor counting.

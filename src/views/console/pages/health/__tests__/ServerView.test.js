@@ -1,12 +1,18 @@
 // Run with: npm run check:server-console
 
-import { cases, check, finish, report, same } from '../../../../../../scripts/harness/checks.js'
-import { read } from '../../../../../../scripts/harness/files.js'
+import {
+  cases,
+  check,
+  finish,
+  report,
+  same,
+} from '../../../../../../scripts/harness/CheckRunnerService.js'
+import { read } from '../../../../../../scripts/harness/FileReadService.js'
 import {
   asksForAdmin,
   sectionEntry,
   unregistered,
-} from '../../../../../../scripts/console/section-wiring.js'
+} from '../../../../../../scripts/console/SectionWiringService.js'
 
 const ENDPOINT = 'api/server-feed.js'
 const PAGE = 'src/views/console/pages/health/ServerView.jsx'

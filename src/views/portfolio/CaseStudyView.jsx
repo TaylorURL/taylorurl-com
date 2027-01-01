@@ -7,19 +7,14 @@ import { Closing } from '@components/site/Closing'
 import SEO from '@components/seo/SEO'
 import ClientTestimonialCard from '@components/reviews/ClientTestimonialCard'
 import NotFoundView from '@views/errors/NotFoundView'
-import { formatMeasuredDate, portfolioPreviewSrc } from '@constants/portfolio/PortfolioConstants'
-import { portfolioStudyBySlug } from '@constants/portfolio/PortfolioStudyConstants'
-import { reviewFor } from '@constants/reputation/ReviewConstants'
-import { breadcrumbSchema, SITE_URL } from '@constants/seo/SEOConstants'
+import { formatMeasuredDate, portfolioPreviewSrc } from '@utils/portfolio/PortfolioUtility'
+import { portfolioStudyBySlug } from '@utils/portfolio/PortfolioStudyUtility'
+import { reviewFor } from '@utils/reputation/ReviewUtility'
+import { SITE_URL } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { placeOf, studyHref } from '@utils/portfolio/WorkUtility'
 import { SitePicture } from './parts/SitePicture'
-import {
-  cropOf,
-  loudOf,
-  nextOnWalk,
-  whatAndWhere,
-  worldOf,
-} from '@constants/portfolio/WalkConstants'
+import { cropOf, loudOf, nextOnWalk, whatAndWhere, worldOf } from '@utils/portfolio/WalkUtility'
 import './CaseStudy.css'
 
 // Past this many characters a name is set smaller, so it stays within two lines.

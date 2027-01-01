@@ -1,7 +1,7 @@
 import ReviewStars from '@components/reviews/ReviewStars'
 import TrustpilotLogo from '@components/marks/TrustpilotLogo'
 import { BrandLogo } from '@components/marks/BrandLogo'
-import { reviewSource } from '@constants/reputation/ReviewConstants'
+import { reviewSource } from '@utils/reputation/ReviewUtility'
 
 /** What a review came to, in the network's own logo and stars, linking to where it was left. */
 export function ReviewVerdict({ review }) {

@@ -2,8 +2,8 @@
 // Run by BootSourceUtility.test.js, which counts and reports every check.
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { expect as check } from '../../../../scripts/harness/checks.js'
-import { APP, RETRY, ROOT, ROUTES, swept } from '../../../../scripts/harness/app-sources.js'
+import { expect as check } from '../../../../scripts/harness/CheckRunnerService.js'
+import { APP, RETRY, ROOT, ROUTES, swept } from '../../../../scripts/harness/AppSourceService.js'
 import { pageSource } from '../../../services/plugins/PageScriptPluginService.js'
 
 // Turning off the build probe (`renews: false`) is what turns off the reload for decorative pieces.
@@ -241,14 +241,15 @@ if (laddering) {
   )
 
   // The boundary and the ladder must share one reload guard.
-  const guard = readFileSync(path.join(APP, 'utils/loading/ReloadGuardUtility.js'), 'utf8')
+  const guard = readFileSync(path.join(APP, 'services/loading/ReloadGuardService.js'), 'utf8')
   check(
     /taylorurl:chunk-reload-at/.test(guard),
     'the shared reload guard does not name the key the boundary has always written, so an upgraded document starts its budget over'
   )
   const boundary = readFileSync(path.join(APP, 'components/app-shell/ErrorBoundary.jsx'), 'utf8')
   check(
-    /from '@utils\/loading\/ReloadGuardUtility'/.test(boundary) && !/sessionStorage/.test(boundary),
+    /from '@services\/loading\/ReloadGuardService'/.test(boundary) &&
+      !/sessionStorage/.test(boundary),
     'the boundary keeps its own copy of the reload guard, so the two callers each hold a budget and a broken chunk gets two reloads instead of one'
   )
 }

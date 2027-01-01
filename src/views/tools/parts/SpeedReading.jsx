@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Answer } from '@components/site/Answer'
 import { Band } from '@components/site/Band'
-import { BANDS } from '../../../utils/tools/BandUtility'
+import { BANDS } from '../../../constants/tools/BandConstants'
 import { ScoreScale } from './ScoreScale'
 
 // Usable frames are described by the moment the strip was marked at, since the two marks name different things.

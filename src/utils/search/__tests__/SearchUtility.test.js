@@ -5,7 +5,7 @@ import path from 'node:path'
 import { registerHooks } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { rankEntries, scoreEntry, splitMatch } from '../SearchUtility.js'
-import { expect as check, finish } from '../../../../scripts/harness/checks.js'
+import { expect as check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 

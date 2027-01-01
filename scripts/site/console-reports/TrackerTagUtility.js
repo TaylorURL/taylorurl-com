@@ -1,4 +1,4 @@
-import { fail } from '../../harness/checks.js'
+import { fail } from '../../harness/CheckRunnerService.js'
 import { PAGE } from './PageSourceService.js'
 
 // The traffic tracker is cross-origin, in CORS mode, on filter lists and `defer`, so its first

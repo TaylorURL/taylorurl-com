@@ -1,48 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { browserStore } from '@utils/storage/StorageUtility'
+import { dropPreview, heldPreview, holdPreview } from '@services/console/ConsoleStorageService'
 
 // Lets an admin see the console as a client sees it. Nothing here fetches, and the session stays the admin's.
 
-const FLAG_KEY = 'taylorurl_console_preview'
-
 const FLAG = 'preview'
 const FLAG_ON = 'client'
-
-// Session storage, not local: a preview must not survive into a later visit or another tab.
-function store() {
-  return browserStore('sessionStorage')
-}
-
-function heldPreview() {
-  const held = store()
-  if (!held) return false
-  try {
-    return held.getItem(FLAG_KEY) === 'on'
-  } catch {
-    return false
-  }
-}
-
-function holdPreview() {
-  const held = store()
-  if (!held) return
-  try {
-    held.setItem(FLAG_KEY, 'on')
-  } catch {
-    // A full or refused store costs the preview and nothing else.
-  }
-}
-
-function dropPreview() {
-  const held = store()
-  if (!held) return
-  try {
-    held.removeItem(FLAG_KEY)
-  } catch {
-    // A store that cannot be read never entered a preview.
-  }
-}
 
 /**
  * Whether the console is drawing for a client, and the ways in and out.
@@ -93,5 +56,3 @@ export function usePreviewClient(signedInRole) {
 
   return { preview, enterPreview, leavePreview }
 }
-
-export const SAMPLE_BUSINESS = 'Bellview Plumbing'

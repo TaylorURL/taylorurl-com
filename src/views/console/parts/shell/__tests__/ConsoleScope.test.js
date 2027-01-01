@@ -5,14 +5,19 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
-import { cases, check, finish, same } from '../../../../../../scripts/harness/checks.js'
+import { cases, check, finish, same } from '../../../../../../scripts/harness/CheckRunnerService.js'
 
 // Imports through the build's resolver so the real rules are tested, not a copy that could drift.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../../../..')
 const out = mkdtempSync(path.join(tmpdir(), 'console-scope-'))
 const bundle = path.join(out, 'sections.mjs')
 await build({
-  entryPoints: [path.join(root, 'src/constants/console/ConsoleSectionConstants.js')],
+  stdin: {
+    contents:
+      "export { SECTIONS } from './src/constants/console/ConsoleSectionConstants.js'\n" +
+      "export { menuSections } from './src/utils/console/ConsoleSectionUtility.js'",
+    resolveDir: root,
+  },
   outfile: bundle,
   bundle: true,
   format: 'esm',

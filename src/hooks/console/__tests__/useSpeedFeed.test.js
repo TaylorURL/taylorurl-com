@@ -3,8 +3,8 @@
  * function runs past its time limit and returns a 502. Run with `npm run check:speed-measure`.
  */
 
-import { cases, expect as check, finish } from '../../../../scripts/harness/checks.js'
-import { read } from '../../../../scripts/harness/files.js'
+import { cases, expect as check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
+import { read } from '../../../../scripts/harness/FileReadService.js'
 
 const HOOK = 'src/hooks/console/useSpeedFeed.js'
 const REQUESTS = 'src/services/console/ConsoleEndpointService.js'
@@ -14,8 +14,8 @@ const hook = read(HOOK)
 const requests = read(REQUESTS)
 const endpoint = read(ENDPOINT)
 
-// Both readings are still taken. A fix that dropped one would pass every check
-// about request shape and quietly leave the desktop column empty forever.
+// Both readings are taken. With one missing, every check about request shape
+// would still pass and the desktop column would stay empty.
 check(
   /const STRATEGIES = \['mobile', 'desktop'\]/.test(hook),
   `${HOOK} no longer names both strategies, so a site is measured on one of the two figures the table shows`
@@ -62,7 +62,7 @@ await finish({
 })
 
 console.log(
-  `check-speed-measure: ${cases.length} checks hold - a measurement pressed in the console goes out as ` +
+  `speed-measure: ${cases.length} checks hold - a measurement pressed in the console goes out as ` +
     'one request per strategy, each bounded by a single PageSpeed run, and the row stays busy ' +
     'across both'
 )

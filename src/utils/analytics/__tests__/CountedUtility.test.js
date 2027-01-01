@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { IGNORE_RULE, counted, countedPages, withCountedPages } from '../CountedUtility.js'
-import { expect as check, finish } from '../../../../scripts/harness/checks.js'
+import { expect as check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 

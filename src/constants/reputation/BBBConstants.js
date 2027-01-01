@@ -22,12 +22,3 @@ export const BBB_SEAL_HEIGHT = 137
 
 /** Corner radius in the artwork's own pixels; scale it against BBB_SEAL_WIDTH. */
 export const BBB_SEAL_RADIUS = 9
-
-/**
- * Whether this business may call itself BBB Accredited.
- *
- * @returns {boolean} True while the seal BBB issues for it is held.
- */
-export function bbbAccredited() {
-  return Boolean(BBB_SEAL_SRC)
-}

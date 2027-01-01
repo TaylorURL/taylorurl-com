@@ -4,7 +4,7 @@ import { Answer } from '@components/site/Answer'
 import { Band } from '@components/site/Band'
 import { Message } from '@components/site/Message'
 import SEO from '@components/seo/SEO'
-import { breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import {
   COMPANY_PHONE,
   COMPANY_PHONE_HREF,

@@ -1,6 +1,6 @@
 /* For a trade with no client of its own: the two client sites whose job is closest to that trade's,
    nearest first. */
-const NEAREST = {
+export const NEAREST = {
   plumbing: ['southeast-arbor-care', 'impressiva-printing'],
   hvac: ['compound-scale-services', 'southeast-arbor-care'],
   electrical: ['impressiva-printing', 'southeast-arbor-care'],
@@ -17,13 +17,8 @@ const NEAREST = {
   restaurant: ['faded-barber-shop', 'setx-football'],
 }
 
-/** Portfolio slugs for a trade; empty for one with a client. */
-export function nearestWork(trade) {
-  return NEAREST[trade] ?? []
-}
-
 /* The other client sites each of those pages links to by name. */
-const ALSO = {
+export const ALSO = {
   plumbing: ['speedway-146', 'dickinson-bayou-fleeting', 'dylan-jordan-real-estate'],
   hvac: ['dickinson-bayou-fleeting', 'dylan-jordan-real-estate'],
   electrical: ['dylan-jordan-real-estate', 'deluxfit-by-angie'],
@@ -38,9 +33,4 @@ const ALSO = {
   chiropractor: ['delux-financial-solutions', 'setx-football', 'smyrna-tools'],
   'law-firm': ['setx-football', 'smyrna-tools', 'speedway-146'],
   restaurant: ['dickinson-bayou-fleeting', 'dylan-jordan-real-estate', 'southeast-arbor-care'],
-}
-
-/** Portfolio slugs a trade's page names under its pictures; empty for one with a client. */
-export function alsoLive(trade) {
-  return ALSO[trade] ?? []
 }

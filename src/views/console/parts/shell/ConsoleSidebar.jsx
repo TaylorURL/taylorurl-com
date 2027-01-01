@@ -1,11 +1,8 @@
 import { ChevronsLeft, Lock } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
-import { retryable } from '@utils/loading/RetryImageUtility'
-import {
-  GROUPS,
-  GROUP_LABELS,
-  sectionHref,
-} from '../../../../constants/console/ConsoleSectionConstants'
+import { retryable } from '@services/loading/RetryImageService'
+import { GROUPS, GROUP_LABELS } from '../../../../constants/console/ConsoleSectionConstants'
+import { sectionHref } from '../../../../utils/console/ConsoleSectionUtility'
 import { ConsoleAccount } from './ConsoleAccount'
 
 // A locked section still links, through sign-in and back, so the signed-out console

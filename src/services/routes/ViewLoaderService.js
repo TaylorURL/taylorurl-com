@@ -1,5 +1,6 @@
-import { lazyWithRetry } from '@utils/loading/LazyWithRetryUtility'
-import { HAS_ACCOUNTS, matchViewKeys } from '@constants/routes/RouteConstants'
+import { lazyWithRetry } from '@services/loading/LazyWithRetryService'
+import { HAS_ACCOUNTS } from '@constants/routes/RouteConstants'
+import { matchViewKeys } from '@utils/routes/RouteMatchUtility'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // Factories, not lazy() components, so resolveArrival can load a module before hydration. Gated

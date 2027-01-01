@@ -1,4 +1,5 @@
 import { SERVICE_LINES } from './TaylorwebsiteServiceConstants.js'
+import { asDecimal } from '../../utils/taylorwebsite/TaylorwebsitePriceUtility.js'
 
 /**
  * Held once so the page price and the offer markup can't drift.
@@ -6,9 +7,6 @@ import { SERVICE_LINES } from './TaylorwebsiteServiceConstants.js'
  */
 const TRACKING_FEE = '$1,200'
 const OUTBOUND_MONTHLY = '$1,500'
-
-/** Schema.org wants a bare decimal, which is neither of the shapes above. */
-const asDecimal = price => price.replace(/[^0-9.]/g, '')
 
 const DETAIL = {
   'software-engineering': {

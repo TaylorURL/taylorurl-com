@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import QuietBoundary from './QuietBoundary'
 import { claimCaught } from '@utils/errors/CaughtErrorUtility'
-import { lazyWithRetry } from '@utils/loading/LazyWithRetryUtility'
+import { lazyWithRetry } from '@services/loading/LazyWithRetryService'
 
 // Rebuilds of a failed piece after the reader changes page. One: a third try fails like the second.
 const DEFAULT_RENEWALS = 1

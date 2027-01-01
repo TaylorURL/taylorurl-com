@@ -8,12 +8,13 @@ import {
   referrerFrom,
   textBody,
 } from '../../../../api/contact.js'
-import { QUESTIONS, questionsFor } from '../../../../lib/constants/enquiries/QuestionConstants.js'
+import { QUESTIONS } from '../../../../lib/constants/enquiries/QuestionConstants.js'
+import { questionsFor } from '../../../../lib/utils/enquiries/QuestionUtility.js'
 import { campaignUrl } from '../../../../lib/utils/mail/EmailTemplateUtility.js'
 import { escapeHtml } from '../../../../lib/utils/mail/EscapeUtility.js'
-import { check, same } from '../../../../scripts/harness/checks.js'
-import { read } from '../../../../scripts/harness/files.js'
-import { REFERRER, TOKEN } from '../../../../scripts/leads/arrival-fixture.js'
+import { check, same } from '../../../../scripts/harness/CheckRunnerService.js'
+import { read } from '../../../../scripts/harness/FileReadService.js'
+import { REFERRER, TOKEN } from '../../../../scripts/leads/ArrivalFixtureConstants.js'
 import { CAMPAIGN_FIELDS } from '../CampaignService.js'
 
 function fakeDb(answer) {
@@ -185,7 +186,7 @@ check('every answer in the notice carries the question that produced it', () => 
   }
   same(text.includes('How should I get back to you? Phone call'), true, 'how to answer')
   same(text.includes('What the site has to do:'), true, 'the written answer has its question')
-  same(text.includes('Message:'), false, 'the label that named no question is gone')
+  same(text.includes('Message:'), false, 'a label that names no question')
 })
 
 check('the notice reads the form its enquiry came off', () => {

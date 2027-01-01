@@ -14,7 +14,7 @@ import {
   SITE_URL,
   TOOL_ROUTES,
 } from '../../../constants/routes/SiteRouteConstants.js'
-import { expect as check, fail, finish } from '../../../../scripts/harness/checks.js'
+import { expect as check, fail, finish } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const ROUTES = SITEMAP_ROUTES
 

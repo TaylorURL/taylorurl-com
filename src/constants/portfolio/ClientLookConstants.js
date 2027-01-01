@@ -1,6 +1,6 @@
 // Colours sampled from each client's own capture: the ground of its first screen, the ink on it,
 // the colour of its main button and the ink on that.
-const LOOKS = {
+export const LOOKS = {
   'baytowngokarts.com': ['#0b0c0f', '#ffffff', '#dd1e2a', '#ffffff'],
   'ccscaleservices.com': ['#0f1c3c', '#ffffff', '#077c92', '#ffffff'],
   'deluxfitbyangie.com': ['#08080a', '#f4f2f1', '#f75965', '#08080a'],
@@ -17,10 +17,4 @@ const LOOKS = {
 }
 
 // The site's own navy, for a client added before its colours are sampled.
-const PLAIN = ['#071a3d', '#ffffff', '#ffffff', '#071a3d']
-
-/** The colours of a client's site, by the entry in `PORTFOLIO_PROJECTS`. */
-export function clientLook(project) {
-  const [ground, ink, accent, onAccent] = LOOKS[project.displayUrl] ?? PLAIN
-  return { ground, ink, accent, onAccent }
-}
+export const PLAIN = ['#071a3d', '#ffffff', '#ffffff', '#071a3d']

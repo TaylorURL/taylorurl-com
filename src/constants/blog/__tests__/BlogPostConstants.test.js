@@ -5,7 +5,7 @@ import path from 'node:path'
 import { existsSync } from 'node:fs'
 import { registerHooks } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { finish, is as check } from '../../../../scripts/harness/checks.js'
+import { finish, is as check } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const SHINGLE_WORDS = 5
 const MAX_CONTAINMENT = 0.1

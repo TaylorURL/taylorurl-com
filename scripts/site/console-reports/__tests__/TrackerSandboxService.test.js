@@ -1,4 +1,4 @@
-import { expect as check } from '../../../harness/checks.js'
+import { expect as check } from '../../../harness/CheckRunnerService.js'
 import { collector } from '../ReporterSandboxService.js'
 import { FIRST_PARTY, scriptElement, trackerLoader } from '../TrackerSandboxService.js'
 import { TRACKER_SRC } from '../TrackerTagUtility.js'
@@ -79,7 +79,7 @@ check(
   lastAsk.address === FIRST_PARTY && !(lastAsk.options && lastAsk.options.mode === 'no-cors'),
   'the last question is an opaque one, or asked somewhere other than this site\u2019s own copy, ' +
     'so its answer carries no status and cannot separate a browser refusing the script from a ' +
-    'file that has stopped being served - which is the report #2063 shipped and this one is'
+    'file that has stopped being served'
 )
 
 await lastAsk.answers()
@@ -134,8 +134,7 @@ await refusedOutright.probes()[0].refuses()
 check(
   refusedOutright.filed.length === 0,
   'a tracker this browser refused on every ask, including a plain one that never got an answer, ' +
-    'was filed as a file that had stopped being served, which is the report #2054 shipped a ' +
-    'second ask to stop and that no ask at that host can reach'
+    'was filed as a file that had stopped being served'
 )
 check(
   refusedOutright.kept.length === 1 && refusedOutright.kept[0].kind === 'tag',

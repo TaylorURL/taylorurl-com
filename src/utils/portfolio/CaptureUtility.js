@@ -1,4 +1,4 @@
-import { portfolioPreviewSrc } from '@constants/portfolio/PortfolioConstants'
+import { portfolioPreviewSrc } from '@utils/portfolio/PortfolioUtility'
 
 // The captures that also come at twice the width, listed from `public/portfolio` by vite.config.js.
 const SHARP = (import.meta.env.SHARP_CAPTURES ?? '').split(' ')

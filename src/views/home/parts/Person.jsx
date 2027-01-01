@@ -3,7 +3,7 @@ import { ActionLink } from '@components/site/ActionLink'
 import { Band } from '@components/site/Band'
 import { Message } from '@components/site/Message'
 import { Question } from '@components/site/Question'
-import { retryable } from '@utils/loading/RetryImageUtility'
+import { retryable } from '@services/loading/RetryImageService'
 
 export default function Person() {
   return (

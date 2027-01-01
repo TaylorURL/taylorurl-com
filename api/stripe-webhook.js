@@ -31,6 +31,10 @@ const SITE_URL = process.env.SITE_URL || 'https://www.taylorurl.com'
 // A wider window only widens the replay window.
 const TOLERANCE_SECONDS = 300
 
+// Resend forgets a key a day after its first send, and Stripe redelivers for three. An event younger
+// than this cannot have been announced longer ago than Resend remembers.
+const ANNOUNCE_AGAIN_SECONDS = 23 * 60 * 60
+
 /**
  * Whether the Stripe signature matches the body. Any signature in the header
  * may match, since old and new secrets overlap during a rotation.
@@ -173,16 +177,58 @@ export function purchaseNotice(purchase) {
 }
 
 /**
- * Sends the purchase notice. Logs instead of throwing: a 500 would bring a
- * redelivery that takes the repeat path and never sends it. No mail key, no send.
+ * The notice that a proposal was paid by two checkouts. Refunds are the studio's to make.
+ *
+ * @param {{proposal: string, client: string|null, first: string, second: string}} twice
+ * @returns {{subject: string, text: string, html: string}}
+ */
+export function paidTwiceNotice({ proposal, client, first, second }) {
+  return notice({
+    label: 'Payment',
+    subject: `${client || 'A client'} paid one proposal twice`,
+    rows: [
+      ['Client', client || 'Not given'],
+      ['Proposal', proposal],
+      ['First checkout', first],
+      ['Second checkout', second],
+    ],
+    body: [
+      'Both checkouts were charged, and any monthly subscription each one opened is still running. Nothing has been refunded.',
+      'Quarterly and yearly services were opened for the first checkout only.',
+      'In Stripe, refund one checkout and cancel its subscription.',
+    ].join('\n\n'),
+    link: { label: 'Open Payments', url: `${SITE_URL}/console/payments` },
+  })
+}
+
+/** Sends the double payment notice; false when it has to be tried again. */
+async function warnPaidTwice(twice) {
+  if (!RESEND_API_KEY) return true
+  try {
+    await sendNotice(paidTwiceNotice(twice), RESEND_API_KEY, {
+      idempotency: `proposal-paid-twice-${twice.second}`,
+    })
+    return true
+  } catch (cause) {
+    console.error('stripe-webhook: the double payment notice did not send: %s', cause.message)
+    return false
+  }
+}
+
+/**
+ * Sends the purchase notice, once per checkout. Logs instead of throwing, so a
+ * mail fault never holds up the payment. No mail key, no send.
  *
  * @param {object} purchase The purchase, as `purchaseOf` reads one.
+ * @param {object} session The session it was read from.
  */
-async function announce(purchase) {
+async function announce(purchase, session) {
   if (!RESEND_API_KEY) return
 
   try {
-    await sendNotice(purchaseNotice(purchase), RESEND_API_KEY)
+    await sendNotice(purchaseNotice(purchase), RESEND_API_KEY, {
+      idempotency: `purchase-${session.id}`,
+    })
   } catch (cause) {
     console.error('stripe-webhook: the purchase notice did not send: %s', cause.message)
   }
@@ -279,10 +325,16 @@ export default async function handler(request, response) {
     }
   }
 
-  // First delivery only, so the notice and ad uploads are not repeated.
+  // A repeat tells again in case the first delivery died before it did; Resend, Meta and Google
+  // each drop a sale they already hold.
   // Awaited because a returned serverless function may be frozen mid-fetch.
-  if (!data?.repeat) {
-    await announce(purchaseOf(session, args, { project: data?.project_id || null, brief: carried }))
+  const age = Date.now() / 1000 - Number(event.created)
+  if (!data?.repeat || age < ANNOUNCE_AGAIN_SECONDS) {
+    const purchase = purchaseOf(session, args, {
+      project: data?.project_id || null,
+      brief: carried,
+    })
+    await announce(purchase, session)
     await report(session, email, paidAt(event))
   }
 
@@ -292,6 +344,10 @@ export default async function handler(request, response) {
   if (settled.error) {
     console.error('stripe-webhook: the proposal was not settled: %s', settled.error)
     return response.status(500).json({ error: 'The proposal was not settled.' })
+  }
+  // Nothing else tells the studio, so a notice that failed is worth another delivery.
+  if (settled.twice && !(await warnPaidTwice(settled.twice))) {
+    return response.status(500).json({ error: 'The double payment was not reported.' })
   }
 
   return response.status(200).json({ ok: true, repeat: Boolean(data?.repeat) })

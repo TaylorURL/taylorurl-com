@@ -6,7 +6,7 @@ import { withSiteHead } from '../../../../vite/services/plugins/SiteHeadPluginSe
 import { taylorurl, taylorwebsite } from '../../../../lib/constants/site/SiteRegistryConstants.js'
 import { adsSendTo } from '../ConversionService.js'
 import { counted } from '../../../utils/analytics/CountedUtility.js'
-import { fail, finish, is } from '../../../../scripts/harness/checks.js'
+import { fail, finish, is } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const TEMPLATE = pageSource()
 const PRIVACY = readFileSync(
@@ -57,7 +57,7 @@ if (!bypass) {
   fail('the built head no longer tests the address for the parameters an ad click carries')
 } else {
   is(
-    'the bypass on the arrival #558 reported',
+    'the bypass on an ad click that carries no gclid',
     bypass.test('?gad_source=5&gad_campaignid=24232381850'),
     true
   )

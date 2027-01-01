@@ -1,6 +1,7 @@
 /** Build-time only: nothing on the browser path may import this, or the reviews ship in every page's bundle. */
 
-import { CLIENT_REVIEW_LIST, reviewSource } from '../reputation/ReviewConstants.js'
+import { CLIENT_REVIEW_LIST } from '../reputation/ReviewConstants.js'
+import { reviewSource } from '../../utils/reputation/ReviewUtility.js'
 import { TRUSTPILOT_STANDING } from '../reputation/TrustpilotStandingConstants.js'
 
 /**

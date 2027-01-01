@@ -1,3 +1,14 @@
+import {
+  bar,
+  list,
+  shots,
+  form,
+  prices,
+  photo,
+  button,
+  map,
+} from '../../utils/trades/TradeExamplePartUtility.js'
+
 /* A made-up site for each trade. Every business, price, number and plan here is an example, and the
    frame it is drawn in says so.
 
@@ -12,16 +23,7 @@
      map     this trade's map from TradeShotConstants, and a line under it
    `look` is the ground, the ink on it, the button, the ink on that. */
 
-const bar = text => ({ kind: 'bar', text })
-const photo = text => ({ kind: 'photo', text })
-const button = text => ({ kind: 'button', text })
-const prices = (title, rows) => ({ kind: 'prices', title, rows })
-const list = (title, rows, steps = false) => ({ kind: 'list', title, rows, steps })
-const form = (title, rows, send) => ({ kind: 'form', title, rows, send })
-const shots = (title, rows) => ({ kind: 'shots', title, rows })
-const map = (title, text) => ({ kind: 'map', title, text })
-
-const EXAMPLES = {
+export const EXAMPLES = {
   plumbing: {
     who: 'a plumbing company',
     name: 'Your Plumbing Company',
@@ -420,9 +422,4 @@ const EXAMPLES = {
       form('Hold a table', ['How many?', 'What time?'], 'Hold it'),
     ],
   },
-}
-
-/** The made-up site for a trade, by its page's slug. */
-export function exampleFor(slug) {
-  return EXAMPLES[slug]
 }

@@ -4,8 +4,8 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cases, check, finish, same } from '../../../../scripts/harness/checks.js'
-import { filesUnder } from '../../../../scripts/harness/files.js'
+import { cases, check, finish, same } from '../../../../scripts/harness/CheckRunnerService.js'
+import { filesUnder } from '../../../../scripts/harness/FileReadService.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 

@@ -1,4 +1,4 @@
-import { expect as check } from '../../../harness/checks.js'
+import { expect as check } from '../../../harness/CheckRunnerService.js'
 import { collector } from '../ReporterSandboxService.js'
 
 // WebKit reports a request killed by hiding the page as `TypeError: Load failed`, the same as a dead

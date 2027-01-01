@@ -8,7 +8,7 @@ import {
 } from '../src/constants/checkout/PricingConstants.js'
 import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
 import { field } from '../lib/utils/db/FieldUtility.js'
-import { usableEmail } from '../lib/services/leads/LeadRecordService.js'
+import { usableEmail } from '../lib/utils/leads/LeadAddressUtility.js'
 import { claimReturnUrl, mintClaim } from '../lib/utils/stripe/ClaimUtility.js'
 import { form, openSession } from '../lib/services/stripe/StripeSessionService.js'
 

@@ -4,8 +4,8 @@
 import { readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect as check, finish } from '../../../../scripts/harness/checks.js'
-import { read } from '../../../../scripts/harness/files.js'
+import { expect as check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
+import { read } from '../../../../scripts/harness/FileReadService.js'
 import { pageSource } from '../../../../vite/services/plugins/PageScriptPluginService.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
