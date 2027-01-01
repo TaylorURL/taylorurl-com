@@ -84,7 +84,7 @@ export default function PortfolioView() {
 
       <Opening
         title="Every site here is live."
-        lead="Businesses around Baytown and Houston, each site built from scratch, hosted, and looked after by me."
+        lead="Businesses around Baytown and Houston. I built each site from scratch, and I host and look after all of them."
         actions={
           <>
             <ActionLink to={START_LINK.to}>{START_LINK.label}</ActionLink>

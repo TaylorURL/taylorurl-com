@@ -27,27 +27,27 @@ const FACTS = [
 const COVERS = [
   {
     title: 'Booking from a phone',
-    body: 'A slot booked at ten at night, on the hours and services you actually offer, with the reminder sent the morning of.',
+    body: 'Customers can book a slot at ten at night, from the hours and services you actually offer, and get a reminder the morning of the appointment.',
   },
   {
     title: 'Ordering ahead',
-    body: 'The menu or the catalog on the site, an order placed and paid for, and a note to the kitchen or the counter when it lands.',
+    body: 'Your menu or catalog is on the site. Customers order and pay there, and the kitchen or the counter gets a note when an order comes in.',
   },
   {
     title: 'Payment that lands',
-    body: 'Checkout through Stripe, Square, or PayPal, with the money going into your account and not through mine.',
+    body: 'Customers check out through Stripe, Square, or PayPal, and the money goes into your account. It never passes through mine.',
   },
   {
     title: 'Quote and intake forms',
-    body: 'Everything you need to know before a job can be priced, asked once and sent to your inbox.',
+    body: 'The form asks once for everything you need to price a job, and sends it to your inbox.',
   },
   {
     title: 'Customer accounts',
-    body: 'Logins for the people who need to see their bookings, invoices, or history without calling to ask.',
+    body: 'Logins for customers who want to see their bookings, invoices, or history without calling to ask.',
   },
   {
     title: 'Your side of it',
-    body: 'Back-office screens showing today’s work rather than every record you own, on the phone or the machine at the counter.',
+    body: 'Your back-office screens show today’s work, on your phone or the machine at the counter.',
   },
 ]
 
@@ -70,8 +70,8 @@ function Platforms() {
   return (
     <>
       <p className="tu-sd-platforms-lead">
-        Each one is opened in your business’s name and set up inside your own account. Nothing holds
-        the site hostage to an account somebody else owns.
+        I open each one in your business’s name and set it up inside your own account, so the site
+        never depends on an account somebody else owns.
       </p>
       <ul className="tu-sd-platforms">
         {PLATFORMS.map(({ name, mark: Mark }) => (
@@ -96,7 +96,7 @@ const SECTIONS = [
 
 const EXAMPLE = {
   host: 'baytowngokarts.com',
-  line: 'Kart heats, bounce houses, and a party room in Baytown. Ticket bundles and party packages go into a cart and out through Stripe Checkout, and a call locks in the party date.',
+  line: 'Kart heats, bounce houses, and a party room in Baytown. Customers put ticket bundles and party packages in a cart and pay through Stripe Checkout, then call to lock in the party date.',
 }
 
 const FIT = [
@@ -105,7 +105,7 @@ const FIT = [
     body: 'One person takes one kind of appointment, and a link to a calendar somebody else hosts does not cost you customers.',
   },
   {
-    title: 'Built-in booking earns its place when',
+    title: 'Built-in booking makes sense when',
     body: 'Customers leave when they are sent off the site, the services and the staff need their own rules, or the booking has to reach the software the business already runs.',
   },
 ]
@@ -118,7 +118,7 @@ const QUESTIONS = [
     q: 'Do I need booking built in, or will a link do?',
     a: (
       <ItemAnswer
-        lede="Plenty of businesses are fine with a booking link. I settle which you need on the first call, before I quote anything."
+        lede="Plenty of businesses are fine with a booking link. We’ll settle which you need on the first call, before I quote anything."
         items={FIT}
       />
     ),
@@ -128,8 +128,8 @@ const QUESTIONS = [
     a: (
       <>
         <p>
-          The site runs two to four weeks. Booking and ordering built into it add to that, and the
-          date is agreed with the plan before any work starts.
+          The site takes two to four weeks. Building in booking and ordering adds to that, and we
+          agree on the date with the plan before any work starts.
         </p>
         {PROCESS && (
           <p>
@@ -143,7 +143,7 @@ const QUESTIONS = [
   },
   {
     q: 'What does it cost to run?',
-    a: 'Booking, ordering, and payment are built into the price of the site rather than billed on top of it. What moves that price is how big the whole project is, so you get the number in writing and agree to it before anything starts. What a payment processor charges per transaction is billed by them, not through me.',
+    a: 'Booking, ordering, and payment are part of the price of the site. That price depends on how big the whole project is, so you get the number in writing and agree to it before anything starts. Your payment processor bills you directly for what it charges per transaction.',
   },
 ]
 
@@ -177,7 +177,7 @@ export default function OnlineToolsView() {
       />
       <BookingExample
         title="Take the booking while you are on a job."
-        lead="A slot booked from a phone at night, an order placed ahead, and the money landing in your account. Built into the site and wired to the software you already run."
+        lead="Customers book a slot from their phone at night or order ahead, and the money lands in your account. I build it into your site and connect it to the software you already run."
         actions={<ServiceActions />}
       />
       <StudioServiceLanding

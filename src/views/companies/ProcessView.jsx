@@ -17,12 +17,12 @@ const PARTS = [
     from: 1,
     days: 1,
     you: 'Tell me what the business does and which customers you want more of.',
-    me: 'I tell you straight whether I am the right fit.',
+    me: 'I’ll tell you straight whether I’m the right fit.',
   },
   {
     from: 2,
     days: 2,
-    you: 'Read it. Nothing starts until the price and the plan both sit right with you.',
+    you: 'Read it. Nothing starts until you’re happy with the price and the plan.',
     me: 'I put the plan in writing: what gets built, what it costs, and the date it goes live.',
   },
   {
@@ -34,7 +34,7 @@ const PARTS = [
   {
     from: 8,
     days: 14,
-    you: 'Watch it go up on a preview link, so the finished site is one you have already seen.',
+    you: 'Watch it go up on a preview link, so you’ve seen the finished site before it goes live.',
     me: 'I build the site from scratch and send the link as it goes.',
   },
   {
@@ -74,7 +74,7 @@ export default function ProcessView() {
 
       <Opening
         title="Two to four weeks."
-        lead="Six steps from the first call to launch, and most of the work is mine. Your part is a few answers and a yes when it looks right."
+        lead="It’s six steps from the first call to launch, and I do most of the work. You answer a few questions and say yes when it looks right."
         actions={
           <>
             <ActionLink to={START_LINK.to}>{START_LINK.label}</ActionLink>
@@ -116,7 +116,9 @@ export default function ProcessView() {
       <Band ground="pale" className="tu-bring">
         <div>
           <h2 className="tu-h2">What to send me</h2>
-          <p>Send what you have. Waiting on photos is what usually moves the date.</p>
+          <p>
+            Send what you have. When the date moves, it’s usually because we’re waiting on photos.
+          </p>
         </div>
         <CheckList items={WHAT_YOU_BRING} />
       </Band>

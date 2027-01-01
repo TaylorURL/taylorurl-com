@@ -3,11 +3,11 @@
 export const WEBSITE_DETAIL = {
   'new-website': {
     closing: 'Hi Trenton. I need a website for my business.',
-    title: 'Designed around your business, not a template.',
+    title: 'Designed from scratch around your business.',
     description:
-      'A custom website for a Baytown or Houston business: designed, written, built, and launched from scratch. I quote the job before work starts.',
-    lede: 'Design, writing, build, domain, and launch all happen here, whether you have never had a site or you have a page somebody set up years ago and walked away from.',
-    lead: 'Design, writing, build, domain, and launch all happen here. Pick a client and see how little two of them share.',
+      'A custom website for a Baytown or Houston business. I design, write, build, and launch it from scratch, and I quote the job before work starts.',
+    lede: 'I handle the design, writing, build, domain, and launch, whether you’ve never had a site or you have one somebody set up years ago and walked away from.',
+    lead: 'I handle the design, writing, build, domain, and launch. Pick a client and see how little two of their sites have in common.',
     facts: [
       { label: 'How long', value: 'Two to four weeks' },
       { label: 'Price', value: 'One build fee, then a monthly' },
@@ -16,67 +16,67 @@ export const WEBSITE_DETAIL = {
     covers: [
       {
         title: 'Design from scratch',
-        body: 'Layout, type, and color drawn for your business. No theme underneath it, so nothing else is wearing the same one.',
+        body: 'I draw the layout, type, and color for your business. There’s no theme underneath, so nobody else has the same one.',
       },
       {
         title: 'The writing',
-        body: 'Page copy written from what you tell me on the first call, then edited until it sounds like you talking.',
+        body: 'I write the page copy from what you tell me on the first call, then edit it until it sounds like you talking.',
       },
       {
         title: 'Every screen',
-        body: 'Phones, tablets, and computers. Each one opened and checked by hand.',
+        body: 'I open every page on phones, tablets, and computers and check it by hand.',
       },
       {
         title: 'Domain and launch',
-        body: 'The web address registered or moved across, mail left running, and the site put live.',
+        body: 'I register your web address or move it over, keep your email running, and put the site live.',
       },
       {
         title: 'Found from day one',
-        body: 'Titles, descriptions, structured data, and a sitemap all in place on launch day, so Google can read the site the first time it looks.',
+        body: 'Titles, descriptions, structured data, and a sitemap are all in place on launch day, so Google can read the site the first time it looks.',
       },
       {
-        title: 'Handed over working',
-        body: 'Photos, hours, prices, and contact details all in, so the site is finished when it goes live.',
+        title: 'Finished at launch',
+        body: 'Your photos, hours, prices, and contact details are all in before the site goes live.',
       },
     ],
     timeline:
-      'Two to four weeks from the first call to launch day, in the six steps the process page sets out.',
+      'It takes two to four weeks from the first call to launch day, in the six steps on the process page.',
     running:
-      'One fee to build it, paid once before the work begins, then a monthly to host it, watch it, change it, and carry on the search work. What moves both is how big the whole project is, so you get the two figures in writing and agree to them before anything starts.',
+      'You pay one fee to build it, before the work begins, then a monthly that covers hosting, monitoring, changes, and the search work. Both depend on how big the project is, so you get the two figures in writing and agree to them before anything starts.',
     example: {
       host: 'dickinsonbayoufleeting.com',
-      line: 'Two gated waterfront yards let by the month, with the rates on the home page and the phone number on every screen, because a phone on one bar out on a dock is what the site has to load on.',
+      line: 'Two gated waterfront yards leased by the month. The rates are on the home page and the phone number is on every screen, because people open this site on a dock with one bar of signal.',
     },
     related: ['redesign', 'online-tools', 'care'],
   },
 
   redesign: {
     closing: 'Hi Trenton. My site looks old and I want it rebuilt.',
-    title: 'Rebuilt from the frame up.',
+    title: 'Rebuilt from the ground up.',
     description:
-      'Rebuilding a small business site that stopped bringing work in. New design, new pages, old addresses still working, two to four weeks start to finish.',
-    lede: 'A site that has stopped bringing work in gets rebuilt from the frame up, and every address your current pages are found under keeps working.',
+      'I rebuild small business sites that stopped bringing work in. New design, new pages, old addresses still working, two to four weeks start to finish.',
+    lede: 'If your site has stopped bringing in work, I rebuild it from the ground up. Every address people find your current pages under keeps working.',
     facts: [
       { label: 'How long', value: 'Two to four weeks' },
-      { label: 'Price', value: 'Priced the way a new build is' },
+      { label: 'Price', value: 'Priced like a new build' },
       { label: 'Old addresses', value: 'Kept working, with redirects' },
     ],
     covers: [
       {
-        title: 'A read of what’s there',
-        body: 'What the current site does well, where it loses people, and which pages are worth carrying over.',
+        title: 'A look at what’s there',
+        body: 'I work out what the current site does well, where it loses people, and which pages are worth keeping.',
       },
       {
-        title: 'Rebuilt, not patched',
-        body: 'New structure, new pages, new code. Nothing from the old build carries through underneath.',
+        title: 'Completely rebuilt',
+        body: 'You get new structure, new pages, and new code. Nothing from the old build is left underneath.',
       },
       {
         title: 'Addresses kept',
-        body: 'Every page worth keeping redirects to its replacement, so old links and search results still land.',
+        body: 'Every page worth keeping redirects to its replacement, so old links and search results still work.',
       },
       {
         title: 'Content carried over',
-        body: 'Text, photos, reviews, and anything else earning its place moves across.',
+        body: 'I move over your text, photos, reviews, and anything else worth keeping.',
       },
       {
         title: 'Faster pages',
@@ -84,15 +84,15 @@ export const WEBSITE_DETAIL = {
       },
       {
         title: 'A clean switch',
-        body: 'Domain, hosting, and mail records moved on a date you pick, with the old site up until the new one answers.',
+        body: 'I move your domain, hosting, and mail records on a date you pick, and the old site stays up until the new one answers.',
       },
     ],
-    timeline: 'Two to four weeks. A redesign takes about as long as a new site, because it is one.',
+    timeline: 'Two to four weeks, about as long as a new site, because you’re getting one.',
     running:
-      'One fee to rebuild it, paid once before the work begins, then a monthly to run it. I price it the way I price a new build.',
+      'You pay one fee to rebuild it, before the work begins, then a monthly to run it. I price it the way I price a new build.',
     example: {
       host: 'faded-barbershop.com',
-      line: 'Fades, beard shaping, and straight razor shaves on Main Street in Liberty. Friday is the walk-in day, which is the one thing most callers are ringing to find out.',
+      line: 'Fades, beard shaping, and straight razor shaves on Main Street in Liberty. Friday is the walk-in day, which is what most callers want to know.',
     },
     related: ['new-website', 'seo', 'care'],
   },
@@ -101,7 +101,7 @@ export const WEBSITE_DETAIL = {
     closing: 'Hi Trenton. I need someone to keep my site running.',
     title: 'What the monthly pays for.',
     description:
-      'Hosting, backups, security, changes any time, and realtime error monitoring. The monthly is what keeps the site online. No per-change fee.',
+      'Hosting, backups, security, changes any time, and realtime error monitoring. The monthly keeps your site online, and there’s no fee per change.',
     lede: 'Hosting, backups, security, monitoring, and any change you want, for as long as the site runs.',
     facts: [
       { label: 'Starts', value: 'The day the build is paid for' },
@@ -111,31 +111,31 @@ export const WEBSITE_DETAIL = {
     covers: [
       {
         title: 'Hosting and backups',
-        body: 'Hosting, daily backups, updates, and security handled without being asked.',
+        body: 'I handle hosting, daily backups, updates, and security without you having to ask.',
       },
       {
         title: 'Changes any time',
-        body: 'New photos, new prices, a new page. There is no fee for a change and no ticket to file.',
+        body: 'Send me new photos, new prices, or a new page. I don’t charge for changes, and there’s no ticket to file.',
       },
       {
         title: 'Realtime error monitoring',
-        body: 'Every fault the site throws in a visitor’s browser reaches me as it happens.',
+        body: 'If the site throws an error in a visitor’s browser, I hear about it as it happens.',
       },
       {
         title: 'Watched around the clock',
-        body: 'Uptime checked continuously, and what it finds is published on the status page for anyone to read.',
+        body: 'Uptime is checked continuously, and anyone can read the results on the status page.',
       },
       {
         title: 'Found on Google',
-        body: 'Organic search work every month the site is under care. It does not stop at launch day.',
+        body: 'I keep doing organic search work every month the site is under care.',
       },
       {
         title: 'Text me directly',
-        body: 'Changes go straight to my phone. No account manager, no support queue.',
+        body: 'Changes go straight to my phone, and I make them myself.',
       },
     ],
-    timeline: 'Starts the day the build is paid for and runs for as long as the site is online.',
-    running: 'One monthly fee, the same whether you ask for one change or ten.',
+    timeline: 'It starts the day the build is paid for and runs for as long as the site is online.',
+    running: 'It’s one monthly fee, whether you ask for one change or ten.',
     ask: {
       timeline: 'When does it start?',
       running: 'What does it cost?',
@@ -145,10 +145,10 @@ export const WEBSITE_DETAIL = {
 
   'ad-tracking': {
     closing: 'Hi Trenton. I want to know which ad made the phone ring.',
-    title: 'The tracking installed before the first ad runs.',
+    title: 'Tracking installed before your first ad runs.',
     description:
-      'Meta Pixel, Google Ads tag, Tag Manager, and GA4 installed on a Baytown business website and firing on real leads, set up before you spend on ads.',
-    lede: 'The Meta Pixel, the Google Ads tag, and the analytics behind them, firing on the things that matter: a booked job, a form that reached your inbox, a call.',
+      'Meta Pixel, Google Ads tag, Tag Manager, and GA4 installed on your Baytown business website and recording real leads, before you spend on ads.',
+    lede: 'I install the Meta Pixel, the Google Ads tag, and the analytics behind them, and set them to record what matters: a booked job, a form that reached your inbox, a call.',
     facts: [
       { label: 'Installed', value: 'While the site is built' },
       { label: 'On a site I build', value: 'Part of the price of the site' },
@@ -157,37 +157,37 @@ export const WEBSITE_DETAIL = {
     covers: [
       {
         title: 'Meta Pixel',
-        body: 'Installed and firing on real events, a booking or a form sent, rather than on page loads alone.',
+        body: 'It fires on real events, like a booking or a form sent, as well as on page loads.',
       },
       {
         title: 'Conversions API',
-        body: 'The same events sent from the server as well as the browser, so a blocked browser does not lose them.',
+        body: 'The same events are sent from the server as well as the browser, so a blocked browser doesn’t lose them.',
       },
       {
         title: 'Google Ads tag',
-        body: 'The tag in place with enhanced conversions switched on, so Google counts the lead and not the click.',
+        body: 'The tag is in place with enhanced conversions switched on, so Google counts leads instead of clicks.',
       },
       {
         title: 'Tag Manager and analytics',
-        body: 'Google Tag Manager carrying the tags, and Google Analytics 4 reporting against the same events the ads count.',
+        body: 'Google Tag Manager carries the tags, and Google Analytics 4 reports on the same events the ads count.',
       },
       {
         title: 'Where the lead came from',
-        body: 'The campaign, the ad, and the click carried through the form, so every lead says what brought it in.',
+        body: 'The campaign, the ad, and the click are saved with the form, so every lead says what brought it in.',
       },
       {
         title: 'Written into the code',
-        body: 'Events and audiences built into the site rather than pasted into a dashboard, where the next page change breaks them.',
+        body: 'I build the events and audiences into the site itself. Pasted into a dashboard, they break the next time a page changes.',
       },
     ],
     sections: [
       {
         id: 'early',
-        title: 'Worth more in year two than it was at launch',
+        title: 'It’s worth more in year two than at launch',
         items: [
           {
             title: 'Launch day',
-            body: 'The pixel fires on the first visitor. The conversion events already have their names. Nothing is waiting on a second project or a second invoice.',
+            body: 'The pixel fires on the first visitor, and the conversion events already have their names. You aren’t waiting on a second project or a second invoice.',
           },
           {
             title: 'Six months in',
@@ -195,7 +195,7 @@ export const WEBSITE_DETAIL = {
           },
           {
             title: 'The day you advertise',
-            body: 'There is nothing to install and nobody spends a month teaching the platforms what the site already knows. The first campaign runs against data the site has been collecting since it went live.',
+            body: 'There’s nothing to install, and nobody spends a month teaching the platforms what the site already knows. Your first campaign uses data the site has been collecting since it went live.',
           },
         ],
       },
@@ -203,7 +203,7 @@ export const WEBSITE_DETAIL = {
         id: 'platforms',
         as: 'question',
         question: 'Which accounts does it all run through?',
-        lede: 'I open each one in the business’s name, set it up inside your own account, and leave it there.',
+        lede: 'I open each one in the business’s name and set it up inside your own account, where it stays.',
         items: [
           {
             title: 'Meta',
@@ -219,21 +219,21 @@ export const WEBSITE_DETAIL = {
           },
           {
             title: 'Google Tag Manager',
-            body: 'A tag added next year needs no code change.',
+            body: 'You can add a tag next year without a code change.',
           },
           {
             title: 'Google Ad Manager',
-            body: 'Where the site carries advertising of its own.',
+            body: 'For sites that carry advertising of their own.',
           },
           {
             title: 'Your own accounts',
-            body: 'Nothing holds the site hostage to an account somebody else owns. Each platform bills its own charges.',
+            body: 'Your site never depends on an account somebody else owns. Each platform bills its own charges.',
           },
         ],
       },
     ],
     timeline:
-      'Installed while the site is built, and tested before launch by firing every event and reading it back on each platform. On a site that already exists it is a few days of work.',
+      'I install it while I build the site, then test it before launch by firing every event and reading it back on each platform. On a site that already exists, it takes a few days.',
     running:
       'On a site I build, the tracking is part of the price of the site. On a site somebody else built, I quote it on its own, and you get the figure in writing first. Each ad platform bills its own charges.',
     ask: { running: 'What does it cost?' },

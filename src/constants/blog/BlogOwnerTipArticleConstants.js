@@ -57,7 +57,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       { type: 'h2', text: 'What Are the Green Flags?' },
       {
         type: 'p',
-        text: 'They ask you questions about your business goals, not just what colors you like. They can show you their work as live sites you can visit, not just screenshots. They talk about things like page speed, mobile responsiveness, and SEO without you having to bring it up. And they explain things in plain English instead of hiding behind jargon.',
+        text: 'They ask about your business goals as well as what colors you like. They can show you their work as live sites you can visit. They talk about things like page speed, mobile responsiveness, and SEO without you having to bring it up. And they explain things in plain English instead of hiding behind jargon.',
       },
       { type: 'h2', text: 'What Are the Red Flags?' },
       {
@@ -71,7 +71,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       },
       {
         type: 'p',
-        text: "Your website is one of the bigger investments your business makes. <strong>Don't hand it to someone who can't back up their claims.</strong> Ask those five questions of anyone you are considering, me included, and look at the live sites before you look at the price.",
+        text: "Your website is one of the bigger investments your business makes. Don't hand it to someone who can't back up their claims. Ask those five questions of anyone you are considering, me included, and look at the live sites before you look at the price.",
       },
     ],
   },
@@ -79,22 +79,22 @@ export const BLOG_OWNER_TIP_ARTICLES = [
     slug: 'what-a-plumbers-website-has-to-do',
     title: "What a Plumber's Website Has to Do",
     excerpt:
-      'A burst pipe at 11pm is not a browsing session. The seven things a plumbing website has to get right in the ninety seconds before someone calls the next result.',
+      'The seven things a plumbing website has to get right in the ninety seconds before someone with a burst pipe at 11pm calls the next result.',
     category: 'Tips for Owners',
     date: 'August 28, 2026',
     content: [
       {
         type: 'p',
-        text: "A plumber's website has one job: get the person standing in an inch of water to call before they try the next result. That person is in their laundry room with their phone in one hand. They are not reading your About page. They are not admiring your hero photo. They have about ninety seconds of patience and three tabs open, and whichever plumber makes calling easiest is the one who gets the job.",
+        text: "A plumber's website has one job: get the person standing in an inch of water to call before they try the next result. That person is in their laundry room with their phone in one hand. They have about ninety seconds of patience and three tabs open, and whichever plumber makes calling easiest is the one who gets the job.",
       },
       {
         type: 'p',
-        text: 'That is the whole brief. Everything a plumbing website does either helps that person call you or gets in their way. Most of what follows I learned on trades that look nothing like plumbing, where the caller arrives in exactly the same state.',
+        text: 'Everything a plumbing website does either helps that person call you or gets in their way. Most of what follows I learned on trades that look nothing like plumbing, where the caller arrives in exactly the same state.',
       },
       { type: 'h2', text: 'Where Does the Phone Number Go?' },
       {
         type: 'p',
-        text: 'It goes in the header, on every page, as a link that dials when tapped. Not an image of a number. Not a number sitting in a footer four scrolls down. <strong>A tappable number in the top right corner of every page.</strong>',
+        text: 'It goes in the header, on every page, as a link that dials when tapped. An image of a number does not dial, and a number in the footer is four scrolls down. Put it in the top right corner.',
       },
       {
         type: 'p',
@@ -106,12 +106,12 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'Faded Barber Shop, up in Liberty, takes appointments Tuesday through Thursday and walk-ins on Friday. That one difference was what most callers were ringing to find out, so every day on the page carries its own label. A plumber has three or four facts in that same shape, and every one the page answers is a call that never has to happen.',
+        text: 'Faded Barber Shop, up in Liberty, takes appointments Tuesday through Thursday and walk-ins on Friday. That one difference was what most callers wanted to know, so every day on the page carries its own label. A plumber has three or four facts in that same shape, and every one the page answers is a call that never has to happen.',
       },
       { type: 'h2', text: 'Which Towns Do You Name?' },
       {
         type: 'p',
-        text: 'Plumbing is a driving business. The first thing a caller wants to know after your number is whether you will come out to them. So the towns go on the page in plain words: Baytown, Highlands, Mont Belvieu, Crosby, Channelview. Not "the greater Houston area." A person searching does not think in metro areas, they think in the name of the place they live.',
+        text: 'Plumbing is a driving business. The first thing a caller wants to know after your number is whether you will come out to them. So the towns go on the page in plain words: Baytown, Highlands, Mont Belvieu, Crosby, Channelview. A person searching thinks in the name of the place they live, so "the greater Houston area" will not reach them.',
       },
       {
         type: 'p',
@@ -124,7 +124,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'Compound Industrial Scale Services in Huffman sells parts alongside its calibration work: load cells, printers, junction boxes, test weights, mounting hardware. Every one of those has a page of its own at an address of its own, so a search for a component name arrives on the component rather than on a services list that happens to mention it.',
+        text: 'Compound Industrial Scale Services in Huffman sells parts alongside its calibration work: load cells, printers, junction boxes, test weights, mounting hardware. Every one of those has a page of its own at an address of its own, so a search for a component name arrives on the component itself.',
       },
       {
         type: 'p',
@@ -137,7 +137,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'You do not need a photographer. You need the habit of taking two pictures on every job, one before and one after, and somewhere to put them. Six months of that and you have a portfolio most plumbers in your market do not.',
+        text: 'You do not need a photographer, just the habit of taking two pictures on every job, one before and one after, and somewhere to put them. Six months of that and you have a portfolio most plumbers in your market do not.',
       },
       { type: 'h2', text: 'Where Do the Reviews Go?' },
       {
@@ -165,7 +165,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       { type: 'h2', text: 'What Does This Add Up To?' },
       {
         type: 'p',
-        text: 'A plumbing website is not a brochure and it is not a portfolio. It is a dispatch tool. Number at the top, hours stated, towns named, one page per job, real photos, real reviews, and fast enough to open in a garage with one bar of signal.',
+        text: 'A plumbing website is a dispatch tool. It needs the number at the top, hours stated, towns named, one page per job, real photos, real reviews, and pages fast enough to open in a garage with one bar of signal.',
       },
       {
         type: 'p',
@@ -187,7 +187,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'Same business, same website, two completely different visitors. Most HVAC sites are built for one of them and lose the other.',
+        text: 'Most HVAC sites are built for one of those visitors and lose the other.',
       },
       { type: 'h2', text: 'What Does the July Caller Need?' },
       {
@@ -196,7 +196,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'Say the response window in hours, not adjectives. <strong>"Same-day service, most calls answered within two hours" tells a hot, frustrated homeowner something they can act on.</strong> "Fast, reliable service" tells them nothing, because every competitor\'s site says the same three words.',
+        text: 'Say the response window in hours, not adjectives. "Same-day service, most calls answered within two hours" tells a hot, frustrated homeowner something they can act on. "Fast, reliable service" tells them nothing, because every competitor\'s site says the same three words.',
       },
       { type: 'h2', text: 'What Does the October Visitor Need?' },
       {
@@ -214,7 +214,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'The fix is a homepage that leads with whichever mood matches the season, and a maintenance page and an emergency page that both stay one tap away from it all year. Every build I do keeps the seasonal push as a single line in the site\'s own content rather than something baked into the layout, so switching the homepage from "same-day AC repair" to "get your furnace ready for winter" is a five-minute edit in October and again in April, not a redesign.',
+        text: 'The fix is a homepage that leads with whichever mood matches the season, and a maintenance page and an emergency page that both stay one tap away from it all year. Every build I do keeps the seasonal push as a single line in the site\'s own content, so switching the homepage from "same-day AC repair" to "get your furnace ready for winter" is a five-minute edit in October and again in April.',
       },
       { type: 'h2', text: 'Should You Have a Filter Size Page?' },
       {
@@ -229,7 +229,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       { type: 'h2', text: 'Which Reviews Go on the Homepage?' },
       {
         type: 'p',
-        text: 'A five-star review about a furnace repair carries less weight in July than one about AC, and the reverse in January. Rotating which reviews the homepage shows to match the season it is showing them in is a small thing, and it is the kind of small thing that makes a site feel current rather than parked.',
+        text: 'A five-star review about a furnace repair carries less weight in July than one about AC, and the reverse in January. Rotating which reviews the homepage shows to match the season it is showing them in is a small thing that makes a site feel current.',
       },
       { type: 'h2', text: 'What Do the Two Seasons Add Up To?' },
       {
@@ -252,7 +252,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
     content: [
       {
         type: 'p',
-        text: "A roofer's website earns most of its year in a handful of storm weeks, and it either handles them or it does not. A hail line rolls through Baytown on a Tuesday afternoon, and by Wednesday morning half the neighborhood is on the phone. The people whose roofs held are pricing an inspection they had been putting off. The people whose ceilings are dripping are calling anyone who answers.",
+        text: "A roofer's website earns most of its year in a handful of storm weeks. A hail line rolls through Baytown on a Tuesday afternoon, and by Wednesday morning half the neighborhood is on the phone. The people whose roofs held are pricing an inspection they had been putting off. The people whose ceilings are dripping are calling anyone who answers.",
       },
       {
         type: 'p',
@@ -261,37 +261,37 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       { type: 'h2', text: 'Can a Thumb Reach the Number?' },
       {
         type: 'p',
-        text: 'Nothing else on the page matters if the phone number is not the first thing a thumb can reach. Put it in the header on every page, put it big, and make it a tel: link so tapping it dials. A number written as plain text next to the words "call today" reads on a phone the way "please leave a message" reads on a machine. <strong>Every roofer\'s site in Baytown has a phone number somewhere on it; the ones that book the storm work have one that dials from the top of the screen without a scroll.</strong>',
+        text: 'Nothing else on the page matters if the phone number is not the first thing a thumb can reach. Put it in the header on every page, put it big, and make it a tel: link so tapping it dials. A number written as plain text next to the words "call today" reads on a phone the way "please leave a message" reads on a machine. Every roofer\'s site in Baytown has a phone number somewhere on it; the ones that book the storm work have one that dials from the top of the screen without a scroll.',
       },
       { type: 'h2', text: 'Does Emergency Tarping Need Its Own Page?' },
       {
         type: 'p',
-        text: 'Yes. Someone whose living room ceiling is coming down does not want a free inspection scheduled for Friday. They want a tarp on the roof before it rains again tonight. If you do emergency tarping, that belongs on a page of its own, named on the menu, and priced or at least bracketed in dollars. <strong>"Emergency services available" is not a page. It is a line that reads like nobody has ever called about it.</strong> A page that says "tarp installed within four hours for two hundred and fifty dollars, credited toward the repair" reads like a business that has done this before, because it has.',
+        text: 'Yes. Someone whose living room ceiling is coming down does not want a free inspection scheduled for Friday. They want a tarp on the roof before it rains again tonight. If you do emergency tarping, that belongs on a page of its own, named on the menu, and priced or at least bracketed in dollars. "Emergency services available" reads like nobody has ever called about it. A page that says "tarp installed within four hours for two hundred and fifty dollars, credited toward the repair" reads like a business that has done this before, because it has.',
       },
       { type: 'h2', text: 'What Should the Insurance Page Say?' },
       {
         type: 'p',
-        text: "The most common question a homeowner has after a storm is not what the roof costs. It is whether their insurance will pay for it, and how the claim gets filed. Most roofers' sites are silent on that. <strong>A page that says plainly what a claim looks like is worth more than any headline about quality: the adjuster, the deductible, the supplements, the depreciation, how long a check takes.</strong> It answers the fear the person is sitting with, and it separates the roofers who have handled a thousand claims from the ones who are hoping the customer figures it out.",
+        text: "The most common question a homeowner has after a storm is whether their insurance will pay for it, and how the claim gets filed. Most roofers' sites are silent on that. A page that says plainly what a claim looks like is worth more than any headline about quality: the adjuster, the deductible, the supplements, the depreciation, how long a check takes. It answers the fear the person is sitting with, and it separates the roofers who have handled a thousand claims from the ones who are hoping the customer figures it out.",
       },
       { type: 'h2', text: 'Which Photos Should a Roofer Use?' },
       {
         type: 'p',
-        text: 'Your own. The photograph on a roofing site of a smiling family in front of a two-story colonial in autumn colors is not from Baytown, and everyone looking at it knows. A phone photo of a hail-dented shingle you pulled off a house on Loop 201, next to the new one, is worth ten of them. So is a photo of your crew tarping a roof in the dark with a headlamp on. People trust what looks like the neighborhood they live in. <strong>Stock photography is a way of telling them you have never worked in it.</strong>',
+        text: 'Your own. The photograph on a roofing site of a smiling family in front of a two-story colonial in autumn colors is not from Baytown, and everyone looking at it knows. A phone photo of a hail-dented shingle you pulled off a house on Loop 201, next to the new one, is worth ten of them. So is a photo of your crew tarping a roof in the dark with a headlamp on. People trust what looks like the neighborhood they live in. Stock photos tell them you have never worked in it.',
       },
       { type: 'h2', text: 'Why Does the Google Map Matter More?' },
       {
         type: 'p',
-        text: 'The three roofers Google shows on a map when someone searches after a storm get most of the calls, and almost none of that has to do with the website. The Google Business Profile is filled out, the address matches the website exactly down to the "Suite" abbreviation, and the reviews are recent and answered. <strong>A roofer whose website is beautiful but whose Business Profile still lists the phone number from before the last office move loses to the one whose site is plain and whose Profile is right.</strong> On every build I do, I cross-check the Profile and the website against each other before launch, same address, same hours, same phone number, same service area, so a storm week does not turn up a mismatch nobody noticed in April.',
+        text: 'The three roofers Google shows on a map when someone searches after a storm get most of the calls, and almost none of that has to do with the website. The Google Business Profile is filled out, the address matches the website exactly down to the "Suite" abbreviation, and the reviews are recent and answered. A roofer whose website is beautiful but whose Business Profile still lists the phone number from before the last office move loses to the one whose site is plain and whose Profile is right. On every build I do, I cross-check the Profile and the website against each other before launch, same address, same hours, same phone number, same service area, so a storm week does not turn up a mismatch nobody noticed in April.',
       },
       { type: 'h2', text: 'Which Reviews Do Homeowners Read?' },
       {
         type: 'p',
-        text: "The recent ones, not the average. A four-point-nine over four hundred reviews with nothing posted in a year reads as a business that peaked. A four-point-six with a fresh review from last month, and the owner's answer under it, reads as a business someone can call today. Ask for a review after every job, and answer the ones you get, whether they are five stars or two. <strong>The answer under a bad one is read by ten people who will never post a review of their own, and it is where they decide whether to call.</strong>",
+        text: "The recent ones, not the average. A four-point-nine over four hundred reviews with nothing posted in a year reads as a business that peaked. A four-point-six with a fresh review from last month, and the owner's answer under it, reads as a business someone can call today. Ask for a review after every job, and answer the ones you get, whether they are five stars or two. The answer under a bad one is read by ten people who will never post a review of their own, and it is where they decide whether to call.",
       },
       { type: 'h2', text: 'What Does the Site Do Between Storms?' },
       {
         type: 'p',
-        text: 'Storm weeks pay the year, but the year has fifty-one other weeks in it, and a roofer whose site only speaks to an emergency is quiet through all of them. The pages that earn calls between storms are the ones about the boring parts of the work: what a full replacement involves, how long a repair lasts, what happens on the day the crew shows up, what a warranty covers and what it does not. Those pages catch the homeowner who noticed a curled shingle from the yard and started thinking about it. <strong>That homeowner is not in a hurry, which means they are the person most likely to compare three roofers before they call one, and the roofer whose site answered their question is the one they pick.</strong>',
+        text: 'Storm weeks pay the year, but the year has fifty-one other weeks in it, and a roofer whose site only speaks to an emergency is quiet through all of them. The pages that earn calls between storms are the ones about the boring parts of the work: what a full replacement involves, how long a repair lasts, what happens on the day the crew shows up, what a warranty covers and what it does not. Those pages catch the homeowner who noticed a curled shingle from the yard and started thinking about it. That homeowner is not in a hurry, which means they are the person most likely to compare three roofers before they call one, and the roofer whose site answered their question is the one they pick.',
       },
       { type: 'h2', text: 'What Does the Storm Week Add Up To?' },
       {
@@ -308,17 +308,17 @@ export const BLOG_OWNER_TIP_ARTICLES = [
     slug: 'electricians-a-pricing-page-that-stops-tire-kicker-calls',
     title: 'Electricians: A Pricing Page That Stops Tire-Kicker Calls',
     excerpt:
-      'An electrician does not have a lead problem, an electrician has a wrong-call problem. A pricing page does not price the jobs, it filters the calls.',
+      'Electricians get a lot of the wrong calls. A pricing page filters them out before the phone rings.',
     category: 'Tips for Owners',
     date: 'September 1, 2026',
     content: [
       {
         type: 'p',
-        text: 'An electrician does not have a lead problem. An electrician has a wrong-call problem. The phone rings and the person on the other end wants somebody to swap a light switch for thirty dollars, or to argue about whether a two-hour job should really cost two hours. Every one of those calls burns half a morning on the truck and on the front desk, and the caller was never going to book anyway.',
+        text: 'Electricians get a lot of the wrong calls. The phone rings and the person on the other end wants somebody to swap a light switch for thirty dollars, or to argue about whether a two-hour job should really cost two hours. Every one of those calls burns half a morning on the truck and on the front desk, and the caller was never going to book anyway.',
       },
       {
         type: 'p',
-        text: '<strong>A pricing page does not price the jobs. It filters the calls, so the ones that come through are the ones you want.</strong>',
+        text: 'A pricing page filters the calls, so the ones that come through are the ones you want.',
       },
       { type: 'h2', text: 'What Does "Call for a Quote" Cost You?' },
       {
@@ -327,7 +327,7 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'If your page says "call for a quote," the person who was hoping for a two-hundred-dollar answer calls you anyway, then argues, then leaves a review. <strong>The person who was hoping for a two-thousand-dollar answer calls the shop down the road whose page named a number.</strong>',
+        text: 'If your page says "call for a quote," the person who was hoping for a two-hundred-dollar answer calls you anyway, then argues, then leaves a review. The person who was hoping for a two-thousand-dollar answer calls the shop down the road whose page named a number.',
       },
       { type: 'h2', text: 'What Goes at the Top of the Page?' },
       {
@@ -336,12 +336,12 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       },
       {
         type: 'p',
-        text: '<strong>This one number does more filtering than the rest of the page combined.</strong> The caller who was going to ask you to drive out to look at a broken outlet for free reads it and does not call. That is the win.',
+        text: 'This one number does more filtering than the rest of the page combined. The caller who was going to ask you to drive out to look at a broken outlet for free reads it and does not call.',
       },
       { type: 'h2', text: 'Should You Publish Price Ranges?' },
       {
         type: 'p',
-        text: '<strong>Yes. A caller who reads that panel upgrades typically run twenty-five hundred to forty-five hundred, depending on the panel size, the amperage, and whether the meter has to move, is a caller who has already priced themselves in or out before the phone rings.</strong> The number you name is not a bid. It is the shape of a bid, and that is what somebody with money in their pocket needs before they will pick up.',
+        text: 'Yes. A caller who reads that panel upgrades typically run twenty-five hundred to forty-five hundred, depending on the panel size, the amperage, and whether the meter has to move, is a caller who has already priced themselves in or out before the phone rings. The range is rougher than a bid, and somebody with money in their pocket needs it before they will pick up.',
       },
       {
         type: 'p',
@@ -350,31 +350,31 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       { type: 'h2', text: 'Should You List the Jobs You Do Not Take?' },
       {
         type: 'p',
-        text: 'Yes. A "we do not do" section is worth more than most owners think. If you do not do commercial, say so. If you do not do low-voltage or alarm systems, say so. If you do not take jobs under a two-hour minimum, say so. Every one of those lines stops a call you were going to end with the words "you might try somebody else." <strong>The caller reads it, closes the tab, and dials the next result, and neither of you spends the twelve minutes.</strong>',
+        text: 'Yes. A "we do not do" section is worth more than most owners think. If you do not do commercial, say so. If you do not do low-voltage or alarm systems, say so. If you do not take jobs under a two-hour minimum, say so. Every one of those lines stops a call you were going to end with the words "you might try somebody else." The caller reads it, closes the tab, and dials the next result, and neither of you spends the twelve minutes.',
       },
       { type: 'h2', text: 'Is a Minimum Job Size Rude?' },
       {
         type: 'p',
-        text: 'No. A minimum job size, printed clearly, is the same tool used the other direction. A two-hour minimum with a specific number attached to it stops the caller who wanted you to change three bulbs. It is the shape of your business, and a caller who reads it and still books is a caller who understands the trip is not free and did not need you to spend a call explaining it.',
+        text: 'No. A minimum job size, printed clearly, works the same way. A two-hour minimum with a specific number attached to it stops the caller who wanted you to change three bulbs. A caller who reads it and still books is a caller who understands the trip is not free and did not need you to spend a call explaining it.',
       },
       {
         type: 'p',
-        text: '<strong>The callers who read it and do not book were not going to pay you either way. They were going to book and complain.</strong>',
+        text: 'The callers who read it and do not book were not going to pay you either way. They were going to book and complain.',
       },
       { type: 'h2', text: 'What Is the Page For?' },
       {
         type: 'p',
-        text: 'The page is for the caller sorting themselves before they get to you, whatever you charge. <strong>A shop that puts real numbers on the page ends up on the phone with people who read the numbers and are ready to move.</strong> A shop that hides the numbers ends up on the phone with people who wanted a different number, and the front desk absorbs the difference.',
+        text: 'It lets callers sort themselves before they get to you, whatever you charge. A shop that puts real numbers on the page ends up on the phone with people who read the numbers and are ready to move. A shop that hides the numbers ends up on the phone with people who wanted a different number, and the front desk absorbs the difference.',
       },
       { type: 'h2', text: 'Does the Form Reach Anybody?' },
       {
         type: 'p',
-        text: "On every site I build, the contact form's mail has to arrive somewhere a person looks. I send a copy to a second address and check it the day the site goes live, then again a week later, because a form that silently drops leads is worse than no form. <strong>It is the check the trades who lose leads to a broken form never think to run, and it takes ten minutes.</strong>",
+        text: "On every site I build, the contact form's mail has to arrive somewhere a person looks. I send a copy to a second address and check it the day the site goes live, then again a week later, because a form can drop leads without anyone noticing. It is the check the trades who lose leads to a broken form never think to run, and it takes ten minutes.",
       },
       { type: 'h2', text: 'What Should You Leave Off?' },
       {
         type: 'p',
-        text: 'The sentence "prices subject to change without notice." Every price on any page anywhere is subject to change. <strong>The sentence signals that you already know somebody is going to be upset, and it does more damage than any specific number would.</strong>',
+        text: 'The sentence "prices subject to change without notice." Every price on any page anywhere is subject to change. The sentence signals that you already know somebody is going to be upset, and it does more damage than any specific number would.',
       },
       {
         type: 'p',
@@ -383,12 +383,12 @@ export const BLOG_OWNER_TIP_ARTICLES = [
       { type: 'h2', text: 'What Should the First Screen Hold?' },
       {
         type: 'p',
-        text: "The page's job is done in the first fifteen seconds, before the caller has scrolled. The service call fee, one or two ranges for the job type they came for, a line about what you do not take, and the phone number. Everything under that is for the caller who is already going to call. Put the FAQ there. Put the two paragraphs about how you handle old wiring. Put the photos of your work. <strong>But the top of the page is a filter and nothing else.</strong>",
+        text: "The page's job is done in the first fifteen seconds, before the caller has scrolled. The service call fee, one or two ranges for the job type they came for, a line about what you do not take, and the phone number. Everything under that is for the caller who is already going to call. Put the FAQ there. Put the two paragraphs about how you handle old wiring. Put the photos of your work.",
       },
       { type: 'h2', text: 'What Does a Good Pricing Page Get You?' },
       {
         type: 'p',
-        text: 'The measure of a good pricing page is not how many calls it produces. It is how few of the calls it produces are the wrong ones. Once a page like this goes up, a shop answers fewer calls and books a larger share of them. <strong>The front desk gets its mornings back, and the trucks stop rolling out to look at things nobody was going to hire them to fix.</strong> That is the win. If you want the page written, the service call fee, your six most common jobs with a range on each, and the list of what you do not take are all I need to start.',
+        text: 'Judge a pricing page by how few wrong calls it produces. Once a page like this goes up, a shop answers fewer calls and books a larger share of them. The front desk gets its mornings back, and the trucks stop rolling out to look at things nobody was going to hire them to fix. If you want the page written, the service call fee, your six most common jobs with a range on each, and the list of what you do not take are all I need to start.',
       },
     ],
   },

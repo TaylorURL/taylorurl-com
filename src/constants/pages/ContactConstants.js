@@ -3,20 +3,19 @@ import { CONTACT_PAGE as TAYLORWEBSITE_CONTACT } from '../taylorwebsite/Taylorwe
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 /**
- * The studio copy keeps its exact wording: the page has been indexed for a year.
  * Field labels live in QuestionConstants so the page and the inbox read the same questions.
  */
 const STUDIO_CONTACT = {
   seo: {
     title: 'Contact Trenton Taylor, Baytown Web Designer',
     description:
-      'Tell a Baytown web designer what the business does and which customers you want. You usually get a reply within the hour, and a plan and a price before work.',
+      'Tell me what your Baytown business does and which customers you want. I usually reply within the hour, and you get a plan and a price before any work.',
   },
 
   hero: {
     title: 'A plan and a price, before any work starts.',
     description:
-      'Tell me about your Baytown or Houston-area business and which customers you want walking in. You usually get a reply within the hour, and nothing is charged to find out what it costs.',
+      'Tell me about your Baytown or Houston-area business and which customers you want walking in. I usually reply within the hour, and it costs nothing to ask.',
   },
 
   place: {
@@ -26,7 +25,7 @@ const STUDIO_CONTACT = {
 
   form: {
     confirmation:
-      'Thanks. You usually get a reply within the hour, and a plan and a price before any work starts.',
+      'Thanks. I usually reply within the hour, and you’ll have a plan and a price before any work starts.',
     submit: 'Get My Plan and Price',
     shortMessage: 'A sentence about the business is enough to start.',
     placeholders: {

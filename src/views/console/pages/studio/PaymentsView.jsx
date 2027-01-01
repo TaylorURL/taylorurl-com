@@ -110,8 +110,8 @@ function Clients({ clients, loading, troubledOnly }) {
         ))}
       </ul>
       <p className="px-2 text-[16px] text-paper-soft">
-        A client billed by hand has no subscription behind them. Nothing renews it, so the month it
-        is not sent is the month it is not paid.
+        A client billed by hand has no subscription, so nothing renews on its own. If an invoice
+        isn’t sent one month, that month isn’t paid.
       </p>
     </>
   )
@@ -156,8 +156,8 @@ function Payments({ payments, loading }) {
         ))}
       </ul>
       <p className="px-2 text-[16px] text-paper-soft">
-        An invoice raised and then cancelled is not money and is not here. What is here is what was
-        billed and either paid or still owed.
+        This lists what was billed and either paid or still owed. Invoices that were raised and then
+        cancelled are left out.
       </p>
     </>
   )
@@ -215,7 +215,7 @@ export default function PaymentsView() {
       {data && !data.complete && clients.length > 0 && (
         <ConsoleError>
           {[
-            'Stripe holds more than was read in one pass, so these figures cover part of the account rather than all of it.',
+            'Stripe holds more than one read can carry, so these figures cover only part of the account.',
           ]}
         </ConsoleError>
       )}

@@ -3,7 +3,7 @@ export const PAID_BY = {
   build: { label: 'In the Build', means: 'One fee, paid once, before work begins.' },
   monthly: {
     label: 'In the Monthly',
-    means: 'One fee a month while the site is up. One change or ten, it’s the same. Stop any time.',
+    means: 'One fee a month while the site is up, the same for one change or ten. Stop any time.',
   },
   own: {
     label: 'Priced on Its Own',

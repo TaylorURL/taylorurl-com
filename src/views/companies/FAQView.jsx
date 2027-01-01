@@ -17,7 +17,7 @@ const FAQ_CATEGORIES = [
     questions: [
       {
         q: 'What does a website cost?',
-        a: 'It depends on the project. A site is one fee to build, paid once before the work begins, and a monthly that covers hosting and everything after launch. Booking, ordering, a shop, the tools behind them, the ad tracking, and the monitoring are built as part of the site rather than billed on top of it, so what moves the price is how big the whole project is. Send me a line about the business and you get both figures in writing before any work starts. You pay nothing to ask.',
+        a: 'It depends on the project. You pay one fee to build the site, before the work begins, and a monthly that covers hosting and everything after launch. Booking, ordering, a shop, the tools behind them, the ad tracking, and the monitoring are all built as part of the site, so the price depends on how big the whole project is. Send me a line about the business and you get both figures in writing before any work starts. Asking is free.',
       },
       {
         q: 'Who do you build websites for?',
@@ -25,15 +25,15 @@ const FAQ_CATEGORIES = [
       },
       {
         q: 'How long does a build take?',
-        a: 'Most sites are live in two to four weeks. You tell me about the business, I build it, you say what is wrong, I fix it and put it online. What usually moves that date is photos and content coming back slowly, so having those ready is the fastest thing you can do.',
+        a: 'Most sites are live in two to four weeks. You tell me about the business, I build the site, you tell me what’s wrong, and I fix it and put it online. What usually moves that date is photos and content coming back slowly, so have those ready if you can.',
       },
       {
         q: 'What do you need from me to get started?',
-        a: 'Your logo if you have one, whatever photos of the work you already have, and half an hour on the phone. I write the copy and design the site. If nothing is ready, I build the content as I go rather than waiting on it.',
+        a: 'Your logo if you have one, whatever photos of the work you already have, and half an hour on the phone. I write the copy and design the site. If nothing is ready, I’ll put the content together as I go.',
       },
       {
         q: 'Can you redesign an existing site?',
-        a: 'Yes. I look at what you have, work out which pages are costing you calls, and rebuild it. The layout, the order of the pages, and the words all get rethought, not just the colors.',
+        a: 'Yes. I look at what you have, work out which pages are costing you calls, and rebuild it. I rethink the layout, the order of the pages, and the words as well as the colors.',
       },
     ],
   },
@@ -42,19 +42,19 @@ const FAQ_CATEGORIES = [
     questions: [
       {
         q: 'What does ongoing care include?',
-        a: 'Hosting, daily backups, security and software updates, changes whenever you need them, and the organic search work every month. If the site throws an error in a visitor’s browser, it reaches me as it happens rather than when somebody calls to tell me.',
+        a: 'Hosting, daily backups, security and software updates, changes whenever you need them, and organic search work every month. If the site throws an error in a visitor’s browser, I hear about it as it happens, so nobody has to call and tell me.',
       },
       {
         q: 'How is this different from working with an agency?',
-        a: 'You text me, and I make the change. There is no account manager and no ticket queue, and a year after launch you are still texting the same number.',
+        a: 'You text me, and I make the change. You don’t go through an account manager or a ticket queue, and a year after launch you’re still texting the same number.',
       },
       {
         q: 'Do you use WordPress, Wix, or Squarespace?',
-        a: `No. Every site is written from scratch, so there is no theme to update and no plugin to break it at midnight. Across the client sites already live, Google’s PageSpeed test averages ${PORTFOLIO_AVERAGES.mobile} on mobile and ${PORTFOLIO_AVERAGES.desktop} on desktop.`,
+        a: `No. I write every site from scratch, so there’s no theme to update and no plugin to break it at midnight. Across the client sites already live, Google’s PageSpeed test averages ${PORTFOLIO_AVERAGES.mobile} on mobile and ${PORTFOLIO_AVERAGES.desktop} on desktop.`,
       },
       {
         q: 'Can you build more than a basic website?',
-        a: 'Yes. Booking, customer accounts, ordering, quote forms, and small back-office screens all get built to fit how the shop already runs, and they talk to the software you already pay for.',
+        a: 'Yes. I build booking, customer accounts, ordering, quote forms, and small back-office screens to fit how the shop already runs, and they talk to the software you already pay for.',
       },
     ],
   },
@@ -67,19 +67,19 @@ const FAQ_CATEGORIES = [
       },
       {
         q: 'Can I update content myself?',
-        a: 'On some sites, yes: they come with a simple editor for text and photos. On the rest, you text me the change and it goes live the same day, free. Either way, you are never sitting in a queue waiting to fix a price.',
+        a: 'On some sites, yes. They come with a simple editor for text and photos. On the rest, you text me the change and it goes live the same day, free. Either way, you don’t wait in a queue to fix a price.',
       },
       {
         q: 'What if I need changes after launch?',
-        a: 'Text, photo, and page changes are part of the monthly. A new feature, like a booking system or a whole new section, gets a price before any work starts, so nothing lands on an invoice you did not agree to.',
+        a: 'Text, photo, and page changes are part of the monthly. A new feature, like a booking system or a whole new section, gets a price before any work starts, so you never get billed for something you didn’t agree to.',
       },
       {
         q: 'Do you only work with businesses in the Houston area?',
-        a: 'No. I am based in Baytown and most clients are around Houston and the bay, but the whole project runs fine by phone, text, and email. Being close enough to come look at the shop is a bonus, not a requirement.',
+        a: 'No. I’m based in Baytown and most clients are around Houston and the bay, but the whole project works fine by phone, text, and email. If you’re close enough for me to come look at the shop, that’s a bonus.',
       },
       {
         q: 'Can I stop the monthly?',
-        a: 'Yes, any time. There is no annual term to sign, no notice period, and no cancellation fee. The monthly is what keeps the site hosted, backed up and watched, so it is part of the cost of having the site rather than an add-on to it: the site stays online to the end of the period you have paid for and comes offline after that. If the monthly ever changes you hear about it in writing well before it is charged. Your domain is yours to move anywhere, and the content you gave me is yours to take.',
+        a: 'Yes, any time. You don’t sign an annual term, and there’s no notice period or cancellation fee. The monthly is what keeps the site hosted, backed up and watched, so it’s part of the cost of having the site. When you stop, the site stays online to the end of the period you’ve paid for and comes offline after that. If the monthly ever changes, I’ll tell you in writing well before I charge it. Your domain is yours to move anywhere, and the content you gave me is yours to take.',
       },
     ],
   },
@@ -167,7 +167,7 @@ export default function FAQView() {
       <Opening
         className="tu-faq-top"
         title="What owners ask before they hire me."
-        lead="Timelines, what it costs, who owns the site, and what happens after launch."
+        lead="How long it takes, what it costs, who owns the site, and what happens after launch."
       >
         <Fields as="form" role="search" className="tu-faq-find" onSubmit={submit}>
           <div>

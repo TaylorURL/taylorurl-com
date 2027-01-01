@@ -19,7 +19,7 @@ const TOOLS = [
     title: 'Free Logo Background Remover',
     description:
       'Remove the background from a logo in your browser and download a transparent PNG plus black, white, and flattened versions. Free, nothing uploaded.',
-    lede: 'Drop in a logo and take away a folder with the clear file and the versions for dark and one-color work.',
+    lede: 'Drop in a logo and download a folder with the clear file and versions for dark and one-color work.',
   },
   {
     slug: 'qr-code-generator',

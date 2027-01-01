@@ -25,9 +25,7 @@ export function MoneyBlock() {
         />
       </div>
       {gone ? (
-        <p className="mt-4 text-[17px]">
-          Stripe did not answer. It is asked again in a few minutes.
-        </p>
+        <p className="mt-4 text-[17px]">Stripe did not answer. Trying again in a few minutes.</p>
       ) : payments ? (
         <>
           {renews > 0 && (

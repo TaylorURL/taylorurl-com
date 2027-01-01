@@ -20,7 +20,7 @@ import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
 import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 
 const DESCRIPTION =
-  'Website work by trade around Baytown and Houston. What each kind of site has to do, the software it runs beside, and the local work already live.'
+  'Website work by trade around Baytown and Houston. What each kind of site has to do, the software it works with, and the local work already live.'
 
 const clientsOf = trade => portfolioProofFor(trade.id).filter(project => project.kind === 'client')
 
@@ -61,7 +61,7 @@ export default function IndustriesView() {
 
       <Opening
         title="Websites built around your trade."
-        lead="Each trade has a page: what the site has to do, the software it runs beside, and the work already live nearby."
+        lead="Each trade has its own page: what the site has to do, the software it works with, and the work already live nearby."
         actions={
           <>
             <ActionLink to={START_LINK.to}>{START_LINK.label}</ActionLink>

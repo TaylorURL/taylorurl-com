@@ -27,7 +27,7 @@ export const BLOG_DESIGN_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'That is what a homepage is for. It gets somebody to the right one of five pages, and then the page does the work.',
+        text: 'The homepage only has to get somebody to the right one of those five pages.',
       },
       { type: 'h2', text: 'Should Prices Be on the Page?' },
       {
@@ -41,12 +41,12 @@ export const BLOG_DESIGN_ARTICLES = [
       { type: 'h2', text: 'How Many Calls to Action Does a Homepage Need?' },
       {
         type: 'p',
-        text: 'One. Give somebody eight calls to action, three navigation menus, and a banner cycling six slides, and they pick none of them. There is a name for it in psychology and there is a simpler name for it in a call log. A homepage with one obvious path converts better than a crowded one, and it is not close.',
+        text: 'One. Give somebody eight calls to action, three navigation menus, and a banner cycling six slides, and they pick none of them. A homepage with one obvious path converts far better than a crowded one.',
       },
       { type: 'h2', text: 'What Should You Cut?' },
       {
         type: 'p',
-        text: 'If your homepage is not converting, the fix is almost never to add something. Cut the padding, tighten the message, and make the next step obvious enough that nobody has to hunt for it. A homepage should feel like a handshake: quick, confident, and over. If you want a second opinion on what yours could lose, send me the address.',
+        text: 'If your homepage is not converting, the fix is almost never to add something. Cut the padding, tighten the message, and make the next step obvious enough that nobody has to hunt for it. If you want a second opinion on what yours could lose, send me the address.',
       },
     ],
   },
@@ -54,7 +54,7 @@ export const BLOG_DESIGN_ARTICLES = [
     slug: 'why-nobodys-filling-out-your-contact-form',
     title: "Why Nobody's Filling Out Your Contact Form",
     excerpt:
-      'The longest form I have ever built is also the one people finish. What empties a form is friction, not length, and most of the friction is on a phone.',
+      'The longest form I have ever built is also the one people finish. Friction is what empties a form, and most of it is on a phone.',
     category: 'Design',
     date: 'January 25, 2026',
     content: [
@@ -68,12 +68,12 @@ export const BLOG_DESIGN_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'Every one of those choices removes a reason to give up, and that is the whole difference.',
+        text: 'Every one of those choices removes a reason to give up.',
       },
       { type: 'h2', text: 'How Many Fields Should a Contact Form Have?' },
       {
         type: 'p',
-        text: 'Every field is a small negotiation. You are asking somebody to spend effort on a reply they are not certain they will get. Name, phone, and what is wrong covers most trades. Budget range, company size, and "how did you hear about us" can wait until you are talking.',
+        text: 'With every field, you are asking somebody to spend effort on a reply they are not certain they will get. Name, phone, and what is wrong covers most trades. Budget range, company size, and "how did you hear about us" can wait until you are talking.',
       },
       {
         type: 'p',
@@ -86,12 +86,12 @@ export const BLOG_DESIGN_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'A signup wall in front of an inquiry is the same mistake wearing a smaller costume. Every account you require before somebody has spoken to you is a door you have added to your own building.',
+        text: 'A signup wall in front of an inquiry is the same mistake. If somebody has to make an account before they can talk to you, some of them will leave.',
       },
       { type: 'h2', text: 'Where Should the Form Go?' },
       {
         type: 'p',
-        text: 'A form buried on its own page with nothing pointing at it will sit empty. Your number or a route to the form belongs in the header, in the footer, and inside the content wherever somebody has just read the thing that made them want to call. Some businesses hide the phone number three clicks deep behind a Contact tab. That is three clicks too many.',
+        text: 'A form buried on its own page with nothing pointing at it will sit empty. Your number or a route to the form belongs in the header, in the footer, and inside the content wherever somebody has just read the thing that made them want to call. Some businesses hide the phone number three clicks deep behind a Contact tab.',
       },
       { type: 'h2', text: 'Does It Work on a Phone?' },
       {
@@ -109,22 +109,22 @@ export const BLOG_DESIGN_ARTICLES = [
     slug: 'what-mobile-first-actually-means',
     title: 'What "Mobile-First" Actually Means',
     excerpt:
-      'Mobile-first is not a shrunken desktop page. It means the page was shaped by the worst conditions it will ever be opened in: a phone on one bar.',
+      'Mobile-first means the page was shaped by the worst conditions it will ever be opened in: a phone on one bar.',
     category: 'Design',
     date: 'March 8, 2026',
     content: [
       {
         type: 'p',
-        text: "Mobile-first means the page was shaped by the worst conditions it will ever be opened in. Dickinson Bayou Fleeting's site has no routing library, no styling framework running in the browser, and no cookie banner. Every one of those absences is invisible on a laptop on office wifi, which is why they survive on most sites.",
+        text: "Mobile-first means the page was shaped by the worst conditions it will ever be opened in. Dickinson Bayou Fleeting's site has no routing library, no styling framework running in the browser, and no cookie banner. On a laptop on office wifi you would never notice those extras, which is why they survive on most sites.",
       },
       {
         type: 'p',
-        text: 'Their customers open that site on a phone on a dock, frequently on one bar, and that connection is the constraint the whole build answers to. Nothing was cut for tidiness. It was cut because of where the page gets opened. That is mobile-first, and it has very little to do with how anything looks.',
+        text: 'Their customers open that site on a phone on a dock, frequently on one bar, and the whole build answers to that connection. Everything that was cut was cut because of where the page gets opened.',
       },
       { type: 'h2', text: 'How Were Websites Built Before?' },
       {
         type: 'p',
-        text: 'On a big monitor first. You would build a wide layout, admire it, and then try to squeeze it onto a phone screen. What came out was tiny text, buttons too small for a thumb, and sideways scrolling. Building a house and then looking for an apartment to fit it into.',
+        text: 'On a big monitor first. You would build a wide layout, admire it, and then try to squeeze it onto a phone screen. What came out was tiny text, buttons too small for a thumb, and sideways scrolling. It was like building a house and then looking for an apartment to fit it into.',
       },
       { type: 'h2', text: 'Why Does Starting Small Make the Desktop Better?' },
       {
@@ -133,12 +133,12 @@ export const BLOG_DESIGN_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'SETX Football Camp in Daisetta shows the small version of this. A parent ordering camp shirts adds sizes and watches the total change on the same screen. No second page, no basket to open, no going back to check what it came to. On a phone in a school parking lot, that is the difference between an order and an abandoned one.',
+        text: 'SETX Football Camp in Daisetta shows the small version of this. A parent ordering camp shirts adds sizes and watches the total change on the same screen. There is no second page or basket to open, and no going back to check what it came to. On a phone in a school parking lot, that keeps people from abandoning the order.',
       },
       { type: 'h2', text: 'Does Mobile-First Apply to Staff Tools?' },
       {
         type: 'p',
-        text: "Yes. Impressiva Printing runs a custom print studio in Pasadena, and its staff work the shop's order pipeline from an admin panel that has to behave on whatever they are holding: check the artwork, send the proof, move the job along. Somebody running a job is not sitting at a desk either. A back office that only works on a monitor is a back office that does not work.",
+        text: "Yes. Impressiva Printing runs a custom print studio in Pasadena, and its staff work the shop's order pipeline from an admin panel that has to behave on whatever they are holding: check the artwork, send the proof, move the job along. Somebody running a job is not sitting at a desk either.",
       },
       { type: 'h2', text: 'How Do You Tell If Yours Was Built Mobile-First?' },
       {
@@ -203,7 +203,7 @@ export const BLOG_DESIGN_ARTICLES = [
       { type: 'h2', text: 'How Do You Know When It Is Done?' },
       {
         type: 'p',
-        text: 'Cover your logo and read the page. If a competitor could put their name at the top without changing a word, you have written nothing yet. The sentences that survive that test are the ones about your business rather than about businesses in general.',
+        text: 'Cover your logo and read the page. If a competitor could put their name at the top without changing a word, keep writing. The sentences that survive that test are the ones about your business.',
       },
     ],
   },
@@ -264,7 +264,7 @@ export const BLOG_DESIGN_ARTICLES = [
       { type: 'h2', text: 'How Do You Know Your Logo Needs Work?' },
       {
         type: 'p',
-        text: "If your logo has more than three colors, uses clip art, looks blurry when you zoom in, or doesn't work on a dark background, it is time. A good logo reads at the size of a favicon and at the size of a truck door. Think about the logos you recognize instantly. Nike. Apple. Chick-fil-A. None of them are complicated.",
+        text: "If your logo has more than three colors, uses clip art, looks blurry when you zoom in, or doesn't work on a dark background, it is time. A good logo reads at the size of a favicon and at the size of a truck door. Think about the logos you recognize instantly. Nike, Apple, Chick-fil-A: none of them are complicated.",
       },
       { type: 'h2', text: 'What Makes a Logo Good?' },
       {
@@ -298,7 +298,7 @@ export const BLOG_DESIGN_ARTICLES = [
       { type: 'h2', text: 'What Is the Most Common Mistake?' },
       {
         type: 'p',
-        text: "Using too many colors. I see it constantly: a homepage that looks like a bag of Skittles. Pick two or three colors max for your brand palette. One primary, one secondary, and maybe an accent. That's it. Consistency builds recognition, and recognition builds trust.",
+        text: 'Using too many colors. I see it constantly: a homepage that looks like a bag of Skittles. Pick two or three colors max for your brand palette. One primary, one secondary, and maybe an accent. Consistency builds recognition, and recognition builds trust.',
       },
       { type: 'h2', text: 'How Do You Choose a Palette?' },
       {

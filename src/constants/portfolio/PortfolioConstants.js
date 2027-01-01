@@ -45,7 +45,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Dickinson',
     location: 'Dickinson, Texas',
     description:
-      'Two five-acre gated waterfront yards on the upper Texas Gulf Coast, let by the month with the shore crew already on them. Monochrome, with the rates on the home page and the phone number on every screen, because a phone on one bar out on a dock is what the site has to load on.',
+      'Two five-acre gated waterfront yards on the upper Texas Gulf Coast, leased by the month with the shore crew already on them. The design is black and white, with the rates on the home page and the phone number on every screen, because people open it on a dock with one bar of signal.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-07' },
     hasStudy: true,
   },
@@ -60,7 +60,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Dayton',
     location: 'Dayton, Texas',
     description:
-      'Listings across Liberty County and the towns around it, grouped by place rather than by a radius on a map. Buyers save what is worth a second look, put the shortlist side by side, and ask their questions on the listing itself.',
+      'Listings across Liberty County and the towns around it, grouped by place. Buyers save the homes they like, put the shortlist side by side, and ask their questions on the listing itself.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-08' },
     hasStudy: true,
   },
@@ -75,7 +75,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Pasadena',
     location: 'Pasadena, Texas',
     description:
-      'Removal, trimming, stump grinding, and storm work, out of a Pasadena family business started in 1991. Every service and every town the trucks work has a page of its own, and on a phone the number to call stays pinned to the bottom of the screen.',
+      'Removal, trimming, stump grinding, and storm work, out of a Pasadena family business started in 1991. Every service and every town the trucks work has its own page, and on a phone the number to call stays pinned to the bottom of the screen.',
     pagespeed: { mobile: 100, desktop: 100, runs: 5, measured: '2026-12-04' },
     hasStudy: true,
   },
@@ -89,7 +89,7 @@ export const PORTFOLIO_PROJECTS = [
     trades: ['auto-repair'],
     alsoIn: ['Houston'],
     description:
-      'Recordkeeping for commercial tire shops, built here rather than for a client. A technician logs tire positions, DOT codes, tread depths, photos, and a signature at the roadside, and the fleet customer reads that history in a portal instead of asking for it.',
+      'Recordkeeping for commercial tire shops, and a product of my own. A technician logs tire positions, DOT codes, tread depths, photos, and a signature at the roadside, and the fleet customer reads that history in a portal without having to ask.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-07' },
     hasStudy: true,
   },
@@ -117,7 +117,7 @@ export const PORTFOLIO_PROJECTS = [
     tagline: 'Marine transport · Brand site',
     trades: ['marine-services'],
     description:
-      'Bulk dry cargo, vessel and barge charter, and a network of thirteen harbors, run by the marine arm of a company family-owned since 1999. The employment application is a page in its own right, because a deckhand fills it in once, on a phone, standing on a dock.',
+      'Bulk dry cargo, vessel and barge charter, and a network of thirteen harbors, run by the marine arm of a company family-owned since 1999. The employment application has its own page, because a deckhand fills it in once, on a phone, standing on a dock.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-08' },
     hasStudy: true,
   },
@@ -132,7 +132,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Huffman',
     location: 'Huffman, Texas',
     description:
-      'On-site calibration against certified test weights, repair, and a parts counter for industrial weighing equipment, out of a family-owned shop in Huffman, Texas. Every part carries a page of its own, so a search for a failed load cell lands on the thing itself.',
+      'On-site calibration against certified test weights, repair, and a parts counter for industrial weighing equipment, out of a family-owned shop in Huffman, Texas. Every part has its own page, so someone searching for a failed load cell lands on that part.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-08' },
     hasStudy: true,
   },
@@ -147,7 +147,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Liberty',
     location: 'Liberty, Texas',
     description:
-      'Fades taken to skin, beard shaping cut to match the head, and straight razor shaves, on Main Street in Liberty since 2018. Tuesday through Thursday is by appointment and Friday is the walk-in day, which is the one thing most callers are ringing to find out.',
+      'Fades taken to skin, beard shaping cut to match the head, and straight razor shaves, on Main Street in Liberty since 2018. Tuesday through Thursday is by appointment and Friday is the walk-in day, which is what most callers want to know.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-08' },
     hasStudy: true,
   },
@@ -177,7 +177,7 @@ export const PORTFOLIO_PROJECTS = [
     town: 'Daisetta',
     location: 'Daisetta, Texas',
     description:
-      'Two half-days in Daisetta for kids five to twelve, with no tryouts and no bench. A parent registers and orders the shirts without being made to create a login first, pays after signing up, then signs in later to follow it.',
+      'Two half-days in Daisetta for kids five to twelve, with no tryouts and no bench. A parent registers and orders the shirts without creating a login first, pays after signing up, then signs in later to follow it.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-08' },
     hasStudy: true,
   },
@@ -193,7 +193,7 @@ export const PORTFOLIO_PROJECTS = [
     alsoIn: ['Houston'],
     location: 'Baytown, Texas',
     description:
-      'Every mixer, tractor, and trailer a concrete producer owns, plus the operators running them and the plant figures they produce, behind one sign-in. The public side of the site is the door and nothing else.',
+      'One sign-in for every mixer, tractor, and trailer a concrete producer owns, plus the operators running them and the plant figures they produce. The public side of the site is only the sign-in page.',
     pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-25' },
     hasStudy: true,
     // Their page is a 1280 px video, which looks smeared any wider than this.

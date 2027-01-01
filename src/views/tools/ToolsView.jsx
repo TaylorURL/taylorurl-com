@@ -118,7 +118,7 @@ export default function ToolsView() {
       </Opening>
 
       <Band className="tu-tool-made">
-        <h2 className="tu-h2">When the free one is not the one you need.</h2>
+        <h2 className="tu-h2">Need something the free tools don’t do?</h2>
         <div>
           <p>I build the tool your business is missing.</p>
           <MoreLink to="/services/automation">What a Custom Tool Covers</MoreLink>

@@ -29,21 +29,18 @@ export default function StudioAbout() {
             <PhoneLink place="intro" />
           </div>
         </div>
-        <figure>
-          <img
-            src="/images/trenton-taylor-photo-720.webp"
-            srcSet={PHOTO}
-            sizes="(min-width: 900px) 640px, calc(100vw - 40px)"
-            alt={ABOUT.photo.alt}
-            width="1440"
-            height="786"
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            {...retryable()}
-          />
-          <figcaption>{ABOUT.photo.caption}</figcaption>
-        </figure>
+        <img
+          src="/images/trenton-taylor-photo-720.webp"
+          srcSet={PHOTO}
+          sizes="(min-width: 900px) 640px, calc(100vw - 40px)"
+          alt={ABOUT.photo.alt}
+          width="1440"
+          height="786"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          {...retryable()}
+        />
       </Band>
 
       <Band className="tu-me">

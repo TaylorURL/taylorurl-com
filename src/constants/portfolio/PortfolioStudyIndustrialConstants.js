@@ -13,8 +13,8 @@ export const INDUSTRIAL_STUDIES = {
       'The operations platform Smyrna Ready Mix runs its fleet, its people, and its plant figures on.',
     sector: 'Operations platform',
     business: [
-      'Smyrna Ready Mix is a concrete producer working plants across several regions. Running one means keeping track of hundreds of moving assets, an operator workforce flowing through onboarding and duty changes, and plant efficiency numbers that only say anything once they roll up across regions.',
-      'Smyrna Tools is the internal platform that holds all three. It sits behind a sign-in, so the public side of the site is the door and nothing else.',
+      'Smyrna Ready Mix is a concrete producer working plants across several regions. It has to keep track of hundreds of moving assets, operators going through onboarding and duty changes, and plant efficiency numbers that only mean something once they’re rolled up across regions.',
+      'Smyrna Tools is the internal platform that holds all three. It sits behind a sign-in, so the public side of the site is only the sign-in page.',
     ],
     site: [
       {
@@ -37,11 +37,11 @@ export const INDUSTRIAL_STUDIES = {
       },
       {
         title: 'Two themes, described once',
-        body: 'Light and dark themes come from one set of semantic tokens, so a surface is described once rather than twice.',
+        body: 'Light and dark themes come from one set of semantic tokens, so each surface is only described once.',
       },
       {
         title: 'Watched in production',
-        body: 'Sentry carries the errors, and analytics and speed measurement run alongside it, so a fault on a plant floor is visible without waiting for somebody to report it.',
+        body: 'Sentry catches the errors, and analytics and speed measurement run alongside it, so a fault on a plant floor is visible without waiting for somebody to report it.',
       },
     ],
     stack: [
@@ -78,7 +78,7 @@ export const INDUSTRIAL_STUDIES = {
       },
       {
         title: 'The customer watches the job move',
-        body: 'Customers open an order, upload print-ready artwork, approve the proof, and follow the job through the shop’s own pipeline rather than through a thread of emails.',
+        body: 'Customers open an order, upload print-ready artwork, approve the proof, and follow the job through the shop’s own pipeline.',
       },
       {
         title: 'The same pipeline from any device',
@@ -101,9 +101,9 @@ export const INDUSTRIAL_STUDIES = {
   'dickinson-bayou-fleeting': {
     title: 'Dickinson Bayou Fleeting Website',
     description:
-      'How Dickinson Bayou Fleeting argues for a dock lease: two five-acre yards on the Texas Gulf Coast, the monthly rates, and the crew that comes with them.',
+      'How the Dickinson Bayou Fleeting site sells a dock lease: two five-acre yards on the Texas Gulf Coast, the monthly rates, and the crew that comes along.',
     summary:
-      'Two waterfront yards let by the month, and a site whose whole argument is what a lease at either one carries.',
+      'Two waterfront yards leased by the month, and a site that shows what a lease at either one includes.',
     sector: 'Marine services',
     business: [
       'Dickinson Bayou Fleeting runs coastal barge fleeting, marine services, and long-term waterfront dock leasing on Galveston Bay, the Houston Ship Channel, and the Gulf Intracoastal Waterway.',
@@ -112,33 +112,33 @@ export const INDUSTRIAL_STUDIES = {
     site: [
       {
         title: 'The rate is on the page',
-        body: 'Both monthly rates, the acreage, and the seven jobs the shore crew already covers are stated outright rather than held behind a quote form. An operator comparing yards can do the comparison here.',
+        body: 'Both monthly rates, the acreage, and the seven jobs the shore crew already covers are stated on the page, so an operator comparing yards can do the comparison here.',
       },
       {
         title: 'Contact from anywhere on the page',
-        body: 'Fleeting is a phone-call business, so the number sits in the strip above the bar on a desk and on a fixed bar under the thumb on a phone, one tap from any screen.',
+        body: 'Fleeting is a phone-call business, so the number is one tap from any screen: in the strip above the bar on a computer, and on a fixed bar under the thumb on a phone.',
       },
       {
-        title: 'The whole site behind one key',
-        body: 'A search over every service, yard, rate, question, and town the site names, opened on the command pair or a bare slash, so a returning operator does not navigate to a figure they already know exists.',
+        title: 'One search for the whole site',
+        body: 'One search covers every service, yard, rate, question, and town the site names. It opens on the command pair or a bare slash, so a returning operator can go straight to the figure they want.',
       },
     ],
     build: [
       {
-        title: 'No color, and no need for one',
-        body: 'The palette is black, white, and the grays between. Rank comes from tone, weight, and the rules that fence each band, so nothing on the page is competing with the one filled control that is the action.',
+        title: 'Black and white on purpose',
+        body: 'The palette is black, white, and the grays between. Tone, weight, and the rules around each band show what matters, so nothing on the page competes with the one filled button.',
       },
       {
-        title: 'Two faces, each with one job',
-        body: 'Condensed caps set every heading and figure. Labels, controls, and running text, everything a reader is meant to read as words, are set in the body face at sentence case with no tracking opened up under it.',
+        title: 'Two typefaces',
+        body: 'Headings and figures are set in condensed caps. Labels, controls, and running text are set in the body face at sentence case, with no added tracking.',
       },
       {
-        title: 'The placeholder is the page',
-        body: 'While a page is loading, its header is drawn as ruled bars sized from the same type scale, so a page that carries an actions row reserves the room for one. Nothing on screen moves when the content lands.',
+        title: 'Nothing jumps while it loads',
+        body: 'While a page is loading, its header is drawn as ruled bars sized from the same type scale, with room kept for an actions row if the page has one. Nothing on screen moves when the content lands.',
       },
       {
         title: 'Deliberately small',
-        body: 'No framework routing, no CSS-in-JS, and no cookie banner. What is left is a small React bundle, because the one-bar connection it loads on is the constraint that matters.',
+        body: 'The site has no framework routing, no CSS-in-JS, and no cookie banner. What’s left is a small React bundle, because it has to load on one bar of signal.',
       },
     ],
     stack: ['React 19', 'Create React App', 'Tailwind CSS 3', 'Vercel'],
@@ -193,8 +193,8 @@ export const INDUSTRIAL_STUDIES = {
     summary: 'Service recordkeeping for commercial tire shops, and the fleet portal that reads it.',
     sector: 'Studio product',
     business: [
-      'TireTracker is a TaylorURL product rather than a client site. A shop logs what its technicians did to which tires on which trucks, and its fleet customers see that history in a portal of their own.',
-      'It is a recordkeeping product rather than a billing one. What it captures is the work: tire positions, DOT codes, tread depths, photos, and signatures, so a shop and its customers stop disagreeing about what was done.',
+      'TireTracker is a TaylorURL product. A shop logs what its technicians did to which tires on which trucks, and its fleet customers see that history in a portal of their own.',
+      'It keeps records and doesn’t do billing. It captures the work: tire positions, DOT codes, tread depths, photos, and signatures, so a shop and its customers stop disagreeing about what was done.',
     ],
     site: [
       {
@@ -203,10 +203,10 @@ export const INDUSTRIAL_STUDIES = {
       },
       {
         title: 'The fleet reads its own history',
-        body: 'The customer signs in and reads their own service history rather than asking for it.',
+        body: 'The customer signs in and reads their own service history without having to ask for it.',
       },
       {
-        title: 'One subscription, and no more money moving',
+        title: 'One subscription and no other payments',
         body: 'The shop’s own subscription is the only payment the product handles.',
       },
     ],
@@ -221,7 +221,7 @@ export const INDUSTRIAL_STUDIES = {
       },
       {
         title: 'Photos out of the database',
-        body: 'Uploads go to object storage through a queue, so a technician on a weak signal is not holding a job open waiting on an image.',
+        body: 'Uploads go to object storage through a queue, so a technician on a weak signal doesn’t hold a job open waiting on an image.',
       },
     ],
     stack: [
@@ -246,7 +246,7 @@ export const INDUSTRIAL_STUDIES = {
     sector: 'Marine transportation',
     business: [
       'Hollingshead Harbor is the marine arm of SRM, family-owned since 1999. It moves bulk dry cargo, charters vessels and barges, and runs full-service ports across a network of thirteen harbors.',
-      'Hiring is a constant, which is why the employment application is treated as a first-class page rather than as a PDF hidden behind a careers link.',
+      'Hollingshead Harbor is always hiring, so the employment application gets a page of its own instead of a PDF behind a careers link.',
     ],
     site: [
       {
@@ -269,7 +269,7 @@ export const INDUSTRIAL_STUDIES = {
       },
       {
         title: 'Pages the office edits without a CMS',
-        body: 'Job postings and fleet equipment are two JSON files. Adding a boat or a job description is a data edit rather than a code change.',
+        body: 'Job postings and fleet equipment are two JSON files, so adding a boat or a job description is a data edit.',
       },
     ],
     stack: ['React 19', 'React Router 7', 'Vite 7', 'Tailwind CSS 3', 'Resend', 'Vercel'],
@@ -288,12 +288,12 @@ export const INDUSTRIAL_STUDIES = {
     ],
     site: [
       {
-        title: 'Two things a caller ever wants',
+        title: 'Callers want one of two things',
         body: 'A customer arrives with a scale reading wrong or a part that has failed, and needs either a technician or a price. Both paths are on the front page.',
       },
       {
         title: 'A page for every part',
-        body: 'Each catalog entry is its own indexable URL with structured data, which is what somebody searching a symptom or a component name lands on.',
+        body: 'Each catalog entry has its own indexable URL with structured data, so somebody searching a symptom or a component name can land on it.',
       },
       {
         title: 'A cart that ends at a salesperson',
@@ -303,11 +303,11 @@ export const INDUSTRIAL_STUDIES = {
     build: [
       {
         title: 'No server and no database',
-        body: 'Forms hand a composed message to the visitor’s own mail program, and the quote list is held in the browser. There is no server-side customer data to secure, because there is none.',
+        body: 'Forms hand a composed message to the visitor’s own mail program, and the quote list is held in the browser. No customer data is kept on a server, so there is none to secure.',
       },
       {
         title: 'Content without a content system',
-        body: 'Services and parts are data the site is built from, so the catalog grows by editing a file rather than by adding a page.',
+        body: 'Services and parts are data the site is built from, so adding to the catalog means editing a file.',
       },
     ],
     stack: ['React 19', 'React Router 7', 'Vite 7', 'Tailwind CSS 3', 'Vercel'],

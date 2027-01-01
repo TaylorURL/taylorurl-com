@@ -3,11 +3,11 @@ export const BANDS = {
   poor: {
     label: 'Poor',
     means:
-      'Google files anything under 50 as poor. People on a phone are left waiting for this page.',
+      'Google rates anything under 50 as poor. People on a phone are left waiting for this page.',
   },
   fair: {
     label: 'Needs improvement',
-    means: 'Google wants work done on this page. The band it calls good starts at 90.',
+    means: 'Google says this page needs work. A good score starts at 90.',
   },
   good: {
     label: 'Good',
@@ -16,6 +16,6 @@ export const BANDS = {
   plain: {
     label: 'Not scored',
     means:
-      'Google could not put a number on this page. Leave it six hours, then run it again. A check before that shows this same answer.',
+      'Google couldn’t score this page. Wait six hours and run it again, because a check before then shows this same answer.',
   },
 }

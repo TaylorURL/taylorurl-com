@@ -92,7 +92,7 @@ export default function LiveView() {
     <>
       <SEO
         title="Live: Ask About Your Site Any Time"
-        description="An assistant on hand day and night to answer questions about a custom website from TaylorURL, and to put you in front of Trenton Taylor when you want a number."
+        description="Ask the assistant about a custom website from TaylorURL, day or night. It puts you in touch with Trenton Taylor when you want a number."
         path="/live"
         schema={[
           breadcrumbSchema([
@@ -165,11 +165,11 @@ export default function LiveView() {
           <div>
             <p>
               Your price, your dates, and anything about your specific shop. Leave an address in the
-              box and it reaches me while you are still on the page.
+              box and it reaches me while you’re still on the page.
             </p>
             <p>
-              It will not quote a price it cannot stand behind, promise a date, or talk about
-              anybody else it has worked with. When it does not know, it says so.
+              It won’t quote a price it can’t stand behind, promise a date, or talk about other
+              clients. When it doesn’t know, it says so.
             </p>
           </div>
         </Band>

@@ -169,9 +169,9 @@ export default function GooglePresenceCheck({ tool }) {
                 'How long the page takes to become usable on a phone.',
                 'Whether your business details are in a form Google reads.',
                 'What your link looks like when somebody shares it.',
-                'Whether the address answers one way rather than two.',
+                'Whether your site answers at one address or two.',
               ]}
-              note="Rankings, review counts and what competitors are doing cannot be measured for free, so they are not in this report."
+              note="Rankings, review counts and what competitors are doing can’t be measured for free, so they aren’t in this report."
             />
           </Band>
           <Closing text="Can you check what Google sees on my site?" />

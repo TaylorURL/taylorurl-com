@@ -28,7 +28,7 @@ const ORIGINAL_POSTS = [
       { type: 'h2', text: 'Why Is a Website the Only Thing You Own?' },
       {
         type: 'p',
-        text: 'A website is the one place online where you set the message, the design, the content, and the experience, and nobody can bury it because a feed changed. The rules are yours.',
+        text: 'A website is the one place online where you set the message, the design, the content, and the experience, and nobody can bury it because a feed changed.',
       },
       {
         type: 'p',
@@ -50,12 +50,12 @@ const ORIGINAL_POSTS = [
       },
       {
         type: 'p',
-        text: 'It does have to be built for your business rather than dropped into a template that looks like every other site in your trade. Your shop does not look like the one down the road. The site should not either.',
+        text: 'It does have to be built for your business. Your shop does not look like the one down the road, and the site should not either.',
       },
       { type: 'h2', text: 'So Does Your Business Need a Website?' },
       {
         type: 'p',
-        text: 'If you are a local business trying to grow, yes. Social media sends people to the site. Google ranks the site. Customers trust the site. Without one, the work goes to whoever has one. If yours is still the Facebook page, message me and I will tell you what a site for your business would cost, in writing, before any work starts.',
+        text: 'If you are a local business trying to grow, yes. Social media sends people to the site, Google ranks it, and customers trust it. Without one, the work goes to whoever has one. If yours is still the Facebook page, message me and I will tell you what a site for your business would cost, in writing, before any work starts.',
       },
     ],
   },
@@ -161,7 +161,7 @@ const ORIGINAL_POSTS = [
       },
       {
         type: 'p',
-        text: 'A fast, well-structured site and a complete Google Business Profile is how a local business wins search in 2026. None of it is a trick. If you want to know which of those yours is missing, send me the address and I will look.',
+        text: 'A fast, well-structured site and a complete Google Business Profile is how a local business wins search in 2026. If you want to know which of those yours is missing, send me the address and I will look.',
       },
     ],
   },
@@ -202,7 +202,7 @@ const ORIGINAL_POSTS = [
       { type: 'h2', text: 'What Does a Slow Site Cost?' },
       {
         type: 'p',
-        text: 'Amazon found that every extra 100 milliseconds of load time cost them one percent of sales. You are not Amazon, but the mechanism is the same and it is worse for a local trade, because somebody searching for a service on a phone is ready to buy right now. They are not browsing. They need a plumber, a mechanic, or a barber in the next hour, and they will take whichever site opens.',
+        text: 'Amazon found that every extra 100 milliseconds of load time cost them one percent of sales. You are not Amazon, but the mechanism is the same and it is worse for a local trade, because somebody searching for a service on a phone is ready to buy right now. They need a plumber, a mechanic, or a barber in the next hour, and they will take whichever site opens.',
       },
       { type: 'h2', text: 'How Do You Test Your Own Site?' },
       {
@@ -212,7 +212,7 @@ const ORIGINAL_POSTS = [
       { type: 'h2', text: 'Can Speed Be Added Afterwards?' },
       {
         type: 'p',
-        text: 'Almost everything that makes a page fast is decided before a line of it is written: how much code goes to the browser, how the images are sized, where the site is served from, and whether anything has to run before the first word appears. You can trim a slow site. You cannot retrofit a fast one. If your current site is slow, fixing it comes before new content and before anything else you were planning to add, and if you send me the score I will tell you what is behind it.',
+        text: 'Almost everything that makes a page fast is decided before a line of it is written: how much code goes to the browser, how the images are sized, where the site is served from, and whether anything has to run before the first word appears. You can trim a slow site, but you cannot make it properly fast afterwards. If your current site is slow, fixing it comes before new content and before anything else you were planning to add, and if you send me the score I will tell you what is behind it.',
       },
     ],
   },

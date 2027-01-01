@@ -38,7 +38,7 @@ const STUDIO_STATIC_ROUTES = [
     path: '/live',
     name: 'Live',
     summary:
-      'An assistant on hand day and night for questions about a build, and the way through to Trenton when the answer needs a person.',
+      'Ask the assistant about a build at any hour, and get passed to Trenton when the answer needs a person.',
     group: 'company',
     changefreq: 'monthly',
     priority: '0.7',

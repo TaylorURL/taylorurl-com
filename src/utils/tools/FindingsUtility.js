@@ -173,7 +173,7 @@ const CHECKS = [
           state: 'fail',
           headline: 'Your home page has no description.',
           detail:
-            'Google fills the gap with whatever sentence it finds first, which is rarely the one that would bring somebody in.',
+            'Google fills the gap with whatever sentence it finds first, and that’s rarely the one that would bring somebody in.',
         }
       }
       if (description.length > DESCRIPTION_MAX) {
@@ -245,7 +245,7 @@ const CHECKS = [
           state: 'warn',
           headline: 'Your site answers at two addresses, with a note naming which counts.',
           detail:
-            'With and without the www both answer. A canonical tag names the one that counts, which stops your standing being split, but sending one address to the other is the repair.',
+            'Your address answers with and without the www. A canonical tag tells Google which one counts, so your standing isn’t split, but the proper fix is to send one address to the other.',
         }
       }
       return {
@@ -323,7 +323,7 @@ const CHECKS = [
       return {
         state: 'pass',
         headline: 'Your site works on a phone.',
-        detail: 'It lays out for the screen it is given rather than being shrunk to fit.',
+        detail: 'It lays out to fit the screen it’s on.',
       }
     },
   },
@@ -345,14 +345,13 @@ const CHECKS = [
         return {
           state: 'pass',
           headline: 'Your pictures are sized for the web.',
-          detail: 'Nothing substantial is being downloaded that does not need to be.',
+          detail: 'Visitors aren’t downloading much they don’t need.',
         }
       }
       return {
         state: 'warn',
         headline: `Your pictures are ${kilobytes} KB heavier than they need to be.`,
-        detail:
-          'That is downloaded before the page finishes, on a phone signal, every time somebody visits.',
+        detail: 'Every visitor downloads that before the page finishes, on a phone signal.',
       }
     },
   },
@@ -379,7 +378,7 @@ const CHECKS = [
         state: 'warn',
         headline: `${missing} of your ${imageCount} pictures have no description.`,
         detail:
-          'Google cannot see a picture, so an undescribed one says nothing about your business, and a screen reader skips it.',
+          'Google can’t see a picture, so one without a description says nothing about your business, and a screen reader skips it.',
       }
     },
   },
@@ -395,8 +394,7 @@ const CHECKS = [
         return {
           state: 'pass',
           headline: 'Google has a map of your site.',
-          detail:
-            'A sitemap and a robots file are both in place, so pages get found rather than stumbled on.',
+          detail: 'You have both a sitemap and a robots file, so Google can find your pages.',
         }
       }
       if (!hasSitemap) {

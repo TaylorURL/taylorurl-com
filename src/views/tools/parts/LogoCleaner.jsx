@@ -83,7 +83,7 @@ clean anywhere.
 const NOTES = [
   {
     title: 'Check it on black.',
-    body: 'A cutout that looks clean on white can still carry a pale rim. Open the on-black version first: if the edges hold up there, they hold up anywhere.',
+    body: 'A cutout that looks clean on white can still have a pale rim. Open the on-black version first. If the edges look clean there, they’ll look clean anywhere.',
   },
   {
     title: 'A rim of the old background left behind?',
@@ -91,7 +91,7 @@ const NOTES = [
   },
   {
     title: 'Nothing leaves this page.',
-    body: 'The logo is opened and worked on in your browser. It is never uploaded, so the only copy stays where it already was.',
+    body: 'Your browser opens the logo and does the work. It’s never uploaded, so the only copy stays where it already was.',
   },
 ]
 

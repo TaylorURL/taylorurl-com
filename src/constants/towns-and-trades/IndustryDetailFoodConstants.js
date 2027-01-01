@@ -5,36 +5,34 @@
 export const FOOD_DETAIL = {
   restaurant: {
     metaDescription:
-      'Restaurant websites for Baytown and Houston. A menu built as a page rather than a PDF, ordering links that land right, and a table held without a call.',
+      'Restaurant websites for Baytown and Houston. A menu that opens as a page, ordering links that go to the right place, and a table held without a call.',
     heroTitle: 'Restaurant sites where the menu is not a PDF.',
     heroDescription:
-      'A menu that opens as a document and has to be pinched to read costs a table every time. It should be a page, current tonight, that loads before the light changes.',
-    needsTitle: 'Decided in the parking lot.',
+      'If your menu opens as a document people have to pinch to read, it costs you a table every time. It should be a page that’s current tonight and loads before the light changes.',
+    needsTitle: 'People decide in the parking lot.',
     needsDescription:
-      'Somebody is looking at the menu, the hours, and whether they can get a table, on a phone, with about twenty seconds of patience.',
+      'Somebody is on a phone checking the menu, the hours, and whether they can get a table, with about twenty seconds of patience.',
     buildTitle: 'The four things a diner needs.',
-    buildDescription:
-      'Menu, hours, ordering, and a table. Everything else on a restaurant site is a photograph.',
+    buildDescription: 'Menu, hours, ordering, and a table. Photographs cover the rest.',
     build: [
       {
         title: 'A Menu Built as a Page',
-        body: 'Sections, prices, and what is off tonight, edited from a phone in the office rather than redrawn and exported every time the fish changes.',
+        body: 'Sections, prices, and what’s off tonight. You edit it from a phone in the office, so nobody has to redraw and export it every time the fish changes.',
       },
       {
         title: 'Ordering Links Straight Through',
-        body: 'Toast, DoorDash, and Uber Eats each landing on the right menu instead of on a homepage the customer has to search all over again.',
+        body: 'Toast, DoorDash, and Uber Eats links each open the right menu, so the customer doesn’t have to search all over again.',
       },
       {
         title: 'Hours, Holidays, and Last Call',
-        body: 'Kitchen close, bar close, and the days you shut, matching what Google shows, because the two disagreeing is what puts somebody at a locked door.',
+        body: 'Kitchen close, bar close, and the days you shut, matching what Google shows. When the two disagree, somebody ends up at a locked door.',
       },
     ],
-    toolsTitle: 'Points at the register and the book.',
+    toolsTitle: 'It works with your register and your book.',
     toolsDescription:
-      'Toast, Clover, or Square runs the tickets and OpenTable holds the book. The site points at all of them without asking the kitchen to change a thing.',
+      'Toast, Clover, or Square runs the tickets and OpenTable holds the book. The site links to all of them, and the kitchen doesn’t have to change a thing.',
     workTitle: 'Live around the bay.',
-    workDescription:
-      'Businesses in Baytown and the towns around it, on sites built and hosted here.',
+    workDescription: 'Businesses in Baytown and the towns around it, on sites I built and host.',
     townsDescription:
       'A dining room fills from the streets around it and from whoever is driving past at six.',
     ctaDescription:

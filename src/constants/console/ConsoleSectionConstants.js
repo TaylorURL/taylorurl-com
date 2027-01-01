@@ -100,6 +100,6 @@ export const SECTIONS = [
     scope: false,
     description: 'The name on the account and how it signs in.',
     title: 'Account Settings - Console',
-    meta: 'Everything about the account rather than the figures in it: the name on it, the address and password it signs in with, two-factor authentication, the sessions it holds, and closing it.',
+    meta: 'The name on your account, the address and password it signs in with, two-factor authentication, the sessions it holds, and closing it.',
   },
 ]
