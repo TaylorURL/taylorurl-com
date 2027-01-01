@@ -23,7 +23,7 @@ export function SpeedBlock() {
   const says =
     score === null
       ? error && !sites.length
-        ? 'The reading did not arrive. It is asked for again in a minute.'
+        ? 'The reading did not arrive. Trying again in a minute.'
         : 'Not measured yet.'
       : `${score >= GOOD ? 'Fast' : score >= FAIR ? 'Could be faster' : 'Slow'}, out of 100${
           scores.length > 1 ? `, across ${scores.length} sites` : ''

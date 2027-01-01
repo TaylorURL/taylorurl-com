@@ -14,7 +14,7 @@ export const BLOG_BUSINESS_ARTICLES = [
       { type: 'h2', text: 'What Do You Get for the Money?' },
       {
         type: 'p',
-        text: 'A template with your logo dropped in. It loads code for parts you will never use. It looks like every other site on the same theme. And when you need something the template does not support, a layout, a feature, a design change, you are stuck with what it came with.',
+        text: 'You get a template with your logo dropped in. It loads code for parts you will never use and looks like every other site on the same theme. When you need something the template does not support, a layout, a feature, a design change, you are stuck with what it came with.',
       },
       { type: 'h2', text: 'How Many Customers Does a Slow Site Lose?' },
       {
@@ -28,12 +28,12 @@ export const BLOG_BUSINESS_ARTICLES = [
       { type: 'h2', text: 'Why Do Cheap Sites Get Rebuilt?' },
       {
         type: 'p',
-        text: 'The pattern I see is a business buying a cheap site, outgrowing it inside a year, and paying for a complete rebuild. That is two invoices for one site. A site built properly the first time grows with the business instead of being thrown away.',
+        text: 'The pattern I see is a business buying a cheap site, outgrowing it inside a year, and paying for a complete rebuild. That is two invoices for one site.',
       },
       { type: 'h2', text: 'What Does Spending Once Look Like?' },
       {
         type: 'p',
-        text: 'A custom site loads fast, ranks, turns visitors into calls, and does not need rebuilding when the business changes. I quote mine for the project, with a written plan and price before any work begins, so the number you agree to is the number you pay. The real cost of a cheap website is every customer it fails to convert and every hour you spend fixing it.',
+        text: 'A custom site loads fast, ranks, turns visitors into calls, and does not need rebuilding when the business changes. I quote mine for the project, with a written plan and price before any work begins, so the number you agree to is the number you pay.',
       },
     ],
   },
@@ -41,13 +41,13 @@ export const BLOG_BUSINESS_ARTICLES = [
     slug: 'your-website-isnt-a-brochure',
     title: "Your Website Isn't a Brochure",
     excerpt:
-      "Your website isn't a brochure. It should greet people, answer their questions, and ask for the call around the clock, the way a good salesperson does.",
+      'Your website should greet people, answer their questions, and ask for the call around the clock, the way a good salesperson does.',
     category: 'Business',
     date: 'February 22, 2026',
     content: [
       {
         type: 'p',
-        text: "Your website isn't a brochure, and most business sites are treated like one: something with your details on it that goes up and then sits there. A brochure does not generate leads. A site built to work does, all day, every day.",
+        text: 'Most business websites are treated like a brochure: something with your details on it that goes up and then sits there. A site built to work brings in leads all day, every day.',
       },
       { type: 'h2', text: 'What Should a Website Do All Day?' },
       {
@@ -85,16 +85,16 @@ export const BLOG_BUSINESS_ARTICLES = [
     content: [
       {
         type: 'p',
-        text: 'The difference between a template website and a custom one is rarely design time. It is what runs underneath. Ask three developers what your business needs and you get three prices with nothing to explain the gap, so here are three sites I have built, from the one with no server at all to the one a personal trainer runs a whole practice on.',
+        text: 'The difference between a template website and a custom one is mostly what runs underneath, and rarely design time. Ask three developers what your business needs and you get three prices with nothing to explain the gap, so here are three sites I have built, from the one with no server at all to the one a personal trainer runs a whole practice on.',
       },
       { type: 'h2', text: 'What Does a Site With No Backend Look Like?' },
       {
         type: 'p',
-        text: "Compound Industrial Scale Services in Huffman does calibration, repair, and parts for industrial weighing equipment. Their site has no server and no database. Forms hand a composed message to the visitor's own mail program, and the parts quote list sits in the browser until it gets sent. There is no customer data on a server to protect, because there is none to begin with.",
+        text: "Compound Industrial Scale Services in Huffman does calibration, repair, and parts for industrial weighing equipment. Their site has no server and no database. Forms hand a composed message to the visitor's own mail program, and the parts quote list sits in the browser until it gets sent. No customer data sits on a server, so there is none to protect.",
       },
       {
         type: 'p',
-        text: 'Services and parts are data files the site is built from, so the catalog grows by editing a file rather than by building a page. For a business whose website exists to produce a phone call and a parts inquiry, that is the correct build, and anything past it is money spent on plumbing nobody will ever use.',
+        text: 'Services and parts are data files the site is built from, so the catalog grows by editing a file. For a business whose website exists to produce a phone call and a parts inquiry, that is the correct build, and anything past it is money spent on plumbing nobody will ever use.',
       },
       { type: 'h2', text: 'What Changes When a Site Takes Payment?' },
       {
@@ -112,7 +112,7 @@ export const BLOG_BUSINESS_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'Training material is filed by category, given the access level it needs, and assigned to named clients, with the media in a private store that only the staff function which wrote it can reach. Most trainer sites sell the membership and then hand the client off to a spreadsheet and a text thread. This one does not, and that is the entire reason it cost what it cost.',
+        text: 'Training material is filed by category, given the access level it needs, and assigned to named clients, with the media in a private store that only the staff function which wrote it can reach. Most trainer sites sell the membership and then hand the client off to a spreadsheet and a text thread. This one keeps them in one place, and that is why it cost what it cost.',
       },
       { type: 'h2', text: 'What Does a Template Cost You Later?' },
       {
@@ -122,7 +122,7 @@ export const BLOG_BUSINESS_ARTICLES = [
       { type: 'h2', text: 'Which One Do You Need?' },
       {
         type: 'p',
-        text: 'It depends entirely on where the money comes from. If the site exists to produce a phone call, buy the first kind and spend the difference on photographs of your own work. If it takes payment, you are buying the second whether the quote says so or not. Nobody should be sold the third to get the first.',
+        text: "It depends entirely on where the money comes from. If the site exists to produce a phone call, buy the first kind and spend the difference on photographs of your own work. If it takes payment, you are buying the second whether the quote says so or not. If you only need the first, don't let anyone sell you the third.",
       },
     ],
   },
@@ -212,7 +212,7 @@ export const BLOG_BUSINESS_ARTICLES = [
       { type: 'h2', text: 'What Should "Design" Buy?' },
       {
         type: 'p',
-        text: 'Design should name what gets designed: how many unique page layouts, whether mobile is a separate pass or an afterthought, and how many rounds of changes are included before extra ones cost more. <strong>"Custom design" on its own means nothing, so ask to see two or three past sites from the same designer and judge the word by the work, not the label.</strong>',
+        text: 'Design should name what gets designed: how many unique page layouts, whether mobile is a separate pass or an afterthought, and how many rounds of changes are included before extra ones cost more. "Custom design" on its own means nothing, so ask to see two or three past sites from the same designer and judge the word by the work, not the label.',
       },
       { type: 'h2', text: 'What Should "Development" Say?' },
       {
@@ -227,7 +227,7 @@ export const BLOG_BUSINESS_ARTICLES = [
       { type: 'h2', text: 'What Does "Hosting" Include?' },
       {
         type: 'p',
-        text: 'This line should say what it keeps running: the server, the SSL certificate, backups, and whoever answers when the site goes down. Every quote I send names what "hosting" includes, the server, the certificate, backups and monitoring, rather than the single word, because the single word is where a client finds out six months later that "hosting" meant a server and nothing else. A monthly number with no list behind it is a number you cannot compare to anyone else\'s.',
+        text: 'This line should say what it keeps running: the server, the SSL certificate, backups, and whoever answers when the site goes down. Every quote I send lists what "hosting" includes: the server, the certificate, backups and monitoring. When a quote only has the single word, a client finds out six months later that "hosting" meant a server and nothing else. A monthly number with no list behind it is a number you cannot compare to anyone else\'s.',
       },
       { type: 'h2', text: 'What Do "Revisions" Cover?' },
       {
@@ -246,7 +246,7 @@ export const BLOG_BUSINESS_ARTICLES = [
       },
       {
         type: 'p',
-        text: "None of this requires knowing anything about web development. It requires reading the quote the same way you would read a contractor's estimate, line by line, asking what each one buys, instead of reading the number at the bottom and deciding from that alone. Any quote you are holding can go back with these questions before you sign it, and any quote I send is written to answer them on the first read.",
+        text: "You don't need to know anything about web development to do this. Read the quote the way you would read a contractor's estimate, line by line, and ask what each one buys before you look at the number at the bottom. Any quote you are holding can go back with these questions before you sign it, and any quote I send is written to answer them on the first read.",
       },
     ],
   },

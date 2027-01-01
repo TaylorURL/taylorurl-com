@@ -170,8 +170,8 @@ export default function SpeedCheckView() {
           </p>
         ) : (
           <p id={`${FIELDS.email}-note`} className="tu-hint">
-            The reading appears on this page. I keep the address with it so a reply can reach you,
-            and it joins no mailing list.
+            The reading appears on this page. I keep the address with it so I can reply to you, and
+            I don’t add it to a mailing list.
           </p>
         )}
       </div>

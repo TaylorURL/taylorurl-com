@@ -13,11 +13,6 @@
   width: 100%;
   height: auto;
 }
-.tu-me-top figcaption {
-  margin-top: 12px;
-  color: var(--tu-soft);
-  font-size: 16px;
-}
 .tu-me {
   padding-block: 0;
 }

@@ -8,8 +8,8 @@ export default function Cost() {
       <div className="tu-headed">
         <h2 className="tu-h2">Two prices. You see both before I start.</h2>
         <p>
-          Asking is free. The size of the job sets the number, and it goes in writing. Month to
-          month after that, with no cancellation fee.
+          Asking is free. The price depends on the size of the job, and I put it in writing. After
+          that it’s month to month, with no cancellation fee.
         </p>
       </div>
       <div className="tu-bill">

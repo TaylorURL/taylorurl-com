@@ -14,20 +14,20 @@ export const CONSUMER_STUDIES = {
     sector: 'Recreation',
     business: [
       'Speedway 146 is an outdoor go-kart track at 6750 TX-146 in Baytown, open Friday through Sunday. Heats run five minutes, adults race adults and kids race kids, and the timer stops for a breakdown or a caution so a racer gets the full five.',
-      'The track is not only karts. Indoor bounce houses run alongside it, and a private party room seats up to sixty guests with twenty racing wristbands included.',
+      'The track has more than karts. Indoor bounce houses run alongside it, and a private party room seats up to sixty guests with twenty racing wristbands included.',
     ],
     site: [
       {
-        title: 'Pricing that answers before the call',
+        title: 'Prices you can read before you call',
         body: 'Wristbands, party packages, and bounce house rates are laid out on one page, including the wristband that runs two and a half hours of unlimited racing for a flat price.',
       },
       {
         title: 'A cart and a checkout',
-        body: 'Ticket bundles, wristbands, and party packages go into a cart and out through Stripe Checkout, rather than stopping at a phone number.',
+        body: 'Ticket bundles, wristbands, and party packages go into a cart and out through Stripe Checkout.',
       },
       {
         title: 'Every party question, answered',
-        body: 'Room capacity, included wristbands, decorating time, and catering sit on a dedicated page, so the phone call is about locking in a date instead of covering the basics.',
+        body: 'Room capacity, included wristbands, decorating time, and catering have their own page, so the phone call is about locking in a date.',
       },
       {
         title: 'Orders and revenue on the same app',
@@ -37,11 +37,11 @@ export const CONSUMER_STUDIES = {
     build: [
       {
         title: 'Pricing is never trusted to the browser',
-        body: 'An edge function re-prices every line of a cart against a canonical price map, applies tax, fees, and the group discount, and only then builds the Stripe session. A total edited in the browser does not survive the trip.',
+        body: 'An edge function re-prices every line of a cart against a canonical price map, applies tax, fees, and the group discount, and only then builds the Stripe session. Editing the total in the browser does nothing.',
       },
       {
         title: 'Row-level security on the back office',
-        body: 'Orders, revenue, and traffic are read through policies in Postgres, so a staff screen is gated by the database rather than by the page that draws it.',
+        body: 'Orders, revenue, and traffic are read through policies in Postgres, so the database decides who can see what a staff screen shows.',
       },
     ],
     stack: ['React 18', 'Vite 6', 'Tailwind CSS 3', 'Supabase', 'Stripe', 'Vercel'],
@@ -61,7 +61,7 @@ export const CONSUMER_STUDIES = {
     site: [
       {
         title: 'Every town gets a page of its own',
-        body: 'Listings are grouped by the towns either side of Dayton, and each area has a page of its own, so a search that starts with a place name lands somewhere useful.',
+        body: 'Listings are grouped by the towns either side of Dayton, and each area has its own page, so someone searching a place name lands on that place.',
       },
       {
         title: 'Save, then compare',
@@ -69,25 +69,25 @@ export const CONSUMER_STUDIES = {
       },
       {
         title: 'Questions on the listing itself',
-        body: 'A question is asked on the home it is about rather than through a contact form, and the agent answers it in the same place.',
+        body: 'Buyers ask a question on the home it’s about, and the agent answers it in the same place.',
       },
       {
         title: 'The agent’s own dashboard',
-        body: 'Listings are posted and updated, leads are read, and comments are moderated from a dashboard on the same site, so nothing waits on someone else to publish it.',
+        body: 'The agent posts and updates listings, reads leads, and moderates comments from a dashboard on the same site, without waiting on someone else to publish.',
       },
     ],
     build: [
       {
         title: 'Two account types, separated in the database',
-        body: 'Row-level policies keep a member account and the agent account apart, so what a visitor can reach is decided by Postgres rather than by which screen they found.',
+        body: 'Row-level policies keep a member account and the agent account apart, so Postgres decides what a visitor can reach, whichever screen they find.',
       },
       {
         title: 'Maps that load only when shown',
-        body: 'The map library and its tiles are pulled in at the moment a map appears, so a listing list is not paying for a map nobody opened.',
+        body: 'The map library and its tiles load at the moment a map appears, so the listing pages don’t carry a map nobody opened.',
       },
       {
         title: 'Prerendered, sitemap and all',
-        body: 'The build writes the sitemap, builds the bundle, and renders the routes to static HTML, so a crawler is handed finished markup instead of an empty shell.',
+        body: 'The build writes the sitemap, builds the bundle, and renders the routes to static HTML, so a crawler gets finished markup.',
       },
     ],
     stack: [
@@ -110,7 +110,7 @@ export const CONSUMER_STUDIES = {
     sector: 'Fitness coaching',
     business: [
       'DeluxFit by Angie is the practice of a certified personal trainer, offering memberships and live one-to-one training, with online coaching coming soon.',
-      'Most trainer sites sell a service and then hand the client off to a spreadsheet and a text thread. This one keeps both sides in the same application.',
+      'Most trainer sites sell a service and then hand the client off to a spreadsheet and a text thread. This one keeps the client and the coach in the same application.',
     ],
     site: [
       {
@@ -119,7 +119,7 @@ export const CONSUMER_STUDIES = {
       },
       {
         title: 'The membership is paid on the site',
-        body: 'The membership is paid through Stripe. A session is booked by date and time, and ends at a confirmed booking rather than a checkout.',
+        body: 'The membership is paid through Stripe. A session is booked by date and time, and ends at a confirmed booking with no checkout.',
       },
       {
         title: 'One sign-in for members',
@@ -127,13 +127,13 @@ export const CONSUMER_STUDIES = {
       },
       {
         title: 'The coach works from the same data',
-        body: 'The other side of that same data: clients, bookings, staff, and the content on the public pages.',
+        body: 'The coach sees the other side of that data: clients, bookings, staff, and the content on the public pages.',
       },
     ],
     build: [
       {
         title: 'The browser holds no privileged key',
-        body: 'Every sensitive write goes through an edge function, so nothing that matters depends on the page asking nicely.',
+        body: 'Every sensitive write goes through an edge function, so the page in the browser can’t change anything that matters on its own.',
       },
       {
         title: 'A content library assigned per client',
@@ -152,12 +152,12 @@ export const CONSUMER_STUDIES = {
     sector: 'Barber shop',
     business: [
       'Faded Barber Shop has been on Main Street in Liberty, Texas since 2018. The work is fades taken to skin, low, mid, or high, beard shaping cut to match the head, straight razor shaves, and kids’ cuts.',
-      'Tuesday through Thursday runs on appointment and Friday is the walk-in day, which is the single fact most callers are ringing to find out.',
+      'Tuesday through Thursday runs on appointment and Friday is the walk-in day, which is what most callers want to know.',
     ],
     site: [
       {
         title: 'The hours answer the phone',
-        body: 'Each day carries its own label, appointment or walk-in, so the difference between Thursday and Friday is readable at a glance rather than buried in a sentence.',
+        body: 'Each day is labeled appointment or walk-in, so you can see the difference between Thursday and Friday at a glance.',
       },
       {
         title: 'Booking where the shop already takes it',
@@ -165,7 +165,7 @@ export const CONSUMER_STUDIES = {
       },
       {
         title: 'Services, taken down by the number',
-        body: 'The cuts are laid out as guard numbers rather than as a menu, which is the language the shop already uses.',
+        body: 'The cuts are laid out as guard numbers, which is the language the shop already uses.',
       },
       {
         title: 'The shop’s own reviews',
@@ -179,7 +179,7 @@ export const CONSUMER_STUDIES = {
       },
       {
         title: 'Four effects on one canvas',
-        body: 'The scroll fade, the pointer shaving a path through the field, a ray fan taken from the shop’s own sign, and a clipper pass on every route change, all drawn on a single surface rather than four.',
+        body: 'The scroll fade, the pointer shaving a path through the field, a ray fan taken from the shop’s own sign, and a clipper pass on every route change are all drawn on a single surface.',
       },
     ],
     stack: ['React 19', 'React Router 7', 'Vite 7', 'WebGL', 'Vercel'],
@@ -216,16 +216,16 @@ export const CONSUMER_STUDIES = {
     ],
     build: [
       {
-        title: 'A page is a page',
+        title: 'Every page is its own file',
         body: 'Each route is its own HTML file, written at build time, so there is no application to boot before the first word is readable.',
       },
       {
         title: 'Translation keyed on the English',
-        body: 'Spanish rides along as a lookup keyed by the English string itself, so no page carries translation markup and a phrase written once is translated once. Only the entries a given page uses are inlined into it.',
+        body: 'Spanish is a lookup keyed by the English string itself, so no page carries translation markup and a phrase written once is translated once. Each page includes only the entries it uses.',
       },
       {
         title: 'Theme and language before the first paint',
-        body: 'Both resolve in an inline script in the head, so a stored choice never arrives as a flash of the other one.',
+        body: 'An inline script in the head sets both, so a returning visitor never sees a flash of the other one.',
       },
     ],
     stack: ['React 19', 'React Router 7', 'Vite 7', 'Tailwind CSS 3', 'Vercel'],
@@ -245,7 +245,7 @@ export const CONSUMER_STUDIES = {
     site: [
       {
         title: 'Register without an account first',
-        body: 'A parent fills in the registration and the shirt order without being made to create a login before they can start. Payment comes after sign-up.',
+        body: 'A parent fills in the registration and the shirt order without creating a login first. Payment comes after sign-up.',
       },
       {
         title: 'A shirt order with a live total',
@@ -257,13 +257,13 @@ export const CONSUMER_STUDIES = {
       },
       {
         title: 'Built for the morning of the camp',
-        body: 'Volunteers verify each payment and work the roster from a role-gated panel, which is what makes check-in on the day survive contact with a queue of parents.',
+        body: 'Volunteers verify each payment and work the roster from a role-gated panel, so check-in keeps moving with a line of parents waiting.',
       },
     ],
     build: [
       {
         title: 'Parents see their own registrations and nothing else',
-        body: 'Row-level security in Postgres draws that line, so a parent reading someone else’s registration is not something the interface has to prevent.',
+        body: 'Row-level security in Postgres enforces it, so a parent can’t read someone else’s registration whatever the interface does.',
       },
       {
         title: 'Payment where the camp already takes it',

@@ -47,12 +47,12 @@ export const BLOG_SITE_SPEED_ARTICLES = [
     content: [
       {
         type: 'p',
-        text: "Fast websites make more money because the people who arrive stay long enough to call. <strong>Google's own research found that 53% of mobile visitors leave a site that takes longer than 3 seconds to load</strong>. Three seconds. If your site is slow, the people who went looking for you are landing on a competitor instead.",
+        text: "Fast websites make more money because the people who arrive stay long enough to call. Google's own research found that 53% of mobile visitors leave a site that takes longer than 3 seconds to load. If your site is slow, the people who went looking for you are landing on a competitor instead.",
       },
       { type: 'h2', text: 'Does Speed Affect Your Google Ranking?' },
       {
         type: 'p',
-        text: "Yes. Google says plainly that page speed is a ranking factor. If your site is slow, Google pushes you down in search results. Which means fewer people find you, which means fewer customers. It's a downward spiral that starts with a bloated homepage.",
+        text: 'Yes. Google says plainly that page speed is a ranking factor. If your site is slow, Google pushes you down in search results. Fewer people find you, and you get fewer customers.',
       },
       { type: 'h2', text: 'What Slows a Website Down?' },
       {
@@ -62,7 +62,7 @@ export const BLOG_SITE_SPEED_ARTICLES = [
       { type: 'h2', text: 'How Much Does a Slow Second Cost?' },
       {
         type: 'p',
-        text: "Amazon found that every 100ms of delay cost them 1% in sales. Walmart saw a 2% increase in conversions for every 1 second of improvement. You're not Amazon, but the arithmetic is the same at any size. <strong>Faster pages mean more people stick around, and more people sticking around means more money in your pocket.</strong>",
+        text: "Amazon found that every 100ms of delay cost them 1% in sales. Walmart saw a 2% increase in conversions for every 1 second of improvement. You're not Amazon, but the arithmetic is the same at any size. Faster pages keep more people around, and that means more money in your pocket.",
       },
       {
         type: 'p',
@@ -90,7 +90,7 @@ export const BLOG_SITE_SPEED_ARTICLES = [
       { type: 'h2', text: 'Why Do People Bounce?' },
       {
         type: 'p',
-        text: "Your site loads too slowly. Your design looks outdated or untrustworthy. Your content doesn't match what they were searching for. There's no clear next step: no call to action, no button, no direction. Or your site isn't mobile-friendly and they're on their phone. <strong>Any one of these can send someone running.</strong>",
+        text: "Your site loads too slowly. Your design looks outdated or untrustworthy. Your content doesn't match what they were searching for. There's no clear next step: no call to action, no button, no direction. Or your site isn't mobile-friendly and they're on their phone. Any one of these can send someone running.",
       },
       { type: 'h2', text: 'How Do You Fix a High Bounce Rate?' },
       {
@@ -117,7 +117,7 @@ export const BLOG_SITE_SPEED_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'The site did not break. It was slow on her phone for the same reasons it will be slow on the next one, and none of them show up on the machine you built the site on.',
+        text: 'The site was slow on her phone for the same reasons it will be slow on the next one, and none of them show up on the machine you built the site on.',
       },
       { type: 'h2', text: "How Different Is the Customer's Phone?" },
       {
@@ -126,12 +126,12 @@ export const BLOG_SITE_SPEED_ARTICLES = [
       },
       {
         type: 'p',
-        text: '<strong>The people who buy from you are almost never on your setup.</strong> For a service business in the Baytown area, most first-time visits arrive on a phone, on a cell connection, from a Google Maps or Search tap. The person searching for a plumber is not at a desk.',
+        text: 'The people who buy from you are almost never on your setup. For a service business in the Baytown area, most first-time visits arrive on a phone, on a cell connection, from a Google Maps or Search tap. The person searching for a plumber is not at a desk.',
       },
       { type: 'h2', text: 'What Loads When Somebody Taps the Link?' },
       {
         type: 'p',
-        text: 'When she taps the link her phone starts a chain nobody watches. The domain resolves. The server sends the HTML. The HTML tells the browser to fetch a stylesheet, a font file, two more fonts, a slideshow script, a chat widget, a cookie banner, an analytics tag, a tracking pixel for the ad platform you tried last spring, and eight images sized for the desktop version. Every one of those is a separate request over her spotty connection, every one waits its turn, and <strong>the page cannot show anything readable until enough of them have arrived.</strong>',
+        text: 'When she taps the link her phone starts a chain nobody watches. The domain resolves. The server sends the HTML. The HTML tells the browser to fetch a stylesheet, a font file, two more fonts, a slideshow script, a chat widget, a cookie banner, an analytics tag, a tracking pixel for the ad platform you tried last spring, and eight images sized for the desktop version. Every one of those is a separate request over her spotty connection, every one waits its turn, and the page cannot show anything readable until enough of them have arrived.',
       },
       {
         type: 'p',
@@ -140,7 +140,7 @@ export const BLOG_SITE_SPEED_ARTICLES = [
       { type: 'h2', text: 'Why Does It Look Fine to You?' },
       {
         type: 'p',
-        text: 'Because you never load the site cold. You visit it from the address bar with the previous session still in memory, from a browser that has already fetched the fonts and the icons a dozen times this week. <strong>The first paint you see is not the first paint a customer sees.</strong> Open a private window on the phone in your pocket and try it. If you have never done that away from the office wifi, do it today.',
+        text: 'Because you never load the site cold. You visit it from the address bar with the previous session still in memory, from a browser that has already fetched the fonts and the icons a dozen times this week. The first paint you see is not the first paint a customer sees. Open a private window on the phone in your pocket and try it. If you have never done that away from the office wifi, do it today.',
       },
       { type: 'h2', text: 'Which Files Do the Most Damage?' },
       {
@@ -149,12 +149,12 @@ export const BLOG_SITE_SPEED_ARTICLES = [
       },
       {
         type: 'p',
-        text: '<strong>This is the single biggest fix on most small business sites, and it is also the one that never shows up when the site is tested on office wifi.</strong> The bytes are the same; the wait is not.',
+        text: 'This is the single biggest fix on most small business sites, and it is also the one that never shows up when the site is tested on office wifi.',
       },
       { type: 'h2', text: 'What Else Is Loading?' },
       {
         type: 'p',
-        text: 'Every plugin, chat bubble, review widget, and marketing pixel that got added to the site to try is still loading, and each one blocks the phone until it finishes. The abandoned A/B test script from last year is running on every page today. The heat-map tool the previous developer installed is fetching a two-hundred-kilobyte library before the phone can render the menu. Some of these were paid for and forgotten; most were free and added on a whim. <strong>All of them are being downloaded by every customer who taps your link.</strong>',
+        text: 'Every plugin, chat bubble, review widget, and marketing pixel that got added to the site to try is still loading, and each one blocks the phone until it finishes. The abandoned A/B test script from last year is running on every page today. The heat-map tool the previous developer installed is fetching a two-hundred-kilobyte library before the phone can render the menu. Some of these were paid for and forgotten; most were free and added on a whim. All of them are being downloaded by every customer who taps your link.',
       },
       {
         type: 'p',
@@ -163,12 +163,12 @@ export const BLOG_SITE_SPEED_ARTICLES = [
       { type: 'h2', text: 'How Do I Test It Before Launch?' },
       {
         type: 'p',
-        text: "On every site I ship, I open the page on a two-year-old Android on a throttled connection before the domain switches over. Not the browser's phone-emulator, which uses your desktop's processor and reports numbers nobody's customer sees. A real handset, tethered to a slow cell profile, held in a hand. If the page reads inside two seconds on that setup, it reads for the person tapping a Maps pin in a parking lot. <strong>If it does not, the domain does not move until it does.</strong>",
+        text: "On every site I ship, I open the page on a two-year-old Android on a throttled connection before the domain switches over. Not the browser's phone-emulator, which uses your desktop's processor and reports numbers nobody's customer sees. A real handset, tethered to a slow cell profile, held in a hand. If the page reads inside two seconds on that setup, it reads for the person tapping a Maps pin in a parking lot. If it does not, the domain does not move until it does.",
       },
       { type: 'h2', text: 'How Do You See What Customers See?' },
       {
         type: 'p',
-        text: 'You do not need a developer to check this. Open Chrome on your phone, tap the three-dot menu, choose New Incognito Tab, and type your domain in. That skips the cache and shows you what an arriving visitor sees. If you can, do it once on wifi and once with wifi off. <strong>If the wifi version is fast and the cell version is a slideshow, you have found what a stranger tapping the ad has been finding.</strong>',
+        text: 'You do not need a developer to check this. Open Chrome on your phone, tap the three-dot menu, choose New Incognito Tab, and type your domain in. That skips the cache and shows you what an arriving visitor sees. If you can, do it once on wifi and once with wifi off. If the wifi version is fast and the cell version is a slideshow, you have found what a stranger tapping the ad has been finding.',
       },
       {
         type: 'p',
@@ -177,7 +177,7 @@ export const BLOG_SITE_SPEED_ARTICLES = [
       { type: 'h2', text: 'What Can You Fix This Week?' },
       {
         type: 'p',
-        text: "If you own the site and can only do one thing, ask whoever built it to compress the images and switch on the newer image format the browser already supports. <strong>That fix alone often takes more off a homepage's weight than any other single change, and it stops the phone from throwing away seconds decoding pictures nobody sees at full size.</strong>",
+        text: "If you own the site and can only do one thing, ask whoever built it to compress the images and switch on the newer image format the browser already supports. That fix alone often takes more off a homepage's weight than any other single change, and it stops the phone from throwing away seconds decoding pictures nobody sees at full size.",
       },
       {
         type: 'p',

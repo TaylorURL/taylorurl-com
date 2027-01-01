@@ -37,15 +37,15 @@ const FACTS = [
 const COVERS = [
   {
     title: 'Both stores',
-    body: 'Built once and shipped to the App Store and Google Play, so an iPhone customer and an Android customer open the same app.',
+    body: 'I build it once for the App Store and Google Play, so iPhone and Android customers open the same app.',
   },
   {
-    title: 'Drawn for a thumb',
-    body: 'Screens laid out for one hand on a phone, not a website squeezed into a frame.',
+    title: 'Laid out for a thumb',
+    body: 'The screens are designed for one hand on a phone.',
   },
   {
-    title: 'Wired to the site',
-    body: 'The app and the website read the same bookings, orders, and customer records, so nothing is entered twice.',
+    title: 'Connected to the site',
+    body: 'The app and the website share the same bookings, orders, and customer records, so nothing is entered twice.',
   },
   {
     title: 'Sign-in and accounts',
@@ -53,11 +53,11 @@ const COVERS = [
   },
   {
     title: 'Push notifications',
-    body: 'A reminder the morning of an appointment, or a note when an order is ready, sent to the phone in their pocket.',
+    body: 'Customers get a reminder the morning of an appointment, or a note when an order is ready, on the phone in their pocket.',
   },
   {
     title: 'Listed and approved',
-    body: 'The developer accounts opened in your name, the store listings written, and the review handled until both stores say yes.',
+    body: 'I open the developer accounts in your name, write the store listings, and handle the review until both stores say yes.',
   },
 ]
 
@@ -68,7 +68,7 @@ const USES = [
   },
   {
     title: 'Repeat business',
-    body: 'Points, punch cards, and offers that live in the app instead of in a wallet.',
+    body: 'Points, punch cards, and offers that live in the app.',
   },
   {
     title: 'A tool for the crew',
@@ -86,7 +86,7 @@ const FIT = [
     body: 'A customer visits once or twice a year. A website that works well on a phone does that job, and nobody installs an app for it.',
   },
   {
-    title: 'An app earns its place when',
+    title: 'An app makes sense when',
     body: 'The same people come back every week, staff work from the field, or a reminder on the lock screen is worth more than an email.',
   },
 ]
@@ -96,18 +96,18 @@ const QUESTIONS = [
     q: 'Do I need an app, or is the site enough?',
     a: (
       <ItemAnswer
-        lede="Most businesses do not need an app. The first call settles which you need before I quote anything."
+        lede="Most businesses don’t need an app. We’ll settle which you need on the first call, before I quote anything."
         items={FIT}
       />
     ),
   },
   {
     q: 'How long does it take?',
-    a: 'Longer than a website, because there are two stores to satisfy and a back end to build. You get the finish date in writing with the price, and at the end, store review adds a few days nobody controls.',
+    a: 'Longer than a website, because I have to satisfy two stores and build a back end. You get the finish date in writing with the price. At the end, store review adds a few days nobody controls.',
   },
   {
     q: 'What does it cost?',
-    a: 'One fee to build it, paid once before the work begins, then a monthly to host the back end, publish updates, and keep it on both stores. The App Store and Google Play charge their own yearly developer fees, which you pay them directly.',
+    a: 'You pay one fee to build it, before the work begins, then a monthly to host the back end, publish updates, and keep it on both stores. The App Store and Google Play charge their own yearly developer fees, which you pay them directly.',
   },
 ]
 
@@ -142,7 +142,7 @@ export default function MobileAppsView() {
       />
       <AppExample
         title="An app for the customers who keep coming back."
-        lead="For iPhone and Android. Booking, ordering, loyalty, or the tool your crew carries on the job. Built alongside the site, wired to it, and priced in writing before any work starts."
+        lead="For iPhone and Android: booking, ordering, loyalty, or the tool your crew carries on the job. I build it alongside your site, connect the two, and price it in writing before any work starts."
         actions={<ServiceActions />}
         uses={USES}
       />

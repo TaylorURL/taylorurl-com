@@ -9,7 +9,7 @@ export const INDUSTRY_GROUPS = [
     name: 'Home and Property',
     picture: 'southeast-arbor-care',
     summary:
-      'Work that arrives at an address. Everything turns on whether the site says where you go and takes a request with enough in it to price.',
+      'Work that happens at the customer’s address. The site has to say where you go and take a request with enough in it to price.',
     trades: [
       'plumbing',
       'hvac',
@@ -26,28 +26,28 @@ export const INDUSTRY_GROUPS = [
     id: 'automotive-industrial',
     name: 'Automotive and Industrial',
     summary:
-      'Shops, yards, and fleets. Pricing and capability in the open, with fleet accounts handled apart from walk-ins.',
+      'Shops, yards, and fleets. Pricing and capability are in the open, and fleet accounts are handled apart from walk-ins.',
     trades: ['auto-repair', 'towing', 'marine-services', 'printing'],
   },
   {
     id: 'personal-services',
     name: 'Personal Services',
     summary:
-      'Appointment businesses. A chair or a slot booked from a phone at any hour, with the price list and the hours stated before anyone calls.',
+      'Appointment businesses. Customers book a chair or a slot from a phone at any hour, and can see the prices and hours before they call.',
     trades: ['barber-shop', 'hair-salon', 'fitness', 'dentist', 'chiropractor'],
   },
   {
     id: 'professional-services',
     name: 'Professional Services',
     summary:
-      'Practices judged on credibility before contact. Each area of work on its own page, and inquiries screened before they reach the desk.',
+      'Practices people judge before they get in touch. Each area of work gets its own page, and inquiries are screened before they reach the desk.',
     trades: ['law-firm', 'accounting', 'real-estate'],
   },
   {
     id: 'food-hospitality',
     name: 'Food and Hospitality',
     summary:
-      'A menu that is current on a phone, ordering and delivery links that go straight through, and a table held without a phone call.',
+      'A menu that stays current on a phone, ordering and delivery links that go straight through, and a table held without a phone call.',
     trades: ['restaurant'],
   },
 ]

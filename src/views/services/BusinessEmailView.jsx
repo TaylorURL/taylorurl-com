@@ -21,27 +21,27 @@ const FACTS = [
 const COVERS = [
   {
     title: 'Your own address',
-    body: 'Mail at yourbusiness.com, on the same domain as the website, so the two read as one business.',
+    body: 'Email at yourbusiness.com, on the same domain as your website, so both look like one business.',
   },
   {
     title: 'Mailboxes for your team',
-    body: 'One for the shop and one for each person, created and handed over working.',
+    body: 'I set up one for the shop and one for each person, and hand them over working.',
   },
   {
     title: 'Forwarding and aliases',
-    body: 'Sales, service, and billing addresses all landing wherever they should land.',
+    body: 'Sales, service, and billing addresses each go to whoever should get them.',
   },
   {
     title: 'Records set right',
-    body: 'SPF, DKIM, and DMARC in place, which is what keeps your mail out of a customer’s junk folder.',
+    body: 'I put SPF, DKIM, and DMARC in place. They keep your mail out of a customer’s junk folder.',
   },
   {
     title: 'Signed in everywhere',
-    body: 'Phones, tablets, and desktop mail programs, each one sending and receiving before it is handed back.',
+    body: 'I set up your phones, tablets, and desktop mail programs, and check that each one sends and receives before I hand it back.',
   },
   {
     title: 'Moved across',
-    body: 'Old mail, contacts, and calendars carried over from whatever runs it today.',
+    body: 'I carry over your old mail, contacts, and calendars from whatever you use now.',
   },
 ]
 
@@ -49,20 +49,20 @@ const PROVIDERS = [
   {
     title: 'Google Workspace',
     logo: 'google',
-    body: 'Set up, licensed, and migrated directly, with Gmail, Drive, and Calendar on your own domain.',
+    body: 'I set it up, license it, and move your mail over directly, with Gmail, Drive, and Calendar on your own domain.',
   },
   {
     title: 'Microsoft 365',
     logo: 'microsoft',
-    body: 'Set up, licensed, and migrated directly, with Outlook, OneDrive, and Teams on your own domain.',
+    body: 'I set it up, license it, and move your mail over directly, with Outlook, OneDrive, and Teams on your own domain.',
   },
   {
     title: 'Any other provider',
-    body: 'GoDaddy, Yahoo, an old host’s mail server, or whatever the last person set up. It moves the same way.',
+    body: 'GoDaddy, Yahoo, an old host’s mail server, or whatever the last person set up. I move it the same way.',
   },
   {
     title: 'Nothing set up yet',
-    body: 'A clean set of mailboxes on the domain, with the free account left running until you are ready.',
+    body: 'I set up a clean set of mailboxes on your domain and leave the free account running until you’re ready.',
   },
 ]
 
@@ -71,7 +71,7 @@ const SECTIONS = [{ id: 'providers', title: 'Where your email lives now', items:
 const QUESTIONS = [
   {
     q: 'How long does it take?',
-    a: 'Set up before the site goes live, with the move run on a date you pick so nothing lands in a mailbox nobody is watching.',
+    a: 'I set it up before the site goes live and run the move on a date you pick, so nothing lands in a mailbox nobody is watching.',
   },
   {
     q: 'What does it cost to run?',
@@ -108,8 +108,8 @@ export default function BusinessEmailView() {
         ]}
       />
       <AddressExample
-        title="Mail that reads as the business."
-        lead="An address at your own domain instead of yourbusiness@gmail.com, with mailboxes, forwarding, aliases, and the move off whatever runs it today."
+        title="Email that comes from your business."
+        lead="Get an address at your own domain instead of yourbusiness@gmail.com. I set up the mailboxes, forwarding, and aliases, and move you off whatever you use today."
         actions={<ServiceActions />}
       />
       <StudioServiceLanding

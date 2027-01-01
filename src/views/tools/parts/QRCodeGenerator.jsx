@@ -124,7 +124,7 @@ const PRESETS = [
 const NOTES = [
   {
     title: 'Scan it off your own screen before you print a thousand.',
-    body: 'A code that fails does so for a reason worth finding now: too small on the page, too little contrast against what it is printed on, or an address that was mistyped.',
+    body: 'If a code is going to fail, find out now. It may be too small on the page, have too little contrast with what it’s printed on, or point at a mistyped address.',
   },
   {
     title: 'Medium damage recovery is right for most codes.',
@@ -136,7 +136,7 @@ const NOTES = [
   },
   {
     title: 'Nothing leaves this page.',
-    body: 'The code is drawn in your browser. What it points at is never sent anywhere, and the file is yours to keep, with no watermark and nothing to sign up for.',
+    body: 'Your browser draws the code. What it points at is never sent anywhere. The file is yours to keep, with no watermark and nothing to sign up for.',
   },
 ]
 

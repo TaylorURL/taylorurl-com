@@ -21,11 +21,11 @@ const FACTS = [
 const COVERS = [
   {
     title: 'Pages built to be found',
-    body: 'Titles, descriptions, headings, and clean addresses set on every page while it is being built.',
+    body: 'I set titles, descriptions, headings, and clean addresses on every page while I build it.',
   },
   {
     title: 'Local search',
-    body: 'Where you are and what you cover, stated on the site: address, hours, phone, and the towns you actually work in.',
+    body: 'The site says where you are and what you cover: address, hours, phone, and the towns you actually work in.',
   },
   {
     title: 'Structured data',
@@ -33,30 +33,30 @@ const COVERS = [
   },
   {
     title: 'Speed',
-    body: 'Pages that open quickly on a phone on mobile data. A slow page loses the reader before it can lose the ranking.',
+    body: 'Your pages open quickly on a phone on mobile data. A slow page loses the reader before it can lose the ranking.',
   },
   {
     title: 'Written for what people type',
-    body: 'Copy in the words customers search with, not the words the trade uses in-house.',
+    body: 'I write in the words customers search with, even when the trade uses different ones.',
   },
   {
     title: 'Kept up',
-    body: 'Worked on month after month, with the results deciding what changes on the site.',
+    body: 'I work on it month after month, and the results decide what I change on the site.',
   },
 ]
 
 const LOCAL = [
   {
-    title: 'Named, not implied',
-    body: 'Every town you work in is written on the site, so a search from that town has something to match.',
+    title: 'Your towns, by name',
+    body: 'The site names every town you work in, so a search from that town has something to match.',
   },
   {
     title: 'The same details everywhere',
-    body: 'Name, address, and phone number written the same way on the site as they read on your map listing.',
+    body: 'Your name, address, and phone number are written the same way on the site as on your map listing.',
   },
   {
     title: 'Questions people ask',
-    body: 'What a customer types before they call, answered on the page they land on.',
+    body: 'Customers type questions before they call. I answer them on the page they land on.',
   },
 ]
 
@@ -64,17 +64,17 @@ const SECTIONS = [{ id: 'local', title: 'Found by the people nearest you', items
 
 const EXAMPLE = {
   host: 'ccscaleservices.com',
-  line: 'Calibration, repair, and a parts counter for industrial weighing equipment, out of a family-owned shop in Huffman. Every part carries a page of its own, so a search for a failed load cell lands on the thing itself.',
+  line: 'Calibration, repair, and a parts counter for industrial weighing equipment, out of a family-owned shop in Huffman. Every part has its own page, so someone searching for a failed load cell lands on that part.',
 }
 
 const QUESTIONS = [
   {
     q: 'How long does it take?',
-    a: 'Search moves over months, not days. The work starts the day the site goes live and carries on every month after it.',
+    a: 'Search takes months to move. I start the day the site goes live and keep at it every month after.',
   },
   {
     q: 'What does it cost?',
-    a: 'Nothing on top. It sits inside the monthly, beside hosting, monitoring, backups, and changes.',
+    a: 'Nothing on top. It’s included in the monthly, along with hosting, monitoring, backups, and changes.',
   },
   {
     q: 'Which towns does the work reach?',
@@ -112,7 +112,7 @@ export default function ServiceSEOView() {
       />
       <SearchExample
         title="Found on Google, and I keep at it every month."
-        lead="The search work sits inside the monthly fee that keeps the site running. There is no separate SEO bill, and no promise about where you land."
+        lead="The search work is part of the monthly fee that keeps the site running. There’s no separate SEO bill, and I don’t promise where you’ll land."
         actions={<ServiceActions />}
       />
       <StudioServiceLanding

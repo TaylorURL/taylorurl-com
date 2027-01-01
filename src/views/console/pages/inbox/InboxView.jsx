@@ -406,7 +406,7 @@ export default function InboxView() {
               </ul>
               {data && !data.complete && (
                 <p className="px-2 text-[15px] text-paper-soft">
-                  The newest people only. The oldest are past what one read carries.
+                  Showing the newest people only. Older ones don’t fit in one read.
                 </p>
               )}
             </>

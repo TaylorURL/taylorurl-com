@@ -8,12 +8,12 @@ const LINES = [
   {
     slug: 'new-website',
     name: 'Custom Website Design',
-    summary: 'Designed around your business, not a template.',
+    summary: 'Designed from scratch around your business.',
   },
   {
     slug: 'redesign',
     name: 'Website Redesign',
-    summary: 'A site that stopped bringing work in, rebuilt from the frame up.',
+    summary: 'If your site stopped bringing in work, I rebuild it from the ground up.',
   },
 ]
 
@@ -21,27 +21,28 @@ const INCLUDED = [
   {
     slug: 'online-tools',
     name: 'Booking and Online Ordering',
-    summary: 'Appointments, orders, and payment taken on the site. Part of the build.',
+    summary: 'Take appointments, orders, and payment on your site. It’s part of the build.',
   },
   {
     slug: 'business-email',
     name: 'Company Email',
-    summary: 'Mail at your own domain, set up with the site. The provider bills the mailboxes.',
+    summary:
+      'Email at your own domain, set up with the site. The provider bills you for the mailboxes.',
   },
   {
     slug: 'ad-tracking',
     name: 'Ad Tracking Setup',
-    summary: 'The Meta Pixel, Google Ads tag, and analytics, installed with the site.',
+    summary: 'I install the Meta Pixel, Google Ads tag, and analytics with the site.',
   },
   {
     slug: 'seo',
     name: 'SEO and Google Rankings',
-    summary: 'Search work every month, inside the monthly rather than billed on top.',
+    summary: 'I work on your search results every month, and it’s included in the monthly.',
   },
   {
     slug: 'care',
     name: 'Hosting and Care',
-    summary: 'Hosting, security, backups, and changes any time, all inside the monthly.',
+    summary: 'Hosting, security, backups, and changes any time, all included in the monthly.',
   },
 ]
 
@@ -49,7 +50,7 @@ const SOFTWARE = [
   {
     slug: 'mobile-apps',
     name: 'Mobile Apps',
-    summary: 'An app on both stores, quoted as a project of its own.',
+    summary: 'An app on both stores, quoted as its own project.',
   },
   {
     slug: 'desktop-apps',
@@ -59,13 +60,13 @@ const SOFTWARE = [
   {
     slug: 'automation',
     name: 'Business Automation',
-    summary: 'The work you still do by hand, done by software instead.',
+    summary: 'Software that does the work you still do by hand.',
   },
   {
     slug: 'ai-integration',
     name: 'AI Integration',
     summary:
-      'AI set up around your business to manage email or take repetitive work off your team.',
+      'I set up AI around your business to manage email or take repetitive work off your team.',
   },
 ]
 

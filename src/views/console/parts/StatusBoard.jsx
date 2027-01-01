@@ -235,7 +235,7 @@ export function StatusBoard({ feed, scope }) {
       <ConsolePage>
         <Panel title="The Status Feed Is Not Answering" color="yellow">
           <p className="max-w-[40rem] text-[18px]">
-            Nothing is known about the sites until it does. This page keeps retrying on its own.
+            There’s no word on the sites until it does. This page keeps trying on its own.
           </p>
         </Panel>
       </ConsolePage>

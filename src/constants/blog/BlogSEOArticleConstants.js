@@ -13,12 +13,12 @@ export const BLOG_SEO_ARTICLES = [
       },
       {
         type: 'p',
-        text: "The second names the towns listed on Dickinson Bayou Fleeting's site. They run coastal barge fleeting, marine services, and long-term waterfront dock leasing on Galveston Bay, the Houston Ship Channel, and the upper Texas Gulf Coast. Those town names are not decoration and they are not keyword stuffing. They are the words a dispatcher types when he needs a yard, and the page says them because the yard works there.",
+        text: "The second names the towns listed on Dickinson Bayou Fleeting's site. They run coastal barge fleeting, marine services, and long-term waterfront dock leasing on Galveston Bay, the Houston Ship Channel, and the upper Texas Gulf Coast. Those town names are the words a dispatcher types when they need a yard, and the page says them because the yard works there.",
       },
       { type: 'h2', text: 'What Does Google Weigh in a Local Search?' },
       {
         type: 'p',
-        text: 'When somebody in Baytown searches "AC repair near me," Google is not choosing between everybody. It picks from businesses near them, and it decides using four things: your Google Business Profile, your website, your reviews, and whether your name, address, and phone number say the same thing everywhere they appear. Not one of those costs money.',
+        text: 'When somebody in Baytown searches "AC repair near me," Google picks from businesses near them, and it decides using four things: your Google Business Profile, your website, your reviews, and whether your name, address, and phone number say the same thing everywhere they appear. Not one of those costs money.',
       },
       { type: 'h2', text: 'Have You Claimed Your Google Business Profile?' },
       {
@@ -28,7 +28,7 @@ export const BLOG_SEO_ARTICLES = [
       { type: 'h2', text: 'Should Each Town Have Its Own Page?' },
       {
         type: 'p',
-        text: 'Dylan Jordan is a RE/MAX Excellence agent in Dayton, working Liberty County and the towns around it. His listing site groups homes by area rather than by a radius drawn on a map, with Dayton and seven towns either side of it each carrying a page of its own. A search that starts with a place name lands on the page about that place, which is the only outcome the searcher wanted.',
+        text: 'Dylan Jordan is a RE/MAX Excellence agent in Dayton, working Liberty County and the towns around it. His listing site groups homes by area, with Dayton and seven towns either side of it each carrying a page of its own. A search that starts with a place name lands on the page about that place, which is the only outcome the searcher wanted.',
       },
       {
         type: 'p',
@@ -46,7 +46,7 @@ export const BLOG_SEO_ARTICLES = [
       { type: 'h2', text: 'What Does the Website Have to Say?' },
       {
         type: 'p',
-        text: 'Your profile points at your website, and the website has to back it up. Name the services in the words customers use, name the towns, keep the phone number identical to the one on the profile, and give the site a structure somebody could walk through without a map. That is most of local SEO. None of it is a trick, and all of it is sitting there unclaimed.',
+        text: 'Your profile points at your website, and the website has to back it up. Name the services in the words customers use, name the towns, keep the phone number identical to the one on the profile, and give the site a structure somebody could walk through without a map. That is most of local SEO.',
       },
     ],
   },
@@ -129,7 +129,7 @@ export const BLOG_SEO_ARTICLES = [
       { type: 'h2', text: 'Why Do Readers Call?' },
       {
         type: 'p',
-        text: 'Because a helpful article earns trust before a word is spoken. By the time someone finds your post, reads it, and picks up the phone, they are not shopping around. They are calling the person who already helped them.',
+        text: 'Because a helpful article earns trust before a word is spoken. By the time someone finds your post, reads it, and picks up the phone, they are calling the person who already helped them.',
       },
       { type: 'h2', text: 'How Often Should You Post?' },
       {
@@ -162,7 +162,7 @@ export const BLOG_SEO_ARTICLES = [
       },
       {
         type: 'p',
-        text: 'That does not mean 200 pages. It means that if they have 30 useful pages and you have five, the gap is the problem, and the way to close it is a page per service and answers to the questions customers ask.',
+        text: "You don't need 200 pages. If they have 30 useful pages and you have five, the gap is the problem, and the way to close it is a page per service and answers to the questions customers ask.",
       },
       { type: 'h2', text: 'Do They Have More Reviews?' },
       {
@@ -205,12 +205,12 @@ export const BLOG_SEO_ARTICLES = [
       { type: 'h2', text: 'When Should You Ask?' },
       {
         type: 'p',
-        text: "Timing is everything. Ask right after you've delivered a great result: right after a project wraps up, right after a happy customer compliments your work. Send a short text or email with a direct link to your Google review page. Don't write them a novel. Just say something like, \"Hey, glad you're happy with the work. If you have a sec, a Google review would mean a lot.\" That's it.",
+        text: "Ask right after you've delivered a great result: right after a project wraps up, right after a happy customer compliments your work. Send a short text or email with a direct link to your Google review page. Don't write them a novel. Just say something like, \"Hey, glad you're happy with the work. If you have a sec, a Google review would mean a lot.\"",
       },
       { type: 'h2', text: 'How Do You Make It Easy?' },
       {
         type: 'p',
-        text: "People don't leave reviews when they have to hunt for the page. Give them a direct link that takes them straight to the review box. You can generate this link from your Google Business Profile. Put it in your email signature, print it on a card, add a QR code at the register. Remove every possible barrier.",
+        text: "People don't leave reviews when they have to hunt for the page. Give them a direct link that takes them straight to the review box. You can generate this link from your Google Business Profile. Put it in your email signature, print it on a card, add a QR code at the register.",
       },
       {
         type: 'p',
@@ -228,21 +228,21 @@ export const BLOG_SEO_ARTICLES = [
     content: [
       {
         type: 'p',
-        text: 'Schema markup is a block of code that tells Google what a page is about instead of leaving it to guess. Somebody types "load cell replacement" into a phone with a scale reading wrong behind them. They are not searching for a company. They are searching for a part, and the page that wins is the one Google can tell is about that part.',
+        text: 'Schema markup is a block of code that tells Google what a page is about instead of leaving it to guess. Somebody types "load cell replacement" into a phone with a scale reading wrong behind them. They are searching for a part, and the page that wins is the one Google can tell is about that part.',
       },
       {
         type: 'p',
-        text: 'Compound Industrial Scale Services in Huffman keeps a parts counter alongside its calibration and repair work: load cells, indicators and displays, junction boxes and cable, printers and supplies, test weights, and mounting hardware. Each entry in that catalog carries structured data describing what it is, so Google is told rather than left to work it out. Almost nobody in the trades has that, which is the whole opening.',
+        text: 'Compound Industrial Scale Services in Huffman keeps a parts counter alongside its calibration and repair work: load cells, indicators and displays, junction boxes and cable, printers and supplies, test weights, and mounting hardware. Each entry in that catalog carries structured data describing what it is, so Google does not have to work it out. Almost nobody in the trades has that, and that is your opening.',
       },
       { type: 'h2', text: 'What Is Structured Data?' },
       {
         type: 'p',
-        text: "Structured data is a small block of code sitting on the page that labels the page's facts in a format search engines read directly. Instead of letting Google infer that a line of text happens to be your address, you tell it plainly: this is the address, this is the phone number, these are the opening hours, this is the price. Handing somebody a form already filled in, rather than a paragraph and a pen.",
+        text: "Structured data is a small block of code sitting on the page that labels the page's facts in a format search engines read directly. Instead of letting Google infer that a line of text happens to be your address, you tell it plainly: this is the address, this is the phone number, these are the opening hours, this is the price. It is like handing somebody a form already filled in.",
       },
       { type: 'h2', text: 'What Does Schema Markup Get You?' },
       {
         type: 'p',
-        text: 'Star ratings under a result. Opening hours inside the result itself. Prices, availability, question and answer dropdowns. Those are things a listing with structured data can show and a listing without it cannot, and when both are on the same screen they are the reason one of them gets the click.',
+        text: 'Star ratings under a result, opening hours inside the result itself, prices, availability, and question and answer dropdowns. A listing with structured data can show those and a listing without it cannot. When both are on the same screen, they are the reason one of them gets the click.',
       },
       { type: 'h2', text: 'Which Types Matter for a Local Business?' },
       {
@@ -256,12 +256,12 @@ export const BLOG_SEO_ARTICLES = [
       },
       {
         type: 'p',
-        text: "Dylan Jordan's listing site is built the other way round. The build writes the sitemap, compiles the site, and then renders every route out to finished HTML, so a crawler is handed real markup on the first request instead of a placeholder. Get that part wrong and the structured data underneath it is decoration.",
+        text: "Dylan Jordan's listing site is built the other way round. The build writes the sitemap, compiles the site, and then renders every route out to finished HTML, so a crawler is handed real markup on the first request instead of a placeholder. Get that part wrong and the structured data underneath it does nothing.",
       },
       { type: 'h2', text: 'How Do You Add It?' },
       {
         type: 'p',
-        text: "Google's Structured Data Markup Helper will generate the code, or your developer writes it directly, which is faster and cleaner. Either way, run the finished page through Google's Rich Results Test before calling it done. Markup with a typo in it is markup Google quietly ignores, and nothing on the page will tell you.",
+        text: "Google's Structured Data Markup Helper will generate the code, or your developer writes it directly, which is faster and cleaner. Either way, run the finished page through Google's Rich Results Test before calling it done. Google ignores markup with a typo in it, and nothing on the page will tell you.",
       },
     ],
   },

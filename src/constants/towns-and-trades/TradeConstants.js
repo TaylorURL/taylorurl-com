@@ -122,7 +122,7 @@ export const TRADES = [
     who: 'a hair salon',
     mark: Sparkles,
     needs: [
-      'Booking by stylist, not just by time slot',
+      'Booking by stylist as well as time slot',
       'Color, cut, and treatment pricing in one list',
       'A gallery that shows the work leaving the chair',
       'A deposit taken when a long appointment is booked',
@@ -150,7 +150,7 @@ export const TRADES = [
     needs: [
       'The emergency number above everything else on the page',
       'Service areas named town by town',
-      'Photographs of finished jobs instead of stock images',
+      'Photographs of your own finished jobs',
       'A quote request that arrives with the address on it',
     ],
     tools: ['serviceTitan', 'housecallPro', 'jobber', 'quickBooks'],
@@ -202,7 +202,7 @@ export const TRADES = [
     needs: [
       'Wood, iron, and chain link priced by the foot',
       'A gallery sorted by style and height',
-      'Measurements collected on a form instead of a call',
+      'Measurements collected on a form',
       'Lead times stated so nobody has to ask',
     ],
     tools: ['jobNimbus', 'accuLynx', 'buildertrend', 'jobber'],
@@ -385,7 +385,7 @@ export const TRADES = [
       'Fleet, dock, and service capability laid out in full',
       'Terminal and harbor locations mapped',
       'Dispatch reachable around the clock',
-      'Credentials and certifications where they are looked for',
+      'Credentials and certifications where buyers look for them',
     ],
     tools: ['quickBooks', 'customIntegration'],
   },

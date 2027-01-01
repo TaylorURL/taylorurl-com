@@ -48,7 +48,7 @@ const TOOL_MARKS = {
 const SPEED_CHECK_ENTRY = {
   to: '/speed-check',
   label: 'Website Speed Check',
-  summary: 'Google measures your page on a phone and this shows what came back.',
+  summary: 'See what Google measures when it opens your page on a phone.',
   mark: MarkCurve,
 }
 
@@ -164,13 +164,13 @@ const STUDIO_NAV_GROUPS = [
       {
         to: '/industries',
         label: 'Industries',
-        summary: 'What the site has to do for your trade, a page per trade.',
+        summary: 'What the site has to do for your trade, with a page for each one.',
         mark: MarkTrade,
       },
       {
         to: '/areas',
         label: 'Service Areas',
-        summary: 'Baytown, Houston, and the towns around them, a page each.',
+        summary: 'Baytown, Houston, and the towns around them, with a page for each.',
         mark: MarkArea,
       },
     ],
@@ -195,13 +195,13 @@ const STUDIO_NAV_GROUPS = [
       {
         href: FACEBOOK_URL,
         label: 'Follow Along',
-        summary: 'What is being built, posted as it goes live.',
+        summary: 'What I’m building, posted as it goes live.',
         mark: MarkFacebook,
       },
       {
         href: INSTAGRAM_URL,
         label: 'See the Builds',
-        summary: 'The same work in pictures, a site at a time.',
+        summary: 'The same work in pictures, one site at a time.',
         mark: MarkInstagram,
       },
     ],
@@ -230,13 +230,13 @@ const STUDIO_NAV_GROUPS = [
       {
         to: '/live',
         label: 'Ask the Assistant',
-        summary: 'A question about the work answered at whatever hour you thought of it.',
+        summary: 'Ask a question about the work at any hour.',
         mark: MarkNow,
       },
       {
         to: '/contact',
         label: 'Get in Touch',
-        summary: 'Say what the business needs. You usually get a reply within the hour.',
+        summary: 'Tell me what the business needs. I usually reply within the hour.',
         mark: MarkTalk,
       },
     ],

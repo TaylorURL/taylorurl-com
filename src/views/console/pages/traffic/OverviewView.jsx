@@ -114,7 +114,7 @@ function TwelveWeeks({ weeks, loading, failed }) {
       ) : (
         <p className="console-none">
           {failed
-            ? 'The twelve weeks did not arrive. They are asked for again in a few seconds.'
+            ? 'The twelve weeks did not arrive. Trying again in a few seconds.'
             : 'Nobody has opened a page in the last twelve weeks.'}
         </p>
       )}
@@ -299,7 +299,7 @@ export default function OverviewView() {
       <>
         {head}
         <SectionNotice title="The Visitor Numbers Are Not Answering">
-          They are asked for again every few seconds, and come back here on their own.
+          Trying again every few seconds. They’ll come back here on their own.
         </SectionNotice>
         <ConsolePage>
           {!(live.error && !live.data) && <OnNow />}
