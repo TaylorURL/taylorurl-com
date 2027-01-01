@@ -1,17 +1,12 @@
-.tu-me-top {
-  display: grid;
-  gap: 32px 64px;
-}
 .tu-me-top .tu-lead {
+  max-width: 34em;
   margin-top: 16px;
 }
 .tu-me-top .tu-acts {
   margin-top: 20px;
 }
-.tu-me-top img {
-  display: block;
-  width: 100%;
-  height: auto;
+.tu-me-help .tu-rows {
+  margin-top: 24px;
 }
 .tu-me {
   padding-block: 0;
@@ -29,24 +24,31 @@
   gap: 1em;
   max-width: 38em;
 }
-.tu-me-story {
-  max-width: 30em;
-  font-size: clamp(20px, 1.7vw, 24px);
-  font-weight: 500;
-  line-height: 1.4;
+.tu-me-person {
+  display: grid;
+  gap: 32px 64px;
+}
+.tu-me-person p {
+  max-width: 34em;
+  margin-top: 16px;
+}
+.tu-me-person img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 @media (min-width: 900px) {
-  .tu-me-top {
-    grid-template-columns: 5fr 640px;
-    align-items: center;
-  }
   .tu-me section {
     grid-template-columns: 5fr 7fr;
     padding-block: 56px;
   }
+  .tu-me-person {
+    grid-template-columns: 1fr 520px;
+    align-items: center;
+  }
 }
 @media (min-width: 900px) and (max-width: 1239px) {
-  .tu-me-top {
+  .tu-me-person {
     grid-template-columns: 1fr 1fr;
   }
 }

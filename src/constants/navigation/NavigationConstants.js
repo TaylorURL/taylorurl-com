@@ -152,7 +152,7 @@ const STUDIO_NAV_GROUPS = [
       {
         to: '/about',
         label: 'About Trenton',
-        summary: 'How TaylorURL started, how I work, and how to reach me.',
+        summary: 'What I can do for your business, and how to reach me.',
         mark: MarkSquare,
       },
       {
