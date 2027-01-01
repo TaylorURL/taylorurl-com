@@ -15,7 +15,7 @@ export default function RegisterScene({ title, children }) {
         <img
           src={registerStillSrc('hero-speedway', SMALL)}
           srcSet={`${registerStillSrc('hero-speedway', SMALL)} ${SMALL}w, ${registerStillSrc('hero-speedway', LARGE)} ${LARGE}w`}
-          sizes="(min-width: 900px) 780px, 100vw"
+          sizes="(min-width: 900px) 780px, 90vw"
           alt=""
           width="700"
           height="640"

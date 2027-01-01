@@ -10,7 +10,7 @@ import { portfolioPreviewSrc } from '../../src/utils/portfolio/PortfolioUtility.
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '../..')
 const PUBLIC_DIR = resolve(ROOT, 'public')
-const DEVICES = ['desktop', 'desktop-2x', 'phone']
+const DEVICES = ['desktop', 'desktop-2x', 'desktop-small', 'phone']
 
 // Every folder that holds captures, with the file type in each, so removed entries leave nothing.
 const CAPTURE_DIRS = [{ dir: 'portfolio', ext: '.webp' }]

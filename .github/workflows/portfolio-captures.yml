@@ -57,7 +57,7 @@ jobs:
             echo "Every preview still matches its live site."
             exit 0
           fi
-          moved=$(git diff --name-only -- public/portfolio ':!public/portfolio/*-2x.webp' | wc -l | tr -d ' ')
+          moved=$(git diff --name-only -- public/portfolio ':!public/portfolio/*-2x.webp' ':!public/portfolio/*-small.webp' | wc -l | tr -d ' ')
           previews="previews"
           if [ "$moved" -eq 1 ]; then previews="preview"; fi
           # The commit and the pull request carry the same text, because the
