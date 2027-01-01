@@ -25,12 +25,15 @@ Pages and forms run locally with no setup. Functions in `api/` need server-side 
 
 ## Design
 
-- taylorurl.com's look, console included, is in `src/styles/taylorurl.css` with a `tu-` prefix; parts are in `src/components/site/`. taylor.website keeps `src/styles/site.css` and `taylorwebsite.css`, and a studio change must leave its pages pixel for pixel the same.
+- taylorurl.com's look is in `src/styles/taylorurl.css` with a `tu-` prefix; parts are in `src/components/site/`. The console has its own, described below. taylor.website keeps `src/styles/site.css` and `taylorwebsite.css`, and a studio change must leave its pages pixel for pixel the same.
 - It is written for owners with no time: lead with what brings in money, first person, plain words, no published studio prices.
-- White, pale and navy bands of left-aligned content within 1240px. Square corners, 1px rules, ruled rows instead of card grids. Page headings 56px (38 on a phone), sections 36 (28), closing 44 (32), body 17, nothing under 16 outside the console.
+- White, pale and navy bands of left-aligned content within 1240px. Square corners, 1px rules, ruled rows instead of card grids. Page headings 56px (38 on a phone), sections 36 (28), closing 44 (32), body 17, nothing under 16.
 - Yellow is a small marker on taylorurl.com only: the chosen price, the Paid key. taylor.website is blue on white.
 - The cash register is a three.js model in `src/models/register/`, drawn live over a still. After changing the model, a view or a price board row, run `npm run capture:register` to redraw the stills.
 - Show another company's logo wherever its name is the source or the destination, with `BrandLogo` from `src/components/marks/`.
+- The console is colour blocks: Geist, 26px corners, no borders or shadows, one huge number a block, white ground. Tokens are the `[data-theme='console']` block in `src/styles/index.css`, classes are `console-*` in `src/styles/console.css`, parts are in `src/components/console/`.
+- Put a console colour on with `data-color` (the `color` prop of `Panel`), which also flips the ink on it. Blue leads and holds forms, green is money in or healthy, yellow needs somebody, red is down, navy is the rail and the quiet extra, pale is everything else.
+- Console lists are rounded rows, never tables. Picking a row opens a blue panel beside it, or over the list on a phone. Yellow is the one main button, navy the second.
 
 ## Chat assistant
 
