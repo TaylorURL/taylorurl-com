@@ -11,15 +11,12 @@ import { useMFA } from '@hooks/sessions/useMFA'
 import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { isValidEmail } from '@utils/forms/ValidationUtility'
-import { Area } from '../../../../components/console/Area'
 import { Badge } from '../../../../components/console/Badge'
-import { Board } from '../../../../components/console/Board'
 import { ConsolePage } from '../../../../components/console/ConsolePage'
 import { Metric } from '../../../../components/console/Metric'
 import { Panel } from '../../../../components/console/Panel'
-import { PanelBody } from '../../../../components/console/PanelBody'
-import { PanelFoot } from '../../../../components/console/PanelFoot'
-import { ViewNav } from '../../../../components/console/ViewNav'
+import { PageHead } from '../../../../components/console/PageHead'
+import { PillTabs } from '../../../../components/console/PillTabs'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
 import { SettingsConfirm } from '../../parts/SettingsConfirm'
 import { SettingsTextField } from '../../parts/SettingsTextField'
@@ -28,14 +25,6 @@ import { ZONE } from '@lib/utils/time/ZoneUtility.js'
 
 // Supabase's minimum, checked here so the form fails before the server does.
 const MIN_PASSWORD = 6
-
-// Rows are as tall as their cards and no taller, so a button stays near its field. The 0 floor
-// lets a card scroll inside itself on a short screen instead of being cut off.
-const ROW = 'minmax(0,max-content)'
-const HALVES = 'minmax(0,1fr) minmax(0,1fr)'
-// The two-factor card holds a QR code beside its secret, so it gets the wider share; equal shares
-// push the secret under the code at laptop width.
-const SIGNIN_COLS = 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr)'
 
 function at(stamp) {
   if (!stamp) return null
@@ -188,15 +177,15 @@ export default function SettingsView() {
   const [view, go] = useViewKey(SETTINGS_VIEWS)
 
   return (
-    <ConsolePage areas={['nav', 'board']} rows="auto minmax(0,1fr)">
-      <Area area="nav">
-        <ViewNav views={SETTINGS_VIEWS} current={view} onPick={go} label="Account views" />
-      </Area>
+    <>
+      <PageHead title="Settings">
+        <PillTabs views={SETTINGS_VIEWS} current={view} onPick={go} label="Account views" />
+      </PageHead>
 
       {view === 'profile' ? (
-        <Board area="board" areas={['profile account']} cols={HALVES} rows={ROW}>
-          <Panel title="Profile" aside="The name shown on this account" area="profile">
-            <PanelBody className="console-card-form">
+        <ConsolePage>
+          <Panel title="Profile" aside="The name shown on this account" span={6} color="blue">
+            <div className="console-form pb-1">
               <SettingsTextField
                 id="settings-name"
                 label="Display Name"
@@ -204,16 +193,21 @@ export default function SettingsView() {
                 onChange={setName}
                 autoComplete="name"
               />
-            </PanelBody>
-            <PanelFoot>
-              <button type="button" className="console-button" onClick={saveName} disabled={busy}>
+            </div>
+            <div className="console-actions">
+              <button
+                type="button"
+                className="console-button is-large"
+                onClick={saveName}
+                disabled={busy}
+              >
                 Save Name
               </button>
-            </PanelFoot>
+            </div>
           </Panel>
 
-          <Panel title="Account" area="account">
-            <PanelBody>
+          <Panel title="Account" span={6}>
+            <div>
               <dl>
                 <Metric label="Email Address" value={email || '—'} />
                 <Metric
@@ -226,15 +220,20 @@ export default function SettingsView() {
                 <Metric label="Member Since" value={day(session?.user?.created_at)} />
                 <Metric label="Last Signed In" value={moment(session?.user?.last_sign_in_at)} />
               </dl>
-            </PanelBody>
+            </div>
           </Panel>
-        </Board>
+        </ConsolePage>
       ) : null}
 
       {view === 'signin' ? (
-        <Board area="board" areas={['email password twofactor']} cols={SIGNIN_COLS} rows={ROW}>
-          <Panel title="Email Address" aside="The address this account signs in with" area="email">
-            <PanelBody className="console-card-form">
+        <ConsolePage>
+          <Panel
+            title="Email Address"
+            aside="The address this account signs in with"
+            span={6}
+            color="blue"
+          >
+            <div className="console-form pb-1">
               <p className="console-hint">
                 A change is confirmed from both addresses before it takes effect. Sign-in keeps
                 working on the old one until then.
@@ -247,16 +246,21 @@ export default function SettingsView() {
                 onChange={setNextEmail}
                 autoComplete="email"
               />
-            </PanelBody>
-            <PanelFoot>
-              <button type="button" className="console-button" onClick={saveEmail} disabled={busy}>
+            </div>
+            <div className="console-actions">
+              <button
+                type="button"
+                className="console-button is-large"
+                onClick={saveEmail}
+                disabled={busy}
+              >
                 Change Email
               </button>
-            </PanelFoot>
+            </div>
           </Panel>
 
-          <Panel title="Password" aside="What this account signs in with" area="password">
-            <PanelBody className="console-card-form">
+          <Panel title="Password" aside="What this account signs in with" span={6} color="blue">
+            <div className="console-form pb-1">
               <div className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-4">
                 <SettingsTextField
                   id="settings-password"
@@ -275,17 +279,17 @@ export default function SettingsView() {
                   autoComplete="new-password"
                 />
               </div>
-            </PanelBody>
-            <PanelFoot>
+            </div>
+            <div className="console-actions">
               <button
                 type="button"
-                className="console-button"
+                className="console-button is-large"
                 onClick={savePassword}
                 disabled={busy}
               >
                 Change Password
               </button>
-            </PanelFoot>
+            </div>
           </Panel>
 
           <SettingsTwoFactor
@@ -298,35 +302,31 @@ export default function SettingsView() {
             copyCodes={copyCodes}
             toast={toast}
           />
-        </Board>
+        </ConsolePage>
       ) : null}
 
       {view === 'sessions' ? (
-        <Board area="board" areas={['device everywhere']} cols={HALVES} rows={ROW}>
-          <Panel title="This Session" aside="Signed in on this device" area="device">
-            <PanelBody>
+        <ConsolePage>
+          <Panel title="This Session" aside="Signed in on this device" span={6}>
+            <div>
               <dl>
                 <Metric label="Signed In" value={moment(session?.user?.last_sign_in_at)} />
                 <Metric label="Expires" value={moment(session?.expires_at)} />
               </dl>
-              <div className="border-hair-paper border-t px-5 py-4">
-                <p className="console-label text-paper-faint">This Device</p>
-                <p className="mt-1.5 break-words text-[15px] text-paper-soft">{thisDevice()}</p>
+              <div className="border-t-2 border-[color:var(--console-rule)] py-3">
+                <p className="console-label">This Device</p>
+                <p className="break-words text-[16px] text-paper-soft">{thisDevice()}</p>
               </div>
-            </PanelBody>
+            </div>
           </Panel>
 
-          <Panel
-            title="All Sessions"
-            aside="Every device signed in as this account"
-            area="everywhere"
-          >
-            <PanelBody className="console-card-form">
+          <Panel title="All Sessions" aside="Every device signed in as this account" span={6}>
+            <div className="console-form pb-1">
               <p className="console-hint">
                 Signing out everywhere ends every session this account holds, on every device,
                 including this one.
               </p>
-            </PanelBody>
+            </div>
             {asking === 'sessions' ? (
               <SettingsConfirm
                 prompt="Every device signed in as this account is signed out, and each one has to sign in again."
@@ -336,7 +336,7 @@ export default function SettingsView() {
                 onConfirm={endEverySession}
               />
             ) : (
-              <PanelFoot>
+              <div className="console-actions">
                 <button
                   type="button"
                   className="console-danger"
@@ -345,18 +345,18 @@ export default function SettingsView() {
                 >
                   Sign Out Everywhere
                 </button>
-              </PanelFoot>
+              </div>
             )}
           </Panel>
-        </Board>
+        </ConsolePage>
       ) : null}
 
       {view === 'close' ? (
-        <Board area="board" areas={['close']} rows={ROW}>
-          <Panel title="Delete Account" aside="Permanent" area="close">
-            <PanelBody className="console-card-form">
+        <ConsolePage>
+          <Panel title="Delete Account" aside="Permanent">
+            <div className="console-form pb-1">
               <p className="console-hint">
-                Deleting the account removes the sign-in, the name on it, its two-factor factor, and
+                Deleting the account removes the sign-in, the name on it, its two-factor setup, and
                 its access to every site. The sites themselves and their figures stay. Nothing here
                 can be undone.
               </p>
@@ -374,7 +374,7 @@ export default function SettingsView() {
                   />
                 </>
               )}
-            </PanelBody>
+            </div>
             {asking === 'delete' ? (
               <SettingsConfirm
                 prompt="This closes the account and cannot be reversed."
@@ -388,7 +388,7 @@ export default function SettingsView() {
                 onConfirm={closeAccount}
               />
             ) : (
-              <PanelFoot>
+              <div className="console-actions">
                 <button
                   type="button"
                   className="console-danger"
@@ -397,11 +397,11 @@ export default function SettingsView() {
                 >
                   Delete Account
                 </button>
-              </PanelFoot>
+              </div>
             )}
           </Panel>
-        </Board>
+        </ConsolePage>
       ) : null}
-    </ConsolePage>
+    </>
   )
 }

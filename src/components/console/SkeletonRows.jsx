@@ -1,21 +1,10 @@
-import { ROW_HEIGHT } from '../../constants/console/ConsoleTokenConstants'
-
-/**
- * Placeholder table rows. `cols` is a count, or a list of cell classes for tables that hide
- * columns as the page narrows, so the placeholder matches the visible columns.
- */
-export function SkeletonRows({ cols, rows, height = ROW_HEIGHT.plain, lastHeight = height }) {
-  const cells = Array.isArray(cols) ? cols : Array.from({ length: cols }, () => '')
-  return Array.from({ length: rows }).map((_, row) => (
-    <tr key={row} style={{ height: row === rows - 1 ? lastHeight : height }} aria-hidden="true">
-      {cells.map((cell, at) => (
-        <td key={at} className={cell}>
-          <span
-            aria-hidden="true"
-            className="block h-3 w-full max-w-[9rem] animate-pulse bg-[color:var(--wash-accent)]"
-          />
-        </td>
+/** Placeholder rows, the height of the rows they stand in for. */
+export function SkeletonRows({ rows = 6, height = 66 }) {
+  return (
+    <ul className="console-rows" aria-hidden="true">
+      {Array.from({ length: rows }).map((_, row) => (
+        <li key={row} className="console-row is-waiting" style={{ minHeight: height }} />
       ))}
-    </tr>
-  ))
+    </ul>
+  )
 }

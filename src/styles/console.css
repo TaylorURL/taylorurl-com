@@ -1,40 +1,6 @@
-/* The console's own stylesheet, kept out of the site sheet so marketing pages don't load it. It is
-   the public site's price board turned to work: white boards ruled by 1px lines on the pale ground,
-   square corners, large tight figures. Every colour is a console-scope token. */
-
-/* The same faces site.css declares, so these screens never depend on that sheet being loaded. */
-@font-face {
-  font-family: 'Radio Canada Big';
-  src: url('/fonts/radio-canada-big-variable.woff2') format('woff2-variations');
-  font-weight: 400 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Radio Canada Fallback';
-  src:
-    local('Arial'),
-    local('Liberation Sans'),
-    url('/fonts/radio-canada-big-variable.woff2') format('woff2-variations');
-  font-display: swap;
-  font-weight: 400 550;
-  size-adjust: 99.68%;
-  ascent-override: 99.82%;
-  descent-override: 30.6%;
-  line-gap-override: 0%;
-}
-@font-face {
-  font-family: 'Radio Canada Fallback';
-  src:
-    local('Arial Bold'),
-    local('Liberation Sans Bold'),
-    url('/fonts/radio-canada-big-variable.woff2') format('woff2-variations');
-  font-display: swap;
-  font-weight: 551 700;
-  size-adjust: 94.55%;
-  ascent-override: 105.24%;
-  descent-override: 32.26%;
-  line-gap-override: 0%;
-}
+/* The console's own stylesheet, kept out of the site sheet so marketing pages don't load it. Solid
+   colour blocks hold the big answers, pale rounded rows hold every list, controls are pills, and the
+   form being edited is blue. Every colour is a console-scope token; `data-color` turns a block's. */
 
 /* ---- Ground and type ---- */
 
@@ -45,7 +11,8 @@
   font-family: var(--console-face);
   font-feature-settings: normal;
   font-size: 16px;
-  line-height: 1.5;
+  font-weight: 550;
+  line-height: 1.35;
 }
 
 .console-ground :is(h1, h2, h3) {
@@ -53,213 +20,357 @@
   font-feature-settings: normal;
 }
 
-/* Notices are drawn beside these screens, not inside them. */
-html:has([data-theme='console']) [data-ground='dark'] {
-  font-family: 'Radio Canada Big', 'Radio Canada Fallback', system-ui, sans-serif;
-}
-
 /* Strings a reader copies character by character. Figures stay in the page's face. */
 .console-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
-}
-
-.console-label {
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.45;
+  font-family: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, monospace;
+  font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .console-hint {
-  max-width: 34rem;
+  max-width: 36rem;
   color: var(--paper-ink-soft);
-  font-size: 15px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .console-none {
-  padding: 2.5rem 1.25rem;
+  padding: 2rem 1rem;
   color: var(--paper-ink-soft);
-  font-size: 15px;
+  font-size: 17px;
   text-align: center;
 }
 
-/* Colour and underline both: the text around it is already soft. */
-.console-link {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+/* A figure meant to be read from across the room. */
+.console-big {
+  --size: 72px;
+
+  font-size: min(var(--size), calc(150cqi / var(--room, 1)));
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 0.86;
+  white-space: nowrap;
 }
 
-.console-link:hover {
-  color: var(--accent-hi);
+/* The counts a comma joins lose the gap the tight setting takes from it. */
+.console-big i {
+  letter-spacing: 0;
+  font-style: normal;
 }
 
-/* ---- Controls: one height under a pointer, a finger's height on touch ---- */
+.console-big[data-size='xl'] {
+  --size: 150px;
+
+  line-height: 0.82;
+}
+
+.console-big[data-size='word'] {
+  font-size: 64px;
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+  white-space: normal;
+}
+
+.console-big[data-size='md'] {
+  --size: 46px;
+
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+@media (max-width: 1239px) {
+  .console-big[data-size='xl'] {
+    --size: 120px;
+  }
+
+  .console-big {
+    --size: 62px;
+  }
+}
+
+/* ---- Controls: pills, one height, a finger's height everywhere ---- */
 
 .console-button,
 .console-quiet,
+.console-dark,
 .console-danger,
-.console-select,
-.console-field {
-  min-height: 38px;
-  border: 1px solid transparent;
-  font-size: 15px;
-  line-height: 1.3;
-  touch-action: manipulation;
-}
-
-/* Repeated down a table, where a full-height one would set the row. */
-.console-quiet.is-small {
-  min-height: 32px;
-  padding-inline: 10px;
-}
-
-@media (pointer: coarse) {
-  .console-button,
-  .console-quiet,
-  .console-quiet.is-small,
-  .console-danger,
-  .console-select,
-  .console-field {
-    min-height: 44px;
-  }
-
-  /* Under 16px an iPhone zooms the page to the field. */
-  .console-select,
-  .console-field {
-    font-size: 16px;
-  }
-}
-
-.console-button,
-.console-quiet,
-.console-danger {
+.console-pill {
   display: inline-flex;
+  min-height: 46px;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 0 14px;
-  font-weight: 620;
+  gap: 8px;
+  padding: 0 20px;
+  border-radius: 99px;
+  font-size: 16px;
+  font-weight: 660;
+  line-height: 1.2;
+  touch-action: manipulation;
   white-space: nowrap;
   transition:
     background-color 150ms var(--ease-out-soft),
-    border-color 150ms var(--ease-out-soft),
     color 150ms var(--ease-out-soft);
 }
 
 .console-button {
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
+  background-color: var(--console-yellow);
+  color: var(--console-navy);
 }
 
 .console-button:hover:not(:disabled) {
-  background-color: var(--accent-fill-hi);
+  background-color: var(--console-yellow-hi);
 }
 
-.console-quiet {
-  border-color: var(--console-field-edge);
-  background-color: var(--console-card-bg);
-  color: var(--accent);
+.console-dark {
+  background-color: var(--console-navy);
+  color: var(--console-white);
 }
 
-.console-quiet:hover:not(:disabled) {
-  border-color: var(--accent);
-  background-color: var(--wash-paper);
+.console-dark:hover:not(:disabled) {
+  background-color: var(--console-rail-active);
 }
 
-.console-danger {
-  border-color: var(--danger);
-  background-color: var(--console-card-bg);
-  color: var(--danger);
-}
-
-.console-danger:hover:not(:disabled) {
-  background-color: var(--danger-wash);
-}
-
-:is(.console-button, .console-quiet, .console-danger, .console-select):disabled {
-  opacity: 0.55;
-}
-
-.console-select,
-.console-field {
-  padding: 6px 10px;
-  border-color: var(--console-field-edge);
-  background-color: var(--paper-field);
+.console-quiet,
+.console-pill {
+  background-color: var(--console-tile);
   color: var(--paper-ink);
 }
 
+:is(.console-quiet, .console-pill):hover:not(:disabled) {
+  background-color: var(--console-tile-hi);
+}
+
+/* On the white page a control at rest is the field's own pale blue. */
+.console-head .console-pill,
+.console-head .console-quiet {
+  background-color: var(--console-field);
+}
+
+:is(.console-head) :is(.console-pill, .console-quiet):hover:not(:disabled) {
+  background-color: var(--console-tile);
+}
+
+.console-pill:is([aria-pressed='true'], [aria-current='page']),
+.console-head .console-pill:is([aria-pressed='true'], [aria-current='page']) {
+  background-color: var(--console-navy);
+  color: var(--console-white);
+}
+
+.console-danger {
+  background-color: var(--console-red);
+  color: var(--console-white);
+}
+
+.console-danger:hover:not(:disabled) {
+  background-color: var(--danger);
+}
+
+[data-color='red'] .console-danger {
+  background-color: var(--console-white);
+  color: var(--console-red);
+}
+
+.is-large:is(.console-button, .console-quiet, .console-dark, .console-danger) {
+  min-height: 58px;
+  padding-inline: 24px;
+  font-size: 18px;
+  font-weight: 690;
+}
+
+.is-round:is(.console-quiet, .console-dark) {
+  width: 46px;
+  padding: 0;
+}
+
+:is(
+  .console-button,
+  .console-quiet,
+  .console-dark,
+  .console-danger,
+  .console-pill,
+  .console-select
+):disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* Yellow fades to olive over a colour, so an unready button there rests as a plain tile. */
+[data-color] .console-button:disabled {
+  background-color: var(--console-tile);
+  color: var(--paper-ink);
+  opacity: 1;
+}
+
+[data-color] :is(.console-quiet, .console-danger):disabled {
+  background-color: var(--console-tile);
+  color: var(--paper-ink-soft);
+  opacity: 1;
+}
+
+/* One choice out of a few, drawn as a single track. */
+.console-segmented {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 99px;
+  background-color: var(--console-track);
+}
+
+.console-segmented button {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 650;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+.console-segmented button[aria-pressed='true'] {
+  background-color: var(--console-white);
+  color: var(--console-navy);
+}
+
+@media (hover: hover) {
+  .console-segmented button:not([aria-pressed='true']):hover {
+    background-color: var(--console-tile);
+  }
+}
+
+@media (pointer: coarse) {
+  .console-segmented button {
+    min-height: 44px;
+  }
+}
+
+.console-label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 18px;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.console-select,
+.console-field,
+.console-search {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 17px;
+  border-radius: var(--r-control);
+  background-color: var(--console-field);
+  color: var(--console-navy);
+  font-size: 18px;
+  font-weight: 550;
+  line-height: 1.35;
+  touch-action: manipulation;
+}
+
+:is([data-color='blue'], [data-color='navy']) :is(.console-select, .console-field, .console-search),
+.console-card:not([data-color]) :is(.console-select, .console-field, .console-search) {
+  background-color: var(--console-white);
+}
+
 .console-select {
+  appearance: none;
+  padding-right: 44px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--console-navy) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--console-navy) 50%);
+  background-position:
+    right 24px center,
+    right 17px center;
+  background-repeat: no-repeat;
+  background-size:
+    7px 7px,
+    7px 7px;
   cursor: pointer;
   text-overflow: ellipsis;
 }
 
-.console-field {
+textarea.console-field {
+  padding-block: 14px;
+  line-height: 1.5;
+}
+
+.console-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 0;
+}
+
+.console-search svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.console-search input {
   width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  border: 0;
+  background-color: transparent !important;
+  outline: none;
 }
 
-.console-field::placeholder {
-  color: var(--paper-ink-faint);
-  opacity: 1;
+.console-ground .console-search input:focus-visible {
+  outline: none;
 }
 
-:is(.console-select, .console-field):hover {
-  border-color: var(--accent);
+:is(.console-field, .console-search input)::placeholder {
+  color: var(--console-navy);
+  opacity: 0.74;
 }
 
-.console-ground :is(a, button, select, input, textarea, [tabindex='0']):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+.console-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
 }
 
-/* On a blue button the ring has to leave the blue to be seen. */
-.console-ground :is(.console-button, .console-signin):focus-visible {
+/* ---- Focus: one ring, yellow on a colour and blue off it ---- */
+
+.console-ground :is(a, button, select, input, textarea, summary, [tabindex='0']):focus-visible {
+  outline: 3px solid var(--console-ring);
   outline-offset: 2px;
 }
 
-/* ---- The frame: one window tall, and only .console-work scrolls ---- */
+.console-ground
+  :is(.console-field, .console-select, .console-search):is(:focus-visible, :focus-within) {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--console-ring);
+}
+
+/* ---- The frame ---- */
 
 .console-frame {
   display: grid;
-  grid-template-columns: var(--console-rail-w) minmax(0, 1fr);
   height: 100dvh;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: var(--console-gap);
   overflow: hidden;
-}
-
-.console-frame[data-narrow='true'] {
-  --console-rail-w: 4.25rem;
-}
-
-@media (min-width: 1024px) {
-  .console-frame {
-    --console-pad: 1.75rem;
-  }
-}
-
-.console-main {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  overflow: hidden;
+  padding-left: var(--console-pad);
 }
 
 .console-work {
   display: flex;
-  min-height: 0;
-  flex: 1;
+  min-width: 0;
   flex-direction: column;
   gap: var(--console-gap);
-  overflow-y: auto;
-  /* Wide content scrolls inside its own panel; a tooltip just past a tile was enough to add a
-     sideways scrollbar on phones. */
   overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.25rem var(--console-pad) 2rem;
+  padding: var(--console-pad) var(--console-pad) var(--console-pad) 0;
 }
 
-/* Panels keep their natural height; flex would squash them to fit instead of letting this scroll. */
 .console-work > * {
   width: 100%;
   flex-shrink: 0;
@@ -270,613 +381,292 @@ html:has([data-theme='console']) [data-ground='dark'] {
   outline: none;
 }
 
-.console-section {
+/* The page's name, and everything that narrows it, on one line. */
+.console-head {
   display: flex;
-  width: 100%;
-  flex-shrink: 0;
-  flex-direction: column;
-}
-
-.console-section > * {
-  width: 100%;
-  flex-shrink: 0;
-}
-
-/* One column below desk width. At desk width the section sets its own rows, columns and areas. */
-.console-page,
-.console-board {
-  display: grid;
-  min-width: 0;
-}
-
-.console-page > *,
-.console-board > * {
-  min-width: 0;
-}
-
-/* At desk width the section fills the window under the figures and long lists scroll inside their
-   panel. On a window too short for that it keeps --page-min and the work scrolls instead. */
-@media (min-width: 1024px) {
-  .console-work > .console-section {
-    flex: 1 0 auto;
-  }
-
-  .console-section > * {
-    flex: 1 0 auto;
-  }
-
-  /* A notice standing alone is as tall as what it says. */
-  .console-section > .console-card {
-    flex: none;
-  }
-
-  .console-section > .console-page {
-    flex-basis: var(--page-min, 26rem);
-  }
-
-  .console-page,
-  .console-board {
-    min-height: 0;
-    grid-template-areas: var(--board-areas);
-    grid-template-columns: var(--board-cols, minmax(0, 1fr));
-    grid-template-rows: var(--board-rows, minmax(0, 1fr));
-  }
-
-  .console-board {
-    height: 100%;
-  }
-
-  .console-page > *,
-  .console-board > * {
-    min-height: 0;
-    grid-area: var(--area);
-  }
-}
-
-.console-area {
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-}
-
-.console-area[data-spaced='true'] {
-  gap: var(--console-gap);
-  padding-bottom: var(--console-gap);
-}
-
-/* Neighbours overlap by their shared line, which a scrolling box would clip. */
-@media (min-width: 1024px) {
-  .console-area[data-scrolls='true'] {
-    overflow-y: auto;
-    margin-right: -1px;
-  }
-
-  .console-area[data-scrolls='true'] > .console-card {
-    flex-shrink: 0;
-    margin-right: 0;
-  }
-}
-
-.console-split,
-.console-split-side {
-  display: grid;
-  min-width: 0;
-  min-height: 0;
-}
-
-@media (min-width: 1024px) {
-  .console-split {
-    height: 100%;
-    grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
-  }
-
-  .console-split-side {
-    height: 100%;
-    grid-auto-rows: minmax(0, 1fr);
-  }
-
-  .console-split-side > * {
-    min-height: 0;
-  }
-}
-
-/* ---- The rail ---- */
-
-.console-sidebar {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  background-color: var(--console-rail-bg);
-  color: var(--console-rail-ink);
-}
-
-.console-rail {
-  min-height: 0;
-}
-
-.console-sidebar-head {
-  display: flex;
-  height: var(--console-bar-h);
-  flex-shrink: 0;
+  min-height: 62px;
+  flex-wrap: wrap;
   align-items: center;
-  border-bottom: 1px solid var(--console-rail-line);
+  gap: 8px;
+  padding: 4px 0 12px 6px;
 }
 
-.console-brand {
-  display: flex;
-  min-width: 0;
-  min-height: 44px;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 18px;
-}
-
-.console-frame[data-narrow='true'] .console-brand {
-  justify-content: center;
-  padding-inline: 0;
-}
-
-/* The mark is a flat single-ink wordmark, so white is an inversion rather than a second file. */
-.console-brand img {
-  flex-shrink: 0;
-  filter: brightness(0) invert(var(--mark-invert));
-}
-
-.console-brand-logo {
-  width: auto;
-  height: 1.5rem;
-}
-
-.console-brand-glyph {
-  width: 1.75rem;
-  height: 1.75rem;
-  object-fit: contain;
-}
-
-.console-brand-word {
-  padding-left: 10px;
-  border-left: 1px solid var(--console-rail-line);
-  color: var(--console-rail-soft);
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.console-sidebar-scroll {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 1rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-block: 0.875rem;
-}
-
-.console-nav-group-head {
-  padding: 2px 18px 4px;
-  color: var(--console-rail-soft);
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.console-nav-item {
-  display: flex;
-  position: relative;
-  min-height: 38px;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 18px 12px;
-  color: var(--console-rail-ink);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.3;
-  transition: background-color 150ms var(--ease-out-soft);
-}
-
-.console-nav-item[data-collapsed='true'] {
-  justify-content: center;
-  padding-inline: 0;
-}
-
-.console-nav-mark {
-  display: flex;
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  color: var(--console-rail-soft);
-}
-
-.console-nav-item[data-locked='true'] {
-  color: var(--console-rail-soft);
-}
-
-/* Hover only with a real pointer: on touch, the last tapped row would stay lit. */
-@media (hover: hover) {
-  :is(.console-nav-item, .console-foot-button, .console-account-button, .console-brand):hover {
-    background-color: var(--console-rail-active);
-  }
-}
-
-/* The ground says which section is open; the marker still says it once the rail is icons only. */
-.console-nav-item[aria-current='page'] {
-  background-color: var(--console-rail-active);
-  font-weight: 620;
-}
-
-.console-nav-item[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 4px;
-  background-color: var(--console-mark);
-}
-
-.console-nav-item[aria-current='page'] .console-nav-mark {
-  color: inherit;
-}
-
-.console-ground .console-rail :is(a, button):focus-visible {
-  outline-color: var(--console-mark);
-}
-
-.console-ground .console-rail .console-account-panel :is(a, button, input):focus-visible {
-  outline-color: var(--accent);
-}
-
-.console-sidebar-foot {
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  border-top: 1px solid var(--console-rail-line);
-}
-
-.console-foot-button {
-  display: none;
-  min-height: 38px;
-  width: 100%;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 18px;
-  border-top: 1px solid var(--console-rail-line);
-  color: var(--console-rail-soft);
-  font-size: 14px;
-}
-
-.console-foot-button svg {
-  width: 18px;
-  height: 16px;
-}
-
-.console-frame[data-narrow='true'] .console-foot-button {
-  justify-content: center;
-  padding-inline: 0;
-}
-
-.console-frame[data-narrow='true'] .console-foot-button svg {
-  transform: rotate(180deg);
-}
-
-/* Signed out there is no account row, so nothing stands above this one to rule it from. */
-.console-sidebar-foot[data-empty='true'] .console-foot-button {
-  border-top: 0;
-}
-
-/* Desk only: on a phone the column is a drawer that is open or closed. */
-@media (min-width: 1024px) {
-  .console-foot-button {
-    display: flex;
-  }
-}
-
-@media (max-width: 1023px) {
-  .console-sidebar-foot[data-empty='true'] {
-    display: none;
-  }
-}
-
-@media (pointer: coarse) {
-  :is(.console-nav-item, .console-foot-button) {
-    min-height: 46px;
-  }
-}
-
-/* ---- The account, at the foot of the rail ---- */
-
-.console-account-holder {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.console-account-button {
-  display: flex;
-  width: 100%;
-  min-height: 56px;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px 8px 18px;
-  color: var(--console-rail-ink);
-  text-align: left;
-  user-select: none;
-}
-
-.console-account-holder[data-collapsed] .console-account-button {
-  justify-content: center;
-  padding-inline: 0;
-}
-
-.console-account-button[aria-expanded='true'] {
-  background-color: var(--console-rail-active);
-}
-
-.console-account-tile {
-  display: flex;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
-  font-size: 15px;
-  font-weight: 650;
+.console-head h1 {
+  margin-right: auto;
+  padding-right: 12px;
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
   line-height: 1;
 }
 
-.console-account-who {
+.console-head-tools {
   display: flex;
   min-width: 0;
-  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---- The rail, and the bar it becomes on a phone ---- */
+
+.console-rail {
+  position: relative;
+  display: flex;
+  min-height: 0;
   flex-direction: column;
-}
-
-.console-account-name,
-.console-account-role {
-  overflow: hidden;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.console-account-name {
-  font-size: 15px;
-  font-weight: 620;
-}
-
-.console-account-role {
-  font-size: 14px;
-  opacity: 0.85;
-}
-
-.console-account-chevron {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin-block: var(--console-pad);
+  padding: 18px 0 12px;
+  border-radius: var(--r-card);
+  background-color: var(--console-rail-bg);
   color: var(--console-rail-soft);
 }
 
-/* ---- What opens over the work: the account, the site list, the window list ---- */
-
-.console-account-panel,
-.console-scope-panel,
-.console-menu {
+.console-rail-list {
   display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.console-brand {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  margin-bottom: 10px;
+  place-items: center;
+  border-radius: 12px;
+  background-color: var(--console-white);
+}
+
+.console-brand img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.console-nav-item {
+  position: relative;
+  display: grid;
+  width: 68px;
+  min-height: 58px;
+  flex-shrink: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  border-radius: 18px;
+  color: var(--console-rail-soft);
+  font-size: 14px;
+  line-height: 1.15;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--ease-out-soft);
+}
+
+.console-nav-item svg {
+  width: 23px;
+  height: 23px;
+}
+
+@media (hover: hover) {
+  .console-nav-item:hover {
+    background-color: var(--console-rail-active);
+    color: var(--console-white);
+  }
+}
+
+.console-nav-item:is([aria-current='page'], [aria-expanded='true']) {
+  background-color: var(--console-white);
+  color: var(--console-navy);
+  font-weight: 620;
+}
+
+.console-ground .console-rail > :is(a, button, div > a):focus-visible,
+.console-ground .console-nav-item:focus-visible {
+  outline-color: var(--console-yellow);
+  outline-offset: -3px;
+}
+
+.console-nav-count {
+  position: absolute;
+  top: 3px;
+  right: 8px;
+  min-width: 21px;
+  padding-inline: 5px;
+  border-radius: 10px;
+  background-color: var(--console-yellow);
+  color: var(--console-navy);
+  font-size: 14px;
+  font-weight: 720;
+  line-height: 21px;
+  text-align: center;
+}
+
+.console-nav-lock {
+  position: absolute;
+  top: 6px;
+  right: 11px;
+}
+
+.console-nav-lock svg {
+  width: 14px;
+  height: 14px;
+}
+
+.console-you {
+  margin-top: auto;
+}
+
+/* ---- What opens over the work ---- */
+
+.console-sheet,
+.console-scope-panel {
   position: absolute;
   z-index: var(--z-float);
+  display: flex;
   flex-direction: column;
+  gap: 4px;
   overflow: hidden;
-  border: 1px solid var(--paper-ink);
-  background-color: var(--console-card-bg);
+  padding: 10px;
+  border-radius: 24px;
+  background-color: var(--console-white);
   box-shadow: var(--console-float-shadow);
   color: var(--paper-ink);
 }
 
-/* Opens upward. Capped at the window height; the site list scrolls so the account and sign-out
-   always stay on screen. */
-.console-account-panel {
-  right: 8px;
-  bottom: 100%;
-  left: 8px;
-  max-height: calc(100dvh - 5rem);
-  margin-bottom: 6px;
+.console-sheet {
+  bottom: 0;
+  left: calc(100% + 10px);
+  width: 21rem;
+  max-height: calc(100dvh - 2 * var(--console-pad));
+  overflow-y: auto;
 }
 
-@media (min-width: 1024px) {
-  .console-account-panel {
-    right: auto;
-    width: 17.5rem;
-  }
-}
-
-.console-account-holder[data-collapsed] .console-account-panel {
-  bottom: 8px;
-  left: calc(100% + 8px);
-  margin-bottom: 0;
-}
-
-/* About one domain name wide. */
-.console-scope-panel {
-  top: 100%;
-  left: 0;
-  width: 20rem;
-  max-width: calc(100vw - 2 * var(--console-pad));
-  max-height: calc(100dvh - var(--console-bar-h) - 3rem);
-  margin-top: 6px;
-}
-
-.console-menu {
-  top: 100%;
-  right: 0;
-  width: 13rem;
-  margin-top: 6px;
-}
-
-.console-account-card {
+.console-sheet-who {
   display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 12px;
+}
+
+.console-sheet-who > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+
+.console-sheet-who b {
+  display: block;
+  font-size: 18px;
+  font-weight: 690;
+  letter-spacing: -0.015em;
+}
+
+.console-sheet-who small {
+  display: block;
+  overflow: hidden;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+  text-overflow: ellipsis;
+}
+
+.console-sheet-row,
+.console-scope-row {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
   flex-shrink: 0;
   align-items: center;
   gap: 12px;
-  padding: 12px 14px;
-}
-
-.console-account-badge {
-  flex-shrink: 0;
-  color: var(--accent);
-  font-size: 14px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 17px;
   font-weight: 620;
-}
-
-.console-account-rows {
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  border-top: 1px solid var(--paper-hairline);
-}
-
-/* The one block with no length. It gives up whatever the blocks above and below it need. */
-.console-account-switch {
-  min-height: 0;
-  flex: 1 1 auto;
-}
-
-.console-account-list,
-.console-scope-list {
-  display: flex;
-  min-height: 0;
-  flex-direction: column;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.console-account-row,
-.console-scope-row,
-.console-menu-row {
-  display: flex;
-  width: 100%;
-  min-height: 42px;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 10px;
-  padding-inline: 14px;
-  font-size: 15px;
   text-align: left;
   touch-action: manipulation;
 }
 
-@media (pointer: coarse) {
-  .console-account-row,
-  .console-scope-row,
-  .console-menu-row {
-    min-height: 46px;
-  }
+.console-sheet-row svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
 }
 
-:is(.console-account-row, .console-scope-row, .console-menu-row):hover {
-  background-color: var(--wash-paper-strong);
+:is(.console-sheet-row, .console-scope-row):hover {
+  background-color: var(--console-row);
 }
 
-:is(.console-account-row, .console-scope-row, .console-menu-row)[aria-checked='true'] {
-  font-weight: 620;
+.console-scope-row[aria-checked='true'] {
+  background-color: var(--console-row-hi);
 }
 
-.console-account-leave {
+.console-sheet-row .console-nav-count {
+  position: static;
+  margin-left: auto;
+}
+
+.console-sheet-leave {
   color: var(--danger);
 }
 
-.console-account-head {
-  flex-shrink: 0;
-  padding: 8px 14px 2px;
-  color: var(--paper-ink-faint);
-  font-size: 14px;
+/* Only a phone folds sections into the sheet. */
+.console-sheet-more {
+  display: none;
 }
 
-.console-account-glyph {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  color: var(--paper-ink-soft);
+.console-scope {
+  position: relative;
+  min-width: 0;
 }
 
-.console-account-leave .console-account-glyph {
-  color: inherit;
+.console-scope-button {
+  max-width: 20rem;
+  padding-left: 12px;
 }
 
-.console-account-check,
-.console-menu-check {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  margin-left: auto;
-  color: var(--accent);
+.console-scope-panel {
+  top: calc(100% + 8px);
+  right: 0;
+  width: 23rem;
+  max-width: calc(100vw - 2 * var(--console-pad));
+  max-height: min(34rem, calc(100dvh - 9rem));
 }
 
-/* The count beside each row: how many sites the account has, or who is on a site right now. */
+.console-scope-list {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .console-scope-note {
   flex-shrink: 0;
   margin-left: auto;
-  color: var(--paper-ink-faint);
-  font-size: 14px;
-}
-
-.console-scope-note + .console-account-check {
-  margin-left: 0;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
 }
 
 .console-scope-note.is-live {
-  color: var(--accent);
-  font-weight: 620;
-}
-
-.console-account-filter,
-.console-scope-filter {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 14px;
-  border-bottom: 1px solid var(--paper-hairline);
-  color: var(--paper-ink-faint);
-}
-
-:is(.console-account-filter, .console-scope-filter) input {
-  width: 100%;
-  min-width: 0;
-  min-height: 36px;
-  color: var(--paper-ink);
-  font-size: 16px;
-}
-
-:is(.console-account-filter, .console-scope-filter) input::placeholder {
-  color: var(--paper-ink-faint);
-  opacity: 1;
-}
-
-:is(.console-account-filter, .console-scope-filter) input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-}
-
-.console-account-none,
-.console-scope-none {
-  padding: 12px 14px;
-  color: var(--paper-ink-soft);
-  font-size: 15px;
+  color: var(--good);
+  font-weight: 680;
 }
 
 /* Ticking adds a site to the scope; pressing the row replaces the scope. So the box is drawn as a
    real checkbox. */
 .console-scope-box {
-  display: flex;
   position: relative;
-  width: 18px;
-  height: 18px;
+  display: grid;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--console-field-edge);
-  background-color: var(--paper-field);
+  place-items: center;
+  border-radius: 8px;
+  background-color: var(--console-tile);
   cursor: pointer;
 }
 
@@ -884,1576 +674,1123 @@ html:has([data-theme='console']) [data-ground='dark'] {
 .console-scope-box::before {
   content: '';
   position: absolute;
-  inset: -13px -8px;
+  inset: -14px -10px -14px -14px;
 }
 
 .console-scope-box svg {
-  width: 12px;
-  height: 12px;
-}
-
-.console-scope-box:hover {
-  border-color: var(--accent);
+  width: 16px;
+  height: 16px;
 }
 
 .console-scope-box[data-on='true'] {
-  border-color: var(--accent-fill);
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
+  background-color: var(--console-green);
+  color: var(--console-white);
 }
 
-/* Every site gets a tile, so names line up even without an icon. */
-.console-site-icon {
-  display: flex;
-  width: 22px;
-  height: 22px;
+/* ---- Marks: a person's initials, a site's own icon ---- */
+
+.console-avatar {
+  display: grid;
+  width: 50px;
+  height: 50px;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
+  place-items: center;
+  border-radius: 15px;
+  background-color: var(--console-blue);
+  color: var(--console-white);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.console-avatar[data-hue='1'] {
+  background-color: var(--console-navy);
+}
+
+.console-avatar[data-hue='2'] {
+  background-color: var(--console-green);
+}
+
+.console-avatar[data-hue='3'] {
+  background-color: var(--console-red);
+}
+
+.console-avatar[data-hue='4'] {
+  background-color: var(--console-yellow);
+  color: var(--console-navy);
+}
+
+.console-row[aria-current='true'] .console-avatar {
+  background-color: var(--console-navy);
+  color: var(--console-white);
+}
+
+.console-site-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  place-items: center;
   overflow: hidden;
-  padding: 2px;
-  border: 1px solid var(--paper-hairline);
-  background-color: var(--paper-field);
+  padding: 3px;
+  border-radius: 10px;
+  background-color: var(--console-white);
   object-fit: contain;
 }
 
+/* On white the tile needs a ground of its own to be seen as one. */
+.console-scope-panel .console-site-icon {
+  background-color: var(--console-row);
+}
+
 /* An icon that measured light at capture would vanish on white. */
-.console-site-icon[data-ground='dark'] {
-  border-color: var(--paper-ink);
-  background-color: var(--paper-ink);
+.console-site-icon[data-ground='dark'],
+.console-scope-panel .console-site-icon[data-ground='dark'] {
+  background-color: var(--console-navy);
+}
+
+.console-site-icon.is-large {
+  width: 50px;
+  height: 50px;
+  padding: 6px;
+  border-radius: 15px;
 }
 
 .console-site-icon-letter {
   padding: 0;
-  background-color: var(--wash-paper-strong);
-  color: var(--paper-ink-soft);
-  font-size: 14px;
-  font-weight: 620;
+  background-color: var(--console-navy);
+  color: var(--console-white);
+  font-size: 15px;
+  font-weight: 700;
   line-height: 1;
+}
+
+.console-scope-panel .console-site-icon-letter {
+  background-color: var(--console-navy);
 }
 
 /* Every site at once is the whole set rather than one of it, so it is four tiles, not a mark. */
-.console-site-icon-all {
-  border: 0;
-  background:
-    linear-gradient(var(--accent), var(--accent)) 0 0,
-    linear-gradient(var(--accent), var(--accent)) 100% 0,
-    linear-gradient(var(--accent), var(--accent)) 0 100%,
-    linear-gradient(var(--accent), var(--accent)) 100% 100%;
-  background-origin: content-box;
+.console-site-icon-all,
+.console-scope-panel .console-site-icon-all {
+  width: 22px;
+  height: 22px;
+  margin: 4px;
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image:
+    radial-gradient(circle at center, var(--series-1) 0 4.5px, transparent 5px),
+    radial-gradient(circle at center, var(--series-2) 0 4.5px, transparent 5px),
+    radial-gradient(circle at center, var(--series-5) 0 4.5px, transparent 5px),
+    radial-gradient(circle at center, var(--series-4) 0 4.5px, transparent 5px);
+  background-position:
+    0 0,
+    100% 0,
+    0 100%,
+    100% 100%;
   background-repeat: no-repeat;
-  background-size: 8px 8px;
+  background-size: 11px 11px;
 }
 
-/* ---- The bar ---- */
+/* ---- Blocks ---- */
 
-.console-topbar {
-  display: flex;
-  position: relative;
-  height: var(--console-bar-h);
-  flex-shrink: 0;
-  align-items: center;
-  border-bottom: 1px solid var(--paper-hairline);
-  background-color: var(--console-bar-bg);
-  padding-inline: var(--console-pad);
-}
-
-/* A thin loading line along the bar's edge. It covers and moves nothing. */
-.console-topbar::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: -1px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 150ms var(--ease-out-soft);
-}
-
-.console-topbar[data-reading='true']::after {
-  animation: console-sweep 1.15s linear infinite;
-  opacity: 1;
-}
-
-@keyframes console-sweep {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-
-.console-topbar-inner,
-.console-context {
-  display: flex;
+.console-page {
+  display: grid;
   min-width: 0;
-  flex: 1;
-  align-items: center;
-  gap: 12px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  /* On a tablet two narrow blocks share a row, even with a wide one between them. */
+  grid-auto-flow: dense;
+  gap: var(--console-gap);
 }
 
-.console-title {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: 8px;
+.console-page > * {
+  grid-column: span 12;
 }
-
-.console-title h1 {
-  overflow: hidden;
-  min-width: 0;
-  color: var(--paper-ink);
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Which menu group this section is in; the only cue when the rail is collapsed, which persists
-   across reloads. */
-.console-crumb {
-  display: none;
-  flex-shrink: 0;
-  gap: 8px;
-  color: var(--paper-ink-faint);
-  font-size: 15px;
-}
-
-@media (min-width: 1024px) {
-  .console-crumb {
-    display: flex;
-  }
-}
-
-.console-bar-sep {
-  display: none;
-  width: 1px;
-  height: 20px;
-  flex-shrink: 0;
-  background-color: var(--paper-hairline-strong);
-}
-
-@media (min-width: 640px) {
-  .console-bar-sep {
-    display: block;
-  }
-}
-
-.console-scope,
-.console-window {
-  display: flex;
-  position: relative;
-  min-width: 0;
-  flex-shrink: 0;
-}
-
-.console-scope-button,
-.console-window-mini,
-.console-segmented button {
-  display: inline-flex;
-  min-width: 0;
-  min-height: 36px;
-  align-items: center;
-  gap: 8px;
-  padding-inline: 10px;
-  border: 1px solid var(--console-field-edge);
-  background-color: var(--console-card-bg);
-  color: var(--paper-ink);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.2;
-  touch-action: manipulation;
-  transition:
-    background-color 150ms var(--ease-out-soft),
-    border-color 150ms var(--ease-out-soft);
-}
-
-:is(.console-scope-button, .console-window-mini):hover,
-:is(.console-scope-button, .console-window-mini)[aria-expanded='true'] {
-  border-color: var(--accent);
-}
-
-@media (pointer: coarse) {
-  .console-scope-button,
-  .console-window-mini,
-  .console-segmented button {
-    min-height: 44px;
-  }
-}
-
-/* A section that answers for the account rather than for a site states its scope and offers no
-   choice, so it is text rather than a control. */
-.console-scope-plain {
-  overflow: hidden;
-  min-width: 0;
-  color: var(--paper-ink-soft);
-  font-size: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.console-scope-chevron {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  color: var(--paper-ink-soft);
-}
-
-/* Four buttons where they fit, one button and a list where they don't. CSS picks between both
-   shapes, so server and browser render the same bar. */
-.console-segmented {
-  display: inline-flex;
-}
-
-.console-segmented button + button {
-  margin-left: -1px;
-}
-
-.console-segmented button:hover {
-  background-color: var(--wash-paper-strong);
-}
-
-.console-segmented button[aria-pressed='true'] {
-  z-index: 1;
-  border-color: var(--accent-fill);
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
-}
-
-.console-ground .console-segmented button:focus-visible {
-  z-index: 2;
-  outline-offset: 2px;
-}
-
-.console-segmented.console-window-wide {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .console-segmented.console-window-wide {
-    display: inline-flex;
-  }
-
-  .console-window-mini {
-    display: none;
-  }
-}
-
-/* Only wraps where needed; elsewhere the controls are direct children so the gaps stay equal. */
-.console-narrowers {
-  display: contents;
-}
-
-/* The only filled control in the bar: signing in is all a signed-out reader can do here. */
-.console-signin {
-  display: inline-flex;
-  min-height: 40px;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
-  padding-inline: 16px;
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
-  font-size: 15px;
-  font-weight: 620;
-}
-
-.console-signin:hover {
-  background-color: var(--accent-fill-hi);
-}
-
-.console-drawer-toggle {
-  display: flex;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  margin-left: -12px;
-}
-
-@media (min-width: 1024px) {
-  .console-drawer-toggle {
-    display: none;
-  }
-}
-
-/* On phones the name takes the first line and the two controls the second, so neither is cut. */
-@media (max-width: 639px) {
-  .console-topbar {
-    height: auto;
-    min-height: var(--console-bar-h);
-    padding-block: 6px;
-  }
-
-  .console-context {
-    flex-wrap: wrap;
-    gap: 4px 4px;
-  }
-
-  /* Lets the name shrink on its line; otherwise it wraps to its own line and adds a row. */
-  .console-title {
-    flex: 1;
-  }
-
-  .console-narrowers {
-    display: flex;
-    min-width: 0;
-    flex-basis: 100%;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .console-narrowers .console-scope {
-    flex-shrink: 1;
-  }
-
-  /* The list lines up with the row, not its own button, or a long site name pushes it off screen. */
-  .console-narrowers {
-    position: relative;
-  }
-
-  .console-window {
-    position: static;
-  }
-
-  .console-menu {
-    right: auto;
-    left: 0;
-  }
-
-  .console-signin {
-    min-height: 44px;
-    align-self: flex-start;
-  }
-}
-
-/* On phones the sections also sit in a sideways-scrolling row under the bar, since switching is
-   the most common action. The drawer keeps the account and sites. */
-.console-strip {
-  display: flex;
-  flex-shrink: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  padding-inline: calc(var(--console-pad) - 12px);
-  border-bottom: 1px solid var(--paper-hairline);
-  background-color: var(--console-bar-bg);
-  scrollbar-width: none;
-}
-
-.console-strip::-webkit-scrollbar {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .console-strip {
-    display: none;
-  }
-}
-
-.console-strip a {
-  display: flex;
-  min-height: 44px;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 6px;
-  padding-inline: 12px;
-  color: var(--paper-ink-soft);
-  font-size: 16px;
-  white-space: nowrap;
-}
-
-.console-strip a[aria-current='page'] {
-  box-shadow: inset 0 -3px 0 var(--accent);
-  color: var(--paper-ink);
-  font-weight: 620;
-}
-
-.console-strip a svg {
-  width: 13px;
-  height: 13px;
-  flex-shrink: 0;
-}
-
-.console-strip-rule {
-  width: 1px;
-  flex-shrink: 0;
-  margin: 12px 4px;
-  background-color: var(--paper-hairline-strong);
-}
-
-/* ---- The drawer ---- */
-
-.console-scrim {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-scrim);
-  background-color: var(--scrim);
-}
-
-@media (max-width: 1023px) {
-  .console-frame {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* Never narrow on a phone: it is a drawer that is either there or not. */
-  .console-frame,
-  .console-frame[data-narrow='true'] {
-    --console-rail-w: min(18rem, calc(100vw - 4rem));
-  }
-
-  .console-rail {
-    position: fixed;
-    inset-block: 0;
-    left: 0;
-    z-index: var(--z-drawer);
-    width: var(--console-rail-w);
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition:
-      transform 200ms var(--ease-out-soft),
-      visibility 200ms;
-  }
-
-  .console-sidebar-head {
-    height: 3.5rem;
-  }
-
-  .console-frame[data-drawer='true'] .console-rail {
-    transform: translateX(0);
-    visibility: visible;
-  }
-
-  .console-frame[data-drawer='true'] .console-scrim {
-    display: block;
-  }
-}
-
-/* ---- Tabs inside a section ---- */
-
-/* They wrap instead of scrolling, so no view is hidden off the edge, and sit straight on the panel
-   they open. */
-.console-views {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.console-views button {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  padding-inline: 16px;
-  color: var(--paper-ink-soft);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-/* All four of the account's tabs on one line of a 375px phone. */
-@media (max-width: 479px) {
-  .console-views button {
-    gap: 6px;
-    padding-inline: 9px;
-    font-size: 15px;
-  }
-}
-
-.console-views button:first-child:not([aria-current='page']) {
-  padding-left: 2px;
-}
-
-.console-views button:hover {
-  color: var(--accent);
-}
-
-/* The open tab is the top of the white board under it. */
-.console-views button[aria-current='page'] {
-  border: 1px solid var(--paper-hairline);
-  border-bottom: 0;
-  background-color: var(--console-card-bg);
-  box-shadow: inset 0 3px 0 var(--accent);
-  color: var(--paper-ink);
-  font-weight: 620;
-}
-
-.console-views-count {
-  color: var(--paper-ink-faint);
-  font-size: 14px;
-}
-
-/* ---- Panels: neighbours share one line, so a page of them reads as a single ruled board ---- */
 
 .console-card {
+  position: relative;
+  container-type: inline-size;
   display: flex;
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  margin: 0 -1px -1px 0;
-  border: 1px solid var(--paper-hairline);
+  padding: 22px 24px 24px;
+  border-radius: var(--r-card);
   background-color: var(--console-card-bg);
+  color: var(--paper-ink);
 }
 
-/* It never shrinks, which would cut a two-line note in half. */
+@media (min-width: 1100px) {
+  .console-page > [data-span='3'] {
+    grid-column: span 3;
+  }
+
+  .console-page > [data-span='4'] {
+    grid-column: span 4;
+  }
+
+  .console-page > [data-span='5'] {
+    grid-column: span 5;
+  }
+
+  .console-page > [data-span='6'] {
+    grid-column: span 6;
+  }
+
+  .console-page > [data-span='7'] {
+    grid-column: span 7;
+  }
+
+  .console-page > [data-span='8'] {
+    grid-column: span 8;
+  }
+
+  .console-page > [data-rows='2'] {
+    grid-row: span 2;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1099px) {
+  .console-page > :is([data-span='3'], [data-span='4'], [data-span='6']) {
+    grid-column: span 6;
+  }
+}
+
 .console-card-head {
   display: flex;
-  min-height: 48px;
-  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 2px 16px;
-  padding: 8px 20px;
-  border-bottom: 1px solid var(--paper-hairline);
+  gap: 4px 16px;
+  margin-bottom: 14px;
 }
 
 .console-card-head h2 {
   min-width: 0;
-  color: var(--paper-ink);
-  font-size: 17px;
-  font-weight: 620;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
+  font-size: 21px;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
 .console-card-head p {
   color: var(--paper-ink-soft);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 16px;
 }
 
 .console-card-head .console-card-note {
   width: 100%;
-  padding-bottom: 2px;
-}
-
-/* The head and foot stay put; the body scrolls. Basis is auto so on phones the body isn't squashed
-   to nothing; min-height 0 lets it shrink in a desk-width cell. */
-.console-card-body {
-  min-height: 0;
-  flex: 1 1 auto;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/* A body nothing scrolls in hands the wheel to the page. */
-@media (max-width: 1023px) {
-  .console-card-body {
-    overscroll-behavior: auto;
-  }
-}
-
-.console-card-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 16px 20px;
-}
-
-/* Charts size to their box, so the box takes what's left in the panel. The floor is for phones,
-   where the panel has no set height. */
-.console-card-fill {
-  display: flex;
-  min-height: var(--fill-floor, 0px);
-  flex: 1 1 0;
-  flex-direction: column;
-}
-
-@media (min-width: 1024px) {
-  .console-card-fill {
-    min-height: 0;
-  }
-}
-
-.console-card-fill > * {
-  min-width: 0;
-  min-height: 0;
-  flex: 1 1 0;
 }
 
 .console-card-foot {
-  display: flex;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 10px 20px;
-  border-top: 1px solid var(--paper-hairline);
+  margin-top: auto;
+  padding-top: 18px;
   color: var(--paper-ink-soft);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.console-fault {
-  margin-bottom: var(--console-gap);
-  padding: 10px 20px;
-  border: 1px solid var(--warn-edge);
-  border-left: 4px solid var(--warn-fill);
-  background-color: var(--console-card-bg);
-  color: var(--warn);
-  font-size: 15px;
-  font-weight: 500;
-}
-
-@media (max-width: 639px) {
-  :is(.console-card-head, .console-card-form, .console-card-foot, .console-fault) {
-    padding-inline: 16px;
-  }
-}
-
-/* ---- Figures, set like the prices on the home page's board ---- */
-
-.console-stats,
-.figures-support {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (min-width: 720px) {
-  .console-stats,
-  .figures-support {
-    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  }
-}
-
-.console-stat,
-.figures-tile,
-.figures-lede {
-  min-width: 0;
-  margin: 0 -1px -1px 0;
-  border: 1px solid var(--paper-hairline);
-  background-color: var(--console-card-bg);
-}
-
-.console-stat,
-.figures-tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: 12px 20px 14px;
-  text-align: left;
-}
-
-@media (max-width: 719px) {
-  .console-stat,
-  .figures-tile {
-    padding-inline: 16px;
-  }
-
-  /* An odd one out takes the line rather than leaving half of it bare. */
-  .figures-support > .figures-tile:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-.console-stat-label,
-.figures-tile-label,
-.figures-lede-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--paper-ink-soft);
-  font-size: 15px;
-  line-height: 1.35;
-}
-
-.console-stat-value,
-.figures-tile-value {
-  display: block;
-  min-height: 32px;
-  margin-top: 4px;
-  color: var(--paper-ink);
-  font-size: 28px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 32px;
-  word-spacing: 0.06em;
-  overflow-wrap: anywhere;
-}
-
-.figures-lede-value {
-  min-height: 48px;
-  margin-top: 4px;
-  color: var(--paper-ink);
-  font-size: 46px;
-  font-weight: 650;
-  letter-spacing: -0.035em;
-  line-height: 48px;
-  word-spacing: 0.06em;
-  overflow-wrap: anywhere;
-}
-
-.console-stat-caption,
-.figures-tile-caption,
-.figures-lede-caption {
-  display: -webkit-box;
-  overflow: hidden;
-  margin-top: 4px;
-  color: var(--paper-ink-faint);
-  font-size: 14px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-[data-tone='accent'] > :is(.console-stat-value, .figures-tile-value),
-[data-tone='accent'] > .figures-lede-read > .figures-lede-value {
-  color: var(--accent);
-}
-
-[data-tone='warn'] > :is(.console-stat-value, .figures-tile-value),
-[data-tone='warn'] > .figures-lede-read > .figures-lede-value {
-  color: var(--warn);
-}
-
-[data-tone='good'] > :is(.console-stat-value, .figures-tile-value),
-[data-tone='good'] > .figures-lede-read > .figures-lede-value {
-  color: var(--good);
-}
-
-[data-tone='danger'] > :is(.console-stat-value, .figures-tile-value),
-[data-tone='danger'] > .figures-lede-read > .figures-lede-value {
-  color: var(--danger);
-}
-
-.figures-tile {
-  cursor: pointer;
-  transition: background-color 150ms var(--ease-out-soft);
-}
-
-@media (hover: hover) {
-  .figures-tile:hover {
-    background-color: var(--wash-accent);
-  }
-}
-
-.figures-lede {
-  display: grid;
-  gap: 16px 40px;
-  padding: 16px 20px 18px;
-}
-
-@media (max-width: 719px) {
-  .figures-lede {
-    padding-inline: 16px;
-  }
-}
-
-@media (min-width: 900px) {
-  .figures-lede:not([data-room='none']) {
-    grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
-  }
-}
-
-.figures-window {
-  color: var(--paper-ink-faint);
-  font-size: 14px;
-}
-
-/* The second questions the figure raises, answered in place. */
-.figures-facts,
-.figures-parts-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-}
-
-.figures-facts {
-  margin-top: 10px;
-}
-
-:is(.figures-facts, .figures-parts-key) li {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  color: var(--paper-ink-soft);
-  font-size: 14px;
-  line-height: 1.35;
-}
-
-:is(.figures-facts, .figures-parts-key) b {
-  color: var(--paper-ink);
-  font-size: 17px;
-  font-weight: 620;
-  letter-spacing: -0.01em;
-}
-
-/* The key to the bar above it. */
-.figures-parts-key li {
-  position: relative;
-  padding-left: 16px;
-}
-
-.figures-parts-key li::before {
-  content: '';
-  position: absolute;
-  top: 7px;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  background-color: var(--wash-accent-strong);
-}
-
-.figures-parts-key li[data-tone='accent']::before {
-  background-color: var(--accent);
-}
-
-.figures-parts-key li[data-tone='good']::before {
-  background-color: var(--good-fill);
-}
-
-.figures-parts-key li[data-tone='warn']::before {
-  background-color: var(--warn-fill);
-}
-
-.figures-set {
-  display: flex;
-  grid-column: 1 / -1;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 12px 6px;
-  font-size: 15px;
-  font-weight: 620;
-}
-
-/* Square like the site's other markers. */
-.figures-dot {
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  background-color: var(--accent);
-}
-
-.figures-skeleton,
-.console-stat-skeleton {
-  display: inline-block;
-  width: 3ch;
-  height: 0.7em;
-  background-color: var(--wash-accent);
-  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* The definition is read once, so it waits behind the label it explains. */
-.figures-gloss {
-  position: relative;
-  cursor: help;
-  text-decoration: underline dotted;
-  text-decoration-color: var(--paper-ink-ghost);
-  text-underline-offset: 4px;
-}
-
-.figures-tile .figures-gloss {
-  cursor: pointer;
-}
-
-.figures-gloss::after {
-  content: attr(data-gloss);
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: -8px;
-  z-index: 30;
-  width: max-content;
-  max-width: 17rem;
-  padding: 8px 10px;
-  background-color: var(--paper-ink);
-  color: var(--console-card-bg);
-  font-size: 14px;
-  line-height: 1.4;
-  opacity: 0;
-  pointer-events: none;
-  text-align: left;
-  transition: opacity 150ms var(--ease-out-soft);
-}
-
-.figures-gloss:hover::after,
-.figures-gloss:focus-visible::after {
-  opacity: 1;
-}
-
-/* The first row sits under the bar, where a note above it would be cut off. */
-.figures-lede .figures-gloss::after {
-  top: calc(100% + 8px);
-  bottom: auto;
-}
-
-/* Below desk width the note would run off screen, so it takes the figure's own width. */
-@media (max-width: 1023px) {
-  .figures-lede-label,
-  .figures-tile-label {
-    position: relative;
-  }
-
-  .figures-gloss {
-    position: static;
-  }
-
-  .figures-gloss::after {
-    right: 0;
-    left: 0;
-    width: auto;
-    max-width: none;
-  }
-}
-
-/* ---- The room beside the promoted figure ---- */
-
-.figures-chart {
-  display: flex;
-  position: relative;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: flex-end;
-  color: var(--accent);
-}
-
-.figures-lede[data-tone='warn'] .figures-chart {
-  color: var(--warn-fill);
-}
-
-.figures-lede[data-tone='danger'] .figures-chart {
-  color: var(--danger-fill);
-}
-
-.figures-chart svg {
-  display: block;
-  width: 100%;
-  height: 96px;
-}
-
-.figures-chart-area {
-  fill: currentColor;
-  fill-opacity: 0.12;
-}
-
-.figures-chart-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
-
-.figures-chart-base,
-.figures-chart-guide {
-  stroke: var(--paper-hairline-strong);
-}
-
-.figures-chart-knot {
-  fill: var(--console-card-bg);
-  stroke: currentColor;
-  stroke-width: 2;
-}
-
-.figures-chart-ticks {
-  position: relative;
-  height: 1.3em;
-  margin-top: 4px;
-  color: var(--paper-ink-faint);
-  font-size: 14px;
-  line-height: 1.3;
-}
-
-/* Under its own point, sliding from left-aligned to right-aligned so the end ones stay inside. */
-.figures-chart-ticks span {
-  position: absolute;
-  left: var(--x);
-  transform: translateX(calc(-1 * var(--x)));
-  white-space: nowrap;
-}
-
-.figures-chart-readout {
-  display: flex;
-  position: absolute;
-  top: 0;
-  right: 0;
-  align-items: baseline;
-  gap: 8px;
-  padding: 4px 8px;
-  background-color: var(--paper-ink);
-  color: var(--console-card-bg);
-  font-size: 14px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.figures-chart-readout[data-shown='yes'] {
-  opacity: 1;
-}
-
-/* Animates only when the promoted figure changes, never on the timed re-read. */
-.figures-chart[data-motion='on'] .figures-chart-area {
-  animation: figures-wipe 420ms var(--ease-out-soft) both;
-}
-
-.figures-chart[data-motion='on'] .figures-chart-line {
-  animation: figures-draw 420ms var(--ease-out-soft) both;
-  stroke-dasharray: 1000;
-}
-
-@keyframes figures-wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes figures-draw {
-  from {
-    stroke-dashoffset: 1000;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.figures-parts,
-.figures-progress {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-}
-
-.figures-parts-bar {
-  display: flex;
-  height: 14px;
-  gap: 2px;
-}
-
-.figures-parts-bar span {
-  width: var(--share);
-  background-color: var(--wash-accent-strong);
-  transition: width var(--nav-duration) var(--ease-out-soft);
-}
-
-.figures-parts-bar span[data-tone='accent'],
-.figures-parts-bar span[data-lit='yes'] {
-  background-color: var(--accent);
-}
-
-.figures-parts-bar span[data-tone='good'] {
-  background-color: var(--good-fill);
-}
-
-.figures-parts-bar span[data-tone='warn'] {
-  background-color: var(--warn-fill);
-}
-
-.figures-progress-bar {
-  position: relative;
-  height: 14px;
-  background-color: var(--wash-accent);
-}
-
-.figures-progress-fill {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: var(--to);
-  background-color: var(--accent);
-  transition: width var(--nav-duration) var(--ease-out-soft);
-}
-
-.figures-lede[data-tone='good'] .figures-progress-fill {
-  background-color: var(--good-fill);
-}
-
-.figures-lede[data-tone='warn'] .figures-progress-fill {
-  background-color: var(--warn-fill);
-}
-
-.figures-lede[data-tone='danger'] .figures-progress-fill {
-  background-color: var(--danger-fill);
-}
-
-/* The bar the figure is meant to clear, standing on the track. */
-.figures-progress-mark {
-  position: absolute;
-  inset-block: -4px;
-  left: var(--at);
-  width: 2px;
-  margin-left: -1px;
-  background-color: var(--paper-ink);
-}
-
-.figures-progress-note {
-  color: var(--paper-ink-soft);
-  font-size: 14px;
-}
-
-/* ---- Words with a state ---- */
-
-/* A marker and the word together, so it reads for someone who can't tell the colours apart. */
-.console-badge {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 7px;
-  color: var(--paper-ink-soft);
-  font-size: 15px;
-  font-weight: 620;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-.console-badge-dot {
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  background-color: var(--paper-ink-ghost);
-}
-
-.console-badge[data-tone='good'] {
-  color: var(--good);
-}
-
-.console-badge[data-tone='good'] .console-badge-dot {
-  background-color: var(--good-fill);
-}
-
-.console-badge[data-tone='warn'] {
-  color: var(--warn);
-}
-
-.console-badge[data-tone='warn'] .console-badge-dot {
-  background-color: var(--warn-fill);
-}
-
-.console-badge[data-tone='bad'] {
-  color: var(--danger);
-}
-
-.console-badge[data-tone='bad'] .console-badge-dot {
-  background-color: var(--danger-fill);
-}
-
-.console-badge[data-tone='accent'] {
-  color: var(--accent);
-}
-
-.console-badge[data-tone='accent'] .console-badge-dot {
-  background-color: var(--accent);
-}
-
-/* A badge that opens a choice carries an edge, as every other control here does. */
-.console-badge-button {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  gap: 6px;
-  padding-inline: 8px 6px;
-  border: 1px solid var(--paper-hairline-strong);
-}
-
-.console-badge-button:hover {
-  border-color: var(--accent);
-}
-
-/* A row's fault, as a sentence under the row instead of a column that would widen every row. */
-.console-trouble {
-  display: block;
-  padding-left: 10px;
-  border-left: 3px solid var(--warn-fill);
-  color: var(--paper-ink);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.45;
 }
 
-/* A person or site held in a row, with the way to take it out. */
-.console-chip {
-  display: inline-flex;
-  max-width: 100%;
-  min-height: 32px;
+.console-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.console-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.console-fault {
+  display: flex;
   align-items: center;
-  border: 1px solid var(--paper-hairline-strong);
-  font-size: 14px;
+  gap: 12px;
+  padding: 14px 20px;
+  border-radius: 20px;
+  background-color: var(--console-yellow);
+  color: var(--console-navy);
+  font-size: 17px;
+  font-weight: 620;
+}
+
+.console-fault svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+/* ---- The week's headline, with its line along the floor of the block ---- */
+
+.console-lede {
+  min-height: 344px;
+  padding-bottom: 110px;
+}
+
+.console-lede-line {
+  margin-top: 16px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   line-height: 1.3;
 }
 
-.console-chip > span {
+.console-wave {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 92px;
+}
+
+.console-wave svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.console-wave path[data-part='fill'] {
+  fill: var(--console-bar);
+  opacity: 0.32;
+}
+
+.console-wave path[data-part='line'] {
+  fill: none;
+  stroke: var(--console-bar);
+  stroke-linejoin: round;
+  stroke-width: 5;
+}
+
+.console-wave-column {
+  position: absolute;
+  inset-block: 0;
+}
+
+.console-wave-column span {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% - 4px);
+  left: 50%;
+  display: none;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background-color: var(--console-white);
+  color: var(--console-navy);
+  font-size: 15px;
+  font-weight: 650;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.console-wave-column:first-child span {
+  left: 8px;
+  transform: none;
+}
+
+.console-wave-column:last-child span {
+  right: 8px;
+  left: auto;
+  transform: none;
+}
+
+.console-wave-column:hover span {
+  display: block;
+}
+
+.console-wave-column:hover::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 2px;
+  background-color: var(--console-bar);
+}
+
+/* ---- What needs doing ---- */
+
+.console-needs-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.console-needs-head h2 {
+  font-size: 25px;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.console-needs li {
+  display: grid;
+  min-height: 68px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border-top: 2.5px solid var(--console-rule);
+  padding-block: 9px;
+}
+
+.console-needs b {
+  display: block;
   overflow: hidden;
-  padding-left: 9px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.console-chip button {
-  display: flex;
-  width: 30px;
-  min-height: 30px;
-  flex-shrink: 0;
-  align-self: stretch;
-  align-items: center;
-  justify-content: center;
-  color: var(--paper-ink-faint);
+.console-needs small {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.console-chip button:hover:not(:disabled) {
-  background-color: var(--danger-wash);
-  color: var(--danger);
+/* ---- Bars ---- */
+
+.console-track {
+  position: relative;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 11px;
+  background-color: var(--console-track);
+}
+
+.console-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 11px;
+  background-color: var(--console-bar);
+  transition: width var(--nav-duration) var(--ease-out-soft);
+}
+
+.console-ranked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+.console-ranked li {
+  position: relative;
+}
+
+.console-ranked-row {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 38px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.console-ranked-fill {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  overflow: hidden;
+  min-width: 8px;
+  border-radius: 10px;
+  background-color: var(--series, var(--console-bar));
+  color: var(--series-ink, var(--console-white));
+  transition: width 300ms var(--ease-out-soft);
+}
+
+.console-ranked-name {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+}
+
+.console-ranked-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.console-ranked-name b {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.console-ranked-end {
+  position: relative;
+  flex-shrink: 0;
+  color: var(--paper-ink-soft);
+}
+
+.console-ranked-end .console-brandmark {
+  padding: 3px;
+  border-radius: 50%;
+  background-color: var(--console-white);
+  color: var(--console-navy);
+}
+
+.console-ranked-end .console-brandmark :is(i, svg) {
+  width: 16px;
+  height: 16px;
+}
+
+.console-ranked-end.is-live {
+  color: var(--good);
+}
+
+/* A long bar carries the name and a short one has it beside. Unless the bar runs nearly the whole row,
+   the name is drawn twice, in the page's ink and over it in the bar's, so one that runs past the end
+   of its bar stays readable on both sides. */
+.console-ranked [data-inside='true'] .console-ranked-name {
+  padding-left: 14px;
+}
+
+.console-ranked [data-full='true'] .console-ranked-name {
+  color: var(--series-ink, var(--console-white));
+}
+
+.console-ranked [data-full='false'] .console-ranked-fill {
+  z-index: 1;
+}
+
+.console-ranked-fill .console-ranked-name {
+  height: 100%;
+}
+
+.console-ranked-fill .console-ranked-name > * {
+  flex-shrink: 0;
+}
+
+.console-ranked [data-inside='true'][data-full='true'] .console-ranked-end {
+  padding-right: 14px;
+  color: var(--series-ink, var(--console-white));
+}
+
+@media (hover: hover) {
+  button.console-ranked-row:hover .console-ranked-name > span {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
 }
 
 @media (pointer: coarse) {
-  :is(.console-chip, .console-badge-button) {
-    min-height: 44px;
-  }
-
-  .console-chip button {
-    width: 44px;
-    min-height: 44px;
-    margin-block: -1px;
+  button.console-ranked-row {
+    height: 44px;
   }
 }
 
-/* A label against its value, ruled between pairs. */
+.console-brandmark {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  place-items: center;
+}
+
+.console-brandmark :is(i, svg) {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+/* ---- Twelve weeks ---- */
+
+.console-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 24px;
+  font-size: 15px;
+}
+
+.console-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.console-legend i {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  background-color: var(--series);
+}
+
+.console-weeks {
+  display: flex;
+  min-height: 230px;
+  flex: 1;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.console-weeks > li {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.console-weeks small {
+  overflow: visible;
+  margin-bottom: 5px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.console-weeks-stack {
+  display: flex;
+  min-height: 4px;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.console-weeks-stack i {
+  min-height: 2px;
+  border-radius: 5px;
+  background-color: var(--series);
+}
+
+.console-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+}
+
+/* ---- When people show up ---- */
+
+.console-heat {
+  display: grid;
+  grid-template-columns: 40px repeat(24, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  font-size: 15px;
+}
+
+.console-heat i {
+  height: 32px;
+  border-radius: 5px;
+  background-color: var(--heat-low);
+}
+
+.console-heat i[data-band='low'] {
+  background-color: color-mix(in oklab, var(--heat-mid) var(--heat), var(--heat-low));
+}
+
+.console-heat i[data-band='high'] {
+  background-color: color-mix(in oklab, var(--heat-high) var(--heat), var(--heat-mid));
+}
+
+.console-heat-hour {
+  grid-column: span 6;
+}
+
+/* ---- Small figures ---- */
+
+.console-stats {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: var(--console-gap);
+}
+
+.console-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 18px 20px 20px;
+}
+
+.console-stat-label {
+  font-size: 17px;
+  font-weight: 660;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.console-stat .console-big {
+  margin-top: 14px;
+}
+
+.console-stat-caption {
+  margin-top: 12px;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Rows: every list in the console ---- */
+
+.console-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.console-row {
+  display: grid;
+  width: 100%;
+  min-height: 66px;
+  grid-template-columns: var(--row, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 18px 8px 8px;
+  border-radius: 20px;
+  background-color: var(--console-row);
+  color: var(--paper-ink);
+  font-size: 16px;
+  text-align: left;
+}
+
+.console-row > * {
+  min-width: 0;
+}
+
+.console-card .console-row {
+  background-color: var(--console-white);
+}
+
+@media (hover: hover) {
+  :is(a, button).console-row:hover:not([aria-current='true']) {
+    background-color: var(--console-row-hi);
+  }
+}
+
+.console-row b {
+  display: block;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 690;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.console-row small {
+  display: block;
+  overflow: hidden;
+  color: var(--paper-ink-soft);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.console-row .is-end {
+  text-align: right;
+}
+
+.console-row[aria-current='true'] {
+  background-color: var(--console-blue);
+  color: var(--console-white);
+}
+
+.console-row[aria-current='true'] small {
+  color: var(--console-white);
+}
+
+/* A row's fault, as a sentence under the row instead of a column that would widen every row. */
+.console-trouble {
+  grid-column: 1 / -1;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background-color: var(--console-yellow);
+  color: var(--console-navy);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.console-sites-held {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.console-sites-held > span:last-child:not(.console-badge) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Words with a state ---- */
+
+.console-badge {
+  display: inline-flex;
+  min-height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-self: start;
+  padding: 0 13px;
+  border-radius: 99px;
+  background-color: var(--console-tile);
+  color: var(--paper-ink);
+  font-size: 15px;
+  font-weight: 660;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.console-row[aria-current='true'] .console-badge:not([data-tone='warn'], [data-tone='accent']) {
+  background-color: var(--console-white);
+  color: var(--console-navy);
+}
+
+.console-badge[data-tone='good'] {
+  background-color: var(--console-green);
+  color: var(--console-white);
+}
+
+.console-badge[data-tone='warn'] {
+  background-color: var(--console-yellow);
+  color: var(--console-navy);
+}
+
+.console-badge[data-tone='bad'] {
+  background-color: var(--console-red);
+  color: var(--console-white);
+}
+
+.console-badge[data-tone='accent'] {
+  background-color: var(--console-navy);
+  color: var(--console-white);
+}
+
+/* A score, sized to be compared down a column. */
+.console-score {
+  display: inline-grid;
+  min-width: 58px;
+  height: 46px;
+  place-items: center;
+  padding-inline: 8px;
+  border-radius: 14px;
+  background-color: var(--console-tile);
+  color: var(--paper-ink);
+  font-size: 21px;
+  font-weight: 740;
+  letter-spacing: -0.03em;
+}
+
+.console-score[data-tone='good'] {
+  background-color: var(--console-green);
+  color: var(--console-white);
+}
+
+.console-score[data-tone='warn'] {
+  background-color: var(--console-yellow);
+  color: var(--console-navy);
+}
+
+.console-score[data-tone='bad'] {
+  background-color: var(--console-red);
+  color: var(--console-white);
+}
+
+/* ---- Label against value ---- */
+
 .console-metric {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 20px;
-  font-size: 15px;
-  line-height: 1.4;
+  padding-block: 12px;
+  font-size: 17px;
+  line-height: 1.35;
 }
 
 .console-metric + .console-metric {
-  border-top: 1px solid var(--paper-hairline);
+  border-top: 2px solid var(--console-rule);
 }
 
 .console-metric dt {
+  flex-shrink: 0;
   color: var(--paper-ink-soft);
 }
 
 /* Reported values (kernel strings, domains) may have no spaces, so they may break mid-word. */
 .console-metric dd {
-  display: flex;
   min-width: 0;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: flex-end;
-  gap: 0 8px;
-  color: var(--paper-ink);
-  font-weight: 620;
+  font-weight: 660;
   overflow-wrap: anywhere;
   text-align: right;
 }
 
-.console-metric dd > span:not(.console-badge) {
-  color: var(--paper-ink-faint);
-  font-size: 14px;
-  font-weight: 400;
-}
+/* ---- A list beside the thing picked from it ---- */
 
-.console-gauge {
-  display: block;
-  height: 8px;
-  margin-top: 8px;
-  background-color: var(--wash-accent);
-}
-
-/* ---- Lists ---- */
-
-.console-ranked {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px;
-}
-
-.console-ranked li {
-  display: flex;
-  position: relative;
-  min-height: 32px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 10px;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.console-ranked li > * {
-  position: relative;
-  min-width: 0;
-}
-
-/* Fills to the row's share of the top value. */
-.console-ranked li > .console-ranked-fill {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  background-color: var(--wash-accent);
-  transition: width 300ms var(--ease-out-soft);
-}
-
-@media (hover: hover) {
-  .console-ranked li:hover .console-ranked-fill {
-    background-color: var(--wash-accent-strong);
-  }
-}
-
-.console-ranked-value {
-  flex-shrink: 0;
-  font-weight: 620;
-}
-
-.console-rows > li {
-  padding: 12px 20px;
-}
-
-.console-rows > li + li {
-  border-top: 1px solid var(--paper-hairline);
-}
-
-@media (max-width: 639px) {
-  .console-rows > li {
-    padding-inline: 16px;
-  }
-}
-
-.console-enquiry {
+.console-pick {
   display: grid;
-  width: 100%;
-  gap: 2px;
-  padding: 11px 20px;
-  text-align: left;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--console-gap);
 }
 
-@media (hover: hover) {
-  .console-enquiry:hover {
-    background-color: var(--console-row-hover);
-  }
+.console-pick-list {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
 }
 
-.console-enquiry[aria-current='true'] {
-  background-color: var(--wash-paper-strong);
-  box-shadow: inset 4px 0 0 var(--accent);
-}
-
-/* ---- Tables ---- */
-
-/* Fixed layout with set column widths, so long values are trimmed in their cell and the table never
-   scrolls sideways. */
-.console-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 15px;
-  line-height: 1.4;
-  table-layout: fixed;
-}
-
-.console-table th {
-  padding: 9px 12px;
-  color: var(--paper-ink-faint);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.4;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.console-table td {
-  padding: 9px 12px;
-}
-
-/* This face widens its spaces with its figures, so only figure columns get the even ones. */
-.console-table :is(th, td:not(.is-end)) {
-  font-variant-numeric: normal;
-}
-
-.console-table :is(th, td).is-end {
-  text-align: right;
-}
-
-.console-table :is(th, td):first-child {
-  padding-left: 20px;
-}
-
-.console-table :is(th, td):last-child {
-  padding-right: 20px;
-}
-
-@media (max-width: 639px) {
-  .console-table :is(th, td) {
-    padding-inline: 8px;
+@media (min-width: 1100px) {
+  .console-pick {
+    grid-template-columns: minmax(0, 1fr) min(480px, 38vw);
   }
 
-  .console-table :is(th, td):first-child {
-    padding-left: 16px;
+  .console-pick[data-wide='detail'] {
+    grid-template-columns: min(430px, 34vw) minmax(0, 1fr);
   }
 
-  .console-table :is(th, td):last-child {
-    padding-right: 16px;
-  }
-}
-
-.console-table thead th {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  background-color: var(--console-card-bg);
-  box-shadow: inset 0 -1px 0 var(--paper-hairline-strong);
-}
-
-.console-table tbody tr + tr:not(.console-table-more) {
-  border-top: 1px solid var(--paper-hairline);
-}
-
-.console-table .console-table-more td {
-  padding-top: 0;
-  padding-bottom: 12px;
-}
-
-.console-table .console-none {
-  padding-block: 2.5rem;
-}
-
-/* Where one kind of reading ends and the next begins in the same table. */
-.console-table tbody .console-table-part {
-  border-top-color: var(--paper-ink);
-}
-
-@media (hover: hover) {
-  .console-table tbody tr:not([aria-hidden='true'], .console-table-more):hover {
-    background-color: var(--console-row-hover);
-  }
-}
-
-/* Below desk width a wide table scrolls, and the first column stays put so the row's name stays in
-   view. It carries the panel's ground so cells don't show through, and sits under the pinned head. */
-@media (max-width: 1023px) {
-  .console-table-stick :is(th, td):first-child {
+  /* The panel stays beside the row it belongs to however long the list runs. */
+  .console-pick-side {
     position: sticky;
-    left: 0;
-    z-index: var(--z-raised);
-    background-color: var(--console-card-bg);
+    top: 0;
+    max-height: calc(100dvh - 2 * var(--console-pad));
+    overflow-y: auto;
+    border-radius: var(--r-card);
+    scrollbar-width: none;
   }
 
-  .console-table-stick thead th:first-child {
-    z-index: calc(var(--z-sticky) + 1);
+  .console-pick-side > .console-card {
+    min-height: min(660px, calc(100dvh - 2 * var(--console-pad)));
   }
 
-  .console-table-stick :is(th, td):first-child::after {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    right: 0;
-    width: 1px;
-    background-color: var(--paper-hairline-strong);
+  .console-back {
+    display: none;
   }
 }
 
-/* A table of controls has no room for columns on a phone, so each row stacks: the name and its one
-   choice on a line, and what it holds under them. */
-@media (max-width: 639px) {
-  .console-table-stack thead {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
+/* Below that there is room for one of the two: the list, until something is picked. */
+@media (max-width: 1099px) {
+  .console-pick[data-open='false'] .console-pick-side,
+  .console-pick[data-open='true'] .console-pick-list {
+    display: none;
   }
 
-  .console-table-stack tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
-    gap: 8px 12px;
-    padding: 12px 16px;
+  /* The row that only a wide screen opens on its own is not picked here. */
+  .console-pick[data-open='false'] .console-row[aria-current='true'] {
+    background-color: var(--console-row);
+    color: var(--paper-ink);
   }
 
-  .console-table.console-table-stack tbody td {
-    padding: 0;
+  .console-pick[data-open='false'] .console-row[aria-current='true'] small {
+    color: var(--paper-ink-soft);
   }
 
-  .console-table-stack td:nth-child(2) {
-    min-width: 7rem;
-    max-width: 10rem;
-    text-align: right;
-  }
-
-  .console-table-stack td:nth-child(3),
-  .console-table-stack td[colspan] {
-    grid-column: 1 / -1;
+  .console-pick[data-open='false']
+    .console-row[aria-current='true']
+    .console-badge[data-tone='plain'] {
+    background-color: var(--console-tile);
   }
 }
 
-/* ---- Status ---- */
+.console-pick-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.console-pick-head > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.console-pick-head h2 {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.console-pick-head p {
+  margin-top: 4px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+/* A choice that explains itself. */
+.console-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 8px;
+}
+
+.console-choice {
+  min-height: 74px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background-color: var(--console-tile);
+  font-size: 19px;
+  font-weight: 690;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.console-choice small {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 550;
+}
+
+:is(.console-choice, .console-toggle):hover:not(:disabled) {
+  background-color: var(--console-tile-hi);
+}
+
+:is(.console-choice, .console-toggle)[aria-pressed='true'],
+:is(.console-choice, .console-toggle)[aria-pressed='true']:hover {
+  background-color: var(--console-white);
+  color: var(--console-navy);
+}
+
+.console-toggles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.console-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 58px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 17px;
+  background-color: var(--console-tile);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.console-toggle > span:not(.console-site-icon) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.console-toggle > svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.console-toggle[aria-pressed='true'] > svg {
+  padding: 4px;
+  border-radius: 50%;
+  background-color: var(--console-green);
+  color: var(--console-white);
+}
+
+.console-toggle[aria-pressed='true']
+  .console-site-icon:not([data-ground='dark'], .console-site-icon-letter) {
+  background-color: var(--console-row);
+}
+
+/* ---- A conversation ---- */
+
+.console-talk {
+  display: grid;
+  gap: 10px;
+}
+
+.console-bubble {
+  max-width: min(44rem, 88%);
+  padding: 14px 18px;
+  border-radius: 22px;
+  border-bottom-left-radius: 6px;
+  background-color: var(--console-white);
+  font-size: 17px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.console-bubble[data-from='us'] {
+  justify-self: end;
+  border-radius: 22px;
+  border-bottom-right-radius: 6px;
+  background-color: var(--console-navy);
+  color: var(--console-white);
+}
+
+.console-bubble header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 680;
+  line-height: 1.35;
+}
+
+.console-bubble header span {
+  font-weight: 550;
+  opacity: 0.85;
+}
+
+/* ---- Uptime, a mark a day ---- */
 
 .console-uptime {
   display: flex;
   overflow: hidden;
-  width: fit-content;
-  max-width: 100%;
-  height: 18px;
+  width: 100%;
+  height: 24px;
   justify-content: flex-end;
   gap: 2px;
 }
 
 .console-uptime span {
-  width: 5px;
-  flex: none;
+  min-width: 2px;
+  max-width: 10px;
+  flex: 1;
+  border-radius: 3px;
   background-color: var(--good-fill);
 }
 
 .console-uptime span[data-tone='warn'] {
-  background-color: var(--warn-fill);
+  background-color: var(--series-5);
 }
 
 .console-uptime span[data-tone='bad'] {
   background-color: var(--danger-fill);
 }
 
-/* ---- Chart notes ---- */
-
-.console-tooltip {
-  padding: 8px 12px;
-  border: 1px solid var(--paper-ink);
-  background-color: var(--console-card-bg);
-  color: var(--paper-ink);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.console-tooltip li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.console-tooltip li > i {
-  width: 12px;
-  height: 3px;
-  background-color: var(--series);
-}
-
-.console-tooltip b {
-  margin-left: auto;
-  padding-left: 12px;
-  font-weight: 620;
-}
-
 /* Always white: a dark code on a dark ground can't be scanned by a phone camera. */
 .console-qr {
+  padding: 12px;
+  border-radius: 20px;
   background-color: #ffffff;
 }
 
 /* ---- The client preview ---- */
 
-/* Off, the wrapper adds no box. On, the strip and the console share the window height, so the
-   frame's last row stays on screen. */
+/* Off, the wrapper adds no box. On, the strip and the console share the window height. */
 .console-previewing {
   display: contents;
 }
@@ -2473,76 +1810,251 @@ html:has([data-theme='console']) [data-ground='dark'] {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 8px 18px;
-  background-color: var(--accent-fill);
-  color: var(--on-accent);
-  font-size: 15px;
-  line-height: 1.4;
+  margin: var(--console-pad) var(--console-pad) 0;
+  padding: 10px 10px 10px 22px;
+  border-radius: 24px;
+  background-color: var(--console-yellow);
+  color: var(--console-navy);
+  font-size: 16px;
 }
 
-.console-preview-line {
+.console-preview p {
   min-width: 0;
   flex: 1;
 }
 
-.console-preview-leave {
-  min-height: 38px;
-  flex-shrink: 0;
-  padding-inline: 14px;
-  background-color: var(--on-accent);
-  color: var(--accent);
-  font-weight: 620;
+/* ---- While a read is out ---- */
+
+.console-skeleton {
+  display: block;
+  border-radius: 10px;
+  background-color: var(--console-tile);
+  animation: console-wait 1.6s ease-in-out infinite;
 }
 
-.console-ground .console-preview-leave:focus-visible {
-  outline-color: var(--on-accent);
-  outline-offset: 2px;
+.console-row.is-waiting {
+  animation: console-wait 1.6s ease-in-out infinite;
 }
 
-@media (max-width: 639px) {
+@keyframes console-wait {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .console-skeleton,
+  .console-row.is-waiting {
+    animation: none;
+  }
+}
+
+/* ---- Phones: the rail becomes a bar under the thumb ---- */
+
+@media (max-width: 799px) {
+  .console-ground {
+    --console-gap: 10px;
+    --console-pad: 10px;
+    --r-card: 24px;
+  }
+
+  .console-frame {
+    display: block;
+    padding: 0;
+  }
+
+  .console-work {
+    height: 100%;
+    padding: 10px 10px calc(104px + env(safe-area-inset-bottom));
+  }
+
+  .console-rail {
+    position: fixed;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 10px;
+    z-index: var(--z-float);
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 2px;
+    margin: 0;
+    padding: 7px;
+    border-radius: 24px;
+  }
+
+  .console-rail-list {
+    display: contents;
+  }
+
+  .console-rail-list li {
+    flex: 1;
+  }
+
+  .console-brand,
+  .console-rail-list li[data-folded='true'] {
+    display: none;
+  }
+
+  .console-nav-item {
+    width: 100%;
+    min-height: 56px;
+  }
+
+  .console-nav-count {
+    right: calc(50% - 26px);
+  }
+
+  .console-nav-lock {
+    right: calc(50% - 24px);
+  }
+
+  .console-you {
+    margin: 0;
+    flex: 1;
+  }
+
+  .console-sheet {
+    right: 0;
+    bottom: calc(100% + 10px);
+    left: 0;
+    width: auto;
+    max-height: calc(100dvh - 120px);
+  }
+
+  .console-sheet-more {
+    display: flex;
+  }
+
+  .console-head {
+    padding: 8px 4px 10px;
+  }
+
+  .console-head h1 {
+    font-size: 40px;
+  }
+
+  .console-head-tools {
+    max-width: 100%;
+  }
+
+  .console-pill {
+    padding-inline: 15px;
+    font-size: 15px;
+  }
+
+  .console-scope-panel {
+    right: auto;
+    left: 0;
+    width: calc(100vw - 2 * var(--console-pad) - 8px);
+  }
+
+  .console-card {
+    padding: 20px 18px;
+  }
+
+  .console-lede {
+    min-height: 318px;
+    padding-bottom: 92px;
+  }
+
+  .console-lede .console-segmented button {
+    padding-inline: 11px;
+  }
+
+  .console-wave {
+    height: 66px;
+  }
+
+  .console-big[data-size='xl'] {
+    --size: 124px;
+  }
+
+  .console-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .console-stats > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .console-stat {
+    padding: 16px 16px 18px;
+  }
+
+  .console-stat .console-big {
+    --size: 46px;
+  }
+
+  .console-heat {
+    grid-template-columns: 36px repeat(24, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .console-heat i {
+    height: 24px;
+    border-radius: 3px;
+  }
+
+  .console-heat-hour {
+    font-size: 14px;
+  }
+
+  .console-page > .is-half {
+    grid-column: span 6;
+  }
+
+  .console-toggles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .console-weeks > :last-child small {
+    align-self: flex-end;
+  }
+
+  .console-weeks {
+    min-height: 200px;
+    gap: 4px;
+  }
+
+  .console-big[data-size='word'] {
+    font-size: 50px;
+  }
+
+  .console-weeks small {
+    font-size: 14px;
+  }
+
+  /* Twelve figures don't fit side by side, so every fourth is written, ending on this week. */
+  .console-weeks > li:not(:nth-child(4n)) small {
+    visibility: hidden;
+  }
+
+  .console-row {
+    padding-right: 14px;
+  }
+
+  .console-pick-head h2 {
+    font-size: 30px;
+  }
+
+  .console-toggle {
+    gap: 7px;
+    padding-inline: 8px;
+  }
+
+  .console-actions .is-large {
+    padding-inline: 18px;
+    font-size: 17px;
+  }
+
   .console-preview {
     align-items: flex-start;
     flex-direction: column;
-    gap: 8px;
-    padding-inline: 16px;
+    gap: 10px;
+    padding: 14px 16px;
   }
 
-  .console-preview-leave {
-    min-height: 44px;
-  }
-}
-
-/* ---- Arrival ---- */
-
-/* Content that replaces a placeholder fades in once. The figure is keyed on loading state; table
-   rows match by not having the placeholder's aria-hidden. */
-.console-stat-value,
-.figures-lede-value,
-.figures-tile-value,
-.console-card tbody tr:not([aria-hidden='true']),
-.console-card ul li {
-  animation: console-arrive 200ms var(--ease-out-soft) both;
-}
-
-@keyframes console-arrive {
-  from {
-    opacity: 0;
-  }
-}
-
-/* The bar's one animation stands for something it also says in words. Held still, a line is left. */
-@media (prefers-reduced-motion: reduce) {
-  .console-topbar[data-reading='true']::after {
-    background: var(--accent);
-    animation: none;
-  }
-
-  .console-stat-value,
-  .figures-lede-value,
-  .figures-tile-value,
-  .console-card tbody tr:not([aria-hidden='true']),
-  .console-card ul li,
-  .figures-chart[data-motion='on'] :is(.figures-chart-area, .figures-chart-line) {
-    animation: none;
+  .console-previewing[data-on='true'] > .console-frame {
+    overflow: hidden;
   }
 }

@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronDown, Search } from 'lucide-react'
+import { Check, ChevronDown } from 'lucide-react'
 import { useDismiss } from '@hooks/chrome/useDismiss'
+import { SearchField } from '../../../../components/console/SearchField'
 import { SiteIcon } from '../../../../components/console/SiteIcon'
+import { siteName } from '../../../../utils/console/SiteNameUtility'
 
 // Below this many sites the whole list fits on screen, so no filter field.
 const FILTER_FROM = 12
@@ -19,7 +21,10 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
   const filtering = sites.length >= FILTER_FROM
   const needle = filter.trim().toLowerCase()
   const shown = useMemo(
-    () => (needle ? sites.filter(site => site.name.toLowerCase().includes(needle)) : sites),
+    () =>
+      needle
+        ? sites.filter(site => `${site.name} ${siteName(site.name)}`.toLowerCase().includes(needle))
+        : sites,
     [needle, sites]
   )
 
@@ -51,16 +56,16 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
     onToggleSite(id)
   }
 
-  if (sites.length < 2) return <p className="console-scope-plain">{label}</p>
+  if (sites.length < 2) return null
 
   return (
     <div className="console-scope" ref={holder} onKeyDown={walk}>
       <button
         type="button"
-        className="console-scope-button"
+        className="console-pill console-scope-button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Scope: ${label}. Change it.`}
+        aria-label={`Showing ${label}. Change it.`}
         onClick={() => setOpen(shut => !shut)}
       >
         {scoped ? (
@@ -69,23 +74,18 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
           <span className="console-site-icon console-site-icon-all" aria-hidden="true" />
         )}
         <span className="truncate">{label}</span>
-        <ChevronDown className="console-scope-chevron" strokeWidth={2} aria-hidden="true" />
+        <ChevronDown className="h-5 w-5 flex-shrink-0" strokeWidth={2.2} aria-hidden="true" />
       </button>
 
       {open && (
-        <div className="console-scope-panel" role="menu" aria-label="Scope">
+        <div className="console-scope-panel" role="menu" aria-label="Sites">
           {filtering && (
-            <div className="console-scope-filter">
-              <Search className="h-4 w-4 flex-shrink-0" strokeWidth={2} aria-hidden="true" />
-              <input
-                type="search"
-                value={filter}
-                onChange={event => setFilter(event.target.value)}
-                placeholder="Filter sites"
-                aria-label="Filter sites"
-                autoComplete="off"
-              />
-            </div>
+            <SearchField
+              label="Find a site"
+              placeholder="Find a site"
+              value={filter}
+              onChange={setFilter}
+            />
           )}
 
           <div className="console-scope-list">
@@ -100,9 +100,6 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
                 <span className="console-site-icon console-site-icon-all" aria-hidden="true" />
                 <span>All Sites</span>
                 <span className="console-scope-note">{sites.length} tracked</span>
-                {everything && (
-                  <Check className="console-account-check" strokeWidth={2.25} aria-hidden="true" />
-                )}
               </button>
             )}
             {shown.map(site => {
@@ -122,7 +119,9 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
                     tabIndex={-1}
                     aria-checked={on}
                     aria-label={
-                      on ? `Take ${site.name} out of the scope` : `Add ${site.name} to the scope`
+                      on
+                        ? `Stop comparing ${siteName(site.name)}`
+                        : `Compare ${siteName(site.name)}`
                     }
                     className="console-scope-box"
                     data-on={on}
@@ -131,14 +130,16 @@ export function ConsoleScope({ sites, siteIds, label, onPickSite, onToggleSite }
                     {on && <Check strokeWidth={3} aria-hidden="true" />}
                   </span>
                   <SiteIcon host={site.name} name={site.name} />
-                  <span className="truncate">{site.name}</span>
+                  <span className="truncate" title={site.name}>
+                    {siteName(site.name)}
+                  </span>
                   {site.live > 0 && (
                     <span className="console-scope-note is-live">{site.live} on</span>
                   )}
                 </button>
               )
             })}
-            {needle && !shown.length && <p className="console-scope-none">No site matches that.</p>}
+            {needle && !shown.length && <p className="console-none">No site matches that.</p>}
           </div>
         </div>
       )}

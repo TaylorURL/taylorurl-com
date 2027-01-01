@@ -6,11 +6,11 @@ export function SettingsTextField({
   onChange,
   autoComplete,
   placeholder,
-  measure = 'w-full max-w-[30rem]',
+  measure = 'w-full max-w-[36rem]',
 }) {
   return (
     <div className={measure}>
-      <label htmlFor={id} className="console-label text-paper-faint">
+      <label htmlFor={id} className="console-label">
         {label}
       </label>
       <input
@@ -20,7 +20,7 @@ export function SettingsTextField({
         autoComplete={autoComplete}
         placeholder={placeholder}
         onChange={event => onChange(event.target.value)}
-        className="console-field mt-1.5"
+        className="console-field"
       />
     </div>
   )

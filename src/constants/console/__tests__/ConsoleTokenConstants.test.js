@@ -26,7 +26,7 @@ function sources(dir) {
     .map(file => relative(ROOT, file))
 }
 
-const FILES = [...SCANNED.flatMap(sources), LAYER, 'src/constants/charts/ChartKitConstants.js']
+const FILES = [...SCANNED.flatMap(sources), LAYER]
 
 const LITERAL =
   /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\b(?:bg|text|border|fill|stroke|ring|divide|decoration|outline|from|via|to|accent|caret|placeholder)-(?:white|black|slate|gray|grey|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)\b/

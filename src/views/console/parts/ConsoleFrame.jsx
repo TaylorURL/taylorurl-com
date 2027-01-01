@@ -9,29 +9,22 @@ import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { useAnalyticsFeed } from '@hooks/console/useAnalyticsFeed'
 import { useLiveSignal } from '@hooks/console/useLiveSignal'
+import { useNeedsFeed } from '@hooks/console/useNeedsFeed'
 import { SAMPLE_BUSINESS } from '@constants/console/PreviewConstants'
 import { usePreviewClient } from '@hooks/console/usePreviewClient'
 import { useSession } from '@hooks/sessions/useSession'
 import { askWithLadder } from '@services/sessions/SessionReadService'
 import { supabase } from '@services/supabase/SupabaseService'
 import { ConnectionLost } from './shell/ConnectionLost'
-import { ConsoleBar } from './shell/ConsoleBar'
-import { ConsoleSidebar } from './shell/ConsoleSidebar'
-import { ConsoleStrip } from './shell/ConsoleStrip'
+import { ConsoleRail } from './shell/ConsoleRail'
+import { ConsoleScope } from './shell/ConsoleScope'
 import { SECTIONS } from '../../../constants/console/ConsoleSectionConstants'
 import { menuSections, sectionHref } from '../../../utils/console/ConsoleSectionUtility'
 import PreviewStrip from './shell/PreviewStrip'
-import { UnassignedNotice } from './shell/UnassignedNotice'
-import { Figures } from './Figures'
 import { liveWindowLabel } from '../../../utils/analytics/LiveWindowUtility'
-import { trafficFiguresOf } from '../../../utils/analytics/TrafficFigureUtility'
 import { withCountedPages } from '../../../utils/analytics/CountedUtility'
-import {
-  keepNarrow,
-  keepScope,
-  storedNarrow,
-  storedScope,
-} from '../../../services/console/ConsoleStorageService'
+import { siteName } from '../../../utils/console/SiteNameUtility'
+import { keepScope, storedScope } from '../../../services/console/ConsoleStorageService'
 
 // Live data re-reads on every collector signal; the poll catches visitors who leave silently and dropped sockets.
 const LIVE_POLL_MS = 5_000
@@ -66,10 +59,8 @@ export default function ConsoleFrame() {
   const token = session?.access_token ?? null
   const [days, setDays] = useState(7)
   const [siteIds, setSiteIds] = useState([])
-  const [narrow, setNarrow] = useState(false)
   // The save effects would overwrite stored settings with defaults on the first commit, so they wait for this.
   const [adopted, setAdopted] = useState(false)
-  const [drawer, setDrawer] = useState(false)
 
   // A set of two or more has no single siteId, so sections use their account-wide reading over the set.
   const siteId = siteIds.length === 1 ? siteIds[0] : null
@@ -106,20 +97,10 @@ export default function ConsoleFrame() {
     setAdopted(true)
     const held = storedScope()
     if (held.length) setSiteIds(held)
-    if (storedNarrow()) setNarrow(true)
   }, [])
 
-  useEffect(() => {
-    if (!adopted) return
-    keepNarrow(narrow)
-  }, [adopted, narrow])
-
-  useEffect(() => {
-    setDrawer(false)
-  }, [location.pathname])
-
   // The work region scrolls, not the window, so a route change must reset it. Focus moves too, so
-  // keyboard users are not left in the sidebar.
+  // keyboard users are not left in the rail.
   const workRef = useRef(null)
   const arrived = useRef(false)
   useEffect(() => {
@@ -148,7 +129,7 @@ export default function ConsoleFrame() {
   if (sites.length) known.current = sites
   const knownSites = sites.length ? sites : known.current
 
-  // Listens on every site, not just the scope: the strip and sites table read all of them.
+  // Listens on every site, not just the scope: the board reads all of them.
   const signalled = useRef({ site: 0, overview: 0 })
   const onSignal = useCallback(() => {
     live.refresh()
@@ -216,7 +197,6 @@ export default function ConsoleFrame() {
   // Loading until both reads answer; waiting on only the first would show zeros before the real figures.
   const loading = site.loading || overview.loading
   const liveLoading = live.loading
-  const liveFailed = Boolean(live.error) && !live.data
   const feedError = site.error || overview.error
   const unreachable = Boolean(feedError) && !loading && !detail && !overview.data
   const unassigned = role === 'client' && !overview.loading && !sites.length
@@ -226,7 +206,7 @@ export default function ConsoleFrame() {
     [session, role]
   )
 
-  // Re-reads every feed: the header and the table use different feeds, so one alone leaves half refused.
+  // Re-reads every feed: the board's blocks use different ones, so one alone leaves half refused.
   const refresh = useCallback(
     () => Promise.all([live.refresh(), overview.refresh(), site.refresh()]),
     [live, overview, site]
@@ -275,52 +255,13 @@ export default function ConsoleFrame() {
     description: section ? section.meta : CONSOLE_META,
   }
 
-  const figures = section?.figures !== false && !section?.account
-
-  // On sections that read no traffic feed, the window and refresh controls are hidden: they would move nothing.
-  const traffic = !section?.account
-
   // Status is the only public section: it shows the uptime monitor, nothing account-specific.
   const onStatus = here === '/console/status'
 
   // A session still owing a second factor is treated as signed out until the code step.
   const publicOnly = !session || mfaPending
 
-  // The collector keeps per-bucket counts for pageviews and sessions only, so only those two get a chart.
-  const windowLabel = days === 1 ? 'last 24 hours' : `last ${days} days`
-  const series = useMemo(
-    () => detail?.series || overview.data?.series || [],
-    [detail, overview.data]
-  )
-  const grain = detail?.grain || overview.data?.grain || 'day'
-
-  const trafficFigures = useMemo(
-    () =>
-      trafficFiguresOf({
-        grain,
-        liveFailed,
-        liveLoading: live.loading,
-        liveNow,
-        liveWindow,
-        loading,
-        series,
-        totals,
-        unreachable,
-        windowLabel,
-      }),
-    [
-      grain,
-      liveFailed,
-      live.loading,
-      liveNow,
-      liveWindow,
-      loading,
-      series,
-      totals,
-      unreachable,
-      windowLabel,
-    ]
-  )
+  const needs = useNeedsFeed({ token, enabled: role === 'admin' && !publicOnly })
 
   // Status needs no session, so crawlers and first paint get the board instead of the wait.
   if (sessionWait.blocked && !onStatus) {
@@ -362,7 +303,7 @@ export default function ConsoleFrame() {
       ? (shownSites.find(row => row.site_id === shownScope[0])?.name ?? null)
       : null
   const scopeLabel = shownName
-    ? shownName
+    ? siteName(shownName)
     : shownScope.length && shownSites.length
       ? `${shownScope.length} of ${shownSites.length} Sites`
       : 'All Sites'
@@ -372,31 +313,41 @@ export default function ConsoleFrame() {
   const context = {
     bulk: !siteId,
     days,
+    setDays,
     detail,
     knownSites,
     live,
     liveLoading,
     liveNow,
     liveSites,
+    liveWindow,
     loading,
+    needs,
     overview,
+    pickSite,
+    publicOnly,
     inScope,
     role,
     scopeLabel,
     scopeName,
+    // Offered by the sections a site narrows; an account with one site has nothing to choose.
+    scopePicker:
+      shownSites.length > 1 ? (
+        <ConsoleScope
+          sites={shownSites}
+          siteIds={shownScope}
+          label={scopeLabel}
+          onPickSite={pickSite}
+          onToggleSite={toggleSite}
+        />
+      ) : null,
     siteId,
     siteIds,
+    token,
+    totals,
+    unassigned,
     unreachable,
-    windowLabel,
   }
-
-  // Account-level sections have no site scope, so the line names the account instead of a site.
-  const chooseScope = !publicOnly && section?.scope !== false
-  const scopeLine = publicOnly
-    ? 'Every site under care'
-    : section?.scope === false
-      ? email || 'This account'
-      : scopeLabel
 
   return (
     <ConsoleShell>
@@ -423,69 +374,20 @@ export default function ConsoleFrame() {
       <div className="console-previewing" data-on={preview}>
         {preview ? <PreviewStrip business={SAMPLE_BUSINESS} onLeave={leavePreview} /> : null}
 
-        <div className="console-frame" data-narrow={narrow} data-drawer={drawer}>
-          <div className="console-rail">
-            <ConsoleSidebar
-              sections={sections}
-              collapsed={narrow}
-              onToggle={() => setNarrow(open => !open)}
-              email={publicOnly ? null : email}
-              role={role}
-              sites={shownSites}
-              siteIds={shownScope}
-              scopeLabel={scopeLabel}
-              onPickSite={pickSite}
-              onToggleSite={toggleSite}
-              onSignOut={signOut}
-              canPreview={signedInRole === 'admin'}
-              preview={preview}
-              onPreview={enterPreview}
-            />
-          </div>
-          <button
-            type="button"
-            className="console-scrim"
-            aria-label="Close the Menu"
-            onClick={() => setDrawer(false)}
+        <div className="console-frame">
+          <ConsoleRail
+            sections={sections}
+            counts={needs.counts}
+            email={publicOnly ? null : email}
+            role={role}
+            signInTo={here}
+            onSignOut={signOut}
+            canPreview={signedInRole === 'admin'}
+            preview={preview}
+            onPreview={enterPreview}
           />
-
-          <div className="console-main">
-            <ConsoleBar
-              title={publicOnly ? 'System Status' : section?.label || 'Overview'}
-              group={section?.group}
-              drawer={drawer}
-              onDrawer={() => setDrawer(open => !open)}
-              sites={shownSites}
-              siteIds={shownScope}
-              scopeLabel={scopeLabel}
-              onPickSite={pickSite}
-              onToggleSite={toggleSite}
-              chooseScope={chooseScope}
-              scopeLine={scopeLine}
-              days={days}
-              onPickWindow={setDays}
-              traffic={traffic}
-              publicOnly={publicOnly}
-              reading={loading || liveLoading}
-              signInTo={here}
-            />
-
-            <ConsoleStrip sections={sections} />
-
-            <div className="console-work" ref={workRef} tabIndex={-1}>
-              {publicOnly || !figures ? null : unassigned ? (
-                <UnassignedNotice />
-              ) : (
-                <Figures
-                  figures={trafficFigures}
-                  pinned="visitors"
-                  busy={loading || live.loading}
-                />
-              )}
-              <div key={location.pathname} className="console-section">
-                <Outlet context={context} />
-              </div>
-            </div>
+          <div className="console-work" ref={workRef} tabIndex={-1}>
+            <Outlet context={context} />
           </div>
         </div>
       </div>

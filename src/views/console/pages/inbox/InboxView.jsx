@@ -1,20 +1,30 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, Phone } from 'lucide-react'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { useSession } from '@hooks/sessions/useSession'
 import { useToast } from '@hooks/chrome/useToast'
 import { useInboxFeed } from '@hooks/console/useInboxFeed'
 import { dayIn, formatInstant } from '@lib/utils/time/ZoneUtility.js'
 import { fillTemplate, TEMPLATE_LIMITS, unfilled } from '@lib/utils/leads/TemplateUtility.js'
-import { Area } from '../../../../components/console/Area'
+import { Avatar } from '../../../../components/console/Avatar'
+import { Badge } from '../../../../components/console/Badge'
 import { ConsoleError } from '../../../../components/console/ConsoleError'
-import { ConsolePage } from '../../../../components/console/ConsolePage'
-import { ConsoleSplit } from '../../../../components/console/ConsoleSplit'
+import { PageHead } from '../../../../components/console/PageHead'
 import { Panel } from '../../../../components/console/Panel'
-import { PanelBody } from '../../../../components/console/PanelBody'
-import { PanelFoot } from '../../../../components/console/PanelFoot'
+import { PickSplit } from '../../../../components/console/PickSplit'
 import { SectionNotice } from '../../../../components/console/SectionNotice'
-import { SkeletonList } from '../../../../components/console/SkeletonList'
+import { SkeletonBar } from '../../../../components/console/SkeletonBar'
+import { SkeletonRows } from '../../../../components/console/SkeletonRows'
 import { useViewKey } from '../../../../hooks/console/useViewKey'
+import {
+  handled,
+  heardAt,
+  standing,
+  telHref,
+  time,
+  who,
+  words,
+} from '../../../../utils/console/LeadStateUtility'
 
 // Every source the database can hold is listed, spelled as the database spells it, so old rows still get a name.
 const DOORS = new Map([
@@ -30,35 +40,7 @@ const doorName = source => DOORS.get(source) || source
 
 const VIEWS = [{ key: 'enquiries', label: 'Enquiries' }]
 
-const time = value => (value ? new Date(value).getTime() : 0)
-
-function who(lead) {
-  return lead.business || lead.name || lead.email || lead.phone || 'Unnamed'
-}
-
-function heardAt(lead) {
-  return lead.said?.at || lead.last_seen || lead.first_seen
-}
-
-function words(lead) {
-  if (lead.said?.text) return lead.said.text
-  const note = typeof lead.note === 'string' ? lead.note.trim() : ''
-  return note || null
-}
-
-// `contacted_at` is stamped by every answer, so a lead is handled once that is newer than their last message.
-function handled(lead) {
-  const answered = time(lead.contacted_at)
-  if (!answered) return false
-  return answered >= time(lead.last_seen)
-}
-
-function standing(lead) {
-  if (lead.dismissed_at) return 'Not interested'
-  if (lead.unsubscribed_at) return 'Unsubscribed'
-  if (handled(lead)) return 'Handled'
-  return null
-}
+const titled = words => words.replace(/\b[a-z]/g, letter => letter.toUpperCase())
 
 function when(value) {
   return formatInstant(value, {
@@ -89,31 +71,26 @@ function siteHref(value) {
 function InboxRow({ lead, open, onOpen }) {
   const state = standing(lead)
   const said = words(lead)
-  const tags = [doorName(lead.source), state].filter(Boolean)
   return (
     <li>
       <button
         type="button"
         aria-current={open ? 'true' : undefined}
         onClick={onOpen}
-        className="console-enquiry"
+        className="console-row [--row:50px_minmax(0,1fr)]"
       >
-        <span className="flex min-w-0 items-baseline justify-between gap-3">
-          <span
-            className={`truncate text-[16px] font-semibold ${state ? 'text-paper-soft' : 'text-ink-paper'}`}
-          >
-            {who(lead)}
+        <Avatar name={who(lead)} />
+        <span>
+          <span className="flex items-baseline gap-3">
+            <b className="flex-1">{who(lead)}</b>
+            <small className="flex-shrink-0">{rowWhen(heardAt(lead))}</small>
           </span>
-          <span className="shrink-0 text-[14px] text-paper-soft">{rowWhen(heardAt(lead))}</span>
+          <small>{said || doorName(lead.source)}</small>
         </span>
-        {said && (
-          <span className="line-clamp-2 whitespace-pre-line text-[15px] leading-snug text-paper-soft [overflow-wrap:anywhere]">
-            {said}
-          </span>
-        )}
-        {tags.length > 0 && (
-          <span className="text-paper-faint truncate text-[14px]">{tags.join(' · ')}</span>
-        )}
+        <span className="col-start-2 flex flex-wrap gap-1.5 pb-1">
+          <Badge tone={state ? 'plain' : 'warn'}>{state ? titled(state) : 'Waiting'}</Badge>
+          {said && <Badge>{doorName(lead.source)}</Badge>}
+        </span>
       </button>
     </li>
   )
@@ -121,21 +98,15 @@ function InboxRow({ lead, open, onOpen }) {
 
 function Message({ entry, lead }) {
   const theirs = entry.from === 'them'
-  const from = theirs ? who(lead) : entry.by || 'TaylorURL'
   const door = entry.kind === 'note' ? doorName(lead.source) : null
   return (
-    <article className="grid gap-0.5 px-5 py-3.5">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3 text-[14px]">
-        <span className={`text-[15px] font-semibold ${theirs ? 'text-ink-paper' : 'text-accent'}`}>
-          {from}
-          {door && <span className="text-paper-faint font-normal"> · {door}</span>}
-        </span>
-        <span className="text-paper-faint">{when(entry.at)}</span>
+    <article className="console-bubble" data-from={theirs ? 'them' : 'us'}>
+      <header>
+        {theirs ? who(lead) : entry.by || 'TaylorURL'}
+        <span>{[door, when(entry.at)].filter(Boolean).join(', ')}</span>
       </header>
-      {entry.subject && <p className="text-paper-faint text-[14px]">{entry.subject}</p>}
-      <p className="mt-1 max-w-[44rem] whitespace-pre-line text-[16px] leading-[1.55] text-ink-paper [overflow-wrap:anywhere]">
-        {entry.body}
-      </p>
+      {entry.subject && <p className="text-[15px] opacity-85">{entry.subject}</p>}
+      <p className="whitespace-pre-line">{entry.body}</p>
     </article>
   )
 }
@@ -150,23 +121,14 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
 
   if (!lead.email) {
     return (
-      <p className="px-5 text-[15px] text-paper-soft">
-        There is no address to write to.
-        {lead.phone && (
-          <>
-            {' Call them on '}
-            <a className="console-link" href={`tel:${lead.phone.replace(/[^\d+]/g, '')}`}>
-              {lead.phone}
-            </a>
-            .
-          </>
-        )}
+      <p className="text-[19px] font-semibold">
+        There is no address to write to.{lead.phone && ` Call them on ${lead.phone}.`}
       </p>
     )
   }
   if (lead.unsubscribed_at) {
     return (
-      <p className="px-5 text-[15px] text-paper-soft">
+      <p className="text-[19px] font-semibold">
         They unsubscribed, so nothing goes to them from here.
       </p>
     )
@@ -200,9 +162,11 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 px-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-[15px] font-semibold">Reply to {lead.email}</p>
+    <form onSubmit={submit} className="grid gap-2.5">
+      <div className="mb-1 grid items-center gap-2.5 sm:grid-cols-2">
+        <h3 className="min-w-0 truncate text-[21px] font-bold tracking-[-0.02em]">
+          Reply to {lead.email}
+        </h3>
         {templates.length > 0 && (
           <select
             className="console-select"
@@ -231,35 +195,30 @@ function ReplyBox({ lead, conversation, templates, sending, onSend }) {
       />
       <textarea
         required
-        rows={8}
+        rows={6}
         maxLength={TEMPLATE_LIMITS.body}
         value={body}
         onChange={event => setBody(event.target.value)}
         placeholder="Write your reply"
         aria-label="Message"
-        className="console-field resize-y leading-relaxed"
+        className="console-field resize-y"
       />
-      {fault && <p className="console-label text-[color:var(--warn)]">{fault}</p>}
-      <div className="flex items-center gap-4">
-        <button type="submit" disabled={!ready} className="console-button">
+      {fault && (
+        <p className="console-trouble" role="alert">
+          {fault}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-4 pt-1">
+        <button type="submit" disabled={!ready} className="console-button is-large">
           {sending ? 'Sending' : 'Send Reply'}
         </button>
         {standingBlanks.length > 0 && (
-          <p className="console-label text-[color:var(--warn)]">
+          <p className="text-[16px] font-semibold">
             Still blank: {standingBlanks.join(', ')}. Fill each one in before it goes.
           </p>
         )}
       </div>
     </form>
-  )
-}
-
-function Fact({ label, children }) {
-  return (
-    <div className="min-w-0">
-      <dt className="console-label text-paper-faint">{label}</dt>
-      <dd className="mt-0.5 truncate text-[15px] text-ink-paper">{children}</dd>
-    </div>
   )
 }
 
@@ -272,30 +231,44 @@ function Reading({
   sending,
   onMark,
   onSend,
+  onClose,
 }) {
   const state = standing(lead)
   const done = handled(lead)
   const busy = saving === lead.id
-  const bodyRef = useRef(null)
-  const scrolledFor = useRef(null)
 
-  // The newest message is at the bottom, next to the reply box, so the conversation opens there.
-  useEffect(() => {
-    if (!conversation || scrolledFor.current === lead.id) return
-    scrolledFor.current = lead.id
-    const scroller = bodyRef.current?.closest('.console-card-body')
-    if (scroller) scroller.scrollTop = scroller.scrollHeight
-  }, [conversation, lead.id])
+  const facts = [lead.business && lead.name, lead.town, lead.email, state && titled(state)].filter(
+    Boolean
+  )
 
   return (
-    <Panel title={who(lead)} aside={state}>
-      <div className="border-hair-paper grid gap-3 border-b px-5 py-3">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="grid gap-[var(--console-gap)]">
+      <Panel busy={!conversation && !conversationError}>
+        <header className="console-pick-head">
           <button
             type="button"
-            className="console-quiet"
+            className="console-quiet is-round console-back"
+            aria-label="Back to the Inbox"
+            onClick={onClose}
+          >
+            <ArrowLeft className="h-6 w-6" strokeWidth={2.4} aria-hidden="true" />
+          </button>
+          <div>
+            <h2>{who(lead)}</h2>
+            <p>{facts.join(', ')}</p>
+          </div>
+        </header>
+        <div className="mb-6 mt-4 flex flex-wrap gap-2">
+          {lead.phone && (
+            <a className="console-button" href={telHref(lead.phone)}>
+              <Phone className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+              {lead.phone}
+            </a>
+          )}
+          <button
+            type="button"
+            className="console-dark"
             disabled={busy}
-            aria-pressed={done}
             onClick={() => onMark(lead.id, { mark: 'contacted', on: !done })}
           >
             {done ? 'Mark Not Handled' : 'Mark Handled'}
@@ -304,64 +277,50 @@ function Reading({
             type="button"
             className="console-quiet"
             disabled={busy}
-            aria-pressed={Boolean(lead.dismissed_at)}
             onClick={() => onMark(lead.id, { mark: 'dismissed', on: !lead.dismissed_at })}
           >
             {lead.dismissed_at ? 'Put Back' : 'Not Interested'}
           </button>
-        </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-          {lead.name && lead.business && <Fact label="Contact">{lead.name}</Fact>}
-          {lead.phone && (
-            <Fact label="Phone">
-              <a className="console-link" href={`tel:${lead.phone.replace(/[^\d+]/g, '')}`}>
-                {lead.phone}
-              </a>
-            </Fact>
-          )}
           {lead.website && (
-            <Fact label="Website">
-              <a
-                className="console-link"
-                href={siteHref(lead.website)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {lead.website.replace(/^https?:\/\//i, '').replace(/\/$/, '')}
-              </a>
-            </Fact>
+            <a
+              className="console-quiet"
+              href={siteHref(lead.website)}
+              target="_blank"
+              rel="noreferrer"
+              title={lead.website}
+            >
+              Their Website
+            </a>
           )}
-          {lead.town && <Fact label="Town">{lead.town}</Fact>}
-        </dl>
-      </div>
-      <PanelBody>
-        <div ref={bodyRef} className="grid pb-5">
-          {conversationError ? (
-            <p className="console-label px-5 py-4 text-[color:var(--warn)]">{conversationError}</p>
-          ) : !conversation ? (
-            <SkeletonList rows={3} />
-          ) : conversation.length ? (
-            <div className="divide-y divide-[color:var(--paper-hairline)]">
-              {conversation.map(entry => (
-                <Message key={entry.id} entry={entry} lead={lead} />
-              ))}
-            </div>
-          ) : (
-            <p className="px-5 text-[15px] text-paper-soft">Nothing they wrote is on the record.</p>
-          )}
-          <div className="border-hair-paper border-t pt-4">
-            <ReplyBox
-              key={lead.id}
-              lead={lead}
-              conversation={conversation}
-              templates={templates}
-              sending={sending}
-              onSend={onSend}
-            />
-          </div>
         </div>
-      </PanelBody>
-    </Panel>
+        {conversationError ? (
+          <p className="console-trouble">{conversationError}</p>
+        ) : !conversation ? (
+          <div className="console-talk" aria-hidden="true">
+            <SkeletonBar className="w-3/4 rounded-[22px]" height="h-24" />
+            <SkeletonBar className="ml-auto w-2/3 rounded-[22px]" height="h-20" />
+          </div>
+        ) : conversation.length ? (
+          <div className="console-talk">
+            {conversation.map(entry => (
+              <Message key={entry.id} entry={entry} lead={lead} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-[17px] text-paper-soft">Nothing they wrote is on the record.</p>
+        )}
+      </Panel>
+      <Panel color="blue">
+        <ReplyBox
+          key={lead.id}
+          lead={lead}
+          conversation={conversation}
+          templates={templates}
+          sending={sending}
+          onSend={onSend}
+        />
+      </Panel>
+    </div>
   )
 }
 
@@ -369,8 +328,12 @@ export default function InboxView() {
   const { session } = useSession()
   const token = session?.access_token ?? null
   const [view, go, params] = useViewKey(VIEWS)
-  const openId = params.get('lead')
+  const picked = params.get('lead')
   const [showDismissed, setShowDismissed] = useState(false)
+
+  // A wide screen always has somebody open beside the list, so the first row stands in until a pick.
+  const [first, setFirst] = useState(null)
+  const openId = picked || first
 
   const { data, error, loading, saving, sending, mark, send, conversation, conversationError } =
     useInboxFeed({ token, enabled: Boolean(token), openId })
@@ -390,83 +353,70 @@ export default function InboxView() {
   const hidden = inView.some(lead => lead.dismissed_at)
 
   const open = useMemo(() => inView.find(lead => lead.id === openId) || null, [inView, openId])
+  const waiting = inView.filter(lead => !standing(lead)).length
 
   useEffect(() => {
     if (loading || open) return
-    if (shown.length) go(view, { lead: shown[0].id })
-  }, [loading, open, shown, view, go])
+    // An address naming somebody who is gone falls back to the list.
+    if (picked) go(view, { lead: null })
+    if (shown.length) setFirst(shown[0].id)
+  }, [loading, open, picked, shown, view, go])
 
-  if (error && !data) return <SectionNotice>{error}</SectionNotice>
+  const head = (
+    <PageHead title="Inbox">
+      {!loading && data && waiting > 0 && <Badge tone="warn">{waiting} Waiting</Badge>}
+      {hidden && (
+        <button type="button" className="console-pill" onClick={() => setShowDismissed(on => !on)}>
+          {showDismissed ? 'Hide Not Interested' : 'Show Not Interested'}
+        </button>
+      )}
+    </PageHead>
+  )
+
+  if (error && !data) {
+    return (
+      <>
+        {head}
+        <SectionNotice title="The Inbox Did Not Load">{error}</SectionNotice>
+      </>
+    )
+  }
 
   return (
-    <ConsolePage
-      areas={error ? ['views', 'work'] : ['work']}
-      rows={error ? 'auto minmax(0,1fr)' : 'minmax(0,1fr)'}
-    >
-      {error && (
-        <Area area="views">
-          <ConsoleError>{error}</ConsoleError>
-        </Area>
-      )}
-
-      <ConsoleSplit
-        area="work"
+    <>
+      {head}
+      <ConsoleError>{error}</ConsoleError>
+      <PickSplit
+        wide
+        open={Boolean(picked && inView.some(lead => lead.id === picked))}
         list={
-          <Panel
-            title="Enquiries"
-            loading={loading}
-            aside={
-              hidden && (
-                <button
-                  type="button"
-                  className="console-link"
-                  aria-pressed={showDismissed}
-                  onClick={() => setShowDismissed(on => !on)}
-                >
-                  {showDismissed ? 'Hide Not Interested' : 'Show Not Interested'}
-                </button>
-              )
-            }
-          >
-            <PanelBody>
-              {loading ? (
-                <SkeletonList rows={6} />
-              ) : shown.length ? (
-                <ul className="divide-y divide-[color:var(--paper-hairline)]">
-                  {shown.map(lead => (
-                    <InboxRow
-                      key={lead.id}
-                      lead={lead}
-                      open={lead.id === openId}
-                      onOpen={() => go(view, { lead: lead.id })}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <div className="console-none grid justify-items-center gap-3">
-                  <p>
-                    {hidden
-                      ? 'Everybody here is marked Not Interested.'
-                      : 'Nobody has sent an enquiry yet.'}
-                  </p>
-                  {hidden && (
-                    <button
-                      type="button"
-                      className="console-quiet"
-                      onClick={() => setShowDismissed(true)}
-                    >
-                      Show Not Interested
-                    </button>
-                  )}
-                </div>
+          loading ? (
+            <SkeletonRows rows={6} height={104} />
+          ) : shown.length ? (
+            <>
+              <ul className="console-rows">
+                {shown.map(lead => (
+                  <InboxRow
+                    key={lead.id}
+                    lead={lead}
+                    open={lead.id === openId}
+                    onOpen={() => go(view, { lead: lead.id })}
+                  />
+                ))}
+              </ul>
+              {data && !data.complete && (
+                <p className="px-2 text-[15px] text-paper-soft">
+                  The newest people only. The oldest are past what one read carries.
+                </p>
               )}
-            </PanelBody>
-            {data && !data.complete && (
-              <PanelFoot>
-                The newest people only. The oldest are past what one read carries.
-              </PanelFoot>
-            )}
-          </Panel>
+            </>
+          ) : (
+            <p className="console-none">
+              {hidden
+                ? 'Everybody here is marked Not Interested.'
+                : 'Nobody has sent an enquiry yet.'}
+            </p>
+          )
         }
       >
         {open ? (
@@ -479,15 +429,16 @@ export default function InboxView() {
             sending={sending}
             onMark={mark}
             onSend={send}
+            onClose={() => go(view, { lead: null })}
           />
         ) : (
-          <Panel title="Conversation" loading={loading}>
-            <p className="console-none">
-              {loading ? '' : 'Open somebody to read what they said and answer them.'}
+          <Panel color="blue" busy={loading}>
+            <p className="m-auto max-w-[20rem] text-center text-[19px] font-semibold">
+              {loading ? '' : 'What somebody writes opens here, with the reply under it.'}
             </p>
           </Panel>
         )}
-      </ConsoleSplit>
-    </ConsolePage>
+      </PickSplit>
+    </>
   )
 }

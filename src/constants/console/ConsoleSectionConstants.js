@@ -1,30 +1,32 @@
-import { MarkAccess } from '@components/marks/MarkAccess'
-import { MarkDials } from '@components/marks/MarkDials'
-import { MarkGauge } from '@components/marks/MarkGauge'
-import { MarkIndex } from '@components/marks/MarkIndex'
-import { MarkInflow } from '@components/marks/MarkInflow'
-import { MarkPulse } from '@components/marks/MarkPulse'
-import { MarkRack } from '@components/marks/MarkRack'
-import { MarkTender } from '@components/marks/MarkTender'
+import {
+  Activity,
+  Gauge,
+  Inbox,
+  LayoutDashboard,
+  Server,
+  Settings,
+  Users,
+  Wallet,
+} from 'lucide-react'
 
-// The one list the sidebar, mobile tabs and router read, so they can't drift. `mark` is all a
-// collapsed sidebar shows, so no two may look alike; `admin` rows are also blocked by ConsoleFrame.
+// The one list the rail, the phone's bar and the router read, so they can't drift. `folded` rows sit
+// behind Menu on a phone; `admin` rows are also blocked by ConsoleFrame.
 
 export const SECTIONS = [
   {
     id: 'overview',
-    mark: MarkIndex,
-    group: 'Site',
+    mark: LayoutDashboard,
     path: '',
-    label: 'Overview',
+    label: 'Board',
+    title: 'Board - Console',
     description: 'Who is on the site now, and this month’s visitors, pages and sources.',
     meta: 'The traffic of every site under care on one screen: who is reading right now, visitors and pageviews over the window you pick, the pages carrying the most of it, and where readers came from.',
   },
   {
     id: 'vitals',
-    mark: MarkGauge,
-    group: 'Site',
+    mark: Gauge,
     path: 'vitals',
+    folded: true,
     label: 'Speed',
     description: 'What a page costs to open, on a phone and on a desktop.',
     title: 'Speed - Console',
@@ -32,9 +34,9 @@ export const SECTIONS = [
   },
   {
     id: 'status',
-    mark: MarkPulse,
-    group: 'Site',
+    mark: Activity,
     path: 'status',
+    folded: true,
     label: 'Status',
     description: 'Uptime, open issues, and the last thirty days per site.',
     title: 'Live System Status',
@@ -43,28 +45,23 @@ export const SECTIONS = [
   },
   {
     id: 'inbox',
-    mark: MarkInflow,
-    group: 'Studio',
+    mark: Inbox,
     path: 'inbox',
     label: 'Inbox',
     admin: true,
-    // Enquiries are people, not site activity, so the strip, window and site chooser do not apply.
-    account: true,
+    // Enquiries are people, not site activity, so the site chooser does not apply.
     scope: false,
-    figures: false,
     description: 'Every enquiry, with the conversation.',
     title: 'Inbox - Console',
     meta: 'Every enquiry from the site and the ads, newest first, with the conversation and the way to answer it.',
   },
   {
     id: 'payments',
-    mark: MarkTender,
-    group: 'Studio',
+    mark: Wallet,
     path: 'payments',
-    label: 'Payments',
+    label: 'Money',
     admin: true,
-    // A fee is the same whichever site is chosen, so the strip and choosers do not apply.
-    account: true,
+    // A fee is the same whichever site is chosen, so the site chooser does not apply.
     scope: false,
     description: 'What every client pays, and everything they have paid.',
     title: 'Payments - Console',
@@ -72,10 +69,9 @@ export const SECTIONS = [
   },
   {
     id: 'admin',
-    mark: MarkAccess,
-    group: 'Studio',
+    mark: Users,
     path: 'admin',
-    label: 'Admin',
+    label: 'People',
     admin: true,
     scope: false,
     description: 'Accounts, the sites they can open, and who owns what.',
@@ -84,39 +80,26 @@ export const SECTIONS = [
   },
   {
     id: 'server',
-    mark: MarkRack,
-    group: 'Studio',
+    mark: Server,
     path: 'server',
+    folded: true,
     label: 'Server',
     admin: true,
-    // The server is not one of the sites, so the strip and choosers do not apply.
-    account: true,
+    // The server is not one of the sites, so the site chooser does not apply.
     scope: false,
-    figures: false,
     description: 'The machine behind the monitoring, and every routine on it.',
     title: 'Sunday Server - Console',
     meta: 'The Sunday Server, which runs everything visitor-facing that is not a site: how long it has been up, what it is carrying, and whether each of the routines on it is running, behind or stopped.',
   },
   {
     id: 'settings',
-    mark: MarkDials,
-    group: 'Account',
+    mark: Settings,
     path: 'settings',
     label: 'Settings',
     menu: false,
-    account: true,
     scope: false,
     description: 'The name on the account and how it signs in.',
     title: 'Account Settings - Console',
     meta: 'Everything about the account rather than the figures in it: the name on it, the address and password it signs in with, two-factor authentication, the sessions it holds, and closing it.',
   },
 ]
-
-/** The headings the sidebar files sections under, in the order they appear. */
-export const GROUPS = ['Site', 'Studio']
-
-/** A client sees only the first heading: every section under the second is `admin`. */
-export const GROUP_LABELS = {
-  Site: 'Site',
-  Studio: 'Studio',
-}
