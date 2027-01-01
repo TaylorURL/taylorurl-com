@@ -105,7 +105,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Houston, Texas',
     description:
       'A membership and one-to-one sessions, each priced on a page of its own. The membership is paid through Stripe, and a session is booked by date and time. A member signs in to the same app for the training library, their progress, and their bookings.',
-    pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2026-12-26' },
+    pagespeed: { mobile: 99, desktop: 100, runs: 3, measured: '2027-01-01' },
     hasStudy: true,
   },
   {
@@ -163,7 +163,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Houston, Texas',
     description:
       'A Houston credit-education practice with four services compared side by side, an education section on the five factors behind a score, and every page published in English and Spanish. It states plainly that it is not a law firm and guarantees no outcome.',
-    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-04' },
+    pagespeed: { mobile: 74, desktop: 75, runs: 3, measured: '2027-01-01' },
     hasStudy: true,
   },
   {
