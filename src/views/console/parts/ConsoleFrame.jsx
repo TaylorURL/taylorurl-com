@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import { breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import ConsoleShell from '@components/accounts/ConsoleShell'
 import Waiting from '@components/app-shell/Waiting'
 import { useDeferredWait } from '@hooks/chrome/useDeferredWait'
@@ -9,7 +9,8 @@ import { useToast } from '@hooks/chrome/useToast'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { useAnalyticsFeed } from '@hooks/console/useAnalyticsFeed'
 import { useLiveSignal } from '@hooks/console/useLiveSignal'
-import { SAMPLE_BUSINESS, usePreviewClient } from '@hooks/console/usePreviewClient'
+import { SAMPLE_BUSINESS } from '@constants/console/PreviewConstants'
+import { usePreviewClient } from '@hooks/console/usePreviewClient'
 import { useSession } from '@hooks/sessions/useSession'
 import { askWithLadder } from '@services/sessions/SessionReadService'
 import { supabase } from '@services/supabase/SupabaseService'
@@ -17,11 +18,8 @@ import { ConnectionLost } from './shell/ConnectionLost'
 import { ConsoleBar } from './shell/ConsoleBar'
 import { ConsoleSidebar } from './shell/ConsoleSidebar'
 import { ConsoleStrip } from './shell/ConsoleStrip'
-import {
-  menuSections,
-  SECTIONS,
-  sectionHref,
-} from '../../../constants/console/ConsoleSectionConstants'
+import { SECTIONS } from '../../../constants/console/ConsoleSectionConstants'
+import { menuSections, sectionHref } from '../../../utils/console/ConsoleSectionUtility'
 import PreviewStrip from './shell/PreviewStrip'
 import { UnassignedNotice } from './shell/UnassignedNotice'
 import { Figures } from './Figures'
@@ -32,7 +30,7 @@ import {
   keepScope,
   storedNarrow,
   storedScope,
-} from '../../../utils/console/ConsoleStorageUtility'
+} from '../../../services/console/ConsoleStorageService'
 
 // Only the caption on the first frame uses this; the payload's real window replaces it.
 const LIVE_WINDOW_SECONDS = 90
@@ -151,7 +149,7 @@ export default function ConsoleFrame() {
     }))
   }, [overview.data, liveSites])
 
-  // The overview empties during every window change, which made the scope blink to All Sites.
+  // The overview empties during every window change, which would make the scope blink to All Sites.
   // This holds the last known list for "which sites exist"; figures still come from `sites`.
   const known = useRef([])
   if (sites.length) known.current = sites
@@ -225,7 +223,7 @@ export default function ConsoleFrame() {
         .filter(entry => siteIds.includes(entry.site_id))
         .reduce((sum, entry) => sum + (entry.live || 0), 0)
     : (live.data?.total ?? 0)
-  // Loading until both reads answer; waiting on only the first showed zeros before the real figures.
+  // Loading until both reads answer; waiting on only the first would show zeros before the real figures.
   const loading = site.loading || overview.loading
   const liveLoading = live.loading
   const feedError = site.error || overview.error
@@ -247,7 +245,8 @@ export default function ConsoleFrame() {
   const recovering = useRef(false)
   useEffect(() => {
     // A refused read is usually a stale token, so refresh first. Only a refresh that is answered
-    // with a refusal proves the session is gone; signing out on the first refusal locked readers out.
+    // with a refusal proves the session is gone; signing out on the first refusal would
+    // lock readers out.
     if (!refused || !session || recovering.current) return
     recovering.current = true
     // Signing out can be refused too, which would run this twice; the toast shows once.
@@ -259,7 +258,7 @@ export default function ConsoleFrame() {
       }
       return signOut()
     }
-    // Retries before believing anything: one dropped request used to sign out a valid session.
+    // Retries before believing anything: one dropped request must not sign out a valid session.
     askWithLadder(() => supabase.auth.refreshSession())
       .then(({ answer, cause, unreachable: lost }) => {
         // No answer after every retry: the session is unknown, not over, so it is kept.

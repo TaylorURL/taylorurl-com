@@ -1,5 +1,5 @@
 import SEO from '@components/seo/SEO'
-import { breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { BRAND_NAME, COMPANY_PHONE, SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
 import { PRIVACY as SECOND_SITE } from '@constants/taylorwebsite/TaylorwebsiteLegalConstants'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'

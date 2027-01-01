@@ -13,7 +13,7 @@ import {
   REMINDER_REPLY_TO,
   overdueReminder,
 } from '../lib/utils/mail/OverdueReminderUtility.js'
-import { ownsSchedules } from '../lib/constants/site/CurrentSiteConstants.js'
+import { ownsSchedules } from '../lib/utils/site/SiteScheduleUtility.js'
 import { stripeList } from '../lib/services/stripe/StripeReadService.js'
 import { clockIn, dayIn } from '../lib/utils/time/ZoneUtility.js'
 
@@ -60,7 +60,7 @@ export async function remind({ db, list, send, now }) {
   if (aloneError) throw new Error(`the left-alone list could not be read: ${aloneError.message}`)
   const leftAlone = new Set((aloneRows || []).map(row => row.stripe_customer))
 
-  // A bill that has had its letters is the monitor's to raise with the owner, not ours to chase.
+  // A bill that has had its letters is the monitor's to raise with the owner, so it gets no more.
   const { data: spentRows, error: spentError } = await db
     .from('billing_letters_spent')
     .select('invoice')
@@ -111,7 +111,7 @@ export async function remind({ db, list, send, now }) {
 
     try {
       const letter = overdueReminder({ customer, invoices, sites })
-      const providerId = await send(letter, email)
+      const providerId = await send(letter, email, `billing-reminder-${id}-${day}`)
       await db
         .from('billing_reminders')
         .update({ provider_id: providerId })
@@ -151,11 +151,13 @@ export async function work({ db, counts }, now = new Date()) {
   const outcome = await remind({
     db,
     list: (path, query) => stripeList(path, SECRET_KEY, query),
-    send: ({ subject, text, html }, email) =>
+    send: ({ subject, text, html }, email, idempotency) =>
       sendNotice({ subject, text, html, replyTo: REMINDER_REPLY_TO }, RESEND_API_KEY, {
         from: REMINDER_FROM,
         to: [email],
         urgent: false,
+        // A send that timed out may still have gone, and the claim is dropped for a second try.
+        idempotency,
       }),
     now,
   })

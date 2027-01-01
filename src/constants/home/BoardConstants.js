@@ -15,8 +15,3 @@ export const MONTHLY = [
   'Search work every month',
   'Changes whenever you need them',
 ]
-
-/** A client site by the hostname the portfolio files it under. */
-export function clientSite(host) {
-  return CLIENT_PROJECTS.find(project => project.displayUrl === host)
-}

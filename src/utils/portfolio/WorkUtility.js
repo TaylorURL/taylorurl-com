@@ -21,11 +21,6 @@ export function studyHref(project) {
   return project.hasStudy ? `/portfolio/${project.slug}` : '/portfolio'
 }
 
-export const LAUNCH_FACTS = [
-  { label: 'From first call to live', value: 'Two to four weeks' },
-  { label: 'After launch', value: 'Hosting, updates and same-day changes' },
-]
-
 /** Drops the trailing full stop for section and card headings; page titles keep theirs. */
 export function asHeading(title) {
   return title.replace(/\.$/, '')

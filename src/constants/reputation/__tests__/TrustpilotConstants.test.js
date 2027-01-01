@@ -9,7 +9,7 @@ import {
   TRUSTPILOT_TRUSTBOX_ID,
 } from '../TrustpilotConstants.js'
 import { STANDING_MAX_AGE_DAYS, TRUSTPILOT_STANDING } from '../TrustpilotStandingConstants.js'
-import { fail, finish, is } from '../../../../scripts/harness/checks.js'
+import { fail, finish, is } from '../../../../scripts/harness/CheckRunnerService.js'
 import { pageSource } from '../../../../vite/services/plugins/PageScriptPluginService.js'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -182,8 +182,8 @@ for (const id of [TRUSTPILOT_BUSINESS_UNIT_ID, TRUSTPILOT_TRUSTBOX_ID]) {
   if (!TRUSTPILOT_DATA_URL.includes(id)) fail(`the data URL does not carry ${id}`)
 }
 
-// Match each URL by its variable name, not its path: a path match kept passing
-// after the collector it named was deleted.
+// Each URL is matched by its variable name, not its path: a path match would still pass
+// with its collector gone.
 const handlerSource = readFileSync(
   new URL('../../../../api/trustpilot.js', import.meta.url),
   'utf8'

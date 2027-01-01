@@ -1,7 +1,7 @@
 // Checks that every chunk is asked for through the retry and fails without taking its page along.
 // Run by BootSourceUtility.test.js, which counts and reports every check.
-import { expect as check, fail } from '../../../../scripts/harness/checks.js'
-import { RETRY, ROUTES, swept } from '../../../../scripts/harness/app-sources.js'
+import { expect as check, fail } from '../../../../scripts/harness/CheckRunnerService.js'
+import { RETRY, ROUTES, swept } from '../../../../scripts/harness/AppSourceService.js'
 
 /** How many line rules ran, for the closing count. */
 export let read = 0

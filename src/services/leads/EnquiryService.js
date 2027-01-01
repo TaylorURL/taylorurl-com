@@ -1,9 +1,12 @@
 import { faultFromResponse } from '../../utils/errors/FaultUtility.js'
 import { campaignHeld, referrerNow } from './CampaignService.js'
 import { claimLead, recordLead } from './ConversionService.js'
+import { sendIDs } from './SendIDService.js'
 
 const ENDPOINT = '/api/contact'
 const FALLBACK_ERROR = "Couldn't send your message just now. Please try again."
+
+const enquiries = sendIDs()
 
 function pathNow() {
   try {
@@ -27,19 +30,24 @@ export async function submitEnquiry({
   message,
 }) {
   const campaign = campaignHeld()
+  const typed = {
+    name: name.trim(),
+    email: email.trim(),
+    company: company.trim(),
+    projectType,
+    addOns,
+    contactMethod,
+    phone: phone.trim(),
+    message: message.trim(),
+    form,
+  }
+  const words = JSON.stringify(typed)
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      name: name.trim(),
-      email: email.trim(),
-      company: company.trim(),
-      projectType,
-      addOns,
-      contactMethod,
-      phone: phone.trim(),
-      message: message.trim(),
-      form,
+      ...typed,
+      send_id: enquiries.idFor(words),
       path: pathNow(),
       campaign,
       referrer: referrerNow(),
@@ -53,11 +61,13 @@ export async function submitEnquiry({
     throw new Error(faultFromResponse(response, payload, FALLBACK_ERROR))
   }
 
+  enquiries.sent(words)
+
   // Sending twice in one visit is one conversion.
   if (!claimLead(form, email)) return
 
   recordLead(form, {
     held: campaign,
-    person: { name: name.trim(), email: email.trim(), phone: phone.trim() },
+    person: { name: typed.name, email: typed.email, phone: typed.phone },
   })
 }

@@ -1,4 +1,4 @@
-import { expect as check } from '../../../harness/checks.js'
+import { expect as check } from '../../../harness/CheckRunnerService.js'
 import { collector } from '../ReporterSandboxService.js'
 
 const extension = collector()

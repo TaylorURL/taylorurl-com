@@ -1,5 +1,6 @@
 import { SERVICE_LINES as TAYLORWEBSITE_LINES } from '../taylorwebsite/TaylorwebsiteServiceConstants.js'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
+import { withPath, bySlug } from '../../utils/services/ServiceListUtility.js'
 
 // The menu, the services page and the sitemap all read only these lists, so they cannot drift.
 // `slug` is both the `/services#<slug>` anchor and the last segment of the service page.
@@ -68,8 +69,6 @@ const SOFTWARE = [
   },
 ]
 
-const withPath = list => list.map(service => ({ ...service, path: `/services/${service.slug}` }))
-
 /**
  * Branches on the build-time literal so the other site's copy is dropped from the bundle.
  * The studio lists are built inside the branch: a top-level const with `.map()` is kept by the bundler even when unused.
@@ -92,8 +91,6 @@ const START_ADD_ON_SLUGS = [
   'care',
   'ai-integration',
 ]
-
-const bySlug = (list, slugs) => slugs.map(slug => list.find(service => service.slug === slug))
 
 /** The services the Start page lets a sender pick one of. */
 export const START_SERVICES = IS_SECOND_SITE

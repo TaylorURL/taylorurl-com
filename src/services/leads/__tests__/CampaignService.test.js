@@ -1,7 +1,11 @@
 import { LOOKBACK_MS, campaignHeld, campaignIn, rememberCampaign } from '../CampaignService.js'
 import { LEAD_EVENT, PIXEL_LEAD_EVENT, claimLead } from '../ConversionService.js'
-import { cases, check, finish, same } from '../../../../scripts/harness/checks.js'
-import { REFERRER, TAGGED_SEARCH, TOKEN } from '../../../../scripts/leads/arrival-fixture.js'
+import { cases, check, finish, same } from '../../../../scripts/harness/CheckRunnerService.js'
+import {
+  REFERRER,
+  TAGGED_SEARCH,
+  TOKEN,
+} from '../../../../scripts/leads/ArrivalFixtureConstants.js'
 
 // No network: an unstubbed call would wait for a timeout and pass falsely.
 const OFFLINE = () => {

@@ -8,10 +8,11 @@ import { Message } from '@components/site/Message'
 import { Question } from '@components/site/Question'
 import SEO from '@components/seo/SEO'
 import { START_LINK } from '@constants/navigation/NavigationConstants'
-import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { ABOUT } from '@constants/pages/AboutConstants'
 import { BIO_NAME, BIO_TEXT, BIO_TITLE } from '@lib/utils/mail/BioUtility.js'
-import { retryable } from '@utils/loading/RetryImageUtility'
+import { retryable } from '@services/loading/RetryImageService'
 import './About.css'
 
 // The first three sentences are the story; the last says what the work is now.

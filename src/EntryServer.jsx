@@ -3,7 +3,7 @@ import { StaticRouter } from 'react-router-dom'
 import SessionScope from './components/accounts/SessionScope'
 import Providers from './components/app-shell/Providers'
 import App from './App'
-import { matchViewKeys } from './constants/routes/RouteConstants'
+import { matchViewKeys } from './utils/routes/RouteMatchUtility'
 
 // A view's key is its file name without the trailing `View`: HomeView is Home.
 const nameOf = filePath => filePath.match(/\/([^/]+)\.jsx$/)[1].replace(/View$/, '')

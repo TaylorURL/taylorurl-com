@@ -30,7 +30,7 @@ function detailOf(value) {
   return parts.join(', ')
 }
 // Safari's `stack` has frames only, no "name: message" line, so the head is added back when
-// missing. Without it, Safari reports showed only an address.
+// missing. Without it, Safari reports would show only an address.
 function headed(value) {
   var stack = String(value.stack)
   var name = ''

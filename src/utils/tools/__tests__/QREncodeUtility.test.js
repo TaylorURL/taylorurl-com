@@ -1,7 +1,7 @@
 // Expected values were verified module for module against qrencode; a change here changes what printed codes say.
 import { encodeQr, maximumBytes } from '../QREncodeUtility.js'
 import { qrSvg } from '../QRRenderUtility.js'
-import { expect as check, finish } from '../../../../scripts/harness/checks.js'
+import { expect as check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const EXPECTED = [
   {

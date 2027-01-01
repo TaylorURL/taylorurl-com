@@ -1,5 +1,5 @@
 import { Component } from 'react'
-import { markReloaded, recentlyReloaded } from '@utils/loading/ReloadGuardUtility'
+import { markReloaded, recentlyReloaded } from '@services/loading/ReloadGuardService'
 
 // Messages browsers and Vite give when a code-split chunk fails to load; one hard reload fixes them.
 const CHUNK_ERROR_PATTERN =
@@ -25,8 +25,8 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error) {
     if (isChunkLoadError(error) && !recentlyReloaded()) {
-      markReloaded()
-      window.location.reload()
+      if (markReloaded()) window.location.reload()
+      else this.setState({ reloading: false })
     }
   }
 

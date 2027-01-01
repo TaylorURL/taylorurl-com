@@ -16,12 +16,4 @@ const DETAIL = {
   ...FOOD_DETAIL,
 }
 
-/**
- * @param {string} slug An industry slug from `@constants/towns-and-trades/IndustryConstants`.
- * @returns {object | null} The page copy for it, or null for a slug with none.
- */
-export function industryCopyFor(slug) {
-  return DETAIL[slug] || null
-}
-
 export const INDUSTRY_DETAIL = DETAIL

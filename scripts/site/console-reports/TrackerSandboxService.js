@@ -1,5 +1,5 @@
 import vm from 'node:vm'
-import { fail } from '../../harness/checks.js'
+import { fail } from '../../harness/CheckRunnerService.js'
 import { scripts } from './PageSourceService.js'
 import { hideDocument, leavePage, registering, showDocument } from './PageVisibilityUtility.js'
 import { TRACKER_SRC } from './TrackerTagUtility.js'

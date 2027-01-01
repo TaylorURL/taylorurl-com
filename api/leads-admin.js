@@ -3,13 +3,15 @@
  * conversation, marks a lead, and sends one reply. Sends take a single lead id, never a list.
  */
 
+import { createHash } from 'node:crypto'
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { readBody } from '../lib/utils/http/BodyUtility.js'
 import { authorizeAdmin, connect } from '../lib/services/db/DBClientService.js'
 import { tableMissing } from '../lib/services/db/RowService.js'
 import { uuid } from '../lib/utils/db/FieldUtility.js'
 import { SOURCES, SPINE } from '../lib/services/leads/LeadSpineService.js'
-import { deliverable, suppressed, usableEmail } from '../lib/services/leads/LeadRecordService.js'
+import { deliverable, suppressed } from '../lib/services/leads/LeadRecordService.js'
+import { usableEmail } from '../lib/utils/leads/LeadAddressUtility.js'
 import { TEMPLATE_LIMITS, unfilled } from '../lib/utils/leads/TemplateUtility.js'
 import { leadLetter } from '../lib/utils/leads/LeadLetterUtility.js'
 import { INBOX, sendNotice } from '../lib/services/mail/NoticeService.js'
@@ -24,6 +26,7 @@ const THREAD_ROWS = 100
 
 const TEMPLATES = 'lead_templates'
 const MESSAGES = 'lead_messages'
+const SENT_COLUMNS = 'id, subject, body, sent_by, sent_at'
 
 // Named rather than * so a column added later is not shown by accident.
 const COLUMNS = [
@@ -256,27 +259,45 @@ async function send(db, account, body, response) {
   }
 
   const letter = leadLetter({ subject, body: text })
+  const sendId = uuid(body.send_id)
   const providerId = await sendNotice(letter, RESEND_API_KEY, {
     from: `${BIO_NAME} <${INBOX}>`,
     to: [address],
     urgent: false,
+    // The page keeps one id for a reply until it hears the reply went, so another try is not mailed
+    // again. Without an id, a second press reads the same `contacted_at` and is dropped.
+    idempotency: createHash('sha256')
+      .update(JSON.stringify([id, sendId || lead.contacted_at, subject, text]))
+      .digest('hex'),
   })
 
+  // The provider answers a repeated send with the first one's id, which may already be on record.
+  const { data: recorded } = providerId
+    ? await db
+        .from(MESSAGES)
+        .select(SENT_COLUMNS)
+        .eq('lead_id', id)
+        .eq('provider_id', providerId)
+        .limit(1)
+        .maybeSingle()
+    : { data: null }
+
   // Logged, not refused: the mail has already gone.
-  const templateId = uuid(body.template_id)
-  const { data: message, error: recordFault } = await db
-    .from(MESSAGES)
-    .insert({
-      lead_id: id,
-      template_id: templateId,
-      sent_to: address,
-      subject,
-      body: text,
-      sent_by: account.email || null,
-      provider_id: providerId,
-    })
-    .select('id, subject, body, sent_by, sent_at')
-    .single()
+  const { data: message, error: recordFault } = recorded
+    ? { data: recorded, error: null }
+    : await db
+        .from(MESSAGES)
+        .insert({
+          lead_id: id,
+          template_id: uuid(body.template_id),
+          sent_to: address,
+          subject,
+          body: text,
+          sent_by: account.email || null,
+          provider_id: providerId,
+        })
+        .select(SENT_COLUMNS)
+        .single()
   if (recordFault && !tableMissing(recordFault)) {
     console.error('leads-admin: the send was not recorded: %s', recordFault.message)
   }

@@ -7,8 +7,8 @@ import {
   FOOTER_COLUMNS,
   HEADER_LINKS,
   START_LINK,
-  serves,
 } from '@constants/navigation/NavigationConstants'
+import { serves } from '@utils/navigation/NavigationUtility'
 import { HAS_ACCOUNTS } from '@constants/routes/RouteConstants'
 import { Logo } from '@components/kit/Logo'
 import { ActionLink } from '@components/site/ActionLink'
@@ -20,7 +20,7 @@ import { useScrollLock } from '@hooks/scroll/useScrollLock'
 import '../../styles/site.css'
 import QuietBoundary from '../app-shell/QuietBoundary'
 import { claimCaught } from '@utils/errors/CaughtErrorUtility'
-import { lazyWithRetry } from '@utils/loading/LazyWithRetryUtility'
+import { lazyWithRetry } from '@services/loading/LazyWithRetryService'
 import { IS_SECOND_SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 const loadSiteSearch = () => import('./SiteSearch')

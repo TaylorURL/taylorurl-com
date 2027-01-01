@@ -2,7 +2,7 @@
 // drawn, so a change on the way out flashes the sign-in form.
 
 import { nextScreen, welcomeScreen } from '../AuthScreenUtility.js'
-import { cases, check, finish, same } from '../../../../scripts/harness/checks.js'
+import { cases, check, finish, same } from '../../../../scripts/harness/CheckRunnerService.js'
 
 function walk(states, start = 'password') {
   let screen = start

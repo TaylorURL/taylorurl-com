@@ -4,11 +4,12 @@
 import { servedHereOr404 } from '../lib/utils/http/GuardUtility.js'
 import { rawBody } from '../lib/utils/http/BodyUtility.js'
 import { timedFetch } from '../lib/services/http/TimedFetchService.js'
+import { alreadySent } from '../lib/utils/mail/RepeatSendUtility.js'
 import { signedByResend } from '../lib/utils/mail/WebhookUtility.js'
 import { connect } from '../lib/services/db/DBClientService.js'
 import { tableMissing } from '../lib/services/db/RowService.js'
 import { SPINE, ownAddress } from '../lib/services/leads/LeadSpineService.js'
-import { usableEmail } from '../lib/services/leads/LeadRecordService.js'
+import { usableEmail } from '../lib/utils/leads/LeadAddressUtility.js'
 import { forwardFrom, leadIdFrom, senderNameFrom } from '../lib/utils/leads/RelayUtility.js'
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || ''
@@ -49,7 +50,7 @@ function wordsOf(html) {
     .trim()
 }
 
-/** Scrubs the key from error text. */
+/** Scrubs the key from error text; `sent` on the error means the mail had already gone. */
 async function resend(path, init = {}, timeoutMs = FETCH_TIMEOUT_MS) {
   const answer = await timedFetch(
     `${RESEND}${path}`,
@@ -65,9 +66,11 @@ async function resend(path, init = {}, timeoutMs = FETCH_TIMEOUT_MS) {
   )
   const said = await answer.text().catch(() => '')
   if (!answer.ok) {
-    throw new Error(
+    const refusal = new Error(
       `resend answered ${answer.status} on ${path}: ${said.replaceAll(RESEND_API_KEY, '[redacted]').slice(0, 300)}`
     )
+    refusal.sent = alreadySent(answer.status, said)
+    throw refusal
   }
   try {
     return JSON.parse(said)
@@ -195,6 +198,8 @@ export default async function handler(request, response) {
           '/emails',
           {
             method: 'POST',
+            // Two deliveries of one event can both get here before either is on file.
+            headers: { 'Idempotency-Key': `lead-reply-${data.email_id}` },
             body: JSON.stringify({
               from: forwardFrom(sender, senderNameFrom(full.headers)),
               to: [to],
@@ -210,9 +215,13 @@ export default async function handler(request, response) {
         )
         forwarded = true
       } catch (cause) {
-        // Remove the claim so Resend's retry after the 502 starts clean.
-        if (claim?.id) await db.from(MESSAGES).delete().eq('id', claim.id)
-        throw cause
+        // Attachment links can differ on each read, so a retry of a mail that went is refused.
+        if (!cause.sent) {
+          // Remove the claim so Resend's retry after the 502 starts clean.
+          if (claim?.id) await db.from(MESSAGES).delete().eq('id', claim.id)
+          throw cause
+        }
+        forwarded = true
       }
     }
 

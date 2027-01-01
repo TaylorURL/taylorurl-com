@@ -37,7 +37,7 @@ function once(){
 try{
 if(sessionStorage.getItem(RELOADED))return false
 sessionStorage.setItem(RELOADED,'1')
-return true
+return sessionStorage.getItem(RELOADED)==='1'
 }catch(ignored){return false}
 }
 function done(){try{sessionStorage.removeItem(RELOADED)}catch(ignored){}}

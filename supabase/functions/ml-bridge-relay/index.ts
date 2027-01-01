@@ -1,14 +1,8 @@
 /**
- * ml-bridge-relay — carries the Material Logistics sync to the Smyrna Tools bridge without the caller
- * ever holding the bridge key.
- *
- * The bridge takes one long-lived key, so whoever reads a copy of it can write the haul data. A sync
- * run records everything it reads, so a key read by the run ends up in its log. The run here holds
- * only a token: it asks the database for one (public.ml_bridge_token, callable by the database owner
- * alone), the token is good for five minutes and one call, and this function spends it, reads the key
- * from the vault on the server side and forwards the body unchanged.
+ * Forwards one sync call to the bridge, so the caller never holds the bridge key.
+ * The caller sends a token from `public.ml_bridge_token`, good for five minutes and one call.
  */
-import { serviceClient } from '../_shared/utils/DBUtility.ts'
+import { serviceClient } from '../_shared/services/db/DBClientService.ts'
 
 const BRIDGE = 'https://db.smyrnatools.com/functions/v1/ml-bridge'
 

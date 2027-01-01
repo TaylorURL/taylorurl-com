@@ -12,17 +12,14 @@ import { Question } from '@components/site/Question'
 import { RuledList } from '@components/site/RuledList'
 import { ClientExample, ClientRows } from '@components/portfolio/ClientExample'
 import { asHeading, joinNames } from '@utils/portfolio/WorkUtility'
-import {
-  areaBySlug,
-  townSlug,
-  workInTown,
-  workNear,
-} from '@constants/towns-and-trades/AreaConstants'
+import { areaBySlug, workInTown, workNear } from '@utils/areas/AreaUtility'
+import { townSlug } from '@utils/areas/TownSlugUtility'
 import { COMPANY_PHONE, START_LINK } from '@constants/navigation/NavigationConstants'
 import { SERVICE_LINES } from '@constants/pages/ServiceConstants'
 import { TRADES } from '@constants/towns-and-trades/TradeConstants'
 import { PORTFOLIO_PROJECTS } from '@constants/portfolio/PortfolioConstants'
-import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { widthOf } from '@utils/type/TextWidthUtility'
 import TownOpening from './parts/TownOpening'
 

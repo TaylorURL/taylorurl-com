@@ -10,24 +10,19 @@ import {
 } from 'recharts'
 import { bucketLabel, bucketTitle, fullCount } from '../../utils/analytics/AnalyticsFormatUtility'
 import { ChartTooltip } from './ChartTooltip'
-// The chart reserves its box before recharts measures the container.
 import {
   ANIMATE,
   AXIS,
   CHART_HEIGHT,
   CHART_INSET,
   COUNT_AXIS,
-  frame,
   GRID,
 } from '../../constants/charts/ChartKitConstants'
-
-/**
- * The console traffic chart. Colors come from CSS custom properties, which work in SVG fills.
- */
+import { frame } from '../../utils/charts/ChartFrameUtility'
 
 /**
  * Pageviews as the filled area and sessions as the line: sessions are always smaller, so two areas
- * would hide one.
+ * would hide one. The frame reserves the box before recharts measures the container.
  */
 export function TrafficChart({ series, grain, fill }) {
   return (

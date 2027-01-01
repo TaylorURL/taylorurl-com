@@ -5,8 +5,8 @@ import TrustpilotLogo from '@components/marks/TrustpilotLogo'
 import { BrandLogo } from '@components/marks/BrandLogo'
 import { reviewSourceInk } from '@utils/reputation/ReviewSourceMarkUtility'
 import { Message } from '@components/site/Message'
-import { retryImage, RETRY_ATTEMPTS } from '@utils/loading/RetryImageUtility'
-import { reviewLogoSrc, reviewSource } from '@constants/reputation/ReviewConstants'
+import { retryImage, RETRY_ATTEMPTS } from '@services/loading/RetryImageService'
+import { reviewLogoSrc, reviewSource } from '@utils/reputation/ReviewUtility'
 
 /**
  * The review network's mark in the card corner, linking to the profile.

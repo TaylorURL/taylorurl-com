@@ -15,12 +15,13 @@ import {
   SALES_EMAIL,
   SOCIAL_LINKS,
 } from '@constants/navigation/NavigationConstants'
-import { BUSINESS_ID, SITE_URL, breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { BUSINESS_ID, SITE_URL } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { QUESTIONS } from '@lib/constants/enquiries/QuestionConstants.js'
 import { BIO_NAME } from '@lib/utils/mail/BioUtility.js'
 import { hasMinLength, isValidEmail } from '@utils/forms/ValidationUtility'
 import { faultMessage } from '@utils/errors/FaultUtility'
-import { retryable } from '@utils/loading/RetryImageUtility'
+import { retryable } from '@services/loading/RetryImageService'
 import { CONTACT } from '@constants/pages/ContactConstants'
 import { submitEnquiry } from '@services/leads/EnquiryService'
 import './ContactView.css'

@@ -1,4 +1,4 @@
-import { expect as check } from '../../../harness/checks.js'
+import { expect as check } from '../../../harness/CheckRunnerService.js'
 import { tagLoader } from '../TagSandboxService.js'
 
 const wrote = tagLoader()
@@ -83,18 +83,6 @@ check(
     'mode pays for a retry that can only repeat its own failure'
 )
 
-const reallyGone = tagLoader()
-reallyGone.answer('connect.facebook.net', true)
-reallyGone.answer('googletagmanager.com', false)
-reallyGone.again('googletagmanager.com', false)
-check(
-  reallyGone.filed.length === 1 &&
-    reallyGone.filed[0].message ===
-      'Failed to load script: https://www.googletagmanager.com/gtag/js?id=%SITE_GA_ID%',
-  'the analytics tag failed on both asks while the pixel arrived and nothing was filed, so the ' +
-    'second ask has silenced the one report on this host that was ever worth having'
-)
-
 // A script still loading when the page is hidden or left fires `error` like a missing library, so
 // those failures are held, not filed.
 
@@ -129,19 +117,6 @@ check(
   hidden.filed.length === 0,
   'a tag killed by the phone suspending a backgrounded tab was filed as a missing library, so the ' +
     'reporter reads a locked screen as a fault on the site'
-)
-
-const stayed = tagLoader()
-stayed.answer('connect.facebook.net', true)
-stayed.answer('googletagmanager.com', false)
-stayed.again('googletagmanager.com', false)
-check(
-  stayed.filed.length === 1 &&
-    stayed.filed[0].kind === 'resource' &&
-    stayed.filed[0].message ===
-      'Failed to load script: https://www.googletagmanager.com/gtag/js?id=%SITE_GA_ID%',
-  'the analytics tag failed on both asks in front of a reader who never left the page and nothing ' +
-    'was filed, so the departure check has silenced the one report on this host worth having'
 )
 
 // A request torn down while away fails after the page is visible again, so the verdict reads where

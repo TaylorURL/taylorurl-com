@@ -10,7 +10,7 @@ import {
   redeemRecoveryCode,
   rememberRecovery,
   verifyCode,
-} from '@hooks/sessions/useMfa'
+} from '@services/sessions/MFAService'
 
 export const SessionContext = createContext(null)
 

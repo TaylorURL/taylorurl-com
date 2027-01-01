@@ -1,7 +1,7 @@
 // `api/site-audit` fetches whatever a stranger types, so the address guard is checked against a list, not trusted.
 import { target } from '../../../../api/site-audit.js'
 import { enquiryLines, reportFor } from '../FindingsUtility.js'
-import { expect as check, finish } from '../../../../scripts/harness/checks.js'
+import { expect as check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
 
 // Includes spellings meant to slip past a check that reads only the obvious form.
 const MUST_REFUSE = [

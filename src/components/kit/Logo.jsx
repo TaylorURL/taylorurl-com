@@ -1,4 +1,4 @@
-import { retryable } from '@utils/loading/RetryImageUtility'
+import { retryable } from '@services/loading/RetryImageService'
 import { SITE } from '../../../lib/constants/site/CurrentSiteConstants.js'
 
 // The image is a 384-unit square with the lettering across the middle, so it is cropped to the lettering.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import SEO from '@components/seo/SEO'
-import { supabase } from '@services/supabase/SupabaseService'
+import { sendRecoveryLink } from '@services/sessions/PasswordRecoveryService'
 import { faultMessage } from '@utils/errors/FaultUtility'
 import { isValidEmail } from '@utils/forms/ValidationUtility'
 import AuthShell, { Field, Note } from './parts/AuthShell'
@@ -35,9 +35,7 @@ export default function ForgotPasswordView() {
     setBusy(true)
     setError(null)
     setFault(null)
-    const { error: cause } = await supabase.auth.resetPasswordForEmail(address, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    })
+    const cause = await sendRecoveryLink(address)
     setBusy(false)
     // Only a failed send can error here; showing the note anyway would leave the visitor waiting on an email that isn't coming.
     if (cause) {

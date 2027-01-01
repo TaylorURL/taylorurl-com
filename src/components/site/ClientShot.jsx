@@ -1,6 +1,6 @@
-import { portfolioPreviewSrc } from '@constants/portfolio/PortfolioConstants'
+import { portfolioPreviewSrc } from '@utils/portfolio/PortfolioUtility'
 import { sourcesOf } from '@utils/portfolio/CaptureUtility'
-import { retryable } from '@utils/loading/RetryImageUtility'
+import { retryable } from '@services/loading/RetryImageService'
 
 /**
  * A client's live site.

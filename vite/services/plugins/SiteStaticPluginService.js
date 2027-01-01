@@ -76,7 +76,7 @@ const NOT_SERVED = {
   ],
 }
 
-/** Throws if a rendered page still names a removed file by src, srcset or url(); hrefs are checked by check-internal-links. */
+/** Throws if a rendered page still names a removed file by src, srcset or url(); hrefs are checked by InternalLinkCheckService. */
 async function refuseReferences(outDir, removed) {
   const names = await readdir(outDir, { recursive: true })
   const pages = names.filter(name => name.endsWith('.html'))

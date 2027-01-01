@@ -11,8 +11,8 @@ import { Question } from '@components/site/Question'
 import SEO from '@components/seo/SEO'
 import { ABOUT } from '@constants/pages/AboutConstants'
 import { PORTFOLIO_AVERAGES, PORTFOLIO_PROJECTS } from '@constants/portfolio/PortfolioConstants'
-import { breadcrumbSchema, faqSchema } from '@constants/seo/SEOConstants'
-import { retryable } from '@utils/loading/RetryImageUtility'
+import { breadcrumbSchema, faqSchema } from '@utils/seo/SchemaUtility'
+import { retryable } from '@services/loading/RetryImageService'
 import './FAQ.css'
 
 const FAQ_CATEGORIES = [
@@ -101,7 +101,7 @@ const holds = ({ q, a }, words) => {
   return words.every(word => text.includes(word))
 }
 
-// The sites the answer on who they are for names.
+// The sites named in the answer on who they are for.
 const NAMED = [
   ['faded-barber-shop', 'phone'],
   ['impressiva-printing'],

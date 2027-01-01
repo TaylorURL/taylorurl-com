@@ -7,7 +7,7 @@ import { Opening } from '@components/site/Opening'
 import SEO from '@components/seo/SEO'
 import { START_LINK } from '@constants/navigation/NavigationConstants'
 import { PROCESS_TIMELINE } from '@constants/pages/HomeConstants'
-import { breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import './Process.css'
 
 // Same order as the shared timeline, which holds each step's name and dates. `from` is the first

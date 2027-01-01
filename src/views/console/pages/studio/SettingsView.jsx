@@ -1,10 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { supabase } from '@services/supabase/SupabaseService'
+import {
+  changeEmail,
+  changeName,
+  changePassword,
+  deleteAccount,
+} from '@services/sessions/AccountService'
 import { useSession } from '@hooks/sessions/useSession'
-import { useMfa } from '@hooks/sessions/useMfa'
+import { useMFA } from '@hooks/sessions/useMFA'
 import { useToast } from '@hooks/chrome/useToast'
-import { faultFromResponse, faultMessage } from '@utils/errors/FaultUtility'
+import { faultMessage } from '@utils/errors/FaultUtility'
 import { isValidEmail } from '@utils/forms/ValidationUtility'
 import { Area } from '../../../../components/console/Area'
 import { Badge } from '../../../../components/console/Badge'
@@ -70,7 +75,7 @@ const SETTINGS_VIEWS = [
 
 export default function SettingsView() {
   const { session, email, userId, signOut, signOutEverywhere } = useSession()
-  const mfa = useMfa({ userId })
+  const mfa = useMFA({ userId })
   const toast = useToast()
   const navigate = useNavigate()
 
@@ -96,15 +101,11 @@ export default function SettingsView() {
       return
     }
     setBusy(true)
-    const { error } = await supabase.auth.updateUser({ data: { full_name: trimmed } })
+    const error = await changeName(userId, trimmed)
     // The account service's errors are written for logs, so faultMessage rewrites them; the fallback
     // names which change failed, since several panels fail with the same kind of toast.
     if (error) toast(faultMessage(error, 'Your name was not saved. Try again shortly.'), 'error')
-    else {
-      // The console's own reads join on the profiles row, so it must carry the new name too.
-      if (userId) await supabase.from('profiles').update({ full_name: trimmed }).eq('id', userId)
-      toast('Your name is saved.')
-    }
+    else toast('Your name is saved.')
     setBusy(false)
   }, [name, toast, userId])
 
@@ -119,7 +120,7 @@ export default function SettingsView() {
       return
     }
     setBusy(true)
-    const { error } = await supabase.auth.updateUser({ email: address })
+    const error = await changeEmail(address)
     if (error)
       toast(faultMessage(error, 'The email address was not changed. Try again shortly.'), 'error')
     else toast(`A confirmation link is on its way to ${address}.`)
@@ -136,7 +137,7 @@ export default function SettingsView() {
       return
     }
     setBusy(true)
-    const { error } = await supabase.auth.updateUser({ password })
+    const error = await changePassword(password)
     if (error)
       toast(faultMessage(error, 'Your password was not changed. Try again shortly.'), 'error')
     else {
@@ -171,16 +172,9 @@ export default function SettingsView() {
     if (!token) return
     setBusy(true)
     try {
-      const response = await fetch('/api/account-delete', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const payload = await response.json().catch(() => ({}))
-      if (!response.ok) {
-        toast(
-          faultFromResponse(response, payload, 'The account was not deleted. Try again shortly.'),
-          'error'
-        )
+      const refused = await deleteAccount(token)
+      if (refused) {
+        toast(refused, 'error')
         setBusy(false)
         return
       }

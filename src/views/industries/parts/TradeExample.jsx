@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { SceneDrawing } from '@components/scenes/SceneDrawing'
-import { exampleFor } from '@constants/towns-and-trades/TradeExampleConstants'
+import { exampleFor } from '@utils/trades/TradeExampleUtility'
 import TradeScene from './TradeScene'
 import { TRADE_MAPS, TRADE_SHOTS } from '@constants/towns-and-trades/TradeShotConstants'
 

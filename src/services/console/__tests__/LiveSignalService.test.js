@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { listenForLive, liveTopic } from '../LiveSignalService.js'
-import { check, finish, ok, same } from '../../../../scripts/harness/checks.js'
+import { check, finish, ok, same } from '../../../../scripts/harness/CheckRunnerService.js'
 
 function standIn() {
   const joined = []

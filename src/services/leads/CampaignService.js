@@ -1,7 +1,7 @@
 // The router drops the query string on the first page change, so campaign tags
 // are saved to localStorage to still count days later. The newest tagged visit wins.
 
-import { browserStore } from '../../utils/storage/StorageUtility.js'
+import { browserStore } from '../storage/StorageService.js'
 
 const KEY = 'tu_campaign'
 

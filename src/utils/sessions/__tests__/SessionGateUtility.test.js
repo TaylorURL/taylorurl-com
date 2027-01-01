@@ -2,7 +2,7 @@
 // they redirect back and forth. The sequences follow a real sign-in in order.
 
 import { NO_ANSWER, sessionGate } from '../SessionGateUtility.js'
-import { cases, check, finish, same } from '../../../../scripts/harness/checks.js'
+import { cases, check, finish, same } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const ACCOUNT = 'account-1'
 const OTHER = 'account-2'

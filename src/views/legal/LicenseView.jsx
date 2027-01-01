@@ -1,5 +1,5 @@
 import SEO from '@components/seo/SEO'
-import { breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { BRAND_NAME, SUPPORT_EMAIL } from '@constants/navigation/NavigationConstants'
 import LegalDocument from './parts/LegalDocument'
 

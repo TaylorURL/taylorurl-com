@@ -3,13 +3,11 @@
 import { readFileSync } from 'node:fs'
 import { withBusinessRating } from '../ReviewSchemaPluginService.js'
 import { BUSINESS_ID } from '../../../../src/constants/seo/SEOConstants.js'
-import {
-  CLIENT_REVIEWS,
-  reviewSource,
-} from '../../../../src/constants/reputation/ReviewConstants.js'
+import { CLIENT_REVIEWS } from '../../../../src/constants/reputation/ReviewConstants.js'
+import { reviewSource } from '../../../../src/utils/reputation/ReviewUtility.js'
 import { TRUSTPILOT_STANDING } from '../../../../src/constants/reputation/TrustpilotStandingConstants.js'
 import { withSiteHead } from '../SiteHeadPluginService.js'
-import { fail, finish, is } from '../../../../scripts/harness/checks.js'
+import { fail, finish, is } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const LD_JSON = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g
 
@@ -139,7 +137,7 @@ const homeReviews = readFileSync(
   'utf8'
 )
 if (
-  !/import \{[^}]*\breviewFor\b[^}]*\} from '@constants\/reputation\/ReviewConstants'/.test(
+  !/import \{[^}]*\breviewFor\b[^}]*\} from '@utils\/reputation\/ReviewUtility'/.test(
     homeReviews
   ) ||
   !/\{review\.quote\}/.test(homeReviews)

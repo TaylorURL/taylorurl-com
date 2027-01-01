@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { warm } from '@utils/loading/LazyWithRetryUtility'
+import { warm } from '@services/loading/LazyWithRetryService'
 
 /**
  * Loads the search chunk on hover or focus so the panel opens at once.

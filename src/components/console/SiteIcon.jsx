@@ -1,32 +1,12 @@
 import { useEffect, useState } from 'react'
 import { capturedIcon, iconGround } from '@utils/console/SiteIconUtility'
-import { RETRY_ATTEMPTS, retryImage } from '@utils/loading/RetryImageUtility'
+import { held, remember } from '../../services/console/SiteIconMemoryService'
+import { RETRY_ATTEMPTS, retryImage } from '@services/loading/RetryImageService'
 
 // Committed marks are normalized in the repository and keep their colors, which identify a brand at 20px.
 // Without one: the site's favicon at three guessed paths, then its first letter.
 
 const CANDIDATES = ['/favicon.ico', '/favicon.png', '/favicon.svg']
-
-const MEMORY = 'taylorurl_console_site_icons'
-
-function remembered() {
-  try {
-    return JSON.parse(window.sessionStorage.getItem(MEMORY) || '{}')
-  } catch {
-    // Private browsing can refuse storage; icons are then looked up again.
-    return {}
-  }
-}
-
-function remember(host, url) {
-  try {
-    const held = remembered()
-    held[host] = url
-    window.sessionStorage.setItem(MEMORY, JSON.stringify(held))
-  } catch {
-    // Storage refused; the icon is looked up again next time.
-  }
-}
 
 /** The letter drawn when a site serves no icon anywhere. */
 function initialOf(name) {
@@ -35,11 +15,6 @@ function initialOf(name) {
     .replace(/^www\./, '')
     .charAt(0)
     .toUpperCase()
-}
-
-/** Where a live favicon attempt stands: a URL, null for none, undefined for untried. */
-function held(host) {
-  return remembered()[host]
 }
 
 export function SiteIcon({ host, name, className = '' }) {

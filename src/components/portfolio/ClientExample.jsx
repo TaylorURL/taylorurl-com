@@ -5,7 +5,7 @@ import { Answer } from '@components/site/Answer'
 import { Band } from '@components/site/Band'
 import { ClientBand } from '@components/site/ClientBand'
 import { ClientShot } from '@components/site/ClientShot'
-import { clientFact } from '@constants/portfolio/ClientFactConstants'
+import { clientFact } from '@utils/portfolio/ClientFactUtility'
 import { detailOf, studyHref } from '@utils/portfolio/WorkUtility'
 
 /**

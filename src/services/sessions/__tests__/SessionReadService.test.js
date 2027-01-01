@@ -1,4 +1,4 @@
-import { cases, check, finish, ok, same } from '../../../../scripts/harness/checks.js'
+import { cases, check, finish, ok, same } from '../../../../scripts/harness/CheckRunnerService.js'
 import {
   SESSION_RETRIES,
   SESSION_RETRY_MS,

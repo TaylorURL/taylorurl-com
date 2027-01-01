@@ -1,6 +1,6 @@
 /* What one client's site does, in a sentence, for a page that shows it beside others. Each is a fact
    from that client's entry or case study. */
-const FACTS = {
+export const FACTS = {
   'southeast-arbor-care':
     'Every service and every town the trucks work has its own page, and on a phone the number stays at the bottom of the screen.',
   'compound-scale-services':
@@ -24,9 +24,4 @@ const FACTS = {
     'Every mixer, tractor and trailer a concrete producer owns, and the operators running them, behind one sign-in.',
   tiretracker:
     'My own product for commercial tire shops. A technician logs the tire, the photos and a signature at the roadside.',
-}
-
-/** The sentence for a client's site, or its full description when none is written. */
-export function clientFact(project) {
-  return FACTS[project.slug] ?? project.description
 }

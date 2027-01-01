@@ -10,7 +10,7 @@ import { Closing } from '@components/site/Closing'
 import { Fields } from '@components/site/Fields'
 import { Opening } from '@components/site/Opening'
 import { CLIENT_PROJECTS } from '@constants/portfolio/PortfolioConstants'
-import { breadcrumbSchema } from '@constants/seo/SEOConstants'
+import { breadcrumbSchema } from '@utils/seo/SchemaUtility'
 import { useToast } from '@hooks/chrome/useToast'
 import {
   STAGES,
@@ -25,7 +25,6 @@ import { ScoreScale } from './parts/ScoreScale'
 import { SpeedReport, SpeedScore } from './parts/SpeedReading'
 import './tools.css'
 
-// The endpoint reads the same modules the rest of the site uses, so a score here matches a score quoted anywhere else.
 const STAGE_LABELS = STAGES.map(stage => stage.label)
 
 const WAIT_NOTE =

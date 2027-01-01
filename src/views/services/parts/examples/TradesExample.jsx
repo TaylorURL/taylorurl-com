@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { clientSite } from '@constants/home/BoardConstants'
+import { clientSite } from '@utils/portfolio/ClientSiteUtility'
 import { ClientShot } from '@components/site/ClientShot'
 import { placeOf, studyHref } from '@utils/portfolio/WorkUtility'
 import { clientColors } from '@utils/portfolio/ClientColorUtility'

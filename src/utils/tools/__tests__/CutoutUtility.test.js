@@ -1,7 +1,7 @@
 // The zip is read back and its checksums retaken: a zip one byte wrong opens nowhere and gives no reason.
 import { backgroundOf, coverage, cutout, flatten, monochrome, trim } from '../CutoutUtility.js'
 import { crc32, zip } from '../ZipUtility.js'
-import { expect as check, finish } from '../../../../scripts/harness/checks.js'
+import { expect as check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
 
 function canvas(width, height, [r, g, b], a = 255) {
   const data = new Uint8ClampedArray(width * height * 4)

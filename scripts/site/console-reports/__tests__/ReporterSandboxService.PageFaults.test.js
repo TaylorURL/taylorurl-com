@@ -1,4 +1,4 @@
-import { expect as check } from '../../../harness/checks.js'
+import { expect as check } from '../../../harness/CheckRunnerService.js'
 import { collector } from '../ReporterSandboxService.js'
 
 // A muted cross-origin throw ("Script error.") carries nothing to act on, so it is held, not filed.

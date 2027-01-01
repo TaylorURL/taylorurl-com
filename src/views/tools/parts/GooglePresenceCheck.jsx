@@ -31,7 +31,7 @@ const STATES = {
   unknown: 'Not read',
 }
 
-// Read from the navigation, which names all six service pages a finding can link to.
+// Read from the navigation, which names every service page a finding can link to.
 const SERVICE_NAMES = Object.fromEntries(
   (NAV_GROUPS.find(group => group.key === 'services')?.items || []).map(item => [
     item.to,

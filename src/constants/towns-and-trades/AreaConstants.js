@@ -1,5 +1,6 @@
 import { PORTFOLIO_PROJECTS } from '../portfolio/PortfolioConstants.js'
 import { SERVICE_TOWNS } from './ServiceTownConstants.js'
+import { townSlug } from '../../utils/areas/TownSlugUtility.js'
 
 export { SERVICE_TOWNS }
 
@@ -23,10 +24,10 @@ const TRADES_BY_TOWN = {
 const COMMON_TRADES = ['plumbing', 'hvac', 'auto-repair', 'restaurant', 'real-estate']
 
 /**
- * A town's own copy; a town with no entry uses the shared copy in `@views/Area`.
+ * A town's own copy; a town with no entry uses the shared copy in AreaView.jsx.
  * `client` must be a slug in PortfolioConstants. `search` must not promise a phrase the page doesn't carry.
  */
-const TOWN_PROFILES = {
+export const TOWN_PROFILES = {
   Baytown: {
     client: 'speedway-146',
     lede: 'Baytown is where I work from. I build for the shops on Garth Road, the trades working off Decker Drive, and the contractors at the plant gates.',
@@ -330,17 +331,6 @@ const TOWN_PROFILES = {
   },
 }
 
-/**
- * @param {string} name A town name.
- * @returns {string} The slug its page answers to, e.g. `the-woodlands`.
- */
-export function townSlug(name) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-}
-
 // Towns where a client works that the service list doesn't name, so live work always has a page.
 const CLIENT_TOWNS = [...new Set(PORTFOLIO_PROJECTS.map(project => project.town).filter(Boolean))]
 
@@ -357,61 +347,3 @@ export const AREAS = [
   trades: TRADES_BY_TOWN[name] || COMMON_TRADES,
   profile: TOWN_PROFILES[name] || null,
 }))
-
-/**
- * @param {string} slug A path segment under `/areas`.
- * @returns {object | null} The town, or null for a slug no town answers to.
- */
-export function areaBySlug(slug) {
-  return AREAS.find(area => area.slug === slug) || null
-}
-
-/**
- * The client sites in a town, the profile's lead first, then entries that list the town in `alsoIn`.
- *
- * @param {string} name A town name.
- * @returns {Array<object>} Matching portfolio entries; empty when none.
- */
-export function workInTown(name) {
-  const featured = TOWN_PROFILES[name]?.client
-  const here = project => project.town === name
-  const reaches = project => project.alsoIn?.includes(name)
-  const rank = project => (project.slug === featured ? 0 : here(project) ? 1 : 2)
-  return PORTFOLIO_PROJECTS.filter(
-    project => project.slug === featured || here(project) || reaches(project)
-  ).sort((a, b) => rank(a) - rank(b))
-}
-
-/** The clients that trade in a town: `workInTown` without the ones that only reach it. */
-export function clientsIn(name) {
-  const featured = TOWN_PROFILES[name]?.client
-  return workInTown(name).filter(project => project.town === name || project.slug === featured)
-}
-
-/**
- * The one site a town with no client leads with: a matching trade in a nearby named town, then a matching
- * trade anywhere, then a named town, then the best-scoring site.
- *
- * @param {object} area An entry from `AREAS`.
- * @returns {object | null} A portfolio entry, or null where there are none.
- */
-export function workNear(area) {
-  const clients = PORTFOLIO_PROJECTS.filter(project => project.town && project.kind === 'client')
-  const named = new Set(TOWN_PROFILES[area.name]?.local?.nearby || [])
-  const best = pool => [...pool].sort((a, b) => b.pagespeed.mobile - a.pagespeed.mobile)[0] || null
-
-  const inTrade = clients.filter(project =>
-    project.trades.some(trade => area.trades.includes(trade))
-  )
-
-  // A neighbouring town is represented by whatever its own page leads with,
-  // so the two pages agree about what the work there is.
-  const nextDoor = [...named].map(town => workInTown(town)[0]).filter(Boolean)
-
-  return (
-    best(inTrade.filter(project => named.has(project.town))) ||
-    best(inTrade) ||
-    best(nextDoor) ||
-    best(clients)
-  )
-}

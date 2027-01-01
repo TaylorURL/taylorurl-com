@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ActionLink } from '@components/site/ActionLink'
 import { studyHref } from '@utils/portfolio/WorkUtility'
 import { SitePicture } from './SitePicture'
-import { whatAndWhere, worldOf } from '@constants/portfolio/WalkConstants'
+import { whatAndWhere, worldOf } from '@utils/portfolio/WalkUtility'
 
 const WIDTHS = { wide: '100vw', tall: '430px', left: '68vw', right: '68vw' }
 

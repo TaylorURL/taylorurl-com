@@ -1,23 +1,8 @@
 /**
- * site-speed-refresh — keeps the Vitals readings current without anybody asking.
- *
- * A reading only existed when somebody pressed Measure, so a console with
- * fourteen sites showed fourteen rows of "never measured" and a column of
- * buttons. The figures are the point of the page; pressing a button per site
- * per week is not something to ask of a reader.
- *
- * The unit of work is one site and one strategy. PageSpeed loads the page on
- * its own hardware and regularly takes sixty to ninety seconds for a single
- * strategy, so a run doing both spent longer than the edge function's wall
- * clock and every call was aborted mid-flight: the run came back 200 having
- * measured nothing. One call fits inside the budget with room for a slow page,
- * and twenty-eight pairs at one every five minutes is a full sweep in a little
- * over two hours.
- *
- * It carries no session. A cron job has no account, so the caller proves itself
- * with a key held in app_secrets, which is readable only by the service role.
+ * Keeps the Vitals readings current: a database cron calls it with the key held in `app_secrets`.
+ * One site and one strategy per call, since a single PageSpeed run can take up to 90 seconds.
  */
-import { serviceClient } from '../_shared/utils/DBUtility.ts'
+import { serviceClient } from '../_shared/services/db/DBClientService.ts'
 
 const PSI = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed'
 const CATEGORIES = ['performance', 'accessibility', 'best-practices', 'seo']
@@ -70,9 +55,7 @@ async function measure(url: string, strategy: string, key: string | null) {
     const lighthouse = payload?.lighthouseResult
     const categories = lighthouse?.categories ?? {}
     const audits = lighthouse?.audits ?? {}
-    // An answer with no performance score is a run Lighthouse could not
-    // complete. Writing it would stamp the row as measured and leave a blank
-    // set of figures standing where a reading should be.
+    // No performance score means Lighthouse could not finish; storing it would blank a good reading.
     const performance = score(categories, 'performance')
     if (performance === null) return { error: 'Lighthouse returned no performance score' }
     return {
@@ -95,11 +78,7 @@ async function measure(url: string, strategy: string, key: string | null) {
   }
 }
 
-/**
- * Pairs tried in their turn whose reading is missing or older than UNMEASURED_HOURS. Each keeps
- * every answer failed, so Job Watch, which reads the answers, tickets it; a pair leaves the list
- * on its own once it is measured again.
- */
+/** Pairs already tried whose reading is missing or older than UNMEASURED_HOURS. */
 async function unmeasured(db: ReturnType<typeof serviceClient>) {
   const [tried, readings, sites] = await Promise.all([
     db.from('site_speed_attempt').select('site_id, strategy, attempted_at'),
@@ -138,9 +117,7 @@ Deno.serve(async (req: Request) => {
   const outcome: Record<string, string>[] = []
 
   for (const row of due ?? []) {
-    // Stamped before the work, not after, so a pair that cannot be measured
-    // still moves to the back of the queue rather than holding the front of it
-    // on every run and starving everything behind it.
+    // Stamped before the work, so a pair that cannot be measured still moves to the back.
     await db.rpc('site_speed_attempted', { p_site: row.site_id, p_strategy: row.strategy })
 
     const url = measurable(row.origins)
@@ -172,8 +149,7 @@ Deno.serve(async (req: Request) => {
     })
   }
 
-  // Job Watch reads a top-level error in this answer as a failed call, so a site that cannot be
-  // measured is raised rather than leaving its old figures standing on the Vitals page.
+  // The job monitor reads a top-level `error` as a failed call, which is how a stale site is raised.
   const stale = await unmeasured(db)
   if (stale.length) {
     return json({

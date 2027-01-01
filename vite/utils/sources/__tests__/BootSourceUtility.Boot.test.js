@@ -1,7 +1,7 @@
 // Runs the inline boot with stubs through each way the bundle can fail.
 // Run by BootSourceUtility.test.js, which counts and reports every check.
 import { wait } from '../../../../lib/utils/time/WaitUtility.js'
-import { expect as check } from '../../../../scripts/harness/checks.js'
+import { expect as check } from '../../../../scripts/harness/CheckRunnerService.js'
 import { bootSource } from '../BootSourceUtility.js'
 
 // The inline boot in each prerendered head is outside src, so it is run here with stubs. A SyntaxError means an old

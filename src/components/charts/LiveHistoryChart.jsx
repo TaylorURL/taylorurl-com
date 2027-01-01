@@ -16,9 +16,9 @@ import {
   CHART_HEIGHT,
   CHART_INSET,
   COUNT_AXIS,
-  frame,
   GRID,
 } from '../../constants/charts/ChartKitConstants'
+import { frame } from '../../utils/charts/ChartFrameUtility'
 
 /** The clock a point is labelled with, at the grain the range came back at. */
 function clockLabel(at, step) {

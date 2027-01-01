@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { visitorGroups } from '../OnNowUtility.js'
-import { check, finish, ok, same } from '../../../../scripts/harness/checks.js'
+import { check, finish, ok, same } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const visit = (ref, path, source, started_at, campaign = null) => ({
   ref,

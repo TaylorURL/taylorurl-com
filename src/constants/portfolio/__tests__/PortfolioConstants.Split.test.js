@@ -3,12 +3,13 @@
 import { readFileSync, existsSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { expect as check, finish } from '../../../../scripts/harness/checks.js'
+import { expect as check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 
 const { PORTFOLIO_PROJECTS } = await import('../PortfolioConstants.js')
-const { PORTFOLIO_STUDIES, portfolioStudyBySlug } = await import('../PortfolioStudyConstants.js')
+const { PORTFOLIO_STUDIES } = await import('../PortfolioStudyConstants.js')
+const { portfolioStudyBySlug } = await import('../../../utils/portfolio/PortfolioStudyUtility.js')
 
 for (const project of PORTFOLIO_PROJECTS) {
   if (!project.hasStudy) continue

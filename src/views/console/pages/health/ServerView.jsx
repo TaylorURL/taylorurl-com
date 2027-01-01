@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef } from 'react'
 import { m } from 'framer-motion'
 import { fadeInUp } from '@constants/animations/AnimationConstants'
 import { useSession } from '@hooks/sessions/useSession'
-import { ago, useNow } from '@hooks/console/useNow'
+import { useNow } from '@hooks/console/useNow'
+import { ago } from '@utils/console/ElapsedUtility'
 import { useServerFeed } from '@hooks/console/useServerFeed'
 import { formatInstant } from '@lib/utils/time/ZoneUtility.js'
 import { Area } from '../../../../components/console/Area'
@@ -21,7 +22,7 @@ import {
   ROW_HEIGHT,
   TH_TIGHT,
 } from '../../../../constants/console/ConsoleTokenConstants'
-import { recalledRows, rememberRows } from '../../../../utils/console/RowMemoryUtility'
+import { recalledRows, rememberRows } from '../../../../services/console/RowMemoryService'
 
 // A badge calls the worst state `bad` and a tile calls it `danger`, so each state carries both.
 const STATE = {

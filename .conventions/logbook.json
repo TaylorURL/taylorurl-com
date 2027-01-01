@@ -1,0 +1,43 @@
+{
+  "runs": [
+    {
+      "ran": "2026-12-31",
+      "read": 632,
+      "skipped": 0,
+      "spotted": 0,
+      "left": 0
+    }
+  ],
+  "decisions": {
+    "lib/services/leads/LeadRecordService.js": "deliverable stays beside the domains it refuses; only the shared address reader moved.",
+    "lib/utils/mail/MailCatalogueUtility.js": "the sample client is invented and borrows this site's own icon for its badge.",
+    "src/views/console/pages/studio/SettingsView.jsx": "a profile row that is absent is not a failure, since a missing profile counts as a client.",
+    "src/hooks/sessions/useMFA.js": "codes from an earlier factor are removed before the new factor is confirmed, so a failure there leaves two-factor off.",
+    "src/services/sessions/MFAService.js": "a new set of codes is saved before the old one goes; a failed removal hands out nothing while the old codes still work.",
+    "api/leads-admin.js": "without an id from the page the key is made from the last contact, so an older page still sends.",
+    "api/contact.js": "one key for one enquiry; without an id from the page the mail goes with no key, so an older page or browser still sends.",
+    "scripts/db/db-constraints.json": "keeps its name; it is data, not code.",
+    "src/services/loading/LazyWithRetryService.js, src/services/storage/StorageService.js": "named Service with the other files that reach storage, the network or a reload.",
+    "functions in Constants files": "review 11 accepted; they moved to Utility files, and callbacks that only build a fixed value stay inline.",
+    "src/constants/blog": "review 10 accepted; articles are filed by category, one file each.",
+    "systems charts in another repository that name the portfolio capture script": "review 9 accepted; they change with the landing.",
+    "src/services/loading/ReloadGuardService.js": "review 8 accepted; the mark is read back, and where it did not stay the error screen shows instead of a reload.",
+    "api/notify.js": "review 7 accepted; each mail carries a key from the project, the notice and the recipient.",
+    "api/stripe-webhook.js notices": "review 6 accepted; a repeat tells again within 23 hours under the checkout's own key. project_open answers repeat for a checkout session it already holds, and project_brief_attach accepts a second call for the same project; both were read in the live definitions.",
+    "api/billing-reminders.js": "review 5 accepted; the same refusal keeps the claim for the day.",
+    "api/lead-reply.js": "review 4 accepted; a refusal that says the key was already used with another body counts as sent.",
+    "lib/services/live-chat/LiveChatRecordService.js": "review 3 accepted; notified is set only once a notice has gone, so an unsent address is due on every later turn.",
+    "api/stripe-webhook.js": "review 2 accepted; a second paid checkout mails the studio both checkouts, and its quarterly and yearly services are not opened, since the studio refunds one of the two.",
+    "lib/services/stripe/StripeProposalService.js": "review 1 accepted; the row is claimed before any later subscription opens, and paid_later stays empty until they are open so a retry of the same checkout finishes.",
+    "billing reminder whose run dies after its claim": "next week's letter covers it, and a second send would be worse.",
+    "daily counts on the speed check and the chat": "left as they are; changing them needs a database change, which this run does not make.",
+    "brand/social/src": "renamed like scripts/, since the names rule covers every code file.",
+    ".github/workflows/ci.yml": "untouched; it is the shared check's own copy.",
+    "supabase/functions/_shared/constants/analytics/TrackerSourceConstants.ts": "comments inside the served script stay, since they are text the program sends.",
+    "supabase/functions/site-speed-refresh": "pinned; a cron job in the database calls it.",
+    "supabase/functions/ml-bridge-relay": "pinned; its caller runs outside this repository.",
+    "supabase/functions/analytics-tracker": "pinned; client sites' pages load that address.",
+    ".claude/hooks/session-start.sh": "stays with .claude/settings.json; it points a fresh cloud clone at .githooks, and AttributionGuardCheckService checks both in CI."
+  },
+  "misses": []
+}

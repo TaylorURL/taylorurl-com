@@ -3,8 +3,7 @@
 // Each import sits where its text lands in the page.
 /* eslint no-empty: ["error", { "allowEmptyCatch": true }], no-unused-vars: ["error", { "caughtErrors": "none" }] */
 
-// The shared error collector. The old Supabase function here silently dropped every report,
-// so check this endpoint before trusting a quiet night.
+// The shared error collector.
 var endpoint = 'https://sunday.tail1f78d7.ts.net/report'
 var site = '%SITE_ERROR_LABEL%'
 var sent = 0

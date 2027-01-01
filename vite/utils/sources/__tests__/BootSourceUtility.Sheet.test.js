@@ -1,7 +1,7 @@
 // Runs the stylesheet recovery with stubs, and checks the reporter holds a sheet it is retrying.
 // Run by BootSourceUtility.test.js, which counts and reports every check.
-import { expect as check } from '../../../../scripts/harness/checks.js'
-import { RETRY, swept } from '../../../../scripts/harness/app-sources.js'
+import { expect as check } from '../../../../scripts/harness/CheckRunnerService.js'
+import { RETRY, swept } from '../../../../scripts/harness/AppSourceService.js'
 import { pageSource } from '../../../services/plugins/PageScriptPluginService.js'
 import { SHEET_HANDLER, sheetRecovery, sheetSource } from '../SheetSourceUtility.js'
 

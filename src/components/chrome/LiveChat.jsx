@@ -106,6 +106,7 @@ export default function LiveChat({ startOpen = false }) {
   const greeted = useRef(false)
   const openedItself = useRef(false)
   const leaving = useRef(null)
+  const restarts = useRef(0)
 
   const handheld = useHandheld()
   const reducedMotion = useReducedMotion()
@@ -136,6 +137,7 @@ export default function LiveChat({ startOpen = false }) {
       if (!asked || sending) return
 
       const mine = now()
+      const startedAt = restarts.current
       setFault(null)
       setDraft('')
       setTurns(held => [...held, { id: mine, role: 'visitor', body: asked }])
@@ -147,11 +149,16 @@ export default function LiveChat({ startOpen = false }) {
           path: pathname,
           signal: leaving.current?.signal,
         })
-        setTurns(held => [...held, { id: now(), role: 'assistant', body: reply }])
         if (offline) wentDown()
+        // Start Over was pressed while this turn was out, so its thread must not come back.
+        if (restarts.current !== startedAt) {
+          dropThread()
+          return
+        }
+        setTurns(held => [...held, { id: now(), role: 'assistant', body: reply }])
       } catch (cause) {
         if (cause.name === 'AbortError') return
-        // Nothing was sent, so the turn is removed and the words go back in the box.
+        // The answer may have been lost after the turn arrived, so the words go back in the box.
         setTurns(held => held.filter(turn => turn.id !== mine))
         setDraft(asked)
         // Shown in the thread because the phone sheet covers anything drawn elsewhere.
@@ -216,6 +223,7 @@ export default function LiveChat({ startOpen = false }) {
   }
 
   const restart = () => {
+    restarts.current += 1
     dropThread()
     setTurns([])
     setFault(null)

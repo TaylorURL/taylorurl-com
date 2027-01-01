@@ -1,4 +1,4 @@
-import { expect as check } from '../../../harness/checks.js'
+import { expect as check } from '../../../harness/CheckRunnerService.js'
 import { collector } from '../ReporterSandboxService.js'
 
 // React logs caught errors with `console.error(error)`; the report must use that error's own stack,

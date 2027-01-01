@@ -1,5 +1,5 @@
 import { STAGES, clock, scaleOf, stageAt } from '../ProgressUtility.js'
-import { expect as check, finish } from '../../../../scripts/harness/checks.js'
+import { expect as check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
 
 // Five minutes is longer than the endpoint ever waits.
 const SAMPLES = []

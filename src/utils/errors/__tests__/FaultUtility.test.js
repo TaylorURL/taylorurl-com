@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FALLBACK_FAULT, faultMessage, readsAsWritten } from '../FaultUtility.js'
-import { cases, check, finish } from '../../../../scripts/harness/checks.js'
-import { filesUnder } from '../../../../scripts/harness/files.js'
+import { cases, check, finish } from '../../../../scripts/harness/CheckRunnerService.js'
+import { filesUnder } from '../../../../scripts/harness/FileReadService.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..')
 const FAULTS = path.join(ROOT, 'src/utils/errors/FaultUtility.js')
@@ -27,7 +27,7 @@ const MACHINE_SAID = [
   'at Object.<anonymous> (/var/task/api/checkout.js:42:11)',
   'ERR_CONNECTION_REFUSED',
   'over_email_send_rate_limit',
-  // Each of these once reached a reader. `Auth session missing!` is caught only by the ban on '!'.
+  // Raw faults no reader should see. `Auth session missing!` is caught only by the ban on '!'.
   'Auth session missing!',
   'A DOMException: The operation is insecure.',
   'The canvas has been tainted by cross-origin data.',
@@ -214,7 +214,7 @@ await finish({
 })
 
 console.log(
-  `check-faults: ${cases.length} checks hold — ${MACHINE_SAID.length} real machine messages are all ` +
+  `faults: ${cases.length} checks hold — ${MACHINE_SAID.length} real machine messages are all ` +
     `replaced, ${NAMED.length} named causes keep their own sentence, ${written.length} sentences ` +
     `in the module read as written, and ${swept.length} files carry no unread failure`
 )

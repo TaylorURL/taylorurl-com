@@ -118,6 +118,7 @@ export default function LogoCleaner({ tool }) {
   const toast = useToast()
   const { state: handed } = useLocation()
   const [image, setImage] = useState(null)
+  const newest = useRef(null)
   const [example, setExample] = useState(null)
   const [fault, setFault] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -153,13 +154,16 @@ export default function LogoCleaner({ tool }) {
   // Shown under the picture, not in a toast, so it stays while the visitor finds another file.
   const take = useCallback(async file => {
     if (!file) return
+    // Two files can be opening at once, and a large first one can finish after the second.
+    newest.current = file
     setFault(null)
     try {
       const loaded = await readImage(file)
+      if (newest.current !== file) return
       setImage(loaded)
       setSettings(held => ({ ...held, background: null }))
     } catch (cause) {
-      setFault(faultMessage(cause, NOT_AN_IMAGE))
+      if (newest.current === file) setFault(faultMessage(cause, NOT_AN_IMAGE))
     }
   }, [])
 
