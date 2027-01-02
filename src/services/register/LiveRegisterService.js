@@ -17,6 +17,8 @@ const STILL_ENOUGH = 0.02
 const SLOW_FRAME_MS = 160
 const SLOW_FRAMES = 6
 
+const BACKGROUND_COMPILE = 'KHR_parallel_shader_compile'
+
 const FACES = [500, 650, 700].map(weight => `${weight} 20px 'Radio Canada Big'`)
 
 function load(src) {
@@ -27,6 +29,13 @@ function load(src) {
     image.onerror = () => fail(new Error(`The register could not load ${src}`))
     image.src = src
   })
+}
+
+/** Readies the shaders, off the main thread where the browser can. */
+async function compile({ renderer, scene, camera }) {
+  // three.js logs a warning when `compileAsync` runs without the extension.
+  if (renderer.extensions.has(BACKGROUND_COMPILE)) await renderer.compileAsync(scene, camera)
+  else renderer.compile(scene, camera)
 }
 
 /**
@@ -50,7 +59,7 @@ export async function liveRegister({ stage, canvas, view, sale, onMoving, onGive
   const model = registerScene(canvas, view, MARGIN)
   model.show({ ...sale, picture })
   model.badge(logo)
-  await model.renderer.compileAsync(model.scene, model.camera)
+  await compile(model)
 
   const at = { yaw: 0, pitch: 0, open: view.open, apart: view.apart }
   const goal = { ...at }
