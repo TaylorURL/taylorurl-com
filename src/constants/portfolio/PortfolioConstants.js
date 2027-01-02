@@ -31,7 +31,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Pasadena, Texas',
     description:
       'Shirts, hats, banners, stickers, and business cards, all made in one Pasadena shop. Customers upload the artwork, approve the proof, and follow the job through the pipeline the floor runs on.',
-    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2026-12-30' },
+    pagespeed: { mobile: 98, desktop: 100, runs: 3, measured: '2027-01-02' },
     hasStudy: true,
   },
   {
@@ -163,7 +163,7 @@ export const PORTFOLIO_PROJECTS = [
     location: 'Houston, Texas',
     description:
       'A Houston credit-education practice with four services compared side by side, an education section on the five factors behind a score, and every page published in English and Spanish. It states plainly that it is not a law firm and guarantees no outcome.',
-    pagespeed: { mobile: 74, desktop: 75, runs: 3, measured: '2027-01-01' },
+    pagespeed: { mobile: 100, desktop: 100, runs: 3, measured: '2027-01-02' },
     hasStudy: true,
   },
   {
